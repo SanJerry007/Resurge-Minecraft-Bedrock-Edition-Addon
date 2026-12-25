@@ -1,0 +1,123 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.moonitar.float": {
+			"loop": true,
+			"bones": {
+				"root": {
+					"position": [
+						0,
+						"math.sin(query.life_time * 110) * 1.6",
+						0
+					]
+				},
+				"robe": {
+					"rotation": [
+						"6 + math.sin(query.life_time * 80) * 4",
+						0,
+						"math.sin(query.life_time * 60) * 2"
+					]
+				},
+				"head": {
+					"rotation": [
+						"query.target_x_rotation",
+						0,
+						0
+					]
+				},
+				"rightArm": {
+					"rotation": [
+						"-12 + math.sin(query.life_time * 90) * 5",
+						0,
+						10
+					]
+				},
+				"leftArm": {
+					"rotation": [
+						"-12 + math.sin(query.life_time * 90 + 60) * 5",
+						0,
+						-10
+					]
+				},
+				"halo": {
+					"rotation": [
+						0,
+						0,
+						"math.sin(query.life_time * 40) * 12"
+					]
+				},
+				"moon1": {
+					"rotation": [
+						0,
+						"query.life_time * 70",
+						0
+					]
+				},
+				"moon2": {
+					"rotation": [
+						0,
+						"query.life_time * 70",
+						0
+					]
+				},
+				"moon3": {
+					"rotation": [
+						0,
+						"query.life_time * 70",
+						0
+					]
+				},
+				"moon4": {
+					"rotation": [
+						0,
+						"query.life_time * 70",
+						0
+					]
+				}
+			}
+		},
+		"animation.moonitar.cast": {
+			"loop": true,
+			"bones": {
+				"rightArm": {
+					"rotation": [
+						-135,
+						0,
+						14
+					]
+				},
+				"leftArm": {
+					"rotation": [
+						-135,
+						0,
+						-14
+					]
+				},
+				"robe": {
+					"rotation": [
+						10,
+						0,
+						0
+					]
+				}
+			}
+		},
+		"animation.moonitar.anchor": {
+			"loop": true,
+			"bones": {
+				"core": {
+					"rotation": [
+						20,
+						"query.life_time * 120",
+						20
+					],
+					"position": [
+						0,
+						"math.sin(query.life_time * 150) * 1.5",
+						0
+					]
+				}
+			}
+		}
+	}
+}

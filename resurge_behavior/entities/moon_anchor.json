@@ -1,0 +1,67 @@
+{
+	"format_version": "1.26.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "resurge:moon_anchor",
+			"is_summonable": true,
+			"is_spawnable": false
+		},
+		"components": {
+			"minecraft:type_family": {
+				"family": [
+					"moonitar",
+					"monster",
+					"mob"
+				]
+			},
+			"minecraft:health": {
+				"value": 20,
+				"max": 20
+			},
+			"minecraft:collision_box": {
+				"width": 0.9,
+				"height": 1.0
+			},
+			"minecraft:physics": {
+				"has_gravity": false,
+				"has_collision": false
+			},
+			"minecraft:knockback_resistance": {
+				"value": 1.0
+			},
+			"minecraft:fire_immune": {},
+			"minecraft:movement": {
+				"value": 0.0
+			},
+			"minecraft:breathable": {
+				"breathes_air": true,
+				"breathes_water": true,
+				"breathes_lava": true,
+				"breathes_solids": true,
+				"suffocate_time": 0,
+				"total_supply": 15
+			},
+			"minecraft:persistent": {},
+			"minecraft:damage_sensor": {
+				"triggers": [
+					{
+						"cause": "fall",
+						"deals_damage": "no"
+					},
+					{
+						"cause": "suffocation",
+						"deals_damage": "no"
+					},
+					{
+						"cause": "fly_into_wall",
+						"deals_damage": "no"
+					},
+					{
+						"cause": "contact",
+						"deals_damage": "no"
+					}
+				]
+			}
+		}
+	}
+}

@@ -6,6 +6,7 @@ import { darkSpots, groundAt } from './core/ground.js';
 import { march } from './core/march.js';
 import { PHASES, moonLevel } from './core/moon.js';
 import { playersIn } from './core/senses.js';
+import { isFighting } from './mobs/moonitar.js';
 import { infest } from './mobs/silverfish.js';
 
 const N = CONFIG.night;
@@ -76,7 +77,7 @@ function arrive(star, target, spots, extra) {
 }
 
 function attack(star, level, last) {
-  const dim = overworld(), everyone = playersIn(dim), waiting = everyone.filter(exposed);
+  const dim = overworld(), everyone = playersIn(dim).filter((p) => !isFighting(p)), waiting = everyone.filter(exposed);
   for (const p of everyone) if (!waiting.includes(p) && infest(p, N.wave_size[level])) recordOf(p).waves++;
   while (waiting.length) {
     const lead = waiting.shift(), party = [lead];

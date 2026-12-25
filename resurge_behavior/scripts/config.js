@@ -186,6 +186,28 @@ export default {
     "storm_chance": [0, 0.15, 0.3, 0.45, 0.6],
     "storm": { "ticks": 50, "pull_range": 9, "pull": 0.09, "radius": 3.5, "lift": 1.1 }
   },
+  "moonitar": {
+    "arena": 40, "patience_seconds": 20, // 祭坛周围多大算战场，没人应战多久后离开
+    "speed": 0.5, "hit_cap": 15, // 移动速度（格/刻），一下最多受到的伤害
+    "rest_ticks": 40, "pause_ticks": 60, "stun_ticks": 70, // 两招之间歇多久，换命时无敌多久，被打晕多久
+    "experience": 300, // 每级月亮的经验奖励
+    "first_reward": "resurge:moon_scepter", // 每个玩家首次击败时得到
+    "rewards": { "resurge:moon_gift": 1, "resurge:moon_rock": 2, "resurge:soul": 2 }, // 每个参战的玩家，每级月亮得到几个
+    "lives": [ // 亮度等级加一就是命数，从第一条开始
+      { "name": "月刃", "hint": "光弧亮起时，绕到它背后。", "moves": ["bolts", "slash"] },
+      { "name": "月潮", "hint": "浪贴着地面来，跳起来。", "moves": ["tide", "slash", "bolts"] },
+      { "name": "月影", "hint": "背后有月亮的才是真身。", "moves": ["shades", "slash", "tide"] },
+      { "name": "月锚", "hint": "先打碎光柱下的锚。", "moves": ["anchors", "slash", "bolts"] },
+      { "name": "满月", "hint": "不要停下脚步。", "moves": ["meteors", "slash", "tide", "bolts"] }
+    ],
+    "bolts": { "count": 4, "warn_ticks": 24, "gap_ticks": 7, "speed": 1.1, "lead": [0, 0.4, 0.6, 0.8, 1] },
+    "slash": { "reach": 8, "half_degrees": 55, "approach_ticks": 16, "warn_ticks": 24, "damage": 9 },
+    "tide": { "warn_ticks": 30, "radius": 20, "speed": 0.5, "damage": 7 },
+    "shades": { "count": 3, "seconds": 14, "every_ticks": 28, "warn_ticks": 14, "break_damage": 25 },
+    "anchors": { "count": 3, "distance": 9, "health": 12, "seconds": 30, "heal_per_second": 1 },
+    "meteors": { "seconds": 7, "every_ticks": 16, "warn_ticks": 30, "radius": 3, "damage": 10 },
+    "eclipse": { "seconds": 12, "heart_health": 20, "distance": [7, 11] }
+  },
   "raged_skeleton": {
     "barrier_chance": [0.015625, 0.0208, 0.0278, 0.037, 0.0476], // 完全挡下一次伤害，并进入充能
     "barrier_chance_fatal": 0.2,
@@ -214,6 +236,7 @@ export default {
     "zombie_brain": { "experience": [30, 60] },
     "night_watcher": { "bonus_damage": [2, 4, 6, 8, 10], "slow_seconds": 3 }, // 随月相变化
     "thunder_trident": { "return_seconds": 1 },
+    "moon_scepter": { "rest_days": 2 },
     "ritual_stone": { "health": 2, "max_uses": 10, "hunted_minutes": 20 }
   }
 };

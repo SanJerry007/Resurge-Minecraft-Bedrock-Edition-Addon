@@ -2,6 +2,7 @@
 import { world, system, ItemStack } from '@minecraft/server';
 import CONFIG from './config.js';
 import { PHASES, isNight, moonLevel } from './core/moon.js';
+import { offer } from './mobs/moonitar.js';
 
 const I = CONFIG.items;
 const SCENT = 'resurge_scent'; // 实体 JSON 的索敌规则也用这个标签
@@ -71,7 +72,23 @@ const USE = {
     p.runCommand('loot spawn ~~1~ loot "specials/moon_gift"');
     p.dimension.playSound('random.levelup', p.location);
   },
+  // 白天举起权杖，月相往前走一天
+  'resurge:moon_scepter'(p) {
+    const wait = (world.getDynamicProperty('resurge:scepter_ready') ?? 0) - world.getDay(), late = world.getTimeOfDay() >= CONFIG.night.omen_time;
+    if (wait > 0 || late) {
+      p.onScreenDisplay.setActionBar(late ? '§7太阳落山以后，今晚的月亮已经定了' : `§7权杖还在积攒月光，${wait} 天后才能再用`);
+      return false;
+    }
+    world.setAbsoluteTime(world.getAbsoluteTime() + 24000);
+    world.setDynamicProperty('resurge:scepter_ready', world.getDay() + I.moon_scepter.rest_days);
+    world.sendMessage(`§b月之权杖被举起，今晚是${PHASES[world.getMoonPhase()]}`);
+    for (const q of world.getAllPlayers()) q.playSound('beacon.power', { pitch: 0.6 });
+    return false;
+  },
+  // 对着月石砖祭坛献出，召唤月神；否则延续自己的生命
   'resurge:ritual_stone'(p) {
+    const offered = offer(p);
+    if (offered !== undefined) return offered;
     const uses = (p.getDynamicProperty('resurge:life') ?? 0) + 1;
     if (uses > I.ritual_stone.max_uses) {
       p.onScreenDisplay.setActionBar('§7祭石没有回应');

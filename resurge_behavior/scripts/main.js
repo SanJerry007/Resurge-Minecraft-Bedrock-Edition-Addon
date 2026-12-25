@@ -19,3 +19,4 @@ import './mobs/silverfish.js';
 import './mobs/endermite.js';
 import './mobs/creaking.js';
 import './mobs/breeze.js';
+import './mobs/moonitar.js';

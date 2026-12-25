@@ -10,7 +10,7 @@
 		"components": {
 			"minecraft:icon": "ritual_stone",
 			"minecraft:display_name": {
-				"value": "§4祭石§r\n§7使用后永久提升生命上限，但会引来满月般的追杀§r"
+				"value": "§4祭石§r\n§7使用后永久提升生命上限，但会引来满月般的追杀\n夜里献给月石砖铺成的祭坛，召唤月神§r"
 			},
 			"minecraft:glint": true,
 			"minecraft:max_stack_size": 16

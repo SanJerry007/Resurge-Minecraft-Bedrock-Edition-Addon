@@ -74,6 +74,9 @@
 		},
 		"phantom_charm": {
 			"textures": "textures/items/charm/phantom_charm"
+		},
+		"moon_scepter": {
+			"textures": "textures/items/weapon/moon_scepter"
 		}
 	}
 }

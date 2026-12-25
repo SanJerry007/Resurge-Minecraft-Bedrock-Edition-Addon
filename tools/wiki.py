@@ -410,6 +410,8 @@ def stats(e):
 def comparison(name):
     mine = stats(entity(name))
     calm = INDEX['calm_form'].get(name)
+    if not calm and not original(name):  # a mob of our own, moved by scripts
+        return table(['', MOBS[name]], [[k, v] for k, v in mine.items() if v and k != '移动速度'], 'stats')
     other = stats(entity(calm)) if calm else stats(original(name))
     head = ['', f'<a href="#{calm}">{MOBS[calm]}</a>' if calm else '原版', MOBS[name] if calm else '复生']
     rows = []
@@ -604,6 +606,9 @@ def sources(ident):
     out += [f'<a href="#moon">满月夜</a>击败狂暴僵尸族，{pct(p)}' for n, _, p, *_ in loot_rows('loot_tables/specials/moon_loot.json') if n == ident]
     if ident == 'resurge:soul':
         out.append('怪物的第二条命')
+    boss = config()['moonitar']
+    if ident == boss['first_reward'] or ident in boss['rewards']:
+        out.append(('首次' if ident == boss['first_reward'] else '') + '击败<a href="#moonitar">月神</a>')
     out += ['<a href="#recipes">合成</a>' for r in recipes() if r['result'] == ident]
     return out
 
@@ -819,6 +824,25 @@ def images():
     for name in INDEX['calm_form']:
         client = read_res(f'entity/{name}.entity.json')['minecraft:client_entity']['description']
         sprite(Image.open(RES / (client['textures']['default'] + '.tga')).convert('RGBA'), 'skeleton' in name).save(out / f'{name}.png')
+    portrait('moonitar').save(out / 'moonitar.png')
+
+
+def portrait(name):
+    """The front of a mob with its own model: the front face of every cube, far ones first."""
+    skin = Image.open(RES / f'textures/entity/{name}.png').convert('RGBA')
+    faces = []
+    for bone in read_res(f'models/entity/{name}.geo.json')['minecraft:geometry'][0]['bones']:
+        turn = round(bone.get('rotation', [0, 0, 0])[1] / 90) % 4
+        for c in bone.get('cubes', []):
+            (x, y, z), (w, h, d), (u, v) = c['origin'], c['size'], c['uv']
+            for _ in range(turn):  # the small moons are the same cube turned around the body
+                x, z = -z - d, x
+            faces.append((z, x, y + h, skin.crop((u + d, v + d, u + d + w, v + d + h))))
+    left, top = min(f[1] for f in faces), max(f[2] for f in faces)
+    out = Image.new('RGBA', (max(int(f[1]) + f[3].width for f in faces) - int(left) + 1, int(top) + 1))
+    for z, x, y, face in sorted(faces, key=lambda f: -f[0]):
+        out.alpha_composite(face, (int(x - left), int(top - y)))
+    return out.crop(out.getbbox())
 
 
 def read_res(rel):
@@ -854,7 +878,7 @@ def mob_page(name):
     if not (PACK / f'entities/{name}.json').exists():
         return text  # changed by scripts only
     intro, _, skills = text.partition('<h3>')
-    art = f'<img class="sprite" src="img/{name}.png" alt="{MOBS[name]}">' if name in INDEX['calm_form'] else ''
+    art = f'<img class="sprite" src="img/{name}.png" alt="{MOBS[name]}">' if (SITE / f'img/{name}.png').exists() else ''
     out = [f'<div class="lead">{art}<div>{intro}{comparison(name)}</div></div>']
     if skills:
         out.append(f'<h2>技能</h2><h3>{skills}')

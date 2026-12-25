@@ -1,0 +1,66 @@
+{
+	"format_version": "1.26.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "resurge:moon_bolt",
+			"is_summonable": true,
+			"is_spawnable": false
+		},
+		"components": {
+			"minecraft:collision_box": {
+				"width": 0.25,
+				"height": 0.25
+			},
+			"minecraft:projectile": {
+				"anchor": "eye_height",
+				"on_hit": {
+					"impact_damage": {
+						"damage": 6,
+						"knockback": true,
+						"destroy_on_hit": true
+					},
+					"remove_on_hit": {}
+				},
+				"power": 1.1,
+				"gravity": 0.0,
+				"angle_offset": 0.0,
+				"inertia": 1.0,
+				"offset": [
+					0,
+					-0.1,
+					0
+				],
+				"isolated_physics": true
+			},
+			"minecraft:physics": {},
+			"minecraft:conditional_bandwidth_optimization": {
+				"default_values": {
+					"max_optimized_distance": 80,
+					"max_dropped_ticks": 7,
+					"use_motion_prediction_hints": true
+				}
+			},
+			"minecraft:timer": {
+				"looping": false,
+				"time": 5,
+				"time_down_event": {
+					"event": "resurge:fade"
+				}
+			}
+		},
+		"component_groups": {
+			"resurge:gone": {
+				"minecraft:instant_despawn": {}
+			}
+		},
+		"events": {
+			"resurge:fade": {
+				"add": {
+					"component_groups": [
+						"resurge:gone"
+					]
+				}
+			}
+		}
+	}
+}
