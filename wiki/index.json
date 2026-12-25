@@ -85,6 +85,7 @@
 		"build": "搭方块",
 		"squad": "蜂群小队",
 		"relations": "生物关系",
-		"player": "玩家"
+		"player": "玩家",
+		"commands": "指令"
 	}
 }

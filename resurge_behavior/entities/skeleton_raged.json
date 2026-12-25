@@ -307,8 +307,6 @@
 			"minecraft:break_blocks": {
 				"breakable_blocks": [
 					"web",
-					"cactus",
-					"bamboo",
 					"sweet_berry_bush",
 					"pointed_dripstone"
 				]

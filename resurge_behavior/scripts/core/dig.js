@@ -2,7 +2,7 @@
 import { system } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { bagCount, putInBag } from './bag.js';
-import { kindAt, materialOf } from './blocks.js';
+import { kindAt, materialOf, shift } from './blocks.js';
 
 const { dig: DIG, limits: LIMITS } = CONFIG;
 const sites = new Map(); // 正在挖的方块 -> { type, left, workers, touched, hit }
@@ -12,6 +12,14 @@ system.runInterval(() => {
   const now = system.currentTick;
   for (const [key, site] of sites) if (now - site.touched > 100) sites.delete(key); // 没人接着挖，进度作废
 }, 20);
+
+// 竹子和仙人掌断一节，上面的全会掉一地，所以整根一起清掉
+const STALKS = ['minecraft:bamboo', 'minecraft:cactus'];
+function clearStalk(dim, at, type) {
+  let up = 0;
+  while (dim.getBlock(shift(at, 0, up, 0))?.typeId === type) up++;
+  while (up--) dim.getBlock(shift(at, 0, up, 0)).setType('minecraft:air');
+}
 
 // 挖 ticks 刻，挖穿返回 true。同一个方块的进度由所有工人共享。hold 为真时只差一点，先不挖穿。
 // bag 为 undefined 时挖下来的方块直接掉落。
@@ -41,6 +49,10 @@ export function digBlock(mob, { bag, bagSize = 0, speed, target, ticks, hold = f
   }
   budget--;
   sites.delete(key);
+  if (STALKS.includes(site.type)) {
+    clearStalk(dim, target, site.type);
+    return true;
+  }
   const material = bag && materialOf(block.typeId);
   if (material && bagCount(bag) < bagSize) {
     block.setType('minecraft:air');

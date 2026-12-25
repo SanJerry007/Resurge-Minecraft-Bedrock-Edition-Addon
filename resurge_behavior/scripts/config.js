@@ -68,6 +68,7 @@ export default {
     "reward_debris": [0, 2, 3, 4, 6], // 撑过整夜得到的月亮碎片
     "gift_level": 4, // 亮到这个等级，撑过整夜再得一份月神恩赐
     "captain_debris": 2, // 每个头领倒下时掉落的月亮碎片
+    "first_night": { "name": "初夜", "color": "§8", "hint": "月亮还没注意到你，趁今晚把房子盖好。", "sound": "ambient.cave" }, // 新世界的第一晚
     "stars": [ // 顺序同月相：满月、亏凸月、下弦月、残月、新月、峨眉月、上弦月、盈凸月。last 是最后一波才出现的头领，倒下时掉落月亮碎片，alone 表示自己会赶路
       { "name": "尸潮", "color": "§4", "hint": "它们会挖墙，也会从背后来。", "sound": "mob.zombie.say", "mobs": [["minecraft:zombie", 8], ["minecraft:skeleton", 2]],
         "last": { "hint": "马蹄声近了，站到墙后面去。", "mobs": [{ "name": "僵尸骑士", "type": "minecraft:zombie_horse", "event": "minecraft:spawn_adult", "count": 2, "rider": "minecraft:zombie", "rider_event": "minecraft:spawn_as_rider", "gear": { "slot.weapon.mainhand": "iron_spear", "slot.armor.head": "iron_helmet" } }] } },

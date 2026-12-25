@@ -2,6 +2,7 @@ import './player.js';
 import './items.js';
 import './charms.js';
 import './night.js';
+import './commands.js';
 import './horde/index.js';
 import './mobs/undead.js';
 import './mobs/creeper.js';

@@ -2,6 +2,10 @@
 
 {{moontable 死而复生=rebirth | 每秒进入猎杀=hunt | 僵尸自带方块=config:tiers/normal/start_blocks | 狂暴僵尸自带方块=config:tiers/raged/start_blocks | 小队人数=config:squad/size}}
 
+### 新世界
+
+新世界的月亮要几天才醒透：头几夜的亮度不会超过已经过去的天数。第一晚本该是满月，但月亮还没注意到你，既没有来袭，亡灵也不会死而复生。第二晚只有一丝月光的强度。从第三晚起，一切照月相来。
+
 ### 满月夜
 
 - 僵尸、尸壳、溺尸和骷髅会在 {{config:moon_rage_seconds}} 秒内狂暴，天亮后恢复平静。

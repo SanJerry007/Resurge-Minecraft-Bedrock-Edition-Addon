@@ -9,6 +9,9 @@
 			"runtime_identifier": "minecraft:arrow"
 		},
 		"component_groups": {
+			"resurge:vanish": {
+				"minecraft:instant_despawn": {}
+			},
 			"resurge:default_arrow": {
 				"minecraft:projectile": {
 					"on_hit": {
@@ -91,6 +94,13 @@
 			}
 		},
 		"components": {
+			"minecraft:timer": {
+				"looping": false,
+				"time": 12,
+				"time_down_event": {
+					"event": "resurge:vanish"
+				}
+			},
 			"minecraft:hurt_on_condition": {
 				"damage_conditions": [
 					{
@@ -129,6 +139,11 @@
 			}
 		},
 		"events": {
+			"resurge:vanish": {
+				"add": {
+					"component_groups": ["resurge:vanish"]
+				}
+			},
 			"minecraft:entity_spawned": {
 				"add": {
 					"component_groups": ["resurge:default_arrow"]

@@ -186,9 +186,10 @@ system.runInterval(() => {
     thrown.delete(id);
     if (t.player.isValid) giveBack(t);
   }
-  if (now % 40) return;
+}, 4);
+system.runInterval(() => {
   for (const p of world.getAllPlayers()) {
     if (p.hasTag(SCENT) && Date.now() > (p.getDynamicProperty('resurge:scent_until') ?? 0)) washOff(p);
     if (isNight() && mainhand(p)?.typeId === BOW) p.addEffect('night_vision', 260, { showParticles: false });
   }
-}, 4);
+}, 40);

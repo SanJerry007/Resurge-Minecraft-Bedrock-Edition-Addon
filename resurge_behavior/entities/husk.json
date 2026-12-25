@@ -525,14 +525,10 @@
 				"breakable_blocks": [
 					//###怪物基础可破坏物品
 					"web",
-					"cactus",
-					"bamboo",
 					"sweet_berry_bush",
 					"powder_snow",
 					//###动物与植物类物品
 					//#半实心方块
-					"bamboo",
-					"cactus",
 					"chorus_plant",
 					"cocoa",
 					"waterlily",

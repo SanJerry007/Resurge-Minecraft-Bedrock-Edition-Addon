@@ -4,7 +4,7 @@ import CONFIG from './config.js';
 import { distance } from './core/blocks.js';
 import { darkSpots, groundAt } from './core/ground.js';
 import { march } from './core/march.js';
-import { PHASES, moonLevel } from './core/moon.js';
+import { PHASES, moonAwake, moonLevel } from './core/moon.js';
 import { playersIn } from './core/senses.js';
 import { isFighting } from './mobs/moonitar.js';
 import { infest } from './mobs/silverfish.js';
@@ -124,6 +124,13 @@ function attack(star, level, last) {
   }
 }
 
+// 立刻来一波，last 为真时带上头领。今晚没有主角时返回 false
+export function wave(last) {
+  const star = N.stars[world.getMoonPhase()];
+  if (star.mobs) attack(star, Math.max(1, moonLevel()), last);
+  return !!star.mobs;
+}
+
 function dawn(star, level) {
   for (const p of world.getAllPlayers()) {
     const { waves, kills } = records.get(p.id) ?? {};
@@ -141,7 +148,7 @@ function dawn(star, level) {
 }
 
 system.runInterval(() => {
-  const time = world.getTimeOfDay(), day = world.getDay(), phase = world.getMoonPhase(), star = N.stars[phase], level = moonLevel();
+  const time = world.getTimeOfDay(), day = world.getDay(), phase = world.getMoonPhase(), star = day ? N.stars[phase] : N.first_night, level = moonLevel();
   if (night?.day !== day) {
     // 中途进服或重启，已经过去的波次不补
     night = { day, omen: time > N.omen_time + 200, wave: N.waves.filter((t) => t < time - 100).length, dawn: time > N.dawn_time };
@@ -154,7 +161,7 @@ system.runInterval(() => {
   }
   if (star.mobs && night.wave < N.waves.length && time >= N.waves[night.wave]) {
     night.wave++;
-    attack(star, level, night.wave === N.waves.length);
+    attack(star, level, night.wave === N.waves.length && moonAwake()); // 月亮没醒透，头领就不来
   }
   if (!night.dawn && time >= N.dawn_time) {
     night.dawn = true;
@@ -179,14 +186,10 @@ world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
 });
 
 // 月亮太亮的夜晚睡不着，床只能用来设重生点
-world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
-  const { player, block } = event;
-  if (block.typeId !== 'minecraft:bed' || block.dimension.id !== 'minecraft:overworld' || moonLevel() < N.awake_level || world.getTimeOfDay() < N.omen_time) return;
-  event.cancel = true;
-  if (!event.isFirstEvent) return;
-  const { x, y, z } = block.location, dimension = block.dimension;
-  system.run(() => {
-    player.setSpawnPoint({ dimension, x, y, z });
-    player.onScreenDisplay.setActionBar('§7月光太亮，睡不着。重生点已经设好');
-  });
-});
+system.runInterval(() => {
+  if (moonLevel() < N.awake_level || world.getTimeOfDay() < N.omen_time) return; // 白天雷雨时照常能睡
+  for (const p of world.getAllPlayers()) if (p.isSleeping) {
+    p.teleport(p.location);
+    p.onScreenDisplay.setActionBar('§7月光太亮，睡不着。重生点已经设好');
+  }
+}, 20);

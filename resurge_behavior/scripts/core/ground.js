@@ -11,7 +11,7 @@ export function groundAt(dim, x, z) {
   for (let y = top.y, low = top.y - 24; y > low; y--) {
     const c = { x, y, z }, kind = kindAt(dim, c);
     if (kind.liquid) return undefined;
-    if (!kind.floor || TREE.test(dim.getBlock(c).typeId)) continue;
+    if (!kind.floor || TREE.test(dim.getBlock(c)?.typeId)) continue;
     const feet = shift(c, 0, 1, 0);
     return kindAt(dim, feet).open && kindAt(dim, shift(feet, 0, 1, 0)).open ? feet : undefined;
   }
