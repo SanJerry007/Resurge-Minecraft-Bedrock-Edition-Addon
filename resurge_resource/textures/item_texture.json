@@ -53,6 +53,27 @@
 		},
 		"ritual_stone": {
 			"textures": "textures/items/ritual_stone"
+		},
+		"soul": {
+			"textures": "textures/items/soul"
+		},
+		"severing_blade": {
+			"textures": "textures/items/weapon/severing_blade"
+		},
+		"creeper_charm": {
+			"textures": "textures/items/charm/creeper_charm"
+		},
+		"enderman_charm": {
+			"textures": "textures/items/charm/enderman_charm"
+		},
+		"spider_charm": {
+			"textures": "textures/items/charm/spider_charm"
+		},
+		"skeleton_charm": {
+			"textures": "textures/items/charm/skeleton_charm"
+		},
+		"phantom_charm": {
+			"textures": "textures/items/charm/phantom_charm"
 		}
 	}
 }

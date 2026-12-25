@@ -1,0 +1,36 @@
+{
+	"format_version": "1.20.10",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "resurge:enderman_charm"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"pattern": [
+			" L ",
+			"LML",
+			" R "
+		],
+		"key": {
+			"L": {
+				"item": "resurge:soul"
+			},
+			"M": {
+				"item": "minecraft:ender_pearl"
+			},
+			"R": {
+				"item": "resurge:moon_rock"
+			}
+		},
+		"unlock": [
+			{
+				"item": "resurge:soul"
+			}
+		],
+		"result": {
+			"item": "resurge:enderman_charm",
+			"count": 1
+		}
+	}
+}

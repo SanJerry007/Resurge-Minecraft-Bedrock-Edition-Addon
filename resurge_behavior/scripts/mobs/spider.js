@@ -6,6 +6,7 @@ import { cell, distance, kindAt, shift } from '../core/blocks.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { placeBlock } from '../core/place.js';
+import { severed, spend } from '../core/second_life.js';
 import { canSee, speedOf } from '../core/senses.js';
 import { hold } from '../core/walker.js';
 
@@ -104,11 +105,12 @@ mind(TYPES, (mob, { target, gap, own, now }) => {
 // ---- 破腹：死后钻出小蜘蛛 ----
 world.afterEvents.entityDie.subscribe(({ deadEntity: mob, damageSource }) => {
   const level = moonLevel();
-  if (!TYPES.includes(mob.typeId) || damageSource.cause === 'void' || Math.random() >= BURST[level]) return;
+  if (!TYPES.includes(mob.typeId) || damageSource.cause === 'void' || severed(damageSource) || Math.random() >= BURST[level]) return;
   const dim = mob.dimension, at = mob.location;
   dim.playSound('mob.slime.squish', at, { pitch: 1.4 });
   for (let i = 0; i < YOUNG[level]; i++) {
     const young = dim.spawnEntity('resurge:spiderling', { x: at.x, y: at.y + 0.3, z: at.z });
+    if (!i) spend(young); // 残魂在其中一只身上
     young.applyImpulse({ x: (Math.random() - 0.5) * 0.5, y: 0.3, z: (Math.random() - 0.5) * 0.5 });
   }
 });

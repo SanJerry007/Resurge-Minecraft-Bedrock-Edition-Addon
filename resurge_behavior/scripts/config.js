@@ -196,6 +196,15 @@ export default {
   },
   "death_drop": 0.5, // 死亡时掉落背包里的比例
   "respawn": [["resistance", 10, 4], ["strength", 10, 0], ["absorption", 30, 1], ["night_vision", 30, 1]], // 复活后的保护：效果、秒、等级（0 为 1 级）
+  "soul": { "chance": 0.5, "range": 16 }, // 死过一次的怪物倒下时，附近有玩家才会留下残魂
+  "charms": {
+    "health": 10, // 触发后恢复到多少生命
+    "creeper": { "radius": 5, "damage": 24 },
+    "enderman": { "distance": 14, "hidden_seconds": 6 },
+    "spider": { "radius": 7, "seconds": 6 },
+    "phantom": { "lift": 1.6, "seconds": 10 },
+    "skeleton": { "seconds": 8, "health": 12 } // 死门持续多久，走出来时有多少生命
+  },
   "items": {
     "red_core": { "seconds": 16, "after_seconds": 10 }, // 狂暴多久，之后虚弱多久
     "blue_core": { "seconds": 16 },

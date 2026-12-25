@@ -1,0 +1,43 @@
+{
+	"format_version": "1.21.90",
+	"minecraft:item": {
+		"description": {
+			"identifier": "resurge:severing_blade",
+			"menu_category": {
+				"category": "equipment"
+			}
+		},
+		"components": {
+			"minecraft:icon": "severing_blade",
+			"minecraft:display_name": {
+				"value": "§b断生之刃§r\n§7死在它刃下的怪物不会复生§r"
+			},
+			"minecraft:max_stack_size": 1,
+			"minecraft:hand_equipped": true,
+			"minecraft:damage": 8,
+			"minecraft:durability": {
+				"max_durability": 1200
+			},
+			"minecraft:enchantable": {
+				"slot": "sword",
+				"value": 15
+			},
+			"minecraft:repairable": {
+				"repair_items": [
+					{
+						"items": [
+							"resurge:moon_rock"
+						],
+						"repair_amount": 300
+					},
+					{
+						"items": [
+							"resurge:severing_blade"
+						],
+						"repair_amount": "query.remaining_durability"
+					}
+				]
+			}
+		}
+	}
+}

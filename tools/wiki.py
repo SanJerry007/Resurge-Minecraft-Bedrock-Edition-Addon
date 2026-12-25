@@ -576,6 +576,9 @@ def items():
         d = jsonc.load(p).data['minecraft:item']
         ident = d['description']['identifier']
         out[ident] = {'c': d['components'], 'name': re.sub('§.', '', d['components']['minecraft:display_name']['value'].split('\n')[0]), 'file': p.name}
+    for p in sorted((PACK / 'blocks').glob('*.json')):
+        d = jsonc.load(p).data['minecraft:block']
+        out[d['description']['identifier']] = {'c': d['components'], 'name': d['components']['minecraft:display_name'], 'file': p.name}
     return out
 
 
@@ -599,6 +602,8 @@ def sources(ident):
             drop = next((d['drop_chance'] for d in gear.get('slot_drop_chance', []) if d['slot'].endswith('mainhand')), None)
             out.append(f'<a href="#{name}">{title}</a>手持' + (f'，死亡时掉落 {pct(drop)}' if drop else ''))
     out += [f'<a href="#moon">满月夜</a>击败狂暴僵尸族，{pct(p)}' for n, _, p, *_ in loot_rows('loot_tables/specials/moon_loot.json') if n == ident]
+    if ident == 'resurge:soul':
+        out.append('怪物的第二条命')
     out += ['<a href="#recipes">合成</a>' for r in recipes() if r['result'] == ident]
     return out
 
@@ -617,6 +622,10 @@ def items_page():
         if food:
             rows.append(['食用', f'饱食度 +{num(food["nutrition"])}，饱和度系数 {num(food["saturation_modifier"])}'])
             rows.append(['效果', '<br>'.join(effect(e, a, s) + ('' if p == 1 else f'，{pct(p)} 概率') for p, e, s, a in food_effects()[ident])])
+        if 'minecraft:geometry' in c:
+            rows.append(['挖掘时间', num(c['minecraft:destructible_by_mining']['seconds_to_destroy']) + ' 秒'])
+            rows.append(['爆炸抗性', num(c['minecraft:destructible_by_explosion']['explosion_resistance'])])
+            rows.append(['亮度', num(c['minecraft:light_emission'])])
         if 'minecraft:damage' in c:
             rows.append(['近战伤害', '+' + num(c['minecraft:damage'])])
         if 'minecraft:projectile' in c:
@@ -803,9 +812,10 @@ def changelog():
 def images():
     out = SITE / 'img'
     out.mkdir()
-    atlas = read_res('textures/item_texture.json')['texture_data']
+    atlas = {**read_res('textures/item_texture.json')['texture_data'], **read_res('textures/terrain_texture.json')['texture_data']}
     for ident, it in items().items():
-        shutil.copy(RES / (atlas[it['c']['minecraft:icon']]['textures'] + '.png'), out / (ident.split(':')[1] + '.png'))
+        key = it['c'].get('minecraft:icon') or it['c']['minecraft:material_instances']['*']['texture']
+        shutil.copy(RES / (atlas[key]['textures'] + '.png'), out / (ident.split(':')[1] + '.png'))
     for name in INDEX['calm_form']:
         client = read_res(f'entity/{name}.entity.json')['minecraft:client_entity']['description']
         sprite(Image.open(RES / (client['textures']['default'] + '.tga')).convert('RGBA'), 'skeleton' in name).save(out / f'{name}.png')

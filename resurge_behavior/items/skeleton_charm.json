@@ -1,0 +1,19 @@
+{
+	"format_version": "1.21.90",
+	"minecraft:item": {
+		"description": {
+			"identifier": "resurge:skeleton_charm",
+			"menu_category": {
+				"category": "equipment"
+			}
+		},
+		"components": {
+			"minecraft:icon": "skeleton_charm",
+			"minecraft:display_name": {
+				"value": "§d死门护符§r\n§7放在副手：致命一击后进入死门，击杀怪物才能回来§r"
+			},
+			"minecraft:max_stack_size": 1,
+			"minecraft:allow_off_hand": true
+		}
+	}
+}

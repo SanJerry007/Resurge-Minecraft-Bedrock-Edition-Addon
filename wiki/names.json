@@ -70,7 +70,12 @@
 		"copper_leggings": "铜护腿",
 		"diamond_spear": "钻石矛",
 		"iron_spear": "铁矛",
-		"music_disc_lava_chicken": "音乐唱片（Lava Chicken）"
+		"music_disc_lava_chicken": "音乐唱片（Lava Chicken）",
+		"gunpowder": "火药",
+		"ender_pearl": "末影珍珠",
+		"string": "线",
+		"phantom_membrane": "幻翼膜",
+		"stone_bricks": "石砖"
 	},
 	"blocks": {
 		"gravel": "沙砾",

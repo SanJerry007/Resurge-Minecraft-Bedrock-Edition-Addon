@@ -1,0 +1,17 @@
+{
+	"format_version": "1.21.90",
+	"minecraft:item": {
+		"description": {
+			"identifier": "resurge:soul",
+			"menu_category": {
+				"category": "items"
+			}
+		},
+		"components": {
+			"minecraft:icon": "soul",
+			"minecraft:display_name": {
+				"value": "残魂\n§7撑过怪物的第二条命，它会留下这个§r"
+			}
+		}
+	}
+}

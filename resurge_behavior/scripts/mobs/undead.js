@@ -4,7 +4,7 @@ import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
 import { digBlock } from '../core/dig.js';
 import { isFullMoonNight, moonLevel } from '../core/moon.js';
-import { secondLife, spend } from '../core/second_life.js';
+import { leaveSoul, secondLife, spend } from '../core/second_life.js';
 import { blockBetween, playersIn } from '../core/senses.js';
 
 const { rebirth: REBIRTH, raged_skeleton: RAGED, tiers: TIERS } = CONFIG;
@@ -47,9 +47,11 @@ system.runInterval(() => {
   }
 }, 40);
 
-// 满月夜死亡的狂暴亡灵，可能留下月亮的馈赠
+// 狂暴亡灵已经死过一次，除非是被满月催出来的。满月夜死亡时，还可能留下月亮的馈赠
 world.afterEvents.entityDie.subscribe(({ deadEntity: mob }) => {
-  if (!RAGING.includes(mob.typeId) || !isFullMoonNight()) return;
+  if (!RAGING.includes(mob.typeId)) return;
+  if (variant(mob) !== 1) leaveSoul(mob);
+  if (!isFullMoonNight()) return;
   const { x, y, z } = mob.location;
   mob.dimension.runCommand(`loot spawn ${x} ${y} ${z} loot "specials/moon_loot"`);
 });

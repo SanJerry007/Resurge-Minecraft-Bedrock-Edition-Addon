@@ -7,7 +7,7 @@ import { groundAt } from '../core/ground.js';
 import { march } from '../core/march.js';
 import { mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
-import { secondLife, spend } from '../core/second_life.js';
+import { leaveSoul, secondLife, spend } from '../core/second_life.js';
 import { canSee } from '../core/senses.js';
 import { flee } from '../core/walker.js';
 
@@ -102,6 +102,7 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: bat }) => {
   const swarm = swarms.get(bat.id);
   if (!swarm) return;
   swarms.delete(bat.id);
+  leaveSoul(bat);
   const { x, y, z } = bat.location;
   bat.dimension.runCommand(`loot spawn ${x} ${y} ${z} loot "entities/witch"`);
   bat.dimension.playSound('mob.witch.death', bat.location, { volume: 2 });
