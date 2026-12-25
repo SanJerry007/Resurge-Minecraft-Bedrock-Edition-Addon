@@ -1,18 +1,18 @@
 {
-	"format_version": "1.18.20",
+	"format_version": "1.26.70",
 	"minecraft:entity": {
 		"description": {
 			"identifier": "resurge:skeleton_raged",
 			"is_spawnable": true,
 			"is_summonable": true,
-			"is_experimental": false,
 			"runtime_identifier": "minecraft:skeleton",
 			"scripts": {
 				"animate": ["moon_stage"]
 			},
 			"animations": {
 				"moon_stage": "controller.animation.entity.normal.moon_stage"
-			}
+			},
+			"spawn_category": "monster"
 		},
 		"component_groups": {
 			"resurge:moon_variant": {
@@ -44,7 +44,7 @@
 				}
 			},
 			"resurge:normal_melee_mode": {
-				"minecraft:behavior.melee_attack": {
+				"minecraft:behavior.melee_box_attack": {
 					"priority": 1,
 					"track_target": true,
 					"speed_multiplier": 1.0
@@ -109,15 +109,21 @@
 				},
 				"minecraft:behavior.ranged_attack": {
 					"priority": 1,
-					"attack_interval_min": 0.8,
-					"attack_interval_max": 2.4,
-					"attack_radius": 40.0,
+					"attack_interval": {
+						"min": 0.8,
+						"max": 2.4
+					},
+					"attack_range": {
+						"min": 0,
+						"max": 40.0
+					},
 					"speed_multiplier": 1.0,
 					"x_max_rotation": 60.0,
 					"y_max_head_rotation": 60.0
 				},
 				"minecraft:shooter": {
-					"def": "resurge:arrow_mob<resurge:skeleton_raged_arrow>"
+					"def": "resurge:arrow_mob<resurge:skeleton_raged_arrow>",
+					"sound": "bow"
 				},
 				"minecraft:environment_sensor": {
 					"triggers": [
@@ -156,14 +162,17 @@
 				},
 				"minecraft:timer": {
 					"looping": false,
-					"time": 16.0,
+					"time": {
+						"min": 16.0,
+						"max": 16.0
+					},
 					"time_down_event": {
 						"event": "resurge:lost_power"
 					}
 				}
 			},
 			"resurge:power_melee_mode": {
-				"minecraft:behavior.melee_attack": {
+				"minecraft:behavior.melee_box_attack": {
 					"priority": 1,
 					"track_target": true,
 					"speed_multiplier": 1.0,
@@ -229,15 +238,21 @@
 				},
 				"minecraft:behavior.ranged_attack": {
 					"priority": 1,
-					"attack_interval_min": 0.4,
-					"attack_interval_max": 1.2,
-					"attack_radius": 40.0,
+					"attack_interval": {
+						"min": 0.4,
+						"max": 1.2
+					},
+					"attack_range": {
+						"min": 0,
+						"max": 40.0
+					},
 					"speed_multiplier": 1.0,
 					"x_max_rotation": 60.0,
 					"y_max_head_rotation": 60.0
 				},
 				"minecraft:shooter": {
-					"def": "resurge:arrow_mob<resurge:skeleton_raged_arrow>"
+					"def": "resurge:arrow_mob<resurge:skeleton_raged_arrow>",
+					"sound": "bow"
 				},
 				"minecraft:environment_sensor": {
 					"triggers": [
@@ -251,12 +266,13 @@
 					]
 				}
 			},
+			//能量屏障：引擎对会取消伤害的触发器掷两次骰，这里的 random_chance 约为设计概率分母的两倍
 			"resurge:damage_stage0": {
 				"minecraft:damage_sensor": {
 					"triggers": [
 						{
 							"cause": "fall",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"on_damage": {
@@ -267,129 +283,133 @@
 								},
 								"event": "resurge:has_power"
 							},
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"on_damage": {
-								"filters": [
-									{
-										"any_of": [
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "attack"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "magic"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "projectile"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "sonic_boom"
-											}
-										]
-									},
-									{
-										"any_of": [
-											{
-												"all_of": [
-													{
-														"test": "has_damage",
-														"subject": "self",
-														"value": "fatal"
-													},
-													{
-														"test": "random_chance",
-														"value": 5
-													}
-												]
-											},
-											{
-												"all_of": [
-													{
-														"test": "has_damage",
-														"subject": "self",
-														"operator": "!=",
-														"value": "fatal"
-													},
-													{
-														"test": "random_chance",
-														"value": 64
-													}
-												]
-											}
-										]
-									}
-								],
+								"filters": {
+									"all_of": [
+										{
+											"any_of": [
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "attack"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "magic"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "projectile"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "sonic_boom"
+												}
+											]
+										},
+										{
+											"any_of": [
+												{
+													"all_of": [
+														{
+															"test": "has_damage",
+															"subject": "self",
+															"value": "fatal"
+														},
+														{
+															"test": "random_chance",
+															"value": 9
+														}
+													]
+												},
+												{
+													"all_of": [
+														{
+															"test": "has_damage",
+															"subject": "self",
+															"operator": "!=",
+															"value": "fatal"
+														},
+														{
+															"test": "random_chance",
+															"value": 128
+														}
+													]
+												}
+											]
+										}
+									]
+								},
 								"event": "resurge:has_power"
 							},
-							"damage_modifier": -10000 //此处使用减法将伤害降至0，以正常显示受伤动画
+							"deals_damage": "no_but_side_effects_apply"
 						},
 						{
 							"on_damage": {
-								"filters": [
-									{
-										"any_of": [
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "attack"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "magic"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "projectile"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "sonic_boom"
-											}
-										]
-									},
-									{
-										"any_of": [
-											{
-												"all_of": [
-													{
-														"test": "is_mark_variant",
-														"subject": "self",
-														"value": 0
-													},
-													{
-														"test": "random_chance",
-														"value": 10
-													}
-												]
-											},
-											{
-												"all_of": [
-													{
-														"test": "is_mark_variant",
-														"subject": "self",
-														"value": 1
-													},
-													{
-														"test": "random_chance",
-														"value": 5
-													}
-												]
-											}
-										]
-									}
-								],
+								"filters": {
+									"all_of": [
+										{
+											"any_of": [
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "attack"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "magic"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "projectile"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "sonic_boom"
+												}
+											]
+										},
+										{
+											"any_of": [
+												{
+													"all_of": [
+														{
+															"test": "is_mark_variant",
+															"subject": "self",
+															"value": 0
+														},
+														{
+															"test": "random_chance",
+															"value": 10
+														}
+													]
+												},
+												{
+													"all_of": [
+														{
+															"test": "is_mark_variant",
+															"subject": "self",
+															"value": 1
+														},
+														{
+															"test": "random_chance",
+															"value": 5
+														}
+													]
+												}
+											]
+										}
+									]
+								},
 								"event": "universal:lightning_bolt_attack",
 								"target": "other"
 							}
@@ -402,7 +422,7 @@
 					"triggers": [
 						{
 							"cause": "fall",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"on_damage": {
@@ -413,129 +433,133 @@
 								},
 								"event": "resurge:has_power"
 							},
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"on_damage": {
-								"filters": [
-									{
-										"any_of": [
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "attack"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "magic"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "projectile"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "sonic_boom"
-											}
-										]
-									},
-									{
-										"any_of": [
-											{
-												"all_of": [
-													{
-														"test": "has_damage",
-														"subject": "self",
-														"value": "fatal"
-													},
-													{
-														"test": "random_chance",
-														"value": 5
-													}
-												]
-											},
-											{
-												"all_of": [
-													{
-														"test": "has_damage",
-														"subject": "self",
-														"operator": "!=",
-														"value": "fatal"
-													},
-													{
-														"test": "random_chance",
-														"value": 48
-													}
-												]
-											}
-										]
-									}
-								],
+								"filters": {
+									"all_of": [
+										{
+											"any_of": [
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "attack"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "magic"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "projectile"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "sonic_boom"
+												}
+											]
+										},
+										{
+											"any_of": [
+												{
+													"all_of": [
+														{
+															"test": "has_damage",
+															"subject": "self",
+															"value": "fatal"
+														},
+														{
+															"test": "random_chance",
+															"value": 9
+														}
+													]
+												},
+												{
+													"all_of": [
+														{
+															"test": "has_damage",
+															"subject": "self",
+															"operator": "!=",
+															"value": "fatal"
+														},
+														{
+															"test": "random_chance",
+															"value": 96
+														}
+													]
+												}
+											]
+										}
+									]
+								},
 								"event": "resurge:has_power"
 							},
-							"damage_modifier": -10000 //此处使用减法将伤害降至0，以正常显示受伤动画
+							"deals_damage": "no_but_side_effects_apply"
 						},
 						{
 							"on_damage": {
-								"filters": [
-									{
-										"any_of": [
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "attack"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "magic"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "projectile"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "sonic_boom"
-											}
-										]
-									},
-									{
-										"any_of": [
-											{
-												"all_of": [
-													{
-														"test": "is_mark_variant",
-														"subject": "self",
-														"value": 0
-													},
-													{
-														"test": "random_chance",
-														"value": 10
-													}
-												]
-											},
-											{
-												"all_of": [
-													{
-														"test": "is_mark_variant",
-														"subject": "self",
-														"value": 1
-													},
-													{
-														"test": "random_chance",
-														"value": 5
-													}
-												]
-											}
-										]
-									}
-								],
+								"filters": {
+									"all_of": [
+										{
+											"any_of": [
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "attack"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "magic"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "projectile"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "sonic_boom"
+												}
+											]
+										},
+										{
+											"any_of": [
+												{
+													"all_of": [
+														{
+															"test": "is_mark_variant",
+															"subject": "self",
+															"value": 0
+														},
+														{
+															"test": "random_chance",
+															"value": 10
+														}
+													]
+												},
+												{
+													"all_of": [
+														{
+															"test": "is_mark_variant",
+															"subject": "self",
+															"value": 1
+														},
+														{
+															"test": "random_chance",
+															"value": 5
+														}
+													]
+												}
+											]
+										}
+									]
+								},
 								"event": "universal:lightning_bolt_attack",
 								"target": "other"
 							}
@@ -548,7 +572,7 @@
 					"triggers": [
 						{
 							"cause": "fall",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"on_damage": {
@@ -559,129 +583,133 @@
 								},
 								"event": "resurge:has_power"
 							},
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"on_damage": {
-								"filters": [
-									{
-										"any_of": [
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "attack"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "magic"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "projectile"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "sonic_boom"
-											}
-										]
-									},
-									{
-										"any_of": [
-											{
-												"all_of": [
-													{
-														"test": "has_damage",
-														"subject": "self",
-														"value": "fatal"
-													},
-													{
-														"test": "random_chance",
-														"value": 5
-													}
-												]
-											},
-											{
-												"all_of": [
-													{
-														"test": "has_damage",
-														"subject": "self",
-														"operator": "!=",
-														"value": "fatal"
-													},
-													{
-														"test": "random_chance",
-														"value": 36
-													}
-												]
-											}
-										]
-									}
-								],
+								"filters": {
+									"all_of": [
+										{
+											"any_of": [
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "attack"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "magic"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "projectile"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "sonic_boom"
+												}
+											]
+										},
+										{
+											"any_of": [
+												{
+													"all_of": [
+														{
+															"test": "has_damage",
+															"subject": "self",
+															"value": "fatal"
+														},
+														{
+															"test": "random_chance",
+															"value": 9
+														}
+													]
+												},
+												{
+													"all_of": [
+														{
+															"test": "has_damage",
+															"subject": "self",
+															"operator": "!=",
+															"value": "fatal"
+														},
+														{
+															"test": "random_chance",
+															"value": 72
+														}
+													]
+												}
+											]
+										}
+									]
+								},
 								"event": "resurge:has_power"
 							},
-							"damage_modifier": -10000 //此处使用减法将伤害降至0，以正常显示受伤动画
+							"deals_damage": "no_but_side_effects_apply"
 						},
 						{
 							"on_damage": {
-								"filters": [
-									{
-										"any_of": [
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "attack"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "magic"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "projectile"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "sonic_boom"
-											}
-										]
-									},
-									{
-										"any_of": [
-											{
-												"all_of": [
-													{
-														"test": "is_mark_variant",
-														"subject": "self",
-														"value": 0
-													},
-													{
-														"test": "random_chance",
-														"value": 10
-													}
-												]
-											},
-											{
-												"all_of": [
-													{
-														"test": "is_mark_variant",
-														"subject": "self",
-														"value": 1
-													},
-													{
-														"test": "random_chance",
-														"value": 5
-													}
-												]
-											}
-										]
-									}
-								],
+								"filters": {
+									"all_of": [
+										{
+											"any_of": [
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "attack"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "magic"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "projectile"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "sonic_boom"
+												}
+											]
+										},
+										{
+											"any_of": [
+												{
+													"all_of": [
+														{
+															"test": "is_mark_variant",
+															"subject": "self",
+															"value": 0
+														},
+														{
+															"test": "random_chance",
+															"value": 10
+														}
+													]
+												},
+												{
+													"all_of": [
+														{
+															"test": "is_mark_variant",
+															"subject": "self",
+															"value": 1
+														},
+														{
+															"test": "random_chance",
+															"value": 5
+														}
+													]
+												}
+											]
+										}
+									]
+								},
 								"event": "universal:lightning_bolt_attack",
 								"target": "other"
 							}
@@ -694,7 +722,7 @@
 					"triggers": [
 						{
 							"cause": "fall",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"on_damage": {
@@ -705,129 +733,133 @@
 								},
 								"event": "resurge:has_power"
 							},
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"on_damage": {
-								"filters": [
-									{
-										"any_of": [
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "attack"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "magic"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "projectile"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "sonic_boom"
-											}
-										]
-									},
-									{
-										"any_of": [
-											{
-												"all_of": [
-													{
-														"test": "has_damage",
-														"subject": "self",
-														"value": "fatal"
-													},
-													{
-														"test": "random_chance",
-														"value": 5
-													}
-												]
-											},
-											{
-												"all_of": [
-													{
-														"test": "has_damage",
-														"subject": "self",
-														"operator": "!=",
-														"value": "fatal"
-													},
-													{
-														"test": "random_chance",
-														"value": 27
-													}
-												]
-											}
-										]
-									}
-								],
+								"filters": {
+									"all_of": [
+										{
+											"any_of": [
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "attack"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "magic"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "projectile"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "sonic_boom"
+												}
+											]
+										},
+										{
+											"any_of": [
+												{
+													"all_of": [
+														{
+															"test": "has_damage",
+															"subject": "self",
+															"value": "fatal"
+														},
+														{
+															"test": "random_chance",
+															"value": 9
+														}
+													]
+												},
+												{
+													"all_of": [
+														{
+															"test": "has_damage",
+															"subject": "self",
+															"operator": "!=",
+															"value": "fatal"
+														},
+														{
+															"test": "random_chance",
+															"value": 54
+														}
+													]
+												}
+											]
+										}
+									]
+								},
 								"event": "resurge:has_power"
 							},
-							"damage_modifier": -10000 //此处使用减法将伤害降至0，以正常显示受伤动画
+							"deals_damage": "no_but_side_effects_apply"
 						},
 						{
 							"on_damage": {
-								"filters": [
-									{
-										"any_of": [
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "attack"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "magic"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "projectile"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "sonic_boom"
-											}
-										]
-									},
-									{
-										"any_of": [
-											{
-												"all_of": [
-													{
-														"test": "is_mark_variant",
-														"subject": "self",
-														"value": 0
-													},
-													{
-														"test": "random_chance",
-														"value": 10
-													}
-												]
-											},
-											{
-												"all_of": [
-													{
-														"test": "is_mark_variant",
-														"subject": "self",
-														"value": 1
-													},
-													{
-														"test": "random_chance",
-														"value": 5
-													}
-												]
-											}
-										]
-									}
-								],
+								"filters": {
+									"all_of": [
+										{
+											"any_of": [
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "attack"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "magic"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "projectile"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "sonic_boom"
+												}
+											]
+										},
+										{
+											"any_of": [
+												{
+													"all_of": [
+														{
+															"test": "is_mark_variant",
+															"subject": "self",
+															"value": 0
+														},
+														{
+															"test": "random_chance",
+															"value": 10
+														}
+													]
+												},
+												{
+													"all_of": [
+														{
+															"test": "is_mark_variant",
+															"subject": "self",
+															"value": 1
+														},
+														{
+															"test": "random_chance",
+															"value": 5
+														}
+													]
+												}
+											]
+										}
+									]
+								},
 								"event": "universal:lightning_bolt_attack",
 								"target": "other"
 							}
@@ -840,7 +872,7 @@
 					"triggers": [
 						{
 							"cause": "fall",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"on_damage": {
@@ -851,129 +883,133 @@
 								},
 								"event": "resurge:has_power"
 							},
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"on_damage": {
-								"filters": [
-									{
-										"any_of": [
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "attack"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "magic"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "projectile"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "sonic_boom"
-											}
-										]
-									},
-									{
-										"any_of": [
-											{
-												"all_of": [
-													{
-														"test": "has_damage",
-														"subject": "self",
-														"value": "fatal"
-													},
-													{
-														"test": "random_chance",
-														"value": 5
-													}
-												]
-											},
-											{
-												"all_of": [
-													{
-														"test": "has_damage",
-														"subject": "self",
-														"operator": "!=",
-														"value": "fatal"
-													},
-													{
-														"test": "random_chance",
-														"value": 21
-													}
-												]
-											}
-										]
-									}
-								],
+								"filters": {
+									"all_of": [
+										{
+											"any_of": [
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "attack"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "magic"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "projectile"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "sonic_boom"
+												}
+											]
+										},
+										{
+											"any_of": [
+												{
+													"all_of": [
+														{
+															"test": "has_damage",
+															"subject": "self",
+															"value": "fatal"
+														},
+														{
+															"test": "random_chance",
+															"value": 9
+														}
+													]
+												},
+												{
+													"all_of": [
+														{
+															"test": "has_damage",
+															"subject": "self",
+															"operator": "!=",
+															"value": "fatal"
+														},
+														{
+															"test": "random_chance",
+															"value": 42
+														}
+													]
+												}
+											]
+										}
+									]
+								},
 								"event": "resurge:has_power"
 							},
-							"damage_modifier": -10000 //此处使用减法将伤害降至0，以正常显示受伤动画
+							"deals_damage": "no_but_side_effects_apply"
 						},
 						{
 							"on_damage": {
-								"filters": [
-									{
-										"any_of": [
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "attack"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "magic"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "projectile"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "sonic_boom"
-											}
-										]
-									},
-									{
-										"any_of": [
-											{
-												"all_of": [
-													{
-														"test": "is_mark_variant",
-														"subject": "self",
-														"value": 0
-													},
-													{
-														"test": "random_chance",
-														"value": 10
-													}
-												]
-											},
-											{
-												"all_of": [
-													{
-														"test": "is_mark_variant",
-														"subject": "self",
-														"value": 1
-													},
-													{
-														"test": "random_chance",
-														"value": 5
-													}
-												]
-											}
-										]
-									}
-								],
+								"filters": {
+									"all_of": [
+										{
+											"any_of": [
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "attack"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "magic"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "projectile"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "sonic_boom"
+												}
+											]
+										},
+										{
+											"any_of": [
+												{
+													"all_of": [
+														{
+															"test": "is_mark_variant",
+															"subject": "self",
+															"value": 0
+														},
+														{
+															"test": "random_chance",
+															"value": 10
+														}
+													]
+												},
+												{
+													"all_of": [
+														{
+															"test": "is_mark_variant",
+															"subject": "self",
+															"value": 1
+														},
+														{
+															"test": "random_chance",
+															"value": 5
+														}
+													]
+												}
+											]
+										}
+									]
+								},
 								"event": "universal:lightning_bolt_attack",
 								"target": "other"
 							}
@@ -984,7 +1020,10 @@
 			"resurge:moon_calm_timer": {
 				"minecraft:timer": {
 					"looping": false,
-					"time": [0, 30],
+					"time": {
+						"min": 0,
+						"max": 30
+					},
 					"time_down_event": {
 						"event": "resurge:calm"
 					}
@@ -1003,7 +1042,19 @@
 			"minecraft:experience_reward": {
 				"on_death": "query.last_hit_by_player ? 14 + (query.equipment_count * Math.Random(1,6)) : Math.Random(0,1)"
 			},
-			"minecraft:equip_item": {},
+			"minecraft:equip_item": {
+				"excluded_items": [
+					{
+						"item": "minecraft:banner:15"
+					},
+					{
+						"item": "minecraft:wolf_armor"
+					},
+					{
+						"tags": "q.any_tag('minecraft:horse_armor', 'minecraft:nautilus_armor')"
+					}
+				]
+			},
 			"minecraft:collision_box": {
 				"width": 0.6,
 				"height": 1.9
@@ -1093,6 +1144,7 @@
 				"despawn_from_distance": {}
 			},
 			"minecraft:shareables": {
+				"singular_pickup": true,
 				"items": [
 					{
 						"item": "minecraft:trident",
@@ -1120,27 +1172,27 @@
 					},
 					{
 						"item": "minecraft:stone_sword",
-						"want_amount": 1,
+						"priority": 5,
 						"surplus_amount": 1,
-						"priority": 3
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:golden_sword",
-						"want_amount": 1,
+						"priority": 3,
 						"surplus_amount": 1,
-						"priority": 4
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:wooden_sword",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:bow",
-						"want_amount": 1,
+						"priority": 7,
 						"surplus_amount": 1,
-						"priority": 6
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_helmet",
@@ -1174,33 +1226,33 @@
 					},
 					{
 						"item": "minecraft:leather_helmet",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:turtle_helmet",
-						"want_amount": 1,
+						"priority": 7,
 						"surplus_amount": 1,
-						"priority": 6
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:skull:0",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:skull:1",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:carved_pumpkin",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_chestplate",
@@ -1234,9 +1286,9 @@
 					},
 					{
 						"item": "minecraft:leather_chestplate",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_leggings",
@@ -1270,9 +1322,9 @@
 					},
 					{
 						"item": "minecraft:leather_leggings",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_boots",
@@ -1306,9 +1358,39 @@
 					},
 					{
 						"item": "minecraft:leather_boots",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_sword",
+						"priority": 4,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_helmet",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_chestplate",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_leggings",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_boots",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
 					}
 				]
 			},
@@ -1347,7 +1429,6 @@
 			},
 			"minecraft:behavior.hurt_by_target": {
 				"priority": 2,
-				"alert_same_type": true,
 				"entity_types": [
 					{
 						"filters": {
@@ -1375,6 +1456,12 @@
 									"subject": "other",
 									"operator": "!=",
 									"value": "raged"
+								},
+								{
+									"test": "is_family",
+									"subject": "other",
+									"operator": "!=",
+									"value": "breeze"
 								}
 							]
 						}
@@ -1452,7 +1539,12 @@
 				"goal_radius": 3,
 				"speed_multiplier": 1.0,
 				"pickup_based_on_chance": true,
-				"can_pickup_any_item": true
+				"can_pickup_any_item": true,
+				"excluded_items": [
+					{
+						"tags": "q.all_tags('minecraft:is_spear')"
+					}
+				]
 			},
 			"minecraft:behavior.random_stroll": {
 				"priority": 6,
@@ -1484,11 +1576,14 @@
 				]
 			},
 			"minecraft:physics": {},
-			"minecraft:pushable": {
-				"is_pushable": true,
-				"is_pushable_by_piston": true
+			"minecraft:conditional_bandwidth_optimization": {},
+			"minecraft:pushable_by_entity": {},
+			"minecraft:pushable_by_block": {},
+			"minecraft:freezing_immune": {},
+			"minecraft:mob_effect_immunity": {
+				"mob_effects": ["freezing"]
 			},
-			"minecraft:conditional_bandwidth_optimization": {}
+			"minecraft:rotation_locked_to_vehicle": {}
 		},
 		"events": {
 			"minecraft:entity_spawned": {},

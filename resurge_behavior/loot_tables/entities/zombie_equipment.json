@@ -11,6 +11,17 @@
 			"entries": [
 				{
 					"type": "item",
+					"name": "minecraft:diamond_spear",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "enchant_random_gear",
+							"chance": 0.5
+						}
+					]
+				},
+				{
+					"type": "item",
 					"name": "minecraft:diamond_sword",
 					"weight": 1,
 					"functions": [
@@ -57,6 +68,17 @@
 					"type": "item",
 					"name": "minecraft:diamond_hoe",
 					"weight": 1,
+					"functions": [
+						{
+							"function": "enchant_random_gear",
+							"chance": 0.5
+						}
+					]
+				},
+				{
+					"type": "item",
+					"name": "minecraft:iron_spear",
+					"weight": 19,
 					"functions": [
 						{
 							"function": "enchant_random_gear",
@@ -135,14 +157,18 @@
 				}
 			],
 			"tiers": {
-				"initial_range": 3,
+				"initial_range": 4,
 				"bonus_rolls": 2,
-				"bonus_chance": 0.2
+				"bonus_chance": 0.23
 			},
 			"entries": [
 				{
 					"type": "loot_table",
 					"name": "loot_tables/entities/armor_set_leather.json"
+				},
+				{
+					"type": "loot_table",
+					"name": "loot_tables/entities/armor_set_copper.json"
 				},
 				{
 					"type": "loot_table",

@@ -1,11 +1,10 @@
 {
-	"format_version": "1.17.20",
+	"format_version": "1.26.70",
 	"minecraft:entity": {
 		"description": {
 			"identifier": "resurge:drowned_raged",
 			"is_spawnable": true,
 			"is_summonable": true,
-			"is_experimental": false,
 			"runtime_identifier": "minecraft:drowned",
 			"scripts": {
 				"animate": ["wet_detector", "random_hunt", "full_moon_stage"]
@@ -14,7 +13,8 @@
 				"wet_detector": "controller.animation.entity.normal.wet_detector",
 				"random_hunt": "controller.animation.entity.raged.random_hunt",
 				"full_moon_stage": "controller.animation.entity.raged.full_moon_stage"
-			}
+			},
+			"spawn_category": "monster"
 		},
 		"component_groups": {
 			"resurge:baby_drowned_raged": {
@@ -30,6 +30,19 @@
 				},
 				"minecraft:underwater_movement": {
 					"value": 0.15
+				},
+				"minecraft:type_family": {
+					"family": [
+						"baby_undead",
+						"drowned_raged",
+						"zombie_raged",
+						"raged",
+						"drowned",
+						"zombie",
+						"undead",
+						"monster",
+						"mob"
+					]
 				}
 			},
 			"resurge:adult_drowned_raged": {
@@ -44,11 +57,13 @@
 				},
 				"minecraft:rideable": {
 					"seat_count": 1,
-					"family_types": ["zombie"],
-					"seats": {
-						"position": [0.0, 1.1, -0.35],
-						"lock_rider_rotation": 0
-					}
+					"family_types": ["baby_undead"],
+					"seats": [
+						{
+							"position": [0.0, 1.175, -0.35],
+							"lock_rider_rotation": 0
+						}
+					]
 				},
 				"minecraft:behavior.mount_pathing": {
 					"priority": 2,
@@ -93,12 +108,12 @@
 				}
 			},
 			"resurge:normal_mode_controller": {
-				"minecraft:behavior.melee_attack": {
+				"minecraft:behavior.melee_box_attack": {
 					"priority": 3,
+					"can_spread_on_fire": true,
 					"speed_multiplier": 1.0,
 					"track_target": true,
-					"reach_multiplier": 2.0,
-					"require_complete_path": false //务必改为false，否则造成极大卡顿
+					"require_complete_path": false
 				},
 				"minecraft:environment_sensor": {
 					"triggers": [
@@ -162,28 +177,32 @@
 				}
 			},
 			"resurge:trident_melee_mode": {
-				"minecraft:behavior.melee_attack": {
+				"minecraft:behavior.melee_box_attack": {
 					"priority": 3,
+					"can_spread_on_fire": true,
 					"speed_multiplier": 1.0,
 					"track_target": true,
-					"reach_multiplier": 4.0,
-					"require_complete_path": false //务必改为false，否则造成极大卡顿
+					"require_complete_path": false,
+					"horizontal_reach": 1.9
 				}
 			},
 			"resurge:trident_ranged_mode": {
 				"minecraft:shooter": {
-					"def": "minecraft:thrown_trident<resurge:destroy_mode>"
+					"def": "minecraft:thrown_trident<resurge:destroy_mode>",
+					"sound": "item.trident.throw"
 				},
 				"minecraft:behavior.ranged_attack": {
 					"priority": 3,
-					"attack_interval_min": 4.0,
-					"attack_interval_max": 6.0,
-					"attack_radius": 40.0,
-					"attack_radius_min": 6.0,
+					"attack_interval": {
+						"min": 4.0,
+						"max": 6.0
+					},
+					"attack_range": {
+						"min": 6.0,
+						"max": 40.0
+					},
 					"burst_shots": 1,
 					"speed_multiplier": 1.0,
-					"charge_charged_trigger": 0, //每个炮弹开始充能的间隔
-					"charge_shoot_trigger": 0, //每个炮弹的充能时间
 					"swing": true,
 					"x_max_rotation": 60.0,
 					"y_max_head_rotation": 60.0
@@ -266,7 +285,10 @@
 			"resurge:hunt_timer": {
 				"minecraft:timer": {
 					"looping": false,
-					"time": 8.0,
+					"time": {
+						"min": 8.0,
+						"max": 8.0
+					},
 					"time_down_event": {
 						"event": "resurge:normal_mode"
 					}
@@ -275,7 +297,10 @@
 			"resurge:moon_calm_timer": {
 				"minecraft:timer": {
 					"looping": false,
-					"time": [0, 30],
+					"time": {
+						"min": 0,
+						"max": 30
+					},
 					"time_down_event": {
 						"event": "resurge:calm"
 					}
@@ -296,7 +321,7 @@
 			},
 			"resurge:baby_jockey_calm": {
 				"minecraft:transformation": {
-					"into": "minecraft:drowned<resurge:as_baby_jockey>",
+					"into": "minecraft:drowned<minecraft:as_baby_jockey>",
 					"preserve_equipment": true
 				}
 			}
@@ -316,7 +341,19 @@
 					"mob"
 				]
 			},
-			"minecraft:equip_item": {},
+			"minecraft:equip_item": {
+				"excluded_items": [
+					{
+						"item": "minecraft:banner:15"
+					},
+					{
+						"item": "minecraft:wolf_armor"
+					},
+					{
+						"tags": "q.any_tag('minecraft:horse_armor', 'minecraft:nautilus_armor')"
+					}
+				]
+			},
 			"minecraft:collision_box": {
 				"width": 0.6,
 				"height": 1.9
@@ -388,15 +425,10 @@
 				"max_fall_blocks": 20
 			},
 			"minecraft:shareables": {
+				"singular_pickup": true,
 				"items": [
 					{
 						"item": "resurge:thunder_trident",
-						"want_amount": 1,
-						"surplus_amount": 1,
-						"priority": 0
-					},
-					{
-						"item": "minecraft:nautilus_shell",
 						"want_amount": 1,
 						"surplus_amount": 1,
 						"priority": 0
@@ -406,6 +438,12 @@
 						"want_amount": 1,
 						"surplus_amount": 1,
 						"priority": 1
+					},
+					{
+						"item": "minecraft:nautilus_shell",
+						"priority": 1,
+						"surplus_amount": 1,
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_sword",
@@ -427,21 +465,21 @@
 					},
 					{
 						"item": "minecraft:stone_sword",
-						"want_amount": 1,
+						"priority": 7,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:golden_sword",
-						"want_amount": 1,
+						"priority": 5,
 						"surplus_amount": 1,
-						"priority": 6
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:wooden_sword",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_helmet",
@@ -475,33 +513,33 @@
 					},
 					{
 						"item": "minecraft:leather_helmet",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:turtle_helmet",
-						"want_amount": 1,
+						"priority": 7,
 						"surplus_amount": 1,
-						"priority": 6
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:skull:0",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:skull:1",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:carved_pumpkin",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_chestplate",
@@ -535,9 +573,9 @@
 					},
 					{
 						"item": "minecraft:leather_chestplate",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_leggings",
@@ -571,9 +609,9 @@
 					},
 					{
 						"item": "minecraft:leather_leggings",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_boots",
@@ -607,9 +645,39 @@
 					},
 					{
 						"item": "minecraft:leather_boots",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_sword",
+						"priority": 6,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_helmet",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_chestplate",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_leggings",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_boots",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
 					}
 				]
 			},
@@ -623,12 +691,12 @@
 			"minecraft:behavior.equip_item": {
 				"priority": 2
 			},
-			"minecraft:behavior.melee_attack": {
+			"minecraft:behavior.melee_box_attack": {
 				"priority": 3,
+				"can_spread_on_fire": true,
 				"speed_multiplier": 1.0,
 				"track_target": true,
-				"reach_multiplier": 2.0,
-				"require_complete_path": false //务必改为false，否则造成极大卡顿
+				"require_complete_path": false
 			},
 			"minecraft:behavior.stomp_turtle_egg": {
 				"priority": 4,
@@ -653,12 +721,27 @@
 				"pickup_based_on_chance": true,
 				"can_pickup_any_item": true,
 				"excluded_items": [
-					"minecraft:glow_ink_sac",
-					"minecraft:string",
-					"minecraft:cactus",
-					"minecraft:bamboo",
-					"minecraft:sweet_berries",
-					"minecraft:pointed_dripstone"
+					{
+						"name": "minecraft:glow_ink_sac"
+					},
+					{
+						"name": "minecraft:string"
+					},
+					{
+						"name": "minecraft:cactus"
+					},
+					{
+						"name": "minecraft:bamboo"
+					},
+					{
+						"name": "minecraft:sweet_berries"
+					},
+					{
+						"name": "minecraft:pointed_dripstone"
+					},
+					{
+						"tags": "q.all_tags('minecraft:is_spear')"
+					}
 				]
 			},
 			"minecraft:behavior.random_stroll": {
@@ -675,7 +758,6 @@
 			},
 			"minecraft:behavior.hurt_by_target": {
 				"priority": 1,
-				"alert_same_type": true,
 				"entity_types": [
 					{
 						"filters": {
@@ -786,10 +868,6 @@
 				]
 			},
 			"minecraft:physics": {},
-			"minecraft:pushable": {
-				"is_pushable": true,
-				"is_pushable_by_piston": true
-			},
 			"minecraft:damage_sensor": {
 				"triggers": [
 					{
@@ -809,7 +887,7 @@
 								]
 							}
 						},
-						"deals_damage": false
+						"deals_damage": "no"
 					},
 					{
 						"on_damage": {
@@ -872,7 +950,24 @@
 				"event": "resurge:lost_target",
 				"target": "self"
 			},
-			"minecraft:conditional_bandwidth_optimization": {}
+			"minecraft:conditional_bandwidth_optimization": {},
+			"minecraft:pushable_by_entity": {},
+			"minecraft:pushable_by_block": {},
+			"minecraft:freezing_immune": {},
+			"minecraft:mob_effect_immunity": {
+				"mob_effects": ["freezing"]
+			},
+			"minecraft:rotation_locked_to_vehicle": {},
+			"minecraft:apply_knockback_rules": {
+				"presets": [
+					{
+						"horizontal_power": 0.6,
+						"vertical_power": -0.6,
+						"vertical_velocity_cap": -0.4,
+						"check_if_target_is_immersed_in_water": true
+					}
+				]
+			}
 		},
 		"events": {
 			"minecraft:entity_spawned": {

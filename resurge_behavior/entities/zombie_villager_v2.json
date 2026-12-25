@@ -1,11 +1,11 @@
 {
-	"format_version": "1.17.20",
+	"format_version": "1.26.70",
 	"minecraft:entity": {
 		"description": {
 			"identifier": "minecraft:zombie_villager_v2",
-			"is_spawnable": true,
 			"is_summonable": false,
-			"is_experimental": false
+			"is_spawnable": true,
+			"spawn_category": "monster"
 		},
 		"component_groups": {
 			"baby": {
@@ -18,6 +18,20 @@
 				},
 				"minecraft:movement": {
 					"value": 0.24
+				},
+				"minecraft:collision_box": {
+					"height": 1.96,
+					"width": 0.98
+				},
+				"minecraft:type_family": {
+					"family": [
+						"baby_undead",
+						"zombie",
+						"zombie_villager",
+						"undead",
+						"monster",
+						"mob"
+					]
 				}
 			},
 			"adult": {
@@ -28,17 +42,23 @@
 					"value": 0.16
 				},
 				"minecraft:rideable": {
+					"family_types": ["baby_undead"],
 					"seat_count": 1,
-					"family_types": ["zombie"],
-					"seats": {
-						"position": [0.0, 1.1, -0.35]
-					}
+					"seats": [
+						{
+							"position": [0, 1.175, -0.35]
+						}
+					]
 				},
 				"minecraft:behavior.mount_pathing": {
 					"priority": 5,
 					"speed_multiplier": 1.0,
 					"target_dist": 0.0,
 					"track_target": true
+				},
+				"minecraft:collision_box": {
+					"height": 1.9,
+					"width": 0.6
 				}
 			},
 			"jockey": {
@@ -59,30 +79,33 @@
 			"to_villager": {
 				"minecraft:transformation": {
 					"into": "minecraft:villager_v2",
-					"begin_transform_sound": "remedy",
-					"transformation_sound": "unfect",
+					"begin_transform_sound": ["remedy"],
+					"transformation_sound": ["unfect"],
 					"keep_level": true,
 					"delay": {
-						"value": 100,
 						"block_assist_chance": 0.01,
 						"block_radius": 4,
 						"block_chance": 0.3,
-						"block_types": ["minecraft:bed", "minecraft:iron_bars"]
+						"range_max": 200,
+						"block_types": ["minecraft:bed", "minecraft:iron_bars"],
+						"range_min": 80,
+						"value": 100
 					},
-					"preserve_equipment": false
+					"preserve_equipment": false,
+					"drop_equipment": true
 				},
 				"minecraft:spell_effects": {
 					"add_effects": [
 						{
-							"effect": "strength",
-							"duration": 100
+							"duration": 300,
+							"effect": "strength"
 						},
 						{
-							"effect": "heal",
-							"duration": 100
+							"duration": 300,
+							"effect": "heal"
 						}
 					],
-					"remove_effects": "weakness"
+					"remove_effects": ["weakness"]
 				},
 				"minecraft:is_shaking": {}
 			},
@@ -113,7 +136,7 @@
 					]
 				},
 				"minecraft:variant": {
-					"value": 0
+					"value": 14
 				}
 			},
 			"farmer": {
@@ -128,7 +151,7 @@
 					]
 				},
 				"minecraft:variant": {
-					"value": 0
+					"value": 1
 				}
 			},
 			"fisherman": {
@@ -143,7 +166,7 @@
 					]
 				},
 				"minecraft:variant": {
-					"value": 0
+					"value": 2
 				}
 			},
 			"shepherd": {
@@ -158,7 +181,7 @@
 					]
 				},
 				"minecraft:variant": {
-					"value": 0
+					"value": 3
 				}
 			},
 			"fletcher": {
@@ -173,7 +196,7 @@
 					]
 				},
 				"minecraft:variant": {
-					"value": 0
+					"value": 4
 				}
 			},
 			"librarian": {
@@ -188,7 +211,7 @@
 					]
 				},
 				"minecraft:variant": {
-					"value": 0
+					"value": 5
 				}
 			},
 			"cartographer": {
@@ -203,7 +226,7 @@
 					]
 				},
 				"minecraft:variant": {
-					"value": 0
+					"value": 6
 				}
 			},
 			"cleric": {
@@ -218,7 +241,7 @@
 					]
 				},
 				"minecraft:variant": {
-					"value": 0
+					"value": 7
 				}
 			},
 			"armorer": {
@@ -233,7 +256,7 @@
 					]
 				},
 				"minecraft:variant": {
-					"value": 0
+					"value": 8
 				}
 			},
 			"weaponsmith": {
@@ -248,7 +271,7 @@
 					]
 				},
 				"minecraft:variant": {
-					"value": 0
+					"value": 9
 				}
 			},
 			"toolsmith": {
@@ -263,7 +286,7 @@
 					]
 				},
 				"minecraft:variant": {
-					"value": 0
+					"value": 10
 				}
 			},
 			"butcher": {
@@ -278,7 +301,7 @@
 					]
 				},
 				"minecraft:variant": {
-					"value": 0
+					"value": 11
 				}
 			},
 			"leatherworker": {
@@ -293,7 +316,7 @@
 					]
 				},
 				"minecraft:variant": {
-					"value": 0
+					"value": 12
 				}
 			},
 			"mason": {
@@ -308,7 +331,7 @@
 					]
 				},
 				"minecraft:variant": {
-					"value": 0
+					"value": 13
 				}
 			},
 			"desert_villager": {
@@ -420,7 +443,19 @@
 			"minecraft:equipment": {
 				"table": "loot_tables/entities/zombie_equipment.json"
 			},
-			"minecraft:equip_item": {},
+			"minecraft:equip_item": {
+				"excluded_items": [
+					{
+						"item": "minecraft:banner:15"
+					},
+					{
+						"item": "minecraft:wolf_armor"
+					},
+					{
+						"tags": "q.any_tag('minecraft:horse_armor', 'minecraft:nautilus_armor')"
+					}
+				]
+			},
 			"minecraft:conditional_bandwidth_optimization": {},
 			"minecraft:collision_box": {
 				"width": 0.6,
@@ -445,7 +480,10 @@
 				]
 			},
 			"minecraft:attack": {
-				"damage": [1, 100],
+				"damage": {
+					"min": 1,
+					"max": 100
+				},
 				"effect_name": "weakness",
 				"effect_duration": 30
 			},
@@ -503,21 +541,21 @@
 					},
 					{
 						"item": "minecraft:stone_sword",
-						"want_amount": 1,
+						"priority": 5,
 						"surplus_amount": 1,
-						"priority": 3
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:golden_sword",
-						"want_amount": 1,
+						"priority": 3,
 						"surplus_amount": 1,
-						"priority": 4
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:wooden_sword",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_helmet",
@@ -551,33 +589,33 @@
 					},
 					{
 						"item": "minecraft:leather_helmet",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:turtle_helmet",
-						"want_amount": 1,
+						"priority": 7,
 						"surplus_amount": 1,
-						"priority": 6
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:skull:0",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:skull:1",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:carved_pumpkin",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_chestplate",
@@ -611,9 +649,9 @@
 					},
 					{
 						"item": "minecraft:leather_chestplate",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_leggings",
@@ -647,9 +685,9 @@
 					},
 					{
 						"item": "minecraft:leather_leggings",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_boots",
@@ -683,37 +721,111 @@
 					},
 					{
 						"item": "minecraft:leather_boots",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_sword",
+						"priority": 4,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:netherite_spear",
+						"priority": 0,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:diamond_spear",
+						"priority": 1,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:iron_spear",
+						"priority": 2,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:golden_spear",
+						"priority": 3,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_spear",
+						"priority": 4,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:stone_spear",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:wooden_spear",
+						"priority": 6,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_helmet",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_chestplate",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_leggings",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_boots",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
 					}
-				]
+				],
+				"singular_pickup": true
 			},
 			"minecraft:interact": {
-				"interactions": {
-					// Curing the villager
-					"on_interact": {
-						"filters": {
-							"all_of": [
-								{
-									"test": "has_equipment",
-									"domain": "hand",
-									"subject": "other",
-									"value": "golden_apple"
-								},
-								{
-									"test": "has_component",
-									"subject": "self",
-									"value": "minecraft:effect.weakness"
-								}
-							]
+				"interactions": [
+					{
+						"interact_text": "action.interact.cure",
+						"on_interact": {
+							"event": "villager_converted",
+							"filters": {
+								"all_of": [
+									{
+										"domain": "hand",
+										"subject": "other",
+										"test": "has_equipment",
+										"value": "golden_apple"
+									},
+									{
+										"subject": "self",
+										"test": "has_component",
+										"value": "minecraft:effect.weakness"
+									}
+								]
+							},
+							"target": "self"
 						},
-						"event": "villager_converted",
-						"target": "self"
-					},
-					"use_item": true,
-					"interact_text": "action.interact.cure"
-				}
+						"use_item": true
+					}
+				]
 			},
 			"minecraft:despawn": {
 				"despawn_from_distance": {}
@@ -725,14 +837,15 @@
 			"minecraft:behavior.equip_item": {
 				"priority": 2
 			},
-			"minecraft:behavior.melee_attack": {
-				"priority": 3,
+			"minecraft:behavior.melee_box_attack": {
+				"priority": 4,
+				"can_spread_on_fire": true,
 				"speed_multiplier": 1.0,
 				"track_target": true,
-				"reach_multiplier": 1.6
+				"horizontal_reach": 0.6
 			},
 			"minecraft:behavior.stomp_turtle_egg": {
-				"priority": 4,
+				"priority": 5,
 				"speed_multiplier": 1,
 				"search_range": 10,
 				"search_height": 2,
@@ -761,15 +874,13 @@
 			},
 			"minecraft:behavior.look_at_player": {
 				"priority": 8,
-				"look_distance": 6,
-				"probability": 0.02
+				"look_distance": 6
 			},
 			"minecraft:behavior.random_look_around": {
 				"priority": 9
 			},
 			"minecraft:behavior.hurt_by_target": {
 				"priority": 1,
-				"alert_same_type": true,
 				"entity_types": [
 					{
 						"filters": {
@@ -859,10 +970,34 @@
 				]
 			},
 			"minecraft:physics": {},
-			"minecraft:pushable": {
-				"is_pushable": true,
-				"is_pushable_by_piston": true
-			}
+			"minecraft:behavior.use_kinetic_weapon": {
+				"approach_distance": 10,
+				"reposition_distance": {
+					"min": 6,
+					"max": 7
+				},
+				"cooldown_distance": {
+					"min": 9,
+					"max": 11
+				},
+				"weapon_reach_multiplier": 0.5,
+				"weapon_min_speed_multiplier": 0.2,
+				"hijack_mount_navigation": true,
+				"track_target": true,
+				"priority": 3
+			},
+			"minecraft:freezing_immune": {},
+			"minecraft:mob_effect_immunity": {
+				"mob_effects": ["freezing"]
+			},
+			"minecraft:offspring": {
+				"offspring_pairs": {
+					"minecraft:zombie_villager_v2": "minecraft:zombie_villager_v2"
+				}
+			},
+			"minecraft:pushable_by_entity": {},
+			"minecraft:pushable_by_block": {},
+			"minecraft:spawn_egg_interaction": {}
 		},
 		"events": {
 			"villager_converted": {
@@ -874,133 +1009,142 @@
 			"minecraft:entity_spawned": {
 				"sequence": [
 					{
-						"filters": {
-							"test": "has_component",
-							"operator": "!=",
-							"value": "minecraft:variant"
-						},
 						"randomize": [
 							{
-								"weight": 940,
-								"remove": {},
 								"add": {
 									"component_groups": ["adult"]
-								}
+								},
+								"remove": {},
+								"weight": 940
 							},
 							{
-								"weight": 50,
-								"remove": {},
 								"add": {
 									"component_groups": ["baby"]
-								}
+								},
+								"remove": {},
+								"weight": 50
 							},
 							{
-								"weight": 10,
-								"remove": {},
 								"add": {
 									"component_groups": ["baby", "jockey"]
-								}
+								},
+								"remove": {},
+								"weight": 10
 							}
-						]
-					},
-					{
+						],
 						"filters": {
 							"test": "has_component",
 							"operator": "!=",
 							"value": "minecraft:variant"
-						},
+						}
+					},
+					{
 						"randomize": [
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["unskilled"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["nitwit"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["farmer"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["fisherman"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["shepherd"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["fletcher"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["librarian"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["cartographer"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["cleric"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["armorer"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["weaponsmith"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["toolsmith"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["butcher"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["leatherworker"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["mason"]
-								}
+								},
+								"weight": 1
 							}
-						]
+						],
+						"filters": {
+							"all_of": [
+								{
+									"test": "has_component",
+									"operator": "!=",
+									"value": "minecraft:variant"
+								},
+								{
+									"test": "has_component",
+									"operator": "!=",
+									"value": "minecraft:is_baby"
+								}
+							]
+						}
 					},
 					{
 						"trigger": "minecraft:add_biome_and_skin"
@@ -1115,193 +1259,192 @@
 				"sequence": [
 					{
 						"filters": {
+							"subject": "other",
 							"test": "has_component",
-							"operator": "!=",
-							"value": "minecraft:variant"
+							"value": "minecraft:is_baby"
 						},
-						"sequence": [
-							// Transform baby villager to baby zombie
-							{
-								"filters": {
+						"add": {
+							"component_groups": ["baby"]
+						}
+					},
+					{
+						"filters": {
+							"all_of": [
+								{
 									"test": "has_component",
+									"operator": "!=",
+									"value": "minecraft:variant"
+								},
+								{
+									"test": "has_component",
+									"operator": "!=",
 									"subject": "other",
 									"value": "minecraft:is_baby"
-								},
-								"add": {
-									"component_groups": ["baby"]
 								}
-							},
-							// Transform adult villager to adult zombie
+							]
+						},
+						"sequence": [
+							// Transform desert zombie to desert villager
 							{
 								"filters": {
 									"test": "has_component",
-									"subject": "other",
 									"operator": "!=",
+									"subject": "other",
 									"value": "minecraft:is_baby"
 								},
 								"add": {
 									"component_groups": ["adult"]
 								}
 							},
-							// Transform unskilled zombie to unskilled villager
+							// Transform jungle zombie to jungle villager
 							{
 								"filters": {
-									"test": "is_family",
 									"subject": "other",
+									"test": "is_family",
 									"value": "unskilled"
 								},
 								"add": {
 									"component_groups": ["unskilled"]
 								}
 							},
-							// Transform nitwit zombie to nitwit villager
+							// Transform jungle zombie to jungle villager
 							{
 								"filters": {
-									"test": "is_family",
 									"subject": "other",
+									"test": "is_family",
 									"value": "nitwit"
 								},
 								"add": {
 									"component_groups": ["nitwit"]
 								}
 							},
-							// Transform farmer zombie to farmer villager
+							// Transform jungle zombie to jungle villager
 							{
 								"filters": {
-									"test": "is_family",
 									"subject": "other",
+									"test": "is_family",
 									"value": "farmer"
 								},
 								"add": {
 									"component_groups": ["farmer"]
 								}
 							},
-							// Transform fisherman zombie to fisherman villager
+							// Transform jungle zombie to jungle villager
 							{
 								"filters": {
-									"test": "is_family",
 									"subject": "other",
+									"test": "is_family",
 									"value": "fisherman"
 								},
 								"add": {
 									"component_groups": ["fisherman"]
 								}
 							},
-							// Transform shepherd zombie to shepherd villager
+							// Transform taiga zombie to taiga villager
 							{
 								"filters": {
-									"test": "is_family",
 									"subject": "other",
+									"test": "is_family",
 									"value": "shepherd"
 								},
 								"add": {
 									"component_groups": ["shepherd"]
 								}
 							},
-							// Transform fletcher zombie to fletcher villager
 							{
 								"filters": {
-									"test": "is_family",
 									"subject": "other",
+									"test": "is_family",
 									"value": "fletcher"
 								},
 								"add": {
 									"component_groups": ["fletcher"]
 								}
 							},
-							// Transform librarian zombie to librarian villager
 							{
 								"filters": {
-									"test": "is_family",
 									"subject": "other",
+									"test": "is_family",
 									"value": "librarian"
 								},
 								"add": {
 									"component_groups": ["librarian"]
 								}
 							},
-							// Transform cartographer zombie to cartographer villager
 							{
 								"filters": {
-									"test": "is_family",
 									"subject": "other",
+									"test": "is_family",
 									"value": "cartographer"
 								},
 								"add": {
 									"component_groups": ["cartographer"]
 								}
 							},
-							// Transform cleric zombie to cleric villager
 							{
 								"filters": {
-									"test": "is_family",
 									"subject": "other",
+									"test": "is_family",
 									"value": "cleric"
 								},
 								"add": {
 									"component_groups": ["cleric"]
 								}
 							},
-							// Transform armorer zombie to armorer villager
 							{
 								"filters": {
-									"test": "is_family",
 									"subject": "other",
+									"test": "is_family",
 									"value": "armorer"
 								},
 								"add": {
 									"component_groups": ["armorer"]
 								}
 							},
-							// Transform weaponsmith zombie to weaponsmith villager
 							{
 								"filters": {
-									"test": "is_family",
 									"subject": "other",
+									"test": "is_family",
 									"value": "weaponsmith"
 								},
 								"add": {
 									"component_groups": ["weaponsmith"]
 								}
 							},
-							// Transform toolsmith zombie to toolsmith villager
 							{
 								"filters": {
-									"test": "is_family",
 									"subject": "other",
+									"test": "is_family",
 									"value": "toolsmith"
 								},
 								"add": {
 									"component_groups": ["toolsmith"]
 								}
 							},
-							// Transform butcher zombie to butcher villager
 							{
 								"filters": {
-									"test": "is_family",
 									"subject": "other",
+									"test": "is_family",
 									"value": "butcher"
 								},
 								"add": {
 									"component_groups": ["butcher"]
 								}
 							},
-							// Transform leatherworker zombie to leatherworker villager
 							{
 								"filters": {
-									"test": "is_family",
 									"subject": "other",
+									"test": "is_family",
 									"value": "leatherworker"
 								},
 								"add": {
 									"component_groups": ["leatherworker"]
 								}
 							},
-							// Transform mason zombie to mason villager
 							{
 								"filters": {
-									"test": "is_family",
 									"subject": "other",
+									"test": "is_family",
 									"value": "stone_mason"
 								},
 								"add": {
@@ -1317,66 +1460,60 @@
 							"value": "minecraft:mark_variant"
 						},
 						"sequence": [
-							// Transform desert zombie to desert villager
 							{
 								"filters": {
-									"test": "is_mark_variant",
 									"subject": "other",
+									"test": "is_mark_variant",
 									"value": 1
 								},
 								"add": {
 									"component_groups": ["desert_villager"]
 								}
 							},
-							// Transform jungle zombie to jungle villager
 							{
 								"filters": {
-									"test": "is_mark_variant",
 									"subject": "other",
+									"test": "is_mark_variant",
 									"value": 2
 								},
 								"add": {
 									"component_groups": ["jungle_villager"]
 								}
 							},
-							// Transform jungle zombie to jungle villager
 							{
 								"filters": {
-									"test": "is_mark_variant",
 									"subject": "other",
+									"test": "is_mark_variant",
 									"value": 3
 								},
 								"add": {
 									"component_groups": ["savanna_villager"]
 								}
 							},
-							// Transform jungle zombie to jungle villager
 							{
 								"filters": {
-									"test": "is_mark_variant",
 									"subject": "other",
+									"test": "is_mark_variant",
 									"value": 4
 								},
 								"add": {
 									"component_groups": ["snow_villager"]
 								}
 							},
-							// Transform jungle zombie to jungle villager
 							{
 								"filters": {
-									"test": "is_mark_variant",
 									"subject": "other",
+									"test": "is_mark_variant",
 									"value": 5
 								},
 								"add": {
 									"component_groups": ["swamp_villager"]
 								}
 							},
-							// Transform taiga zombie to taiga villager
 							{
 								"filters": {
-									"test": "is_mark_variant",
 									"subject": "other",
+									"test": "is_mark_variant",
 									"value": 6
 								},
 								"add": {
@@ -1394,8 +1531,8 @@
 						"sequence": [
 							{
 								"filters": {
-									"test": "is_skin_id",
 									"subject": "other",
+									"test": "is_skin_id",
 									"value": 0
 								},
 								"add": {
@@ -1404,8 +1541,8 @@
 							},
 							{
 								"filters": {
-									"test": "is_skin_id",
 									"subject": "other",
+									"test": "is_skin_id",
 									"value": 1
 								},
 								"add": {
@@ -1414,8 +1551,8 @@
 							},
 							{
 								"filters": {
-									"test": "is_skin_id",
 									"subject": "other",
+									"test": "is_skin_id",
 									"value": 2
 								},
 								"add": {
@@ -1424,8 +1561,8 @@
 							},
 							{
 								"filters": {
-									"test": "is_skin_id",
 									"subject": "other",
+									"test": "is_skin_id",
 									"value": 3
 								},
 								"add": {
@@ -1434,8 +1571,8 @@
 							},
 							{
 								"filters": {
-									"test": "is_skin_id",
 									"subject": "other",
+									"test": "is_skin_id",
 									"value": 4
 								},
 								"add": {
@@ -1444,8 +1581,8 @@
 							},
 							{
 								"filters": {
-									"test": "is_skin_id",
 									"subject": "other",
+									"test": "is_skin_id",
 									"value": 5
 								},
 								"add": {
@@ -1478,40 +1615,40 @@
 					{
 						"randomize": [
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["villager_skin_0"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["villager_skin_1"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["villager_skin_2"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["villager_skin_3"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["villager_skin_4"]
-								}
+								},
+								"weight": 1
 							},
 							{
-								"weight": 1,
 								"add": {
 									"component_groups": ["villager_skin_5"]
-								}
+								},
+								"weight": 1
 							}
 						]
 					},
@@ -1578,8 +1715,16 @@
 					},
 					{
 						"filters": {
-							"test": "has_biome_tag",
-							"value": "swamp"
+							"any_of": [
+								{
+									"test": "has_biome_tag",
+									"value": "swamp"
+								},
+								{
+									"test": "has_biome_tag",
+									"value": "mangrove_swamp"
+								}
+							]
 						},
 						"add": {
 							"component_groups": ["swamp_villager"]
@@ -1667,6 +1812,24 @@
 				"queue_command": {
 					"command": ["damage @s 10 none entity @s"]
 				}
+			},
+			"minecraft:as_baby": {
+				"sequence": [
+					{
+						"add": {
+							"component_groups": ["baby"]
+						}
+					},
+					{
+						"trigger": "minecraft:randomize_job"
+					},
+					{
+						"trigger": "minecraft:add_biome_and_skin"
+					}
+				]
+			},
+			"minecraft:entity_born": {
+				"trigger": "minecraft:as_baby"
 			}
 		}
 	}

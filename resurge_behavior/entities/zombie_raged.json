@@ -1,11 +1,10 @@
 {
-	"format_version": "1.17.20",
+	"format_version": "1.26.70",
 	"minecraft:entity": {
 		"description": {
 			"identifier": "resurge:zombie_raged",
 			"is_spawnable": true,
 			"is_summonable": true,
-			"is_experimental": false,
 			"runtime_identifier": "minecraft:zombie",
 			"scripts": {
 				"animate": ["random_hunt", "full_moon_stage"]
@@ -13,7 +12,8 @@
 			"animations": {
 				"random_hunt": "controller.animation.entity.raged.random_hunt",
 				"full_moon_stage": "controller.animation.entity.raged.full_moon_stage"
-			}
+			},
+			"spawn_category": "monster"
 		},
 		"component_groups": {
 			"resurge:zombie_raged_baby": {
@@ -26,6 +26,17 @@
 				},
 				"minecraft:movement": {
 					"value": 0.6
+				},
+				"minecraft:type_family": {
+					"family": [
+						"baby_undead",
+						"zombie_raged",
+						"raged",
+						"zombie",
+						"undead",
+						"monster",
+						"mob"
+					]
 				}
 			},
 			"resurge:zombie_raged_adult": {
@@ -37,11 +48,13 @@
 				},
 				"minecraft:rideable": {
 					"seat_count": 1,
-					"family_types": ["zombie"],
-					"seats": {
-						"position": [0.0, 1.1, -0.35],
-						"lock_rider_rotation": 0
-					}
+					"family_types": ["baby_undead"],
+					"seats": [
+						{
+							"position": [0.0, 1.175, -0.35],
+							"lock_rider_rotation": 0
+						}
+					]
 				},
 				"minecraft:behavior.mount_pathing": {
 					"priority": 2,
@@ -74,7 +87,10 @@
 			"resurge:hunt_timer": {
 				"minecraft:timer": {
 					"looping": false,
-					"time": 8.0,
+					"time": {
+						"min": 8.0,
+						"max": 8.0
+					},
 					"time_down_event": {
 						"event": "resurge:normal_mode"
 					}
@@ -83,7 +99,10 @@
 			"resurge:moon_calm_timer": {
 				"minecraft:timer": {
 					"looping": false,
-					"time": [0, 30],
+					"time": {
+						"min": 0,
+						"max": 30
+					},
 					"time_down_event": {
 						"event": "resurge:calm"
 					}
@@ -104,7 +123,7 @@
 			},
 			"resurge:baby_jockey_calm": {
 				"minecraft:transformation": {
-					"into": "minecraft:zombie<resurge:as_baby_jockey>",
+					"into": "minecraft:zombie<minecraft:as_baby_jockey>",
 					"preserve_equipment": true
 				}
 			}
@@ -122,7 +141,19 @@
 					"mob"
 				]
 			},
-			"minecraft:equip_item": {},
+			"minecraft:equip_item": {
+				"excluded_items": [
+					{
+						"item": "minecraft:banner:15"
+					},
+					{
+						"item": "minecraft:wolf_armor"
+					},
+					{
+						"tags": "q.any_tag('minecraft:horse_armor', 'minecraft:nautilus_armor')"
+					}
+				]
+			},
 			"minecraft:collision_box": {
 				"width": 0.6,
 				"height": 1.9
@@ -193,6 +224,7 @@
 				"table": "loot_tables/entities/zombie_equipment.json"
 			},
 			"minecraft:shareables": {
+				"singular_pickup": true,
 				"items": [
 					{
 						"item": "minecraft:trident",
@@ -220,21 +252,21 @@
 					},
 					{
 						"item": "minecraft:stone_sword",
-						"want_amount": 1,
+						"priority": 5,
 						"surplus_amount": 1,
-						"priority": 3
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:golden_sword",
-						"want_amount": 1,
+						"priority": 3,
 						"surplus_amount": 1,
-						"priority": 4
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:wooden_sword",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_helmet",
@@ -268,33 +300,33 @@
 					},
 					{
 						"item": "minecraft:leather_helmet",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:turtle_helmet",
-						"want_amount": 1,
+						"priority": 7,
 						"surplus_amount": 1,
-						"priority": 6
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:skull:0",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:skull:1",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:carved_pumpkin",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_chestplate",
@@ -328,9 +360,9 @@
 					},
 					{
 						"item": "minecraft:leather_chestplate",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_leggings",
@@ -364,9 +396,9 @@
 					},
 					{
 						"item": "minecraft:leather_leggings",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_boots",
@@ -400,9 +432,81 @@
 					},
 					{
 						"item": "minecraft:leather_boots",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_sword",
+						"priority": 4,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:netherite_spear",
+						"priority": 0,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:diamond_spear",
+						"priority": 1,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:iron_spear",
+						"priority": 2,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:golden_spear",
+						"priority": 3,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_spear",
+						"priority": 4,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:stone_spear",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:wooden_spear",
+						"priority": 6,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_helmet",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_chestplate",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_leggings",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_boots",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
 					}
 				]
 			},
@@ -416,14 +520,30 @@
 			"minecraft:behavior.equip_item": {
 				"priority": 2
 			},
-			"minecraft:behavior.melee_attack": {
-				"priority": 3,
-				"speed_multiplier": 1.0,
+			"minecraft:behavior.use_kinetic_weapon": {
+				"approach_distance": 10,
+				"reposition_distance": {
+					"min": 6,
+					"max": 7
+				},
+				"cooldown_distance": {
+					"min": 9,
+					"max": 11
+				},
+				"weapon_reach_multiplier": 0.5,
+				"weapon_min_speed_multiplier": 0.2,
+				"hijack_mount_navigation": true,
 				"track_target": true,
-				"reach_multiplier": 2.0
+				"priority": 3
+			},
+			"minecraft:behavior.melee_box_attack": {
+				"priority": 4,
+				"can_spread_on_fire": true,
+				"speed_multiplier": 1.0,
+				"track_target": true
 			},
 			"minecraft:behavior.stomp_turtle_egg": {
-				"priority": 4,
+				"priority": 5,
 				"speed_multiplier": 1,
 				"search_range": 10,
 				"search_height": 2,
@@ -460,7 +580,6 @@
 			},
 			"minecraft:behavior.hurt_by_target": {
 				"priority": 1,
-				"alert_same_type": true,
 				"entity_types": [
 					{
 						"filters": {
@@ -482,6 +601,12 @@
 									"subject": "other",
 									"operator": "!=",
 									"value": "raged"
+								},
+								{
+									"test": "is_family",
+									"subject": "other",
+									"operator": "!=",
+									"value": "breeze"
 								}
 							]
 						}
@@ -582,11 +707,14 @@
 				"target": "self"
 			},
 			"minecraft:physics": {},
-			"minecraft:pushable": {
-				"is_pushable": true,
-				"is_pushable_by_piston": true
+			"minecraft:conditional_bandwidth_optimization": {},
+			"minecraft:pushable_by_entity": {},
+			"minecraft:pushable_by_block": {},
+			"minecraft:freezing_immune": {},
+			"minecraft:mob_effect_immunity": {
+				"mob_effects": ["freezing"]
 			},
-			"minecraft:conditional_bandwidth_optimization": {}
+			"minecraft:rotation_locked_to_vehicle": {}
 		},
 		"events": {
 			"minecraft:entity_spawned": {

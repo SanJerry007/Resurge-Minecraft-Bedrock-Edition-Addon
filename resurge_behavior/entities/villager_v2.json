@@ -1,30 +1,29 @@
 {
-	"format_version": "1.19.60",
+	"format_version": "1.26.20",
 	"minecraft:entity": {
 		"description": {
 			"identifier": "minecraft:villager_v2",
-			"is_spawnable": true,
 			"is_summonable": false,
-			"is_experimental": false
+			"is_spawnable": true
 		},
 		"component_groups": {
 			"minecraft:celebrate": {
 				"minecraft:behavior.celebrate_survive": {
-					"priority": 5,
+					"duration": 30,
 					"fireworks_interval": {
-						"range_min": 2.0,
-						"range_max": 7.0
+						"max": 7,
+						"min": 2
 					},
-					"duration": 30.0,
 					"on_celebration_end_event": {
 						"event": "minecraft:stop_celebrating",
 						"target": "self"
-					}
+					},
+					"priority": 5
 				},
 				"minecraft:behavior.move_outdoors": {
 					"priority": 2,
 					"speed_multiplier": 0.8,
-					"timeout_cooldown": 8.0
+					"timeout_cooldown": 8
 				}
 			},
 			"trade_resupply_component_group": {
@@ -686,78 +685,92 @@
 				}
 			},
 			"work_schedule_farmer": {
-				"minecraft:shareables": {
-					"items": [
-						{
-							"item": "minecraft:bread",
-							"want_amount": 3,
-							"surplus_amount": 6,
-							"stored_in_inventory": true
-						},
-						{
-							"item": "minecraft:carrot",
-							"want_amount": 60,
-							"surplus_amount": 24,
-							"stored_in_inventory": true
-						},
-						{
-							"item": "minecraft:potato",
-							"want_amount": 60,
-							"surplus_amount": 24,
-							"stored_in_inventory": true
-						},
-						{
-							"item": "minecraft:beetroot",
-							"want_amount": 60,
-							"surplus_amount": 24,
-							"stored_in_inventory": true
-						},
-						{
-							"item": "minecraft:wheat_seeds",
-							"want_amount": 64,
-							"surplus_amount": 64,
-							"stored_in_inventory": true,
-							"pickup_only": true
-						},
-						{
-							"item": "minecraft:beetroot_seeds",
-							"want_amount": 64,
-							"surplus_amount": 64,
-							"stored_in_inventory": true,
-							"pickup_only": true
-						},
-						{
-							"item": "minecraft:bone_meal",
-							"want_amount": 64,
-							"surplus_amount": 64,
-							"stored_in_inventory": true
-						},
-						{
-							"item": "minecraft:wheat",
-							"want_amount": 45,
-							"surplus_amount": 18,
-							"craft_into": "minecraft:bread",
-							"stored_in_inventory": true
-						}
-					]
-				},
-				"minecraft:behavior.work_composter": {
-					"priority": 9,
-					"active_time": 250,
-					"speed_multiplier": 0.5,
-					"goal_cooldown": 200,
-					"can_work_in_rain": false,
-					"work_in_rain_tolerance": 100,
-					"on_arrival": {
-						"event": "minecraft:resupply_trades",
-						"target": "self"
-					}
+				"minecraft:behavior.fertilize_farm_block": {
+					"priority": 8
 				},
 				"minecraft:behavior.harvest_farm_block": {
 					"priority": 7
 				},
-				"minecraft:behavior.fertilize_farm_block": {
-					"priority": 8
+				"minecraft:behavior.work_composter": {
+					"active_time": 250,
+					"priority": 9,
+					"can_work_in_rain": false,
+					"on_arrival": {
+						"event": "minecraft:resupply_trades",
+						"target": "self"
+					},
+					"goal_cooldown": 200,
+					"speed_multiplier": 0.5,
+					"work_in_rain_tolerance": 100
+				},
+				"minecraft:shareables": {
+					"items": [
+						{
+							"item": "minecraft:bread",
+							"stored_in_inventory": true,
+							"surplus_amount": 6,
+							"want_amount": 3
+						},
+						{
+							"item": "minecraft:carrot",
+							"stored_in_inventory": true,
+							"surplus_amount": 24,
+							"want_amount": 60
+						},
+						{
+							"item": "minecraft:potato",
+							"stored_in_inventory": true,
+							"surplus_amount": 24,
+							"want_amount": 60
+						},
+						{
+							"item": "minecraft:beetroot",
+							"stored_in_inventory": true,
+							"surplus_amount": 24,
+							"want_amount": 60
+						},
+						{
+							"item": "minecraft:wheat_seeds",
+							"pickup_only": true,
+							"stored_in_inventory": true,
+							"surplus_amount": 64,
+							"want_amount": 64
+						},
+						{
+							"item": "minecraft:beetroot_seeds",
+							"pickup_only": true,
+							"stored_in_inventory": true,
+							"surplus_amount": 64,
+							"want_amount": 64
+						},
+						{
+							"item": "minecraft:torchflower_seeds",
+							"pickup_only": true,
+							"stored_in_inventory": true,
+							"surplus_amount": 64,
+							"want_amount": 64
+						},
+						{
+							"item": "minecraft:pitcher_pod",
+							"pickup_only": true,
+							"stored_in_inventory": true,
+							"surplus_amount": 64,
+							"want_amount": 64
+						},
+						{
+							"item": "minecraft:bone_meal",
+							"stored_in_inventory": true,
+							"surplus_amount": 64,
+							"want_amount": 64
+						},
+						{
+							"craft_into": "minecraft:bread",
+							"want_amount": 45,
+							"item": "minecraft:wheat",
+							"stored_in_inventory": true,
+							"surplus_amount": 18
+						}
+					]
 				}
 			},
 			"work_schedule_librarian": {
@@ -823,28 +836,20 @@
 			"bed_schedule_villager": {
 				"minecraft:behavior.sleep": {
 					"priority": 3,
-					"goal_radius": 1.5,
-					"speed_multiplier": 0.6,
 					"sleep_collider_height": 0.3,
-					"sleep_collider_width": 1.0,
+					"sleep_collider_width": 1,
 					"sleep_y_offset": 0.6,
-					"timeout_cooldown": 10.0
+					"speed_multiplier": 0.6,
+					"timeout_cooldown": 10
 				}
 			},
 			"wander_schedule_villager": {
 				"minecraft:behavior.explore_outskirts": {
-					"priority": 9,
-					"next_xz": 5,
-					"next_y": 3,
-					"min_wait_time": 3.0,
-					"max_wait_time": 10.0,
-					"max_travel_time": 60.0,
+					"max_wait_time": 10,
 					"speed_multiplier": 0.6,
-					"explore_dist": 6.0,
-					"min_perimeter": 1.0,
+					"explore_dist": 6,
 					"min_dist_from_target": 2.5,
-					"timer_ratio": 2.0,
-					"dist_from_boundary": [5.0, 0.0, 5.0]
+					"priority": 9
 				}
 			},
 			"behavior_peasant": {
@@ -965,12 +970,12 @@
 					"cooldown": 2.0
 				},
 				"minecraft:economy_trade_table": {
+					"cured_discount": [-25, -20],
 					"display_name": "entity.villager.farmer",
-					"table": "trading/economy_trades/farmer_trades.json",
+					"max_cured_discount": [-25, -20],
 					"new_screen": true,
 					"persist_trades": true,
-					"cured_discount": [-100, -100],
-					"max_cured_discount": [-500, -500]
+					"table": "trading/economy_trades/farmer_trades.json"
 				},
 				"minecraft:dweller": {
 					"dwelling_type": "village",
@@ -1005,12 +1010,12 @@
 					"cooldown": 2.0
 				},
 				"minecraft:economy_trade_table": {
+					"cured_discount": [-25, -20],
 					"display_name": "entity.villager.fisherman",
-					"table": "trading/economy_trades/fisherman_trades.json",
+					"max_cured_discount": [-25, -20],
 					"new_screen": true,
 					"persist_trades": true,
-					"cured_discount": [-100, -100],
-					"max_cured_discount": [-500, -500]
+					"table": "trading/economy_trades/fisherman_trades.json"
 				},
 				"minecraft:dweller": {
 					"dwelling_type": "village",
@@ -1045,12 +1050,12 @@
 					"cooldown": 2.0
 				},
 				"minecraft:economy_trade_table": {
+					"cured_discount": [-25, -20],
 					"display_name": "entity.villager.shepherd",
-					"table": "trading/economy_trades/shepherd_trades.json",
+					"max_cured_discount": [-25, -20],
 					"new_screen": true,
 					"persist_trades": true,
-					"cured_discount": [-100, -100],
-					"max_cured_discount": [-500, -500]
+					"table": "trading/economy_trades/shepherd_trades.json"
 				},
 				"minecraft:dweller": {
 					"dwelling_type": "village",
@@ -1085,12 +1090,12 @@
 					"cooldown": 2.0
 				},
 				"minecraft:economy_trade_table": {
+					"cured_discount": [-25, -20],
 					"display_name": "entity.villager.fletcher",
-					"table": "trading/economy_trades/fletcher_trades.json",
+					"max_cured_discount": [-25, -20],
 					"new_screen": true,
 					"persist_trades": true,
-					"cured_discount": [-100, -100],
-					"max_cured_discount": [-500, -500]
+					"table": "trading/economy_trades/fletcher_trades.json"
 				},
 				"minecraft:dweller": {
 					"dwelling_type": "village",
@@ -1119,12 +1124,12 @@
 					"cooldown": 2.0
 				},
 				"minecraft:economy_trade_table": {
+					"cured_discount": [-25, -20],
 					"display_name": "entity.villager.librarian",
-					"table": "trading/economy_trades/librarian_trades.json",
+					"max_cured_discount": [-25, -20],
 					"new_screen": true,
 					"persist_trades": true,
-					"cured_discount": [-100, -100],
-					"max_cured_discount": [-500, -500]
+					"table": "trading/economy_trades/librarian_trades.json"
 				},
 				"minecraft:dweller": {
 					"dwelling_type": "village",
@@ -1153,12 +1158,12 @@
 					"cooldown": 2.0
 				},
 				"minecraft:economy_trade_table": {
+					"cured_discount": [-25, -20],
 					"display_name": "entity.villager.cartographer",
-					"table": "trading/economy_trades/cartographer_trades.json",
+					"max_cured_discount": [-25, -20],
 					"new_screen": true,
 					"persist_trades": true,
-					"cured_discount": [-100, -100],
-					"max_cured_discount": [-500, -500]
+					"table": "trading/economy_trades/cartographer_trades.json"
 				},
 				"minecraft:dweller": {
 					"dwelling_type": "village",
@@ -1187,12 +1192,12 @@
 					"cooldown": 2.0
 				},
 				"minecraft:economy_trade_table": {
+					"cured_discount": [-25, -20],
 					"display_name": "entity.villager.cleric",
-					"table": "trading/economy_trades/cleric_trades.json",
+					"max_cured_discount": [-25, -20],
 					"new_screen": true,
 					"persist_trades": true,
-					"cured_discount": [-100, -100],
-					"max_cured_discount": [-500, -500]
+					"table": "trading/economy_trades/cleric_trades.json"
 				},
 				"minecraft:dweller": {
 					"dwelling_type": "village",
@@ -1227,12 +1232,12 @@
 					"cooldown": 2.0
 				},
 				"minecraft:economy_trade_table": {
+					"cured_discount": [-25, -20],
 					"display_name": "entity.villager.armor",
-					"table": "trading/economy_trades/armorer_trades.json",
+					"max_cured_discount": [-25, -20],
 					"new_screen": true,
 					"persist_trades": true,
-					"cured_discount": [-100, -100],
-					"max_cured_discount": [-500, -500]
+					"table": "trading/economy_trades/armorer_trades.json"
 				},
 				"minecraft:dweller": {
 					"dwelling_type": "village",
@@ -1267,12 +1272,12 @@
 					"cooldown": 2.0
 				},
 				"minecraft:economy_trade_table": {
+					"cured_discount": [-25, -20],
 					"display_name": "entity.villager.weapon",
-					"table": "trading/economy_trades/weapon_smith_trades.json",
+					"max_cured_discount": [-25, -20],
 					"new_screen": true,
 					"persist_trades": true,
-					"cured_discount": [-100, -100],
-					"max_cured_discount": [-500, -500]
+					"table": "trading/economy_trades/weapon_smith_trades.json"
 				},
 				"minecraft:dweller": {
 					"dwelling_type": "village",
@@ -1307,12 +1312,12 @@
 					"cooldown": 2.0
 				},
 				"minecraft:economy_trade_table": {
+					"cured_discount": [-25, -20],
 					"display_name": "entity.villager.tool",
-					"table": "trading/economy_trades/tool_smith_trades.json",
+					"max_cured_discount": [-25, -20],
 					"new_screen": true,
 					"persist_trades": true,
-					"cured_discount": [-100, -100],
-					"max_cured_discount": [-500, -500]
+					"table": "trading/economy_trades/tool_smith_trades.json"
 				},
 				"minecraft:dweller": {
 					"dwelling_type": "village",
@@ -1347,12 +1352,12 @@
 					"cooldown": 2.0
 				},
 				"minecraft:economy_trade_table": {
+					"cured_discount": [-25, -20],
 					"display_name": "entity.villager.butcher",
-					"table": "trading/economy_trades/butcher_trades.json",
+					"max_cured_discount": [-25, -20],
 					"new_screen": true,
 					"persist_trades": true,
-					"cured_discount": [-100, -100],
-					"max_cured_discount": [-500, -500]
+					"table": "trading/economy_trades/butcher_trades.json"
 				},
 				"minecraft:dweller": {
 					"dwelling_type": "village",
@@ -1387,12 +1392,12 @@
 					"cooldown": 2.0
 				},
 				"minecraft:economy_trade_table": {
+					"cured_discount": [-25, -20],
 					"display_name": "entity.villager.leather",
-					"table": "trading/economy_trades/leather_worker_trades.json",
+					"max_cured_discount": [-25, -20],
 					"new_screen": true,
 					"persist_trades": true,
-					"cured_discount": [-100, -100],
-					"max_cured_discount": [-500, -500]
+					"table": "trading/economy_trades/leather_worker_trades.json"
 				},
 				"minecraft:dweller": {
 					"dwelling_type": "village",
@@ -1427,12 +1432,12 @@
 					"cooldown": 2.0
 				},
 				"minecraft:economy_trade_table": {
+					"cured_discount": [-25, -20],
 					"display_name": "entity.villager.mason",
-					"table": "trading/economy_trades/stone_mason_trades.json",
+					"max_cured_discount": [-25, -20],
 					"new_screen": true,
 					"persist_trades": true,
-					"cured_discount": [-100, -100],
-					"max_cured_discount": [-500, -500]
+					"table": "trading/economy_trades/stone_mason_trades.json"
 				},
 				"minecraft:dweller": {
 					"dwelling_type": "village",
@@ -1454,10 +1459,6 @@
 				}
 			},
 			"baby": {
-				"minecraft:is_baby": {},
-				"minecraft:scale": {
-					"value": 0.5
-				},
 				"minecraft:ageable": {
 					"duration": 1200,
 					"grow_up": {
@@ -1466,7 +1467,6 @@
 					}
 				},
 				"minecraft:behavior.take_flower": {
-					"priority": 9,
 					"filters": {
 						"all_of": [
 							{
@@ -1474,42 +1474,135 @@
 								"value": true
 							}
 						]
-					}
+					},
+					"priority": 9
 				},
+				"minecraft:is_baby": {},
 				"minecraft:preferred_path": {
-					"max_fall_blocks": 1,
-					"jump_cost": 5,
 					"default_block_cost": 1.5,
+					"jump_cost": 5,
 					"preferred_path_blocks": [
 						{
-							"cost": 0,
-							"blocks": ["grass_path"]
+							"blocks": ["grass_path"],
+							"cost": 0
 						},
 						{
-							"cost": 1,
 							"blocks": [
 								"cobblestone",
 								"stone",
-								"stonebrick",
+								"granite",
+								"polished_granite",
+								"diorite",
+								"polished_diorite",
+								"andesite",
+								"polished_andesite",
+								"stone_bricks",
+								"mossy_stone_bricks",
+								"cracked_stone_bricks",
+								"chiseled_stone_bricks",
 								"sandstone",
+								"cut_sandstone",
+								"chiseled_sandstone",
+								"smooth_sandstone",
 								"mossy_cobblestone",
-								"stone_slab",
-								"stone_slab2",
-								"stone_slab3",
-								"stone_slab4",
-								"double_stone_slab",
-								"double_stone_slab2",
-								"double_stone_slab3",
-								"double_stone_slab4",
-								"wooden_slab",
-								"double_wooden_slab",
-								"planks",
+								"smooth_stone_slab",
+								"sandstone_slab",
+								"cobblestone_slab",
+								"brick_slab",
+								"stone_brick_slab",
+								"quartz_slab",
+								"nether_brick_slab",
+								"red_sandstone_slab",
+								"purpur_slab",
+								"prismarine_slab",
+								"dark_prismarine_slab",
+								"prismarine_brick_slab",
+								"mossy_cobblestone",
+								"smooth_sandstone_slab",
+								"red_nether_brick_slab",
+								"end_stone_brick_slab",
+								"smooth_red_sandstone_slab",
+								"polished_andesite_slab",
+								"andesite_slab",
+								"diorite_slab",
+								"polished_diorite_slab",
+								"granite_slab",
+								"polished_granite_slab",
+								"mossy_stone_brick_slab",
+								"smooth_quartz_slab",
+								"normal_stone_slab",
+								"cut_sandstone_slab",
+								"cut_red_sandstone_slab",
+								"smooth_stone_double_slab",
+								"sandstone_double_slab",
+								"cobblestone_double_slab",
+								"brick_double_slab",
+								"stone_brick_double_slab",
+								"quartz_double_slab",
+								"nether_brick_double_slab",
+								"red_sandstone_double_slab",
+								"purpur_double_slab",
+								"prismarine_double_slab",
+								"dark_prismarine_double_slab",
+								"prismarine_brick_double_slab",
+								"mossy_cobblestone_double_slab",
+								"smooth_sandstone_double_slab",
+								"red_nether_brick_double_slab",
+								"end_stone_brick_double_slab",
+								"smooth_red_sandstone_double_slab",
+								"polished_andesite_double_slab",
+								"andesite_double_slab",
+								"diorite_double_slab",
+								"polished_diorite_double_slab",
+								"granite_double_slab",
+								"polished_granite_double_slab",
+								"mossy_stone_brick_double_slab",
+								"smooth_quartz_double_slab",
+								"normal_stone_double_slab",
+								"cut_sandstone_double_slab",
+								"cut_red_sandstone_double_slab",
+								"oak_slab",
+								"spruce_slab",
+								"birch_slab",
+								"jungle_slab",
+								"acacia_slab",
+								"dark_oak_slab",
+								"oak_double_slab",
+								"spruce_double_slab",
+								"birch_double_slab",
+								"jungle_double_slab",
+								"acacia_double_slab",
+								"dark_oak_double_slab",
+								"oak_planks",
+								"spruce_planks",
+								"birch_planks",
+								"jungle_planks",
+								"acacia_planks",
+								"dark_oak_planks",
 								"brick_block",
 								"nether_brick",
 								"red_nether_brick",
 								"end_bricks",
 								"red_sandstone",
-								"stained_glass",
+								"cut_red_sandstone",
+								"chiseled_red_sandstone",
+								"smooth_red_sandstone",
+								"white_stained_glass",
+								"orange_stained_glass",
+								"magenta_stained_glass",
+								"light_blue_stained_glass",
+								"yellow_stained_glass",
+								"lime_stained_glass",
+								"pink_stained_glass",
+								"gray_stained_glass",
+								"light_gray_stained_glass",
+								"cyan_stained_glass",
+								"purple_stained_glass",
+								"blue_stained_glass",
+								"brown_stained_glass",
+								"green_stained_glass",
+								"red_stained_glass",
+								"black_stained_glass",
 								"glass",
 								"glowstone",
 								"prismarine",
@@ -1534,10 +1627,10 @@
 								"green_glazed_terracotta",
 								"red_glazed_terracotta",
 								"black_glazed_terracotta"
-							]
+							],
+							"cost": 1
 						},
 						{
-							"cost": 50,
 							"blocks": [
 								"bed",
 								"lectern",
@@ -1553,52 +1646,146 @@
 								"barrel",
 								"loom",
 								"stonecutter"
-							]
+							],
+							"cost": 50
 						}
-					]
+					],
+					"max_fall_blocks": 1
+				},
+				"minecraft:scale": {
+					"value": 0.5
+				},
+				"minecraft:collision_box": {
+					"height": 1.96,
+					"width": 0.98
 				}
 			},
 			"adult": {
-				"minecraft:behavior.make_love": {
-					"priority": 5
-				},
-				"minecraft:behavior.receive_love": {
-					"priority": 6
-				},
 				"minecraft:preferred_path": {
-					"max_fall_blocks": 1,
-					"jump_cost": 20,
 					"default_block_cost": 3,
+					"jump_cost": 20,
 					"preferred_path_blocks": [
 						{
-							"cost": 0,
-							"blocks": ["grass_path"]
+							"blocks": ["grass_path"],
+							"cost": 0
 						},
 						{
-							"cost": 1,
 							"blocks": [
 								"cobblestone",
 								"stone",
-								"stonebrick",
+								"granite",
+								"polished_granite",
+								"diorite",
+								"polished_diorite",
+								"andesite",
+								"polished_andesite",
+								"stone_bricks",
+								"mossy_stone_bricks",
+								"cracked_stone_bricks",
+								"chiseled_stone_bricks",
 								"sandstone",
+								"cut_sandstone",
+								"chiseled_sandstone",
+								"smooth_sandstone",
 								"mossy_cobblestone",
-								"stone_slab",
-								"stone_slab2",
-								"stone_slab3",
-								"stone_slab4",
-								"double_stone_slab",
-								"double_stone_slab2",
-								"double_stone_slab3",
-								"double_stone_slab4",
-								"wooden_slab",
-								"double_wooden_slab",
-								"planks",
+								"smooth_stone_slab",
+								"sandstone_slab",
+								"cobblestone_slab",
+								"brick_slab",
+								"stone_brick_slab",
+								"quartz_slab",
+								"nether_brick_slab",
+								"red_sandstone_slab",
+								"purpur_slab",
+								"prismarine_slab",
+								"dark_prismarine_slab",
+								"prismarine_brick_slab",
+								"mossy_cobblestone_slab",
+								"smooth_sandstone_slab",
+								"red_nether_brick_slab",
+								"end_stone_brick_slab",
+								"smooth_red_sandstone_slab",
+								"polished_andesite_slab",
+								"andesite_slab",
+								"diorite_slab",
+								"polished_diorite_slab",
+								"granite_slab",
+								"polished_granite_slab",
+								"mossy_stone_brick_slab",
+								"smooth_quartz_slab",
+								"normal_stone_slab",
+								"cut_sandstone_slab",
+								"cut_red_sandstone_slab",
+								"smooth_stone_double_slab",
+								"sandstone_double_slab",
+								"cobblestone_double_slab",
+								"brick_double_slab",
+								"stone_brick_double_slab",
+								"quartz_double_slab",
+								"nether_brick_double_slab",
+								"red_sandstone_double_slab",
+								"purpur_double_slab",
+								"prismarine_double_slab",
+								"dark_prismarine_double_slab",
+								"prismarine_brick_double_slab",
+								"mossy_cobblestone_double_slab",
+								"smooth_sandstone_double_slab",
+								"red_nether_brick_double_slab",
+								"end_stone_brick_double_slab",
+								"smooth_red_sandstone_double_slab",
+								"polished_andesite_double_slab",
+								"andesite_double_slab",
+								"diorite_double_slab",
+								"polished_diorite_double_slab",
+								"granite_double_slab",
+								"polished_granite_double_slab",
+								"mossy_stone_brick_double_slab",
+								"smooth_quartz_double_slab",
+								"normal_stone_double_slab",
+								"cut_sandstone_double_slab",
+								"cut_red_sandstone_double_slab",
+								"oak_slab",
+								"spruce_slab",
+								"birch_slab",
+								"jungle_slab",
+								"acacia_slab",
+								"dark_oak_slab",
+								"oak_double_slab",
+								"spruce_double_slab",
+								"birch_double_slab",
+								"jungle_double_slab",
+								"acacia_double_slab",
+								"dark_oak_double_slab",
+								"oak_planks",
+								"spruce_planks",
+								"birch_planks",
+								"jungle_planks",
+								"acacia_planks",
+								"dark_oak_planks",
 								"brick_block",
 								"nether_brick",
 								"red_nether_brick",
 								"end_bricks",
 								"red_sandstone",
-								"stained_glass",
+								"cut_red_sandstone",
+								"chiseled_red_sandstone",
+								"smooth_red_sandstone",
+								"white_stained_glass",
+								"orange_stained_glass",
+								"magenta_stained_glass",
+								"light_blue_stained_glass",
+								"yellow_stained_glass",
+								"lime_stained_glass",
+								"pink_stained_glass",
+								"gray_stained_glass",
+								"light_gray_stained_glass",
+								"cyan_stained_glass",
+								"purple_stained_glass",
+								"blue_stained_glass",
+								"brown_stained_glass",
+								"green_stained_glass",
+								"red_stained_glass",
+								"black_stained_glass",
 								"glass",
 								"glowstone",
 								"prismarine",
@@ -1623,10 +1810,10 @@
 								"green_glazed_terracotta",
 								"red_glazed_terracotta",
 								"black_glazed_terracotta"
-							]
+							],
+							"cost": 1
 						},
 						{
-							"cost": 50,
 							"blocks": [
 								"bed",
 								"lectern",
@@ -1642,9 +1829,15 @@
 								"barrel",
 								"loom",
 								"stonecutter"
-							]
+							],
+							"cost": 50
 						}
-					]
+					],
+					"max_fall_blocks": 1
+				},
+				"minecraft:collision_box": {
+					"height": 1.9,
+					"width": 0.6
 				}
 			},
 			"villager_skin_0": {
@@ -1785,46 +1978,46 @@
 			"minecraft:damage_sensor": {
 				"triggers": [
 					{
+						"deals_damage": "no",
 						"on_damage": {
+							"event": "become_witch",
 							"filters": [
 								{
-									"test": "is_family",
 									"subject": "other",
+									"test": "is_family",
 									"value": "lightning"
 								},
 								{
-									"test": "is_difficulty",
 									"operator": "!=",
+									"test": "is_difficulty",
 									"value": "peaceful"
 								}
-							],
-							"event": "become_witch"
-						},
-						"deals_damage": false
+							]
+						}
 					},
 					{
 						"on_damage": {
+							"event": "become_zombie",
 							"filters": {
-								"any_of": [
-									{
-										"test": "is_family",
-										"subject": "other",
-										"value": "zombie"
-									},
-									{
-										"test": "is_family",
-										"subject": "other",
-										"value": "husk"
-									}
-								],
 								"all_of": [
 									{
 										"test": "has_damage",
 										"value": "fatal"
 									}
+								],
+								"any_of": [
+									{
+										"subject": "other",
+										"test": "is_family",
+										"value": "zombie"
+									},
+									{
+										"subject": "other",
+										"test": "is_family",
+										"value": "husk"
+									}
 								]
-							},
-							"event": "become_zombie"
+							}
 						}
 					}
 				]
@@ -1925,9 +2118,7 @@
 				"priority": 7
 			},
 			"minecraft:behavior.look_at_player": {
-				"priority": 9,
-				"look_distance": 8,
-				"probability": 0.02
+				"priority": 9
 			},
 			"minecraft:behavior.share_items": {
 				"priority": 10,
@@ -1953,10 +2144,22 @@
 				"speed_multiplier": 0.6
 			},
 			"minecraft:physics": {},
-			"minecraft:pushable": {
-				"is_pushable": true,
-				"is_pushable_by_piston": true
-			}
+			"minecraft:equipment": {
+				"slot_drop_chance": [
+					{
+						"drop_chance": 0,
+						"slot": "slot.weapon.mainhand"
+					}
+				]
+			},
+			"minecraft:offspring": {
+				"offspring_pairs": {
+					"minecraft:villager_v2": "minecraft:villager_v2"
+				}
+			},
+			"minecraft:pushable_by_entity": {},
+			"minecraft:pushable_by_block": {},
+			"minecraft:spawn_egg_interaction": {}
 		},
 		"events": {
 			"become_witch": {
@@ -2325,99 +2528,102 @@
 			"minecraft:spawn_from_village": {
 				"sequence": [
 					{
-						"filters": {
-							"test": "has_component",
-							"operator": "!=",
-							"value": "minecraft:variant"
-						},
 						"randomize": [
 							{
-								"weight": 5,
 								"add": {
 									"component_groups": [
 										"baby",
 										"child_schedule"
 									]
-								}
+								},
+								"weight": 5
 							},
 							{
-								"weight": 95,
 								"add": {
-									"component_groups": ["adult"]
+									"component_groups": [
+										"adult",
+										"make_and_receive_love"
+									]
 								},
 								"sequence": [
 									{
 										"randomize": [
 											{
-												"weight": 90,
 												"add": {
 													"component_groups": [
 														"unskilled",
 														"behavior_peasant",
 														"basic_schedule"
 													]
-												}
+												},
+												"weight": 90
 											},
 											{
-												"weight": 10,
 												"add": {
 													"component_groups": [
 														"nitwit",
 														"behavior_peasant",
 														"jobless_schedule"
 													]
-												}
+												},
+												"weight": 10
 											}
 										]
 									}
-								]
+								],
+								"weight": 95
 							}
-						]
+						],
+						"filters": {
+							"test": "has_component",
+							"operator": "!=",
+							"value": "minecraft:variant"
+						}
 					},
 					{
+						"randomize": [
+							{
+								"add": {
+									"component_groups": ["villager_skin_0"]
+								},
+								"weight": 1
+							},
+							{
+								"add": {
+									"component_groups": ["villager_skin_1"]
+								},
+								"weight": 1
+							},
+							{
+								"add": {
+									"component_groups": ["villager_skin_2"]
+								},
+								"weight": 1
+							},
+							{
+								"add": {
+									"component_groups": ["villager_skin_3"]
+								},
+								"weight": 1
+							},
+							{
+								"add": {
+									"component_groups": ["villager_skin_4"]
+								},
+								"weight": 1
+							},
+							{
+								"add": {
+									"component_groups": ["villager_skin_5"]
+								},
+								"weight": 1
+							}
+						],
 						"filters": {
 							"test": "has_component",
 							"operator": "!=",
 							"value": "minecraft:skin_id"
-						},
-						"randomize": [
-							{
-								"weight": 1,
-								"add": {
-									"component_groups": ["villager_skin_0"]
-								}
-							},
-							{
-								"weight": 1,
-								"add": {
-									"component_groups": ["villager_skin_1"]
-								}
-							},
-							{
-								"weight": 1,
-								"add": {
-									"component_groups": ["villager_skin_2"]
-								}
-							},
-							{
-								"weight": 1,
-								"add": {
-									"component_groups": ["villager_skin_3"]
-								}
-							},
-							{
-								"weight": 1,
-								"add": {
-									"component_groups": ["villager_skin_4"]
-								}
-							},
-							{
-								"weight": 1,
-								"add": {
-									"component_groups": ["villager_skin_5"]
-								}
-							}
-						]
+						}
 					},
 					{
 						"filters": {
@@ -3829,6 +4035,12 @@
 				}
 			},
 			"minecraft:schedule_work_librarian": {
+				"add": {
+					"component_groups": [
+						"make_and_receive_love",
+						"work_schedule_librarian"
+					]
+				},
 				"remove": {
 					"component_groups": [
 						"home_schedule_villager",
@@ -3838,9 +4050,6 @@
 						"job_specific_goals",
 						"play_schedule_villager"
 					]
-				},
-				"add": {
-					"component_groups": ["work_schedule_librarian"]
 				}
 			},
 			"minecraft:resupply_trades": {

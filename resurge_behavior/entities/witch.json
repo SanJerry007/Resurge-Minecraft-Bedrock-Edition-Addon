@@ -1,11 +1,12 @@
 {
-	"format_version": "1.16.0",
+	"format_version": "1.26.0",
 	"minecraft:entity": {
 		"description": {
 			"identifier": "minecraft:witch",
-			"is_spawnable": true,
+			"is_experimental": false,
 			"is_summonable": true,
-			"is_experimental": false
+			"is_spawnable": true,
+			"spawn_category": "monster"
 		},
 		"component_groups": {
 			"minecraft:celebrate": {
@@ -87,8 +88,9 @@
 				"value": 0.25
 			},
 			"minecraft:navigation.walk": {
+				"avoid_water": false,
 				"can_path_over_water": true,
-				"avoid_water": false
+				"using_door_annotation": true
 			},
 			"minecraft:movement.basic": {},
 			"minecraft:jump.static": {},
@@ -111,8 +113,12 @@
 				"speed_multiplier": 1.0
 			},
 			"minecraft:behavior.look_at_player": {
-				"priority": 5,
-				"look_distance": 8.0
+				"look_time": {
+					"min": 1,
+					"max": 2
+				},
+				"look_distance": 16,
+				"priority": 5
 			},
 			"minecraft:behavior.random_look_around": {
 				"priority": 5,
@@ -131,34 +137,6 @@
 					}
 				]
 			},
-			"minecraft:behavior.nearest_attackable_target": {
-				"priority": 2,
-				"entity_types": [
-					{
-						"filters": {
-							"any_of": [
-								{
-									"test": "is_family",
-									"subject": "other",
-									"value": "player"
-								},
-								{
-									"test": "is_family",
-									"subject": "other",
-									"value": "snowgolem"
-								},
-								{
-									"test": "is_family",
-									"subject": "other",
-									"value": "irongolem"
-								}
-							]
-						},
-						"max_dist": 10
-					}
-				],
-				"must_reach": true
-			},
 			"minecraft:type_family": {
 				"family": ["witch", "human", "monster", "mob"]
 			},
@@ -174,7 +152,284 @@
 			"minecraft:follow_range": {
 				"value": 64
 			},
-			"minecraft:conditional_bandwidth_optimization": {}
+			"minecraft:conditional_bandwidth_optimization": {},
+			"minecraft:behavior.nearest_prioritized_attackable_target": {
+				"entity_types": [
+					{
+						"filters": {
+							"any_of": [
+								{
+									"subject": "other",
+									"test": "is_family",
+									"value": "player"
+								},
+								{
+									"subject": "other",
+									"test": "is_family",
+									"value": "snowgolem"
+								},
+								{
+									"subject": "other",
+									"test": "is_family",
+									"value": "irongolem"
+								}
+							]
+						},
+						"max_dist": 10,
+						"priority": 1
+					},
+					{
+						"cooldown": 10,
+						"filters": {
+							"all_of": [
+								{
+									"subject": "other",
+									"test": "is_raider",
+									"value": true
+								},
+								{
+									"subject": "self",
+									"test": "is_raider",
+									"value": true
+								},
+								{
+									"none_of": [
+										{
+											"subject": "other",
+											"test": "is_family",
+											"value": "witch"
+										}
+									]
+								}
+							]
+						},
+						"max_dist": 10,
+						"priority": 2
+					}
+				],
+				"must_reach": true,
+				"priority": 2
+			},
+			"minecraft:can_join_raid": {},
+			"minecraft:damage_sensor": {},
+			"minecraft:shooter": {
+				"aux_val": 23,
+				"def": "minecraft:splash_potion",
+				"magic": true,
+				"sound": "throw",
+				"power": 0.75,
+				"projectiles": [
+					{
+						"aux_val": 21,
+						"def": "minecraft:splash_potion",
+						"filters": {
+							"all_of": [
+								{
+									"subject": "other",
+									"test": "is_raider",
+									"value": true
+								},
+								{
+									"operator": "<=",
+									"test": "actor_health",
+									"subject": "other",
+									"value": 4
+								}
+							]
+						},
+						"lose_target": true
+					},
+					{
+						"aux_val": 28,
+						"def": "minecraft:splash_potion",
+						"filters": {
+							"all_of": [
+								{
+									"subject": "other",
+									"test": "is_raider",
+									"value": true
+								}
+							]
+						},
+						"lose_target": true
+					},
+					{
+						"aux_val": 17,
+						"def": "minecraft:splash_potion",
+						"filters": {
+							"all_of": [
+								{
+									"operator": ">=",
+									"test": "target_distance",
+									"subject": "self",
+									"value": 8
+								},
+								{
+									"none_of": [
+										{
+											"subject": "other",
+											"test": "has_mob_effect",
+											"value": "slowness"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"aux_val": 25,
+						"def": "minecraft:splash_potion",
+						"filters": {
+							"all_of": [
+								{
+									"operator": ">=",
+									"test": "actor_health",
+									"subject": "other",
+									"value": 8
+								},
+								{
+									"none_of": [
+										{
+											"subject": "other",
+											"test": "has_mob_effect",
+											"value": "poison"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"aux_val": 34,
+						"chance": 0.25,
+						"def": "minecraft:splash_potion",
+						"filters": {
+							"all_of": [
+								{
+									"operator": "<=",
+									"test": "target_distance",
+									"subject": "self",
+									"value": 3
+								},
+								{
+									"none_of": [
+										{
+											"subject": "other",
+											"test": "has_mob_effect",
+											"value": "weakness"
+										}
+									]
+								}
+							]
+						}
+					}
+				]
+			},
+			"minecraft:behavior.drink_potion": {
+				"potions": [
+					{
+						"chance": 0.15,
+						"filters": {
+							"all_of": [
+								{
+									"subject": "self",
+									"test": "is_underwater",
+									"value": true
+								},
+								{
+									"none_of": [
+										{
+											"subject": "self",
+											"test": "has_mob_effect",
+											"value": "water_breathing"
+										}
+									]
+								}
+							]
+						},
+						"id": 19
+					},
+					{
+						"chance": 0.15,
+						"filters": {
+							"all_of": [
+								{
+									"any_of": [
+										{
+											"subject": "self",
+											"test": "on_fire",
+											"value": true
+										},
+										{
+											"subject": "self",
+											"test": "on_hot_block",
+											"value": true
+										},
+										{
+											"subject": "self",
+											"test": "taking_fire_damage",
+											"value": true
+										}
+									]
+								},
+								{
+									"none_of": [
+										{
+											"subject": "self",
+											"test": "has_mob_effect",
+											"value": "fire_resistance"
+										}
+									]
+								}
+							]
+						},
+						"id": 12
+					},
+					{
+						"chance": 0.05,
+						"filters": {
+							"all_of": [
+								{
+									"subject": "self",
+									"test": "is_missing_health",
+									"value": true
+								}
+							]
+						},
+						"id": 21
+					},
+					{
+						"chance": 0.25,
+						"filters": {
+							"all_of": [
+								{
+									"subject": "self",
+									"test": "has_target",
+									"value": true
+								},
+								{
+									"none_of": [
+										{
+											"subject": "self",
+											"test": "has_mob_effect",
+											"value": "speed"
+										}
+									]
+								},
+								{
+									"operator": ">=",
+									"test": "target_distance",
+									"subject": "self",
+									"value": 11
+								}
+							]
+						},
+						"id": 14
+					}
+				],
+				"priority": 1,
+				"speed_modifier": -0.25
+			}
 		},
 		"events": {
 			"minecraft:spawn_for_raid": {

@@ -1,41 +1,44 @@
 {
-	"format_version": "1.18.20",
+	"format_version": "1.26.70",
 	"minecraft:entity": {
 		"description": {
 			"identifier": "minecraft:player",
 			"is_spawnable": false,
 			"is_summonable": false,
-			"is_experimental": false,
 			"scripts": {
 				"animate": ["resurge_base", "spawn_effect"]
 			},
 			"animations": {
 				"resurge_base": "animation.resurge.base.scoreboard",
 				"spawn_effect": "controller.animation.entity.player.spawn_effect"
-			}
+			},
+			"spawn_category": "creature"
 		},
 		"component_groups": {
-			"minecraft:add_bad_omen": {
+			"minecraft:add_raid_omen": {
 				"minecraft:spell_effects": {
 					"add_effects": [
 						{
-							"effect": "bad_omen",
-							"duration": 6000,
-							"visible": false,
-							"display_on_screen_animation": true
+							"display_on_screen_animation": true,
+							"duration": 30,
+							"effect": "raid_omen"
 						}
-					]
+					],
+					"remove_effects": ["bad_omen"]
 				},
 				"minecraft:timer": {
-					"time": [0.0, 0.0],
 					"looping": false,
+					"time": {
+						"min": 0.0,
+						"max": 0.0
+					},
 					"time_down_event": {
-						"event": "minecraft:clear_add_bad_omen",
+						"event": "minecraft:clear_add_raid_omen",
 						"target": "self"
 					}
 				}
 			},
-			"minecraft:clear_bad_omen_spell_effect": {
+			"minecraft:clear_raid_omen_spell_effect": {
 				"minecraft:spell_effects": {}
 			},
 			"minecraft:raid_trigger": {
@@ -44,9 +47,6 @@
 						"event": "minecraft:remove_raid_trigger",
 						"target": "self"
 					}
-				},
-				"minecraft:spell_effects": {
-					"remove_effects": "bad_omen"
 				}
 			}
 		},
@@ -95,7 +95,8 @@
 				"damage": 0.1,
 				"walk": 0.0,
 				"sprint": 0.1,
-				"swim": 0.01
+				"swim": 0.01,
+				"lunge": 4.0
 			},
 			"minecraft:player.saturation": {
 				"value": 5,
@@ -126,10 +127,6 @@
 			"minecraft:physics": {
 				"push_towards_closest_space": true
 			},
-			"minecraft:pushable": {
-				"is_pushable": false,
-				"is_pushable_by_piston": true
-			},
 			"minecraft:insomnia": {
 				"days_until_insomnia": 3
 			},
@@ -156,40 +153,225 @@
 			"minecraft:block_climber": {},
 			"minecraft:environment_sensor": {
 				"triggers": {
+					"event": "minecraft:gain_raid_omen",
 					"filters": {
 						"all_of": [
 							{
-								"test": "has_mob_effect",
 								"subject": "self",
+								"test": "has_mob_effect",
 								"value": "bad_omen"
 							},
 							{
-								"test": "is_in_village",
 								"subject": "self",
+								"test": "is_in_village",
 								"value": true
 							}
 						]
-					},
-					"event": "minecraft:trigger_raid"
+					}
 				}
+			},
+			"minecraft:pushable_by_block": {},
+			"minecraft:apply_knockback_rules": {
+				"presets": [
+					{
+						"filter": {
+							"test": "enum_property",
+							"subject": "other",
+							"domain": "minecraft:sulfur_cube_archetype",
+							"value": "bouncy"
+						},
+						"horizontal_power": 0.165,
+						"vertical_power": 0.105,
+						"vertical_velocity_cap": 8.0,
+						"slowdown_scale": 1.0,
+						"scale_with_damage": true,
+						"knockback_mode": "hit_direction",
+						"extra_knockback_approach": "multiply_reduced"
+					},
+					{
+						"filter": {
+							"test": "enum_property",
+							"subject": "other",
+							"domain": "minecraft:sulfur_cube_archetype",
+							"value": "regular"
+						},
+						"horizontal_power": 0.165,
+						"vertical_power": 0.105,
+						"vertical_velocity_cap": 8.0,
+						"slowdown_scale": 1.0,
+						"scale_with_damage": true,
+						"knockback_mode": "hit_direction",
+						"extra_knockback_approach": "multiply_reduced"
+					},
+					{
+						"filter": {
+							"test": "enum_property",
+							"subject": "other",
+							"domain": "minecraft:sulfur_cube_archetype",
+							"value": "slow_bouncy"
+						},
+						"horizontal_power": 0.165,
+						"vertical_power": 0.24,
+						"vertical_velocity_cap": 8.0,
+						"slowdown_scale": 1.0,
+						"scale_with_damage": true,
+						"knockback_mode": "hit_direction",
+						"extra_knockback_approach": "multiply_reduced"
+					},
+					{
+						"filter": {
+							"test": "enum_property",
+							"subject": "other",
+							"domain": "minecraft:sulfur_cube_archetype",
+							"value": "slow_flat"
+						},
+						"horizontal_power": 0.165,
+						"vertical_power": 0.105,
+						"vertical_velocity_cap": 8.0,
+						"slowdown_scale": 1.0,
+						"scale_with_damage": true,
+						"knockback_mode": "hit_direction",
+						"extra_knockback_approach": "multiply_reduced"
+					},
+					{
+						"filter": {
+							"test": "enum_property",
+							"subject": "other",
+							"domain": "minecraft:sulfur_cube_archetype",
+							"value": "fast_flat"
+						},
+						"horizontal_power": 0.365,
+						"vertical_power": 0.09,
+						"vertical_velocity_cap": 8.0,
+						"slowdown_scale": 1.0,
+						"scale_with_damage": true,
+						"knockback_mode": "hit_direction",
+						"extra_knockback_approach": "multiply_reduced"
+					},
+					{
+						"filter": {
+							"test": "enum_property",
+							"subject": "other",
+							"domain": "minecraft:sulfur_cube_archetype",
+							"value": "light"
+						},
+						"horizontal_power": 0.165,
+						"vertical_power": 0.18,
+						"vertical_velocity_cap": 8.0,
+						"slowdown_scale": 1.0,
+						"scale_with_damage": true,
+						"knockback_mode": "hit_direction",
+						"extra_knockback_approach": "multiply_reduced"
+					},
+					{
+						"filter": {
+							"test": "enum_property",
+							"subject": "other",
+							"domain": "minecraft:sulfur_cube_archetype",
+							"value": "fast_sliding"
+						},
+						"horizontal_power": 0.265,
+						"vertical_power": 0.09,
+						"vertical_velocity_cap": 8.0,
+						"slowdown_scale": 1.0,
+						"scale_with_damage": true,
+						"knockback_mode": "hit_direction",
+						"extra_knockback_approach": "multiply_reduced"
+					},
+					{
+						"filter": {
+							"test": "enum_property",
+							"subject": "other",
+							"domain": "minecraft:sulfur_cube_archetype",
+							"value": "slow_sliding"
+						},
+						"horizontal_power": 0.165,
+						"vertical_power": 0.09,
+						"vertical_velocity_cap": 8.0,
+						"slowdown_scale": 1.0,
+						"scale_with_damage": true,
+						"knockback_mode": "hit_direction",
+						"extra_knockback_approach": "multiply_reduced"
+					},
+					{
+						"filter": {
+							"test": "enum_property",
+							"subject": "other",
+							"domain": "minecraft:sulfur_cube_archetype",
+							"value": "sticky"
+						},
+						"horizontal_power": 0.165,
+						"vertical_power": 0.09,
+						"vertical_velocity_cap": 8.0,
+						"slowdown_scale": 1.0,
+						"scale_with_damage": true,
+						"knockback_mode": "hit_direction",
+						"extra_knockback_approach": "multiply_reduced"
+					},
+					{
+						"filter": {
+							"test": "enum_property",
+							"subject": "other",
+							"domain": "minecraft:sulfur_cube_archetype",
+							"value": "high_resistance"
+						},
+						"horizontal_power": 0.165,
+						"vertical_power": 0.09,
+						"vertical_velocity_cap": 8.0,
+						"slowdown_scale": 1.0,
+						"scale_with_damage": true,
+						"knockback_mode": "hit_direction",
+						"extra_knockback_approach": "multiply_reduced"
+					},
+					{
+						"filter": {
+							"test": "enum_property",
+							"subject": "other",
+							"domain": "minecraft:sulfur_cube_archetype",
+							"value": "explosive"
+						},
+						"horizontal_power": 0.165,
+						"vertical_power": 0.09,
+						"vertical_velocity_cap": 8.0,
+						"slowdown_scale": 1.0,
+						"scale_with_damage": true,
+						"knockback_mode": "hit_direction",
+						"extra_knockback_approach": "multiply_reduced"
+					},
+					{
+						"filter": {
+							"test": "enum_property",
+							"subject": "other",
+							"domain": "minecraft:sulfur_cube_archetype",
+							"value": "hot"
+						},
+						"horizontal_power": 0.165,
+						"vertical_power": 0.105,
+						"vertical_velocity_cap": 8.0,
+						"slowdown_scale": 1.0,
+						"scale_with_damage": true,
+						"knockback_mode": "hit_direction",
+						"extra_knockback_approach": "multiply_reduced"
+					},
+					{
+						"filter": {
+							"test": "enum_property",
+							"subject": "other",
+							"domain": "minecraft:sulfur_cube_archetype",
+							"value": "cold"
+						},
+						"horizontal_power": 0.265,
+						"vertical_power": 0.09,
+						"vertical_velocity_cap": 8.0,
+						"slowdown_scale": 1.0,
+						"scale_with_damage": true,
+						"knockback_mode": "hit_direction",
+						"extra_knockback_approach": "multiply_reduced"
+					}
+				]
 			}
 		},
 		"events": {
-			"minecraft:gain_bad_omen": {
-				"add": {
-					"component_groups": ["minecraft:add_bad_omen"]
-				}
-			},
-			"minecraft:clear_add_bad_omen": {
-				"remove": {
-					"component_groups": ["minecraft:add_bad_omen"]
-				},
-				"add": {
-					"component_groups": [
-						"minecraft:clear_bad_omen_spell_effect"
-					]
-				}
-			},
 			"minecraft:trigger_raid": {
 				"add": {
 					"component_groups": ["minecraft:raid_trigger"]
@@ -253,6 +435,21 @@
 			"universal:get_real_damage_10": {
 				"queue_command": {
 					"command": ["damage @s 10 none entity @s"]
+				}
+			},
+			"minecraft:clear_add_raid_omen": {
+				"add": {
+					"component_groups": [
+						"minecraft:clear_raid_omen_spell_effect"
+					]
+				},
+				"remove": {
+					"component_groups": ["minecraft:add_raid_omen"]
+				}
+			},
+			"minecraft:gain_raid_omen": {
+				"add": {
+					"component_groups": ["minecraft:add_raid_omen"]
 				}
 			}
 		}

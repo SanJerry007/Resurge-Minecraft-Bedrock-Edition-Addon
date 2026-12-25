@@ -1,29 +1,29 @@
 {
-	"format_version": "1.16.0",
+	"format_version": "1.26.70",
 	"minecraft:entity": {
 		"description": {
 			"identifier": "minecraft:vindicator",
-			"is_spawnable": true,
 			"is_summonable": true,
-			"is_experimental": false
+			"is_spawnable": true,
+			"spawn_category": "monster"
 		},
 		"component_groups": {
 			"minecraft:celebrate": {
 				"minecraft:behavior.celebrate": {
-					"priority": 5,
 					"celebration_sound": "celebrate",
-					"sound_interval": {
-						"range_min": 2.0,
-						"range_max": 7.0
-					},
+					"duration": 30,
 					"jump_interval": {
-						"range_min": 1.0,
-						"range_max": 3.5
+						"max": 3.5,
+						"min": 1
 					},
-					"duration": 30.0,
 					"on_celebration_end_event": {
 						"event": "minecraft:stop_celebrating",
 						"target": "self"
+					},
+					"priority": 5,
+					"sound_interval": {
+						"max": 7,
+						"min": 2
 					}
 				}
 			},
@@ -49,11 +49,11 @@
 					"entity_types": [
 						{
 							"filters": {
-								"all_of": [
+								"AND": [
 									{
 										"test": "is_family",
-										"subject": "other",
-										"operator": "!=",
+										"subject": 1,
+										"operator": 1,
 										"value": "illager"
 									}
 								]
@@ -168,89 +168,59 @@
 				}
 			},
 			"minecraft:illager_squad_captain": {
-				"minecraft:is_illager_captain": {},
-				"minecraft:variant": {
-					"value": 1
-				},
 				"minecraft:equipment": {
-					"table": "loot_tables/entities/vindicator_captain_equipment.json",
 					"slot_drop_chance": [
 						{
-							"slot": "slot.armor.chest",
-							"drop_chance": 1.0
+							"drop_chance": 1,
+							"slot": "slot.armor.chest"
 						}
-					]
+					],
+					"table": "loot_tables/entities/vindicator_captain_equipment.json"
 				},
-				"minecraft:damage_sensor": {
-					"triggers": {
-						"on_damage": {
-							"filters": {
-								"all_of": [
-									{
-										"test": "has_damage",
-										"value": "fatal"
-									},
-									{
-										"test": "is_family",
-										"subject": "other",
-										"value": "player"
-									}
-								]
-							},
-							"event": "minecraft:gain_bad_omen",
-							"target": "other"
-						}
-					}
+				"minecraft:is_illager_captain": {},
+				"minecraft:loot": {
+					"table": "loot_tables/entities/pillager_captain.json"
+				},
+				"minecraft:variant": {
+					"value": 1
 				}
 			},
 			"minecraft:patrol_captain": {
-				"minecraft:is_illager_captain": {},
-				"minecraft:variant": {
-					"value": 1
-				},
-				"minecraft:equipment": {
-					"table": "loot_tables/entities/vindicator_captain_equipment.json",
-					"slot_drop_chance": [
-						{
-							"slot": "slot.armor.chest",
-							"drop_chance": 1.0
-						}
-					]
-				},
-				"minecraft:damage_sensor": {
-					"triggers": {
-						"on_damage": {
-							"filters": {
-								"all_of": [
-									{
-										"test": "has_damage",
-										"value": "fatal"
-									},
-									{
-										"test": "is_family",
-										"subject": "other",
-										"value": "player"
-									}
-								]
-							},
-							"event": "minecraft:gain_bad_omen",
-							"target": "other"
-						}
-					}
-				},
 				"minecraft:behavior.move_to_random_block": {
+					"block_distance": 512,
 					"priority": 5,
 					"speed_multiplier": 0.55,
-					"within_radius": 8,
-					"block_distance": 512
+					"within_radius": 8
+				},
+				"minecraft:equipment": {
+					"slot_drop_chance": [
+						{
+							"drop_chance": 1,
+							"slot": "slot.armor.chest"
+						}
+					],
+					"table": "loot_tables/entities/vindicator_captain_equipment.json"
+				},
+				"minecraft:is_illager_captain": {},
+				"minecraft:loot": {
+					"table": "loot_tables/entities/pillager_captain.json"
+				},
+				"minecraft:variant": {
+					"value": 1
 				}
 			},
 			"minecraft:patrol_follower": {
-				"minecraft:behavior.follow_target_captain": {
+				"minecraft:behavior.follow_target_leader": {
+					"follow_distance": 5,
+					"leader_filters": {
+						"test": "has_component",
+						"subject": "other",
+						"value": "minecraft:is_illager_captain"
+					},
 					"priority": 5,
+					"search_cooldown": 1,
 					"speed_multiplier": 0.8,
-					"within_radius": 64,
-					"follow_distance": 5
+					"within_radius": 64
 				}
 			}
 		},
@@ -315,7 +285,8 @@
 				"value": 0.35
 			},
 			"minecraft:navigation.walk": {
-				"can_path_over_water": true
+				"can_path_over_water": true,
+				"using_door_annotation": true
 			},
 			"minecraft:movement.basic": {},
 			"minecraft:jump.static": {},
@@ -332,19 +303,27 @@
 			"minecraft:behavior.float": {
 				"priority": 0
 			},
-			"minecraft:behavior.melee_attack": {
-				"priority": 3
-			},
 			"minecraft:behavior.random_stroll": {
 				"priority": 9,
 				"speed_multiplier": 1
 			},
 			"minecraft:behavior.look_at_player": {
-				"priority": 10,
-				"look_distance": 8,
-				"probability": 0.02
+				"look_time": {
+					"min": 1,
+					"max": 2
+				},
+				"priority": 10
 			},
 			"minecraft:behavior.hurt_by_target": {
+				"entity_types": {
+					"filters": {
+						"operator": "!=",
+						"test": "is_family",
+						"subject": "other",
+						"value": "illager"
+					},
+					"max_dist": 64
+				},
 				"priority": 1
 			},
 			"minecraft:on_target_acquired": {
@@ -356,9 +335,59 @@
 				"target": "self"
 			},
 			"minecraft:physics": {},
-			"minecraft:pushable": {
-				"is_pushable": true,
-				"is_pushable_by_piston": true
+			"minecraft:behavior.avoid_mob_type": {
+				"entity_types": [
+					{
+						"filters": {
+							"AND": [
+								{
+									"test": "is_family",
+									"subject": 1,
+									"operator": 0,
+									"value": "creaking"
+								}
+							]
+						},
+						"max_dist": 8,
+						"sprint_speed_multiplier": 1.2
+					}
+				],
+				"priority": 2
+			},
+			"minecraft:behavior.equip_item": {
+				"priority": 3
+			},
+			"minecraft:behavior.melee_box_attack": {
+				"priority": 3
+			},
+			"minecraft:behavior.pickup_items": {
+				"goal_radius": 2,
+				"priority": 7,
+				"max_dist": 3,
+				"speed_multiplier": 1
+			},
+			"minecraft:can_join_raid": {},
+			"minecraft:equip_item": {
+				"excluded_items": [
+					{
+						"item": "minecraft:wolf_armor"
+					},
+					{
+						"tags": "q.any_tag('minecraft:horse_armor', 'minecraft:nautilus_armor')"
+					}
+				]
+			},
+			"minecraft:pushable_by_block": {},
+			"minecraft:pushable_by_entity": {},
+			"minecraft:shareables": {
+				"items": [
+					{
+						"item": "minecraft:banner:15",
+						"priority": 0,
+						"surplus_amount": 1,
+						"want_amount": 1
+					}
+				]
 			}
 		},
 		"events": {

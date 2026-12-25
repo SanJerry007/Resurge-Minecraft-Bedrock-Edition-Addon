@@ -1,11 +1,10 @@
 {
-	"format_version": "1.16.0",
+	"format_version": "1.26.70",
 	"minecraft:entity": {
 		"description": {
 			"identifier": "minecraft:snow_golem",
 			"is_spawnable": false,
-			"is_summonable": true,
-			"is_experimental": false
+			"is_summonable": true
 		},
 		"component_groups": {
 			"minecraft:snowman_sheared": {
@@ -48,100 +47,115 @@
 			"minecraft:damage_sensor": {
 				"triggers": {
 					"cause": "fall",
-					"deals_damage": false
+					"deals_damage": "no"
 				}
 			},
 			"minecraft:hurt_on_condition": {
 				"damage_conditions": [
 					{
+						"cause": "lava",
+						"damage_per_tick": 4,
 						"filters": {
+							"operator": "==",
 							"test": "in_lava",
 							"subject": "self",
-							"operator": "==",
 							"value": true
-						},
-						"cause": "lava",
-						"damage_per_tick": 4
+						}
 					},
 					{
-						"filters": {
-							"test": "is_temperature_value",
-							"operator": ">",
-							"value": 1.0
-						},
 						"cause": "temperature",
-						"damage_per_tick": 1
+						"damage_per_tick": 1,
+						"filters": {
+							"all_of": [
+								{
+									"operator": ">",
+									"test": "is_temperature_value",
+									"value": 1.0
+								},
+								{
+									"operator": "!=",
+									"test": "has_component",
+									"subject": "self",
+									"value": "minecraft:effect.fire_resistance"
+								}
+							]
+						}
 					},
 					{
-						"filters": {
-							"test": "in_contact_with_water",
-							"operator": "==",
-							"value": true
-						},
 						"cause": "drowning",
-						"damage_per_tick": 1
+						"damage_per_tick": 1,
+						"filters": {
+							"operator": "==",
+							"test": "in_contact_with_water",
+							"value": true
+						}
 					}
 				]
 			},
 			"minecraft:interact": {
 				"interactions": [
 					{
+						"play_sounds": ["shear"],
 						"cooldown": 2.5,
-						"use_item": false,
 						"hurt_item": 1,
 						"spawn_items": {
 							"table": "loot_tables/entities/snow_golem_shear.json"
 						},
-						"play_sounds": "shear",
-						"interact_text": "action.interact.shear",
-						"vibration": "shear",
 						"on_interact": {
+							"event": "minecraft:on_sheared",
 							"filters": {
 								"all_of": [
 									{
-										"test": "has_equipment",
-										"subject": "other",
 										"domain": "hand",
+										"subject": "other",
+										"test": "has_equipment",
 										"value": "shears"
 									},
 									{
-										"test": "is_family",
 										"subject": "other",
+										"test": "is_family",
 										"value": "player"
 									},
 									{
-										"test": "has_component",
 										"operator": "!=",
+										"test": "has_component",
 										"value": "minecraft:is_sheared"
 									}
 								]
 							},
-							"event": "minecraft:on_sheared",
 							"target": "self"
-						}
+						},
+						"interact_text": "action.interact.shear",
+						"swing": true,
+						"vibration": "shear",
+						"use_item": false
 					}
 				]
 			},
 			"minecraft:leashable": {
-				"soft_distance": 4.0,
-				"hard_distance": 6.0,
-				"max_distance": 10.0
+				"unleash_on_removal": false
 			},
 			"minecraft:balloonable": {},
 			"minecraft:behavior.ranged_attack": {
+				"attack_interval": {
+					"min": 1.0,
+					"max": 1.0
+				},
+				"attack_range": {
+					"min": 0,
+					"max": 10
+				},
 				"priority": 1,
-				"speed_multiplier": 1.25,
-				"attack_interval": 1,
-				"attack_radius": 10
+				"speed_multiplier": 1.25
 			},
 			"minecraft:shooter": {
 				"def": "minecraft:snowball"
 			},
 			"minecraft:trail": {
 				"block_type": "minecraft:snow_layer",
-				"spawn_filter": {
-					"test": "is_temperature_value",
+				"placement_filter": {
 					"operator": "<",
+					"test": "is_temperature_value",
 					"value": 0.81
 				}
 			},
@@ -157,7 +171,6 @@
 				"priority": 4
 			},
 			"minecraft:behavior.nearest_attackable_target": {
-				"priority": 1,
 				"entity_types": [
 					{
 						"filters": {
@@ -165,17 +178,23 @@
 							"subject": "other",
 							"value": "monster"
 						},
-						"within_default": 6
+						"max_dist": 6
 					}
-				]
+				],
+				"priority": 1
 			},
 			"minecraft:persistent": {},
 			"minecraft:physics": {},
-			"minecraft:pushable": {
-				"is_pushable": true,
-				"is_pushable_by_piston": true
+			"minecraft:conditional_bandwidth_optimization": {},
+			"minecraft:freezing_immune": {},
+			"minecraft:leashable_to": {
+				"unleash_on_removal": false
 			},
-			"minecraft:conditional_bandwidth_optimization": {}
+			"minecraft:mob_effect_immunity": {
+				"mob_effects": ["freezing"]
+			},
+			"minecraft:pushable_by_entity": {},
+			"minecraft:pushable_by_block": {}
 		},
 		"events": {
 			"minecraft:on_sheared": {
