@@ -13,7 +13,7 @@ From v0.4.0, zombies chasing the same target form a squad. When the way is block
 1. Download [resurge-addon-v0.3.2.mcaddon](https://github.com/SanJerry007/Resurge-Minecraft-Bedrock-Edition-Addon/releases/download/beta/resurge-addon-v0.3.2.mcaddon) and open it with Minecraft Bedrock Edition.
 2. In your world's settings, activate Resurge under both **Behavior Packs** and **Resource Packs**.
 
-This beta targets Bedrock 1.20.0 and does not load fully on current versions. The source on this branch is v0.4.0, which requires Bedrock 1.26 and has been loaded on Bedrock Dedicated Server 1.26.71. See the [release notes](https://github.com/SanJerry007/Resurge-Minecraft-Bedrock-Edition-Addon/releases/tag/beta) for changes to individual mobs.
+This beta targets Bedrock 1.20.0 and does not load fully on current versions. The source on this branch is v0.4.0, which requires Bedrock 1.26.70 and has been loaded on Bedrock Dedicated Server 1.26.71. See the [release notes](https://github.com/SanJerry007/Resurge-Minecraft-Bedrock-Edition-Addon/releases/tag/beta) for changes to individual mobs.
 
 ## Compare Bedrock Survival Add-Ons
 

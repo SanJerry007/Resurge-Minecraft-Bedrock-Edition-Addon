@@ -168,10 +168,11 @@ function command(q, level, now) {
     .sort((a, b) => a.cost - b.cost).slice(0, SQUAD.engineers[level]).map((r) => r.s) : [];
   const stock = members.reduce((n, s) => n + bagCount(s.bag), 0);
 
-  // 包抄：离得最远、不当工兵的几只。出发后走完全程才归队
+  // 包抄：队尾的一只和离它最近的几只，不抽工兵。出发后走完全程才归队
   if (q.flank && distance(q.flank.goal, target.pos) > 5) q.flank = undefined;
   if (!q.flank && SQUAD.flankers[level] && members.length >= 4 && lead.dist > 6 && now >= q.nextFlank) {
-    const team = members.filter((s) => s.free && !ranked.includes(s)).sort((a, b) => b.dist - a.dist).slice(0, SQUAD.flankers[level]);
+    const rest = members.filter((s) => s.free && !ranked.includes(s)), tail = rest.reduce((a, s) => (!a || s.dist > a.dist ? s : a), undefined);
+    const team = rest.sort((a, b) => distance(a.pos, tail.pos) - distance(b.pos, tail.pos)).slice(0, SQUAD.flankers[level]);
     if (team.length) requestFlank(q, team, now);
   }
 

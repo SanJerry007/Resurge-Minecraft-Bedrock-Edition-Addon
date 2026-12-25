@@ -182,9 +182,21 @@ def hunt():
     return out
 
 
+def base(e):
+    """Components of an ordinary adult. Vanilla keeps some of them in groups such as minecraft:zombie_default."""
+    out = dict(e['components'])
+    groups = sorted(e.get('component_groups', {}).items(), key=lambda g: not re.search('default|adult|can_have', g[0]))
+    for name in ('type_family', 'loot', 'equipment'):
+        for _, c in groups:
+            if f'minecraft:{name}' in c:
+                out.setdefault(f'minecraft:{name}', c[f'minecraft:{name}'])
+    return out
+
+
 def barrier(mob, branch):
-    path = f'minecraft:damage_sensor/triggers/2/on_damage/filters/1/any_of/{branch}/all_of/1/value'
-    return [f'1/{num(walk(entity(mob)["component_groups"][f"resurge:damage_stage{i}"], path, "barrier"))}' for i in range(5)]
+    path = f'minecraft:damage_sensor/triggers/2/on_damage/filters/all_of/1/any_of/{branch}/all_of/1/value'
+    n = [walk(entity(mob)["component_groups"][f"resurge:damage_stage{i}"], path, "barrier") for i in range(5)]
+    return [f'{100 * (1 - (1 - 1 / v) ** 2):.1f}%' for v in n]  # the engine rolls twice for a trigger that cancels damage
 
 
 def moon_row(ref, mob):
@@ -369,7 +381,7 @@ def targets(e):
 
 
 def stats(e):
-    c = e['components']
+    c = base(e)
     v = lambda x: num(x['value'])
     return {
         '生命值': show(variants(e, 'minecraft:health'), v),
@@ -462,8 +474,8 @@ def tiers(t):
 
 def equipment(name):
     e = entity(name)
-    c = e['components'].get('minecraft:equipment')
-    if not c or not (PACK / c['table']).exists():
+    c = base(e).get('minecraft:equipment')
+    if not c or 'table' not in c or not (PACK / c['table']).exists():
         return ''
     hand, sets = {}, []
     for pool in read(c['table'])['pools']:
@@ -571,7 +583,7 @@ def food_effects():
 def sources(ident):
     out = []
     for name, title in MOBS.items():
-        c = entity(name)['components']
+        c = base(entity(name))
         path = c.get('minecraft:loot', {}).get('table')
         if path and (PACK / path).exists():
             out += [f'<a href="#{name}">{title}</a>掉落，{pct(p)}' for n, _, p, *_ in loot_rows(path) if n == ident]
@@ -734,7 +746,7 @@ def fill(text, mob=None):
             name, _, path = rest.partition(':')
             return num(walk(original(name), path, rest))
         if head == 'family':
-            has = [k for k in MOBS if rest in entity(k)['components']['minecraft:type_family']['family']]
+            has = [k for k in MOBS if rest in base(entity(k))['minecraft:type_family']['family']]
             return '、'.join(f'[{MOBS[k]}](#{k})' for k in has)
         if head == 'targets':
             return table(['生物', '目标'], [[f'<a href="#{k}">{MOBS[k]}</a>', targets(entity(k))] for k in rest.split()], 'stack')
@@ -814,7 +826,7 @@ def mob_page(name):
     out = [f'<div class="lead">{art}<div>{intro}{comparison(name)}</div></div>']
     if skills:
         out.append(f'<h2>技能</h2><h3>{skills}')
-    loot = e['components'].get('minecraft:loot', {}).get('table')
+    loot = base(e).get('minecraft:loot', {}).get('table')
     if loot and (PACK / loot).exists():
         out.append('<h2>掉落物</h2>' + loot_table(loot))
         if 'minecraft:on_death' in e['components']:
