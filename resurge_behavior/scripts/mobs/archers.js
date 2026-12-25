@@ -1,7 +1,7 @@
 // 射手：骷髅、流浪者、沼骸、焦骷髅。箭会预判走位；人多时一起拉弓齐射，把你能躲的方向也封住。
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { aim, shoot } from '../core/aim.js';
+import { aim, leadShots, shoot } from '../core/aim.js';
 import { distance } from '../core/blocks.js';
 import { COLOR, ring, sparkle } from '../core/fx.js';
 import { groundAt } from '../core/ground.js';
@@ -20,29 +20,11 @@ const ARROWS = { // 各自射什么：[弹射物, 生成事件, 速度]
   'minecraft:parched': ['minecraft:arrow', undefined, 1.6],
 };
 const TYPES = Object.keys(ARROWS);
-const LEADERS = [...TYPES, 'minecraft:pillager']; // 会预判的
-const GRAVITY = 0.05;
 const ASIDE = [0, 1.7, -1.7, 3.2, -3.2, 0.8, -0.8]; // 齐射时每支箭往旁边偏多少格
 const nextVolley = new Map(); // 玩家 id -> 下一次齐射的时间
 const armed = (mob) => system.currentTick < (memoryOf(mob).shot ?? 0) + 200; // 读不到怪物手里的东西，最近射过箭就算有弓
 
-// ---- 预判：箭射出的瞬间重新瞄准 ----
-world.afterEvents.entitySpawn.subscribe(({ entity: arrow }) => {
-  if (!arrow.isValid || !arrow.typeId.includes('arrow')) return;
-  const projectile = arrow.getComponent('minecraft:projectile'), mob = projectile?.owner;
-  if (!mob?.isValid || !LEADERS.includes(mob.typeId) || memoryOf(mob).volley) return;
-  memoryOf(mob).shot = system.currentTick;
-  const v = arrow.getVelocity(), speed = Math.hypot(v.x, v.y, v.z);
-  if (speed < 0.5) return;
-  const target = playersIn(arrow.dimension, { location: arrow.location, maxDistance: 40 }).find((p) => {
-    const d = direction(arrow.location, p.getHeadLocation());
-    return (v.x * d.x + v.y * d.y + v.z * d.z) / speed > 0.9;
-  });
-  if (!target) return;
-  const level = moonLevel(), miss = A.spread[level], w = aim(arrow.location, target, { speed, gravity: GRAVITY, lead: A.lead[level] });
-  const off = () => (Math.random() - 0.5) * miss;
-  projectile.shoot({ x: w.x + off(), y: w.y + off() * 0.5, z: w.z + off() });
-});
+leadShots(TYPES, A);
 
 // ---- 齐射 ----
 function volley(group, target) {
@@ -62,7 +44,7 @@ function volley(group, target) {
       if (!mob.isValid) return;
       const [type, spawnEvent, speed] = ARROWS[mob.typeId];
       if (target.isValid) {
-        shoot(mob, type, aim(mob.getHeadLocation(), target, { speed, gravity: GRAVITY, lead: A.lead[moonLevel()], aside: ASIDE[i % ASIDE.length] }), spawnEvent);
+        shoot(mob, type, aim(mob.getHeadLocation(), target, { speed, gravity: A.gravity, lead: A.lead[moonLevel()], aside: ASIDE[i % ASIDE.length] }), spawnEvent);
         dim.playSound('random.bow', mob.location);
       }
       system.run(() => { if (mob.isValid) memoryOf(mob).volley = false; });

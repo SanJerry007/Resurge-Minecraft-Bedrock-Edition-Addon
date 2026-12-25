@@ -1,6 +1,6 @@
 // 思考循环：每半秒找出玩家附近的怪物，按类型交给各自的脚本。
 //   mind(['minecraft:creeper'], (mob, { target, gap, own, now }) => {})
-//   target 最近的玩家，gap 与它的距离，own 这只怪物自己的记忆（死后自动清掉）
+//   target 最近的玩家，gap 与它的距离，own 这只怪物自己的记忆（死后自动清掉），own.hurt 是最近一次受伤的时间
 import { system, world } from '@minecraft/server';
 import { distance } from './blocks.js';
 
@@ -40,6 +40,9 @@ system.runInterval(() => {
   for (const { mob, target, gap } of near.values()) if (mob.isValid) minds.get(mob.typeId)(mob, { target, gap, own: memoryOf(mob), now });
 }, EVERY);
 
+world.afterEvents.entityHurt.subscribe(({ hurtEntity: mob }) => {
+  if (minds.has(mob.typeId)) memoryOf(mob).hurt = system.currentTick;
+});
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => {
   memories.delete(removedEntityId);
   marching.delete(removedEntityId);

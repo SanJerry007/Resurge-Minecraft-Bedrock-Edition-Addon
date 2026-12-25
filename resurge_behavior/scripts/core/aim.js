@@ -1,5 +1,8 @@
 // 瞄准：按目标现在的速度预判落点，再算出发射速度（格/刻）。
-import { flat, speedOf } from './senses.js';
+import { system, world } from '@minecraft/server';
+import { memoryOf } from './mind.js';
+import { moonLevel } from './moon.js';
+import { direction, flat, playersIn, speedOf } from './senses.js';
 
 // lead 从 0（瞄你现在的位置）到 1（瞄你将要到的位置）。aside 是往旁边偏的格数，用来封走位
 export function aim(from, target, { speed, gravity, lead = 1, aside = 0 }) {
@@ -21,3 +24,24 @@ export function shoot(mob, type, velocity, spawnEvent) {
   projectile.shoot(velocity);
   return shot;
 }
+
+// 让这些怪物射出的箭和三叉戟都会预判：射出的瞬间重新瞄准。lead 和 spread 随月相变化
+const leaders = new Map(); // 怪物类型 -> { gravity, lead, spread }
+export const leadShots = (types, spec) => types.forEach((type) => leaders.set(type, spec));
+
+world.afterEvents.entitySpawn.subscribe(({ entity: shot }) => {
+  if (!shot.isValid || !/arrow|trident/.test(shot.typeId)) return;
+  const projectile = shot.getComponent('minecraft:projectile'), mob = projectile?.owner, spec = mob?.isValid && leaders.get(mob.typeId);
+  if (!spec || memoryOf(mob).volley) return; // 齐射的箭已经瞄好了
+  memoryOf(mob).shot = system.currentTick;
+  const v = shot.getVelocity(), speed = Math.hypot(v.x, v.y, v.z);
+  if (speed < 0.5) return;
+  const target = playersIn(shot.dimension, { location: shot.location, maxDistance: 40 }).find((p) => {
+    const d = direction(shot.location, p.getHeadLocation());
+    return (v.x * d.x + v.y * d.y + v.z * d.z) / speed > 0.9;
+  });
+  if (!target) return;
+  const level = moonLevel(), off = () => (Math.random() - 0.5) * spec.spread[level];
+  const w = aim(shot.location, target, { speed, gravity: spec.gravity, lead: spec.lead[level] });
+  projectile.shoot({ x: w.x + off(), y: w.y + off() * 0.5, z: w.z + off() });
+});

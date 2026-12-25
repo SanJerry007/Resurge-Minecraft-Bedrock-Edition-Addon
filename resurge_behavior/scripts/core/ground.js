@@ -30,11 +30,22 @@ export function footing(dim, x, y, z, { reach = 4, height = 2 } = {}) {
   return undefined;
 }
 
-// 以 around 为中心、朝 angle 方向 distance 格处，挑 count 个互相靠近的暗处
-export function darkSpots(dim, around, angle, distance, count) {
+// (x, z) 这一列是两格以上深的水时，返回水面下一格
+function seaAt(dim, x, z) {
+  let top;
+  try { top = dim.getTopmostBlock({ x, z }); } catch { /* 未加载 */ }
+  if (!top) return undefined;
+  let y = top.y, depth = 0; // getTopmostBlock 不算水
+  while (depth < 64 && kindAt(dim, { x, y: y + 1, z }).liquid) { y++; depth++; }
+  return depth >= 2 ? { x, y: y - 1, z, sea: true } : undefined;
+}
+
+// 以 around 为中心、朝 angle 方向 distance 格处，挑 count 个互相靠近的暗处。sea 为真时水里也算
+export function darkSpots(dim, around, angle, distance, count, sea = false) {
   const cx = around.x + Math.cos(angle) * distance, cz = around.z + Math.sin(angle) * distance, spots = [];
   for (let i = 0; i < count * 6 && spots.length < count; i++) {
-    const feet = groundAt(dim, Math.floor(cx + (Math.random() - 0.5) * 10), Math.floor(cz + (Math.random() - 0.5) * 10));
+    const x = Math.floor(cx + (Math.random() - 0.5) * 10), z = Math.floor(cz + (Math.random() - 0.5) * 10);
+    const feet = groundAt(dim, x, z) ?? (sea ? seaAt(dim, x, z) : undefined);
     if (feet && Math.abs(feet.y - around.y) < 24 && dim.getLightLevel(feet) <= 7) spots.push(feet);
   }
   return spots;

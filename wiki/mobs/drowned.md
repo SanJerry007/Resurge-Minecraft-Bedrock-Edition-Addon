@@ -10,6 +10,8 @@
 
 泡在岩浆里 {{@:component_groups/resurge:start_husk_transformation/minecraft:timer/time}} 秒后，会开始转化为尸壳。
 
+{{include undertow}}
+
 {{include moon-rage}}
 
 {{include reborn}}

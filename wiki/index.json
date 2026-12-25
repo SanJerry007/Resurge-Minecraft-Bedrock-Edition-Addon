@@ -32,6 +32,10 @@
 			"vex": "恼鬼",
 			"ravager": "劫掠兽"
 		},
+		"水下生物": {
+			"guardian": "守卫者",
+			"elder_guardian": "远古守卫者"
+		},
 		"其他生物": {
 			"villager_v2": "村民",
 			"wandering_trader": "流浪商人",

@@ -9,6 +9,7 @@ import { playersIn } from './core/senses.js';
 
 const N = CONFIG.night;
 const FLYING = ['minecraft:phantom'];
+const SEA = 'minecraft:drowned'; // 从水里来的都是溺尸
 const NEAR = 48; // 这个距离内的玩家算作一伙，合并成一次来袭
 // 同一种怪物在不同群系换成当地的样子
 const LOCAL = {
@@ -49,10 +50,11 @@ function localKind(dim, type, at) {
 function approach(target, count, taken) {
   const turn = Math.random() * Math.PI * 2, [min, max] = N.distance;
   let best;
-  for (let i = 0; i < 8; i++) {
+  // 先找陆地，四面都是水才从水里来
+  for (let i = 0; i < 16 && !(i > 7 && best?.spots.length > count / 2); i++) {
     const angle = turn + i * Math.PI / 4;
     if (taken.some((a) => Math.cos(a - angle) > 0.5)) continue;
-    const spots = darkSpots(target.dimension, target.location, angle, min + Math.random() * (max - min), count);
+    const spots = darkSpots(target.dimension, target.location, angle, min + Math.random() * (max - min), count, i > 7);
     if (!best || spots.length > best.spots.length) best = { angle, spots };
     if (spots.length === count) break;
   }
@@ -64,9 +66,9 @@ function arrive(star, target, spots, extra) {
   const dim = target.dimension, mobs = [];
   for (const at of spots) {
     if (distance(at, target.location) < N.distance[0] / 2) continue; // 你自己走过去了
-    const type = extra.pop() ?? pick(star.mobs), flying = FLYING.includes(type);
-    const mob = dim.spawnEntity(localKind(dim, type, at), { x: at.x + 0.5, y: at.y + (flying ? 20 : 0), z: at.z + 0.5 });
-    if (!flying) mobs.push(mob);
+    const type = extra.pop() ?? pick(star.mobs), flying = FLYING.includes(type), local = at.sea && !flying ? SEA : localKind(dim, type, at);
+    const mob = dim.spawnEntity(local, { x: at.x + 0.5, y: at.y + (flying ? 20 : 0), z: at.z + 0.5 });
+    if (!flying && !at.sea) mobs.push(mob);
   }
   const walkers = mobs.filter((m) => !(m.typeId in CONFIG.mobs) && m.typeId !== 'minecraft:skeleton'); // 僵尸族自己会组队赶路，骷髅的射程够远
   if (walkers.length) march(walkers, target);

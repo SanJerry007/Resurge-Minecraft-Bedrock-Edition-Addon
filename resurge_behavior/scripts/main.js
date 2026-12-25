@@ -12,3 +12,5 @@ import './mobs/slime.js';
 import './mobs/phantom.js';
 import './mobs/illagers.js';
 import './mobs/ravager.js';
+import './mobs/drowned.js';
+import './mobs/guardians.js';

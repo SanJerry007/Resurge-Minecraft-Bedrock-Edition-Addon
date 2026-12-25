@@ -6,6 +6,8 @@
 
 目标进入 {{@:component_groups/resurge:trident_mode_controller/minecraft:target_nearby_sensor/inside_range}} 格内改用近战，离开 {{@:component_groups/resurge:trident_mode_controller/minecraft:target_nearby_sensor/outside_range}} 格外改为投掷。
 
+{{include undertow}}
+
 {{include hunt}}
 
 {{include ai}}

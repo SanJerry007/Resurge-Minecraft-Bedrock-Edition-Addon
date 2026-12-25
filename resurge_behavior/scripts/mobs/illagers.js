@@ -2,6 +2,7 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { distance, kindAt, shift } from '../core/blocks.js';
+import { leadShots } from '../core/aim.js';
 import { breach, endBreach } from '../core/breach.js';
 import { COLOR, ring, sparkle } from '../core/fx.js';
 import { during, memoryOf, mind } from '../core/mind.js';
@@ -38,8 +39,9 @@ function takeCover(mob, target, own) {
   own.cover = front;
 }
 
+leadShots([PILLAGER], CONFIG.archer);
 mind([PILLAGER], (mob, { target, gap, own }) => {
-  if (own.shot === own.hid || gap < 3) return; // shot 由 archers.js 在箭射出时记下
+  if (own.shot === own.hid || gap < 3) return; // shot 是最近一次放箭的时间
   own.hid = own.shot;
   takeCover(mob, target, own);
 });
@@ -102,9 +104,6 @@ mind([EVOKER], (mob, { own, now }) => {
   if (own.casting || now < (own.rest ?? 0)) return;
   const i = fallen.findIndex((f) => f.dim === mob.dimension.id && distance(f.at, mob.location) < E.range);
   if (i >= 0) revive(mob, own, fallen.splice(i, 1)[0]);
-});
-world.afterEvents.entityHurt.subscribe(({ hurtEntity: mob }) => {
-  if (mob.typeId === EVOKER) memoryOf(mob).hurt = system.currentTick;
 });
 
 // 不死图腾：它身上不止一个

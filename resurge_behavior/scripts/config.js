@@ -106,6 +106,7 @@ export default {
     "spiderlings": [1, 1, 2, 3, 4]
   },
   "archer": {
+    "gravity": 0.05,
     "lead": [0, 0.25, 0.5, 0.75, 1], // 预判的准度，1 为完全预判
     "spread": [0.5, 0.35, 0.25, 0.15, 0.1], // 箭的散布，越大越歪
     "volley": { "level": 2, "size": 3, "max": 7, "range": 32, "every_seconds": 8, "warn_ticks": 24 }, // 从弦月起，至少几只，最多几只一起
@@ -148,6 +149,22 @@ export default {
     "damage": 8, "knock": 2,
     "max_hardness": 2, // 硬度不超过它的墙会被撞穿
     "last_chance": [0, 0.15, 0.3, 0.45, 0.6]
+  },
+  "drowned": {
+    "every_seconds": [16, 12, 10, 8, 6], // 同一位玩家两次被抓或被掀船的间隔
+    "grab": { "range": 2.5, "warn_ticks": 16, "seconds": 3, "pull": -0.07 },
+    "capsize": { "range": 3.5, "warn_ticks": 30, "still_speed": 0.12 }, // 船比这更快就顶不到
+    "trident": { "gravity": 0.1, "lead": [0, 0.25, 0.5, 0.75, 1], "spread": [0.5, 0.35, 0.25, 0.15, 0.1] }
+  },
+  "guardian": {
+    "net": { "length": 8, "width": 1.2, "damage": [1, 1, 2, 2, 3] }, // 相距多近会拉起电网，离线多近会被电，每半秒的伤害
+    "shock_chance": [0, 0.15, 0.3, 0.45, 0.6],
+    "shock": { "warn_ticks": 30, "radius": 5, "damage": 5 }
+  },
+  "elder_guardian": {
+    "range": 16, "every_seconds": [24, 21, 18, 15, 12], "warn_ticks": 30, "pull_ticks": 50, "pull": 0.3,
+    "shock": { "warn_ticks": 16, "radius": 5, "damage": 7 }, // 漩涡结束时放电
+    "devour_range": 20, "devour_heal": 0.15, "devour_chance": [0.2, 0.4, 0.6, 0.8, 1] // 每吞一只守卫者恢复的生命比例
   },
   "raged_skeleton": {
     "barrier_chance": [0.015625, 0.0208, 0.0278, 0.037, 0.0476], // 完全挡下一次伤害，并进入充能

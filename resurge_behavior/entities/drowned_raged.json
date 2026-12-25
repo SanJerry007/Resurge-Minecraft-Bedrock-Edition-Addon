@@ -139,7 +139,7 @@
 			"resurge:trident_mode_controller": {
 				"minecraft:target_nearby_sensor": {
 					"inside_range": 4.0,
-					"outside_range": 8.0,
+					"outside_range": 5.0,
 					"on_inside_range": {
 						"event": "resurge:trident_melee",
 						"target": "self"
@@ -196,7 +196,7 @@
 						"max": 6.0
 					},
 					"attack_range": {
-						"min": 6.0,
+						"min": 4.0,
 						"max": 40.0
 					},
 					"burst_shots": 1,
