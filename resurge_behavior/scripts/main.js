@@ -1,2 +1,3 @@
 import './food.js';
-import './builder.js';
+import './swarm.js';
+import './sniper.js';

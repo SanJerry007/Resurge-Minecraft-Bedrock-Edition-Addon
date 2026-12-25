@@ -1,0 +1,411 @@
+// 蜂群：追同一个目标的僵尸组成小队，走不通时一起算一条最省时间的路线，再分工。
+//   工兵(engineer)  按路线挖开、铺路、垫高
+//   运输(hauler)    方块不够时在手边挖材料，交给附近的工兵
+//   包抄(flanker)   绕开主攻方向，从目标背后接近
+//   突击(charger)   有路就交给原版 AI 直接冲，路线打通的部分跟着走
+import { world, system } from '@minecraft/server';
+import CONFIG from './config.js';
+import { kindAt, cell, shift, distance, center } from './blocks.js';
+import { moonLevel, openBag, bagCount, giveBlocks, dropBag, digBlock, placeBlock, findMaterial } from './work.js';
+import { findPath } from './path.js';
+
+const { mobs: MOBS, tiers: TIERS, squad: SQUAD, danger: DANGER, dig: DIG } = CONFIG;
+const THINK = SQUAD.think_seconds * 20;
+const STUCK = SQUAD.stuck_seconds * 20;
+const WORK = 2; // 每 2 刻干一次活
+const DEEP = 5; // 比寻路愿意跳的高度更深，就在边缘停下
+const JOIN = 8; // 离路线这么近才跟着走
+const HIT = 1.8; // 够得到目标的距离
+const DIMENSIONS = ['overworld', 'nether', 'the_end'];
+
+export const ants = new Map(); // 生物 id -> 状态
+export const squads = new Map(); // 小队 id -> 小队
+const deaths = []; // { dim, x, y, z, until }
+let nextSquad = 1;
+
+const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const keyOf = (c) => `${c.x},${c.y},${c.z}`;
+
+// 生物站着的格子。半砖上算上面一格，跳起来时算脚下的地面
+function standing(dim, pos) {
+  let c = cell(pos);
+  if (kindAt(dim, c).floor) c = shift(c, 0, 1, 0);
+  for (let i = 0; i < 2 && kindAt(dim, shift(c, 0, -1, 0)).open; i++) c = shift(c, 0, -1, 0);
+  return c;
+}
+
+// ---------------------------------------------------------------- 组队
+
+function enlist(mob, level) {
+  let s = ants.get(mob.id);
+  if (!s) {
+    const tierName = MOBS[mob.typeId];
+    ants.set(mob.id, s = { mob, tier: TIERS[tierName], bag: openBag(mob, tierName), role: 'charger', hunt: 0, ready: 0 });
+  }
+  s.pos = mob.location;
+  s.bagSize = s.tier.bag_size[level];
+  s.speed = (mob.getComponent('minecraft:movement')?.defaultValue ?? 0.3) * 0.6;
+  // 逝者不休有自己的缓慢效果，不去指挥它
+  const slow = mob.getEffect('slowness');
+  s.free = !(slow && slow.amplifier < 9) && !mob.isInWater;
+  s.able = s.free && s.bagSize > 0;
+  return s;
+}
+
+// 稳定版 API 读不到生物的攻击目标，按实体 JSON 里的索敌规则选最近的一个
+function targetsIn(dim) {
+  const found = [
+    ...dim.getEntities({ type: 'minecraft:player', excludeGameModes: ['Creative', 'Spectator'] }),
+    ...dim.getEntities({ families: ['human'], excludeTypes: ['minecraft:witch'] }),
+    ...dim.getEntities({ families: ['friend'] }),
+  ];
+  return found.map((e) => ({ id: e.id, pos: e.location }));
+}
+
+function assignSquads(dim, members, target, level) {
+  const size = SQUAD.size[level], mine = [...squads.values()].filter((q) => q.target.id === target.id);
+  for (const q of mine) { q.members = []; q.target = target; q.dim = dim; }
+  const loose = [];
+  for (const s of members) (s.squad && mine.includes(s.squad) && s.squad.members.length < size ? s.squad.members : loose).push(s);
+  for (const s of loose) {
+    let best;
+    for (const q of mine) {
+      if (q.members.length >= size) continue;
+      const d = q.members.length ? distance(q.members[0].pos, s.pos) : 0;
+      if (d < 16 && (!best || d < best.d)) best = { q, d };
+    }
+    let q = best?.q;
+    if (!q) {
+      q = { id: nextSquad++, dim, target, members: [], best: Infinity, bestAt: system.currentTick, nextPlan: 0, nextFlank: 0 };
+      squads.set(q.id, q);
+      mine.push(q);
+    }
+    s.squad = q;
+    q.members.push(s);
+  }
+}
+
+// ---------------------------------------------------------------- 小队决策
+
+function dangerCost(dim) {
+  const near = deaths.filter((d) => d.dim === dim.id);
+  if (!near.length) return undefined;
+  return (x, y, z) => near.reduce((sum, d) => sum + (Math.hypot(d.x - x, d.y - y, d.z - z) <= DANGER.radius ? DANGER.cost : 0), 0);
+}
+
+function requestPlan(q, lead, level, now) {
+  const able = q.members.filter((s) => s.able), hands = Math.min(DIG.workers, SQUAD.engineers[level], able.length);
+  const strong = able.reduce((a, s) => (s.tier.max_hardness > a.tier.max_hardness ? s : a), lead);
+  const goal = standing(q.dim, q.target.pos);
+  q.planning = true;
+  findPath({
+    dim: q.dim, from: lead.feet, to: goal, maxHardness: strong.tier.max_hardness, digSpeed: strong.tier.dig_speed * hands,
+    placeSeconds: strong.tier.place_seconds, blocks: able.reduce((n, s) => n + bagCount(s.bag), 0), extraCost: dangerCost(q.dim),
+  }).then((found) => {
+    q.planning = false;
+    if (!found) { q.nextPlan = now + 60; q.giveUp = system.currentTick + 60; return; }
+    const keep = new Set(found.steps.flatMap((p) => [keyOf(shift(p, 0, -1, 0)), ...(p.place ? [keyOf(p.place)] : [])]));
+    q.plan = { steps: found.steps, goal, frontier: 0, keep, at: system.currentTick };
+    q.nextPlan = system.currentTick + 40;
+  });
+}
+
+// 派一组绕到目标背后。主攻直线两侧加价，逼它们绕出去
+function requestFlank(q, team, now) {
+  const n = q.members.length, mid = q.members.reduce((a, s) => ({ x: a.x + s.pos.x / n, z: a.z + s.pos.z / n }), { x: 0, z: 0 });
+  const t = q.target.pos, len = Math.hypot(t.x - mid.x, t.z - mid.z) || 1, dx = (t.x - mid.x) / len, dz = (t.z - mid.z) / len;
+  q.nextFlank = now + 120;
+  findPath({
+    dim: q.dim, from: team[0].feet, to: standing(q.dim, { x: t.x + dx * 3, y: t.y, z: t.z + dz * 3 }), near: 2,
+    extraCost: (x, y, z) => {
+      const along = (x - mid.x) * dx + (z - mid.z) * dz, off = Math.abs((x - mid.x) * dz - (z - mid.z) * dx);
+      return off < 6 && along > 1 && along < len + 1 ? 0.6 : 0;
+    },
+  }).then((found) => {
+    if (found?.complete) q.flank = { steps: found.steps, goal: { ...t }, team: new Set(team) };
+  });
+}
+
+const isReady = (dim, step) => step.dig.every((c) => kindAt(dim, c).open) && (!step.place || kindAt(dim, step.place).floor);
+
+function command(q, level, now) {
+  const { dim, target, members } = q;
+  let lead;
+  for (const s of members) {
+    s.dist = distance(s.pos, target.pos);
+    s.feet = standing(dim, s.pos);
+    if (!lead || s.dist < lead.dist) lead = s;
+  }
+  // 目标在跑、或者正在接近，都不算卡住
+  if (lead.dist < q.best - 0.5 || !q.anchor || distance(q.anchor, target.pos) > 1.5) {
+    q.best = lead.dist;
+    q.bestAt = now;
+    q.anchor = { ...target.pos };
+  }
+  if (q.plan && (distance(q.plan.goal, target.pos) > 4 || now - q.plan.at > 1200)) q.plan = undefined;
+  if (lead.dist < HIT) { q.plan = undefined; q.best = Infinity; q.bestAt = now; }
+
+  const canWork = world.gameRules.mobGriefing, builder = members.filter((s) => s.able).sort((a, b) => a.dist - b.dist)[0];
+  const stuck = now - q.bestAt >= STUCK || now - (q.edgeAt ?? -99) < THINK * 2;
+  q.canWork = canWork && !!builder;
+  if (q.canWork && stuck && !q.plan && !q.planning && now >= q.nextPlan) requestPlan(q, builder, level, now);
+
+  let frontier = 0, places = 0;
+  const steps = q.plan?.steps ?? [];
+  if (q.plan) {
+    while (frontier < steps.length && isReady(dim, steps[frontier])) frontier++;
+    q.plan.frontier = frontier;
+    if (frontier < steps.length) q.plan.doneAt = undefined;
+    else if (now - (q.plan.doneAt ??= now) > 60) { q.plan = undefined; q.nextPlan = now; } // 路走完了还没碰到目标，重新算
+    for (const p of steps) if (p.place && !kindAt(dim, p.place).floor) places++;
+  }
+  const working = frontier < steps.length && q.canWork;
+
+  // 工兵：离工地近、背包里有货的优先，正在干的不轻易换
+  const site = steps[Math.max(0, frontier - 1)], needHard = working ? hardest(dim, steps[frontier]) : -1;
+  const ranked = working ? members.filter((s) => s.able && s.tier.max_hardness >= needHard)
+    .map((s) => ({ s, cost: distance(s.pos, center(site)) - Math.min(bagCount(s.bag), 8) * 0.3 - (s.role === 'engineer' ? 3 : 0) + (s.dry > now ? 20 : 0) }))
+    .sort((a, b) => a.cost - b.cost).slice(0, SQUAD.engineers[level]).map((r) => r.s) : [];
+  const stock = members.reduce((n, s) => n + bagCount(s.bag), 0);
+
+  // 包抄：离得最远、不当工兵的几只。出发后走完全程才归队
+  if (q.flank && distance(q.flank.goal, target.pos) > 5) q.flank = undefined;
+  if (!q.flank && SQUAD.flankers[level] && members.length >= 4 && lead.dist > 6 && now >= q.nextFlank) {
+    const team = members.filter((s) => s.free && !ranked.includes(s)).sort((a, b) => b.dist - a.dist).slice(0, SQUAD.flankers[level]);
+    if (team.length) requestFlank(q, team, now);
+  }
+
+  const tower = steps.findIndex((p) => p.pillar);
+  for (const s of members) {
+    s.role = ranked.includes(s) ? 'engineer' : working && places > stock && s.able ? 'hauler' : 'charger';
+    if (s.trip?.steps.length && s.role !== 'charger') follow(s, s.trip.steps, s.trip.steps.length - 1);
+    else if (q.flank?.team.has(s) && s.free) {
+      s.role = 'flanker';
+      follow(s, q.flank.steps, q.flank.steps.length - 1);
+      if (!s.steps || s.at === q.flank.steps.length - 1) { q.flank.team.delete(s); release(s); }
+    } else if (s.role === 'engineer') follow(s, steps, Math.max(0, frontier - 1));
+    else if (q.plan && s.free && s.dist > HIT + 0.7) {
+      // 其余的跟在后面，不进只能站一只的柱子
+      const end = Math.min(working ? frontier - 2 : steps.length - 1, tower < 0 ? Infinity : tower - 1);
+      if (end >= 0) follow(s, steps, end); else release(s);
+    } else release(s);
+  }
+}
+
+function hardest(dim, step) {
+  return Math.max(-1, ...step.dig.map((c) => kindAt(dim, c).dig?.hardness ?? -1));
+}
+
+// ---------------------------------------------------------------- 走位
+
+function release(s) {
+  if (s.steps) s.mob.removeEffect('slowness');
+  s.steps = s.trip = s.quarry = undefined;
+}
+
+function follow(s, steps, end) {
+  if (s.steps !== steps) {
+    let best = -1, bestDist = JOIN;
+    steps.slice(0, end + 1).forEach((p, i) => {
+      const d = distance(s.pos, center(p));
+      if (d <= bestDist) { best = i; bestDist = d; }
+    });
+    if (best < 0) return release(s);
+    s.steps = steps;
+    s.at = best;
+  }
+  s.end = end;
+  if (s.at > end) s.at = end;
+}
+
+const arrived = (pos, step) => Math.hypot(pos.x - step.x - 0.5, pos.z - step.z - 0.5) < 0.35 && Math.abs(pos.y - step.y) < 0.6;
+
+// 用冲量走向下一格。缓慢效果压住原版 AI 的移动，免得两边拉扯
+function walk(s, now) {
+  const { mob } = s, pos = mob.location;
+  s.pos = pos;
+  if (now % 8 === 0 || !s.held) { mob.addEffect('slowness', 12, { amplifier: 9, showParticles: false }); s.held = true; }
+  const off = (i) => distance(pos, center(s.steps[i]));
+  while (s.at < s.end && (arrived(pos, s.steps[s.at]) || off(s.at + 1) < off(s.at))) s.at++;
+  const step = s.steps[s.at], aim = center(step), d = flat(pos, aim);
+  if (d > JOIN + 1 || pos.y < step.y - 3) return release(s); // 掉队了，重新归队
+  const v = mob.getVelocity(), speed = Math.min(s.speed, d);
+  let x = d > 0.1 ? (aim.x - pos.x) / d * speed : 0, z = d > 0.1 ? (aim.z - pos.z) / d * speed : 0, y = 0;
+  const front = cell({ x: pos.x + Math.sign(x) * 0.6 * Math.min(1, Math.abs(x) * 8), y: step.y, z: pos.z + Math.sign(z) * 0.6 * Math.min(1, Math.abs(z) * 8) });
+  if (step.y <= pos.y + 0.1 && kindAt(mob.dimension, shift(front, 0, -1, 0)).open && step.y > pos.y - 0.5) { x = 0; z = 0; } // 前面还没有地面
+  if (step.y > pos.y + 0.4 && mob.isOnGround && d < 1.5) y = 0.46;
+  mob.applyImpulse({ x: x - v.x, y, z: z - v.z });
+}
+
+// 没有跟着路线的生物冲向深渊时，先在边缘停住，等小队拿出办法
+function guardEdge(s, now) {
+  const q = s.squad, { mob } = s;
+  if (!q?.canWork || q.giveUp > now || !s.able || !mob.isOnGround) return;
+  const pos = mob.location, t = q.target.pos, dim = mob.dimension, feet = standing(dim, pos);
+  if (t.y - pos.y < 1 - DEEP) return;
+  const steps = [[Math.sign(t.x - pos.x), 0, Math.abs(t.x - pos.x)], [0, Math.sign(t.z - pos.z), Math.abs(t.z - pos.z)]].sort((a, b) => b[2] - a[2]);
+  for (const [x, z, size] of steps) {
+    if (size < 0.8) continue;
+    const front = shift(feet, x, 0, z);
+    if (!kindAt(dim, front).open) continue;
+    for (let d = 1; d <= DEEP; d++) if (!kindAt(dim, shift(front, 0, -d, 0)).open) return;
+    q.edgeAt = now;
+    mob.addEffect('slowness', WORK * 3, { amplifier: 9, showParticles: false });
+    const v = mob.getVelocity();
+    mob.applyImpulse({ x: -v.x, y: 0, z: -v.z });
+    return;
+  }
+}
+
+// ---------------------------------------------------------------- 干活
+
+const reaches = (s, c) => distance({ ...s.pos, y: s.pos.y + 1 }, { x: c.x + 0.5, y: c.y + 0.5, z: c.z + 0.5 }) <= DIG.reach;
+
+function dig(s, target, now) {
+  s.mob.lookAt({ x: target.x + 0.5, y: target.y + 0.5, z: target.z + 0.5 });
+  return digBlock(s.mob, s.bag, s.bagSize, s.tier.dig_speed * (s.hunt > now ? DIG.hunt_speed : 1), target, WORK);
+}
+
+// 就近挖一块材料，够不着就先走过去。附近没有可挖的返回 false
+function gather(s, now) {
+  const dim = s.mob.dimension;
+  if (s.quarry && !kindAt(dim, s.quarry).dig) s.quarry = s.trip = undefined;
+  if (!s.quarry && now >= (s.nextLook ?? 0)) {
+    s.nextLook = now + 20;
+    const keep = new Set(s.squad.plan?.keep);
+    for (const m of s.squad.members) keep.add(keyOf(shift(m.feet, 0, -1, 0)));
+    s.quarry = findMaterial(dim, standing(dim, s.pos), s.tier.max_hardness, keep);
+    s.barren = !s.quarry;
+  }
+  if (!s.quarry) return false;
+  if (reaches(s, s.quarry)) dig(s, s.quarry, now);
+  else if (!s.trip) {
+    const { quarry } = s;
+    s.trip = { steps: [] };
+    findPath({ dim, from: standing(dim, s.pos), to: quarry, near: 2 }).then((found) => {
+      if (s.quarry !== quarry) return;
+      if (found?.complete) s.trip = { steps: found.steps };
+      else { s.quarry = s.trip = undefined; s.nextLook = system.currentTick + 100; }
+    });
+  }
+  return true;
+}
+
+function abandon(q, now) {
+  q.plan = undefined;
+  q.nextPlan = q.giveUp = now + 200;
+  for (const m of q.members) release(m);
+}
+
+function supply(s, now) {
+  const giver = s.squad.members.filter((m) => m !== s && m.mob.isValid && bagCount(m.bag) > (m.role === 'engineer' ? 2 : 0) && distance(m.pos, s.pos) <= SQUAD.share_range)
+    .sort((a, b) => bagCount(b.bag) - bagCount(a.bag))[0];
+  if (giver) {
+    giveBlocks(giver.mob, giver.bag, s.mob, s.bag, 4);
+    s.mob.dimension.playSound('random.pop', s.pos);
+  } else if (!gather(s, now) && s.barren) {
+    s.dry = now + 100; // 身边什么都没有，换一只来
+    if (s.squad.members.every((m) => !m.able || m.dry > now)) abandon(s.squad, now);
+  }
+}
+
+function build(s, now) {
+  const plan = s.squad.plan, step = plan?.steps[plan.frontier], dim = s.mob.dimension;
+  if (!step || s.at < s.end || s.jump) return;
+  const wall = step.dig.find((c) => !kindAt(dim, c).open);
+  if (wall) {
+    if (reaches(s, wall)) dig(s, wall, now);
+    return;
+  }
+  if (!step.place || kindAt(dim, step.place).floor) { plan.frontier++; s.end = Math.max(s.end, plan.frontier - 1); return; }
+  // 动工前先就近把方块备够，免得铺到半路断货
+  if (!plan.stocked) {
+    const need = plan.steps.filter((p) => p.place && !kindAt(dim, p.place).floor).length;
+    const have = s.squad.members.reduce((n, m) => n + bagCount(m.bag), 0);
+    if (have < need && bagCount(s.bag) < s.bagSize) {
+      if (!gather(s, now) && s.barren && !s.squad.members.some((m) => m.quarry)) abandon(s.squad, now); // 附近没有材料，过不去
+      return;
+    }
+    plan.stocked = true;
+    s.trip = s.quarry = undefined;
+  }
+  if (!bagCount(s.bag)) return supply(s, now);
+  const here = plan.steps[Math.max(0, plan.frontier - 1)];
+  if (now < s.ready) return;
+  if (step.pillar) {
+    if (flat(s.pos, center(here)) > 0.4 || s.pos.y < here.y - 0.1) return;
+    s.jump = { base: step.place, until: now + 20 };
+    // 僵尸会贴着柱子悬空，所以不看有没有落地，直接给足起跳速度
+    s.mob.applyImpulse({ x: 0, y: 0.46 - s.mob.getVelocity().y, z: 0 });
+    s.ready = now + s.tier.place_seconds * 20;
+  } else if (arrived(s.pos, here) && placeBlock(s.mob, s.bag, step.place)) s.ready = now + s.tier.place_seconds * 20;
+}
+
+// 跳到一格高时把方块垫到脚下
+function finishJump(s, now) {
+  const pos = s.mob.location, aim = center(s.jump.base), v = s.mob.getVelocity();
+  s.pos = pos;
+  s.mob.applyImpulse({ x: (aim.x - pos.x) * 0.3 - v.x, y: 0, z: (aim.z - pos.z) * 0.3 - v.z });
+  const up = pos.y >= s.jump.base.y + 1;
+  if (up) placeBlock(s.mob, s.bag, s.jump.base);
+  if (up || now > s.jump.until) s.jump = undefined;
+}
+
+// ---------------------------------------------------------------- 主循环
+
+system.runInterval(() => {
+  const now = system.currentTick, level = moonLevel(), types = Object.keys(MOBS);
+  while (deaths.length && deaths[0].until < now) deaths.shift();
+  for (const q of squads.values()) q.members = [];
+  for (const id of DIMENSIONS) {
+    const dim = world.getDimension(id), mobs = types.flatMap((type) => dim.getEntities({ type }));
+    if (!mobs.length) continue;
+    const targets = targetsIn(dim), groups = new Map();
+    for (const mob of mobs) {
+      const s = enlist(mob, level);
+      let best, bestDist = SQUAD.range;
+      for (const t of targets) {
+        const d = distance(s.pos, t.pos);
+        if (d < bestDist) { best = t; bestDist = d; }
+      }
+      if (!best) { release(s); s.squad = undefined; continue; }
+      let group = groups.get(best.id);
+      if (!group) groups.set(best.id, group = { target: best, members: [] });
+      group.members.push(s);
+    }
+    for (const { target, members } of groups.values()) assignSquads(dim, members, target, level);
+  }
+  for (const [id, q] of squads) {
+    if (q.members.length) command(q, level, now);
+    else squads.delete(id);
+  }
+}, THINK);
+
+system.runInterval(() => {
+  const now = system.currentTick, work = now % WORK === 0;
+  for (const [id, s] of ants) {
+    if (!s.mob.isValid) { ants.delete(id); continue; }
+    if (!s.squad) continue;
+    if (s.jump) { finishJump(s, now); continue; }
+    if (s.steps) walk(s, now);
+    else s.held = false;
+    if (!work || !s.squad.canWork) continue;
+    if (s.role === 'engineer' && s.steps) build(s, now);
+    else if (s.role === 'hauler' && bagCount(s.bag) < Math.min(s.bagSize, 4)) gather(s, now);
+    else if (s.trip) release(s);
+    if (!s.steps) guardEdge(s, now);
+  }
+}, 1);
+
+world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
+  const s = eventId === 'resurge:hunt_mode' && ants.get(entity.id);
+  if (s) s.hunt = system.currentTick + DIG.hunt_seconds * 20;
+});
+
+world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
+  const s = ants.get(deadEntity.id);
+  if (!s) return;
+  ants.delete(deadEntity.id);
+  deaths.push({ dim: s.squad?.dim.id, ...s.pos, until: system.currentTick + DANGER.seconds * 20 });
+  if (s.squad) dropBag(s.squad.dim, s.pos, s.bag);
+});

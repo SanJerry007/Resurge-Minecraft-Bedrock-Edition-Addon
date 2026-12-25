@@ -12,23 +12,26 @@ export default {
     "normal": {
       "start_blocks": [0, 2, 4, 6, 8], // 出生自带的方块
       "bag_size": [0, 4, 8, 12, 16], // 背包上限，为 0 时不挖也不搭
-      "digs": ["soft"], // 能挖的方块类别
+      "max_hardness": 1, // 能挖的最高硬度
       "dig_speed": 1,
       "place_seconds": 0.8
     },
     "raged": {
       "start_blocks": [4, 8, 12, 16, 20],
       "bag_size": [16, 24, 32, 40, 48],
-      "digs": ["soft", "wood", "stone"],
+      "max_hardness": 3,
       "dig_speed": 1.5,
       "place_seconds": 0.4
     }
   },
   "dig": {
-    "seconds": { "soft": 1.5, "wood": 3, "stone": 5 }, // 单只、速度为 1 时的挖掘时间
+    "seconds_per_hardness": 2.5, // 单只、速度为 1 时，每点硬度要挖多少秒
+    "min_seconds": 0.25,
     "hunt_speed": 2, // 猎杀期间挖掘速度的倍率
+    "hunt_seconds": 8,
     "workers": 3, // 最多几只合挖一块
-    "reach": 3
+    "reach": 3,
+    "gather_range": 6 // 缺方块时在多大范围里找材料
   },
   "squad": {
     "range": 32, // 追同一个目标、且在这个距离内的僵尸组成小队
@@ -47,5 +50,6 @@ export default {
     "placed_seconds": 60, // 搭的方块多久后碎裂
     "path_nodes": 1200 // 一次寻路最多展开的格子
   },
+  "skeleton": { "powered_seconds": 16, "reach": 4 }, // 狂暴骷髅充能时会挖开挡住视线的方块
   "death_drop": 0.5 // 死亡时掉落背包里的比例
 };
