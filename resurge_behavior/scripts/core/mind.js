@@ -3,11 +3,11 @@
 //   target 最近的玩家，gap 与它的距离，own 这只怪物自己的记忆（死后自动清掉）
 import { system, world } from '@minecraft/server';
 import { distance } from './blocks.js';
-import { playersIn } from './senses.js';
 
 const EVERY = 10, RANGE = 48;
 const minds = new Map(); // 类型 -> 函数
 const memories = new Map(); // 生物 id -> 记忆
+export const marching = new Set(); // 正在行军的生物 id，到地方之前不思考
 
 export const mind = (types, think) => types.forEach((type) => minds.set(type, think));
 export function memoryOf(mob) {
@@ -32,7 +32,7 @@ system.runInterval(() => {
   for (const target of world.getAllPlayers()) {
     if (['Creative', 'Spectator'].includes(target.getGameMode())) continue;
     for (const mob of target.dimension.getEntities({ families: ['monster'], location: target.location, maxDistance: RANGE })) {
-      if (!minds.has(mob.typeId)) continue;
+      if (!minds.has(mob.typeId) || marching.has(mob.id)) continue;
       const gap = distance(mob.location, target.location), old = near.get(mob.id);
       if (!old || gap < old.gap) near.set(mob.id, { mob, target, gap });
     }
@@ -40,4 +40,7 @@ system.runInterval(() => {
   for (const { mob, target, gap } of near.values()) minds.get(mob.typeId)(mob, { target, gap, own: memoryOf(mob), now });
 }, EVERY);
 
-world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => memories.delete(removedEntityId));
+world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => {
+  memories.delete(removedEntityId);
+  marching.delete(removedEntityId);
+});

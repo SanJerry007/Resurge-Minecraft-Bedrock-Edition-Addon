@@ -1,10 +1,13 @@
 // 走位：让一只生物沿着算好的路线走。官方没有「走到某处」的接口，这里用冲量推着走，
 // 同时用缓慢效果压住原版 AI 的移动，免得两边拉扯。
+import { system } from '@minecraft/server';
 import { cell, center, distance, kindAt, shift } from './blocks.js';
+import { during } from './mind.js';
 import { flat } from './senses.js';
 
 const JOIN = 8; // 离路线这么近才跟着走
 const LOOK = 6; // 最多往前看几格，用来拉直路线
+const fleeing = new Map(); // 正在躲开的生物 id -> 到什么时候
 
 // 生物站着的格子。半砖上算上面一格，跳起来时算脚下的地面
 export function standing(dim, pos) {
@@ -70,7 +73,7 @@ export class Walker {
   // 每刻调用一次
   tick(now) {
     const { mob, steps } = this, pos = mob.location;
-    if (!steps) return;
+    if (!steps || now < (fleeing.get(mob.id) ?? 0)) return;
     if (now % 8 === 0 || !this.held) {
       mob.addEffect('slowness', 12, { amplifier: 9, showParticles: false });
       this.held = true;
@@ -92,10 +95,35 @@ export class Walker {
     mob.applyImpulse({ x: x - v.x, y, z: z - v.z });
   }
 
-  // 原地站住
-  hold(ticks) {
-    this.mob.addEffect('slowness', ticks, { amplifier: 9, showParticles: false });
-    const v = this.mob.getVelocity();
-    this.mob.applyImpulse({ x: -v.x, y: 0, z: -v.z });
-  }
 }
+
+// 原地站住
+export function hold(mob, ticks) {
+  mob.addEffect('slowness', ticks, { amplifier: 9, showParticles: false });
+  const v = mob.getVelocity();
+  mob.applyImpulse({ x: -v.x, y: 0, z: -v.z });
+}
+
+// 背对 from 退开
+export function flee(mob, from, ticks) {
+  fleeing.set(mob.id, system.currentTick + ticks);
+  during(mob, ticks, () => {
+    const p = mob.location, d = flat(p, from) || 1, v = mob.getVelocity();
+    mob.applyImpulse({ x: (p.x - from.x) / d * 0.22 - v.x, y: 0, z: (p.z - from.z) / d * 0.22 - v.z });
+  }, () => fleeing.delete(mob.id));
+}
+
+// 自动走位：拿到的 Walker 每刻自己走，不用再调 tick
+const driven = new Map();
+export function drive(mob) {
+  let walker = driven.get(mob.id);
+  if (!walker) driven.set(mob.id, walker = new Walker(mob));
+  return walker;
+}
+system.runInterval(() => {
+  const now = system.currentTick;
+  for (const [id, walker] of driven) {
+    if (!walker.mob.isValid) driven.delete(id);
+    else if (walker.steps) walker.tick(now);
+  }
+}, 1);

@@ -210,8 +210,8 @@ def nights():
     for phase, star in enumerate(n['stars']):
         level = abs(4 - phase)
         kinds = '、'.join(mob_link(m.split(':')[1]) for m, _ in star.get('mobs', []))
-        gift = f'{n["reward_debris"][level]} 个月亮碎片' + ('、1 份月神恩赐' if level >= n['gift_level'] else '')
-        rows.append([f'<i class="moon" data-moon="{level}"></i>{PHASES[phase]}', star['name'], *((kinds, n['wave_size'][level], n['sides'][level], gift) if kinds else ('没有来袭', '', '', ''))])
+        gift = f'{num(n["reward_debris"][level])} 个月亮碎片' + ('、1 份月神恩赐' if level >= n['gift_level'] else '')
+        rows.append([f'<i class="moon" data-moon="{level}"></i>{PHASES[phase]}', star['name'], *((kinds, num(n['wave_size'][level]), num(n['sides'][level]), gift) if kinds else ('没有来袭', '', '', ''))])
     return table(['月相', '夜晚', '来袭的生物', '每波数量', '方向', '黎明奖励'], rows, 'stack')
 
 

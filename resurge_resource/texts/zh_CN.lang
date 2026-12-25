@@ -6,8 +6,11 @@ entity.resurge:skeleton_raged.name=§c狂暴骷髅§r
 entity.resurge:skeleton_raged<>.name=§c狂暴骷髅§r
 
 entity.resurge:thrown_thunder_trident.name=雷霆三叉戟
+entity.resurge:web_ball.name=蛛网
+entity.resurge:spiderling.name=小蜘蛛
 
 item.spawn_egg.entity.resurge:zombie_raged.name=生成§c狂暴僵尸§r
 item.spawn_egg.entity.resurge:husk_raged.name=生成§c狂暴尸壳§r
 item.spawn_egg.entity.resurge:drowned_raged.name=生成§c狂暴溺尸§r
 item.spawn_egg.entity.resurge:skeleton_raged.name=生成§c狂暴骷髅§r
+item.spawn_egg.entity.resurge:spiderling.name=生成小蜘蛛

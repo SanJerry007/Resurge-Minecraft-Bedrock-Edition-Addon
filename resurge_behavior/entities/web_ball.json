@@ -1,0 +1,39 @@
+{
+	"format_version": "1.26.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "resurge:web_ball",
+			"is_summonable": true,
+			"is_spawnable": false
+		},
+		"components": {
+			"minecraft:collision_box": {
+				"width": 0.25,
+				"height": 0.25
+			},
+			"minecraft:projectile": {
+				"anchor": "eye_height",
+				"on_hit": {
+					"remove_on_hit": {}
+				},
+				"power": 1.3,
+				"gravity": 0.03,
+				"angle_offset": 0.0,
+				"offset": [
+					0,
+					-0.1,
+					0
+				],
+				"isolated_physics": true
+			},
+			"minecraft:physics": {},
+			"minecraft:conditional_bandwidth_optimization": {
+				"default_values": {
+					"max_optimized_distance": 80,
+					"max_dropped_ticks": 7,
+					"use_motion_prediction_hints": true
+				}
+			}
+		}
+	}
+}

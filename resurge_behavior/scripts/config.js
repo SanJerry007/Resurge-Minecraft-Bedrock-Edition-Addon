@@ -85,6 +85,26 @@ export default {
   "hunt": { "chance_per_second": [0.01, 0.015, 0.02, 0.025, 0.03], "seconds": 8 },
   "moon_rage_seconds": 30, // 满月夜开始后，普通亡灵在这么久之内陆续狂暴；满月夜结束后同样陆续平静
   "death_door_reflect": 1, // 死门状态的骷髅受到攻击时，反伤给攻击者的真实伤害
+  "creeper": {
+    "last_fuse_chance": [0, 0.1, 0.2, 0.35, 0.5], // 致命一击后引爆自己的概率
+    "patience_seconds": 4, // 被盯着时最多忍多久
+    "breach_distance": 6, // 隔着墙离你这么近，就炸墙
+    "breach_hardness": 10, // 硬度超过它的墙炸不开，不去白费力气
+    "breach_seconds": 4, // 两次爆破之间的间隔
+    "retreat": 5 // 引线点燃时，这个距离内的亡灵会退开
+  },
+  "spider": {
+    "web": {
+      "range": [5, 18], "speed": 1.3, "warn_ticks": 14, // 吐网前嘶叫的时间，20 刻为 1 秒
+      "lead": [0, 0.25, 0.5, 0.75, 1], // 预判的准度，1 为完全预判
+      "cooldown_seconds": 8, "gap_seconds": 4, // 同一只的间隔；同一位玩家两次被瞄准的间隔
+      "idle_chance": 0.05, // 你没有逃跑时，每半秒也有这个概率吐网
+      "stay_seconds": 6, "slow_seconds": 2
+    },
+    "pack": { "level": 2, "size": 3, "ring": 6, "wait_seconds": 4, "rest_seconds": 5 }, // 从弦月起，至少几只，围多大一圈
+    "burst_chance": [0, 0.15, 0.3, 0.45, 0.6],
+    "spiderlings": [1, 1, 2, 3, 4]
+  },
   "raged_skeleton": {
     "barrier_chance": [0.015625, 0.0208, 0.0278, 0.037, 0.0476], // 完全挡下一次伤害，并进入充能
     "barrier_chance_fatal": 0.2,

@@ -6,7 +6,7 @@ import { digBlock } from '../core/dig.js';
 import { findPath } from '../core/path.js';
 import { placeBlock } from '../core/place.js';
 import { flat } from '../core/senses.js';
-import { arrived, standing } from '../core/walker.js';
+import { arrived, hold, standing } from '../core/walker.js';
 import { rivalsOf } from './command.js';
 import { DIG, SQUAD, THINK, WORK, keyOf, release } from './state.js';
 
@@ -40,7 +40,7 @@ export function guardEdge(s, now) {
     if (!kindAt(dim, front).open) continue;
     for (let d = 1; d <= DEEP; d++) if (!kindAt(dim, shift(front, 0, -d, 0)).open) return;
     q.edgeAt = now;
-    s.walker.hold(WORK * 3);
+    hold(s.mob, WORK * 3);
     return;
   }
 }

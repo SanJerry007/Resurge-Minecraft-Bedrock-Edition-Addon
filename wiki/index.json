@@ -14,6 +14,9 @@
 			"skeleton_raged": "狂暴骷髅"
 		},
 		"夜行生物": {
+			"creeper": "苦力怕",
+			"spider": "蜘蛛",
+			"cave_spider": "洞穴蜘蛛",
 			"witch": "女巫"
 		},
 		"灾厄村民": {
@@ -43,7 +46,9 @@
 		"arrow",
 		"arrow_mob",
 		"thrown_trident",
-		"thrown_thunder_trident"
+		"thrown_thunder_trident",
+		"web_ball",
+		"spiderling"
 	],
 	"mechanics": {
 		"moon": "月相",
