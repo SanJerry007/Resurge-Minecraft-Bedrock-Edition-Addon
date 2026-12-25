@@ -2,6 +2,7 @@
 
     python tools/vanilla.py diff [tag]    what vanilla changed since the version this pack is based on
     python tools/vanilla.py update <tag>  three-way merge those changes into the overridden files
+    python tools/vanilla.py check         component groups and events that are used but not defined
 
 vanilla.json pins the vanilla version. Downloaded files stay in .cache/ and are never committed.
 """
@@ -57,11 +58,19 @@ def overridden(*tags):
     return {n: v for n, *v in zip(names, *texts) if v[0]}
 
 
+def by_item(*lists):
+    """Item lists (shareables) as dicts keyed by item, or None when any of them is not one."""
+    if any(not isinstance(x, dict) or 'item' not in x for v in lists for x in v):
+        return None
+    out = [{x['item']: x for x in v} for v in lists]
+    return out if [*map(len, out)] == [*map(len, lists)] else None
+
+
 def tagged(items):
     """Lists of objects are matched by content, so an inserted entry is not a change to every later one."""
     seen, out = {}, {}
     for x in items:
-        k = jsonc.dump(x)
+        k = json.dumps(x, sort_keys=True)
         seen[k] = seen.get(k, 0) + 1
         out[(k, seen[k])] = x
     return out
@@ -74,7 +83,8 @@ def merge(base, mine, theirs, path=(), log=None):
     if base == mine:
         log.append(('take', path, base, theirs))
         return theirs
-    if isinstance(mine, dict) and isinstance(theirs, dict) and isinstance(base, dict):
+    # a filter is one condition: mixing halves of two versions would change what it means
+    if path[-1:] != ('filters',) and all(isinstance(x, dict) for x in (base, mine, theirs)):
         out = {}
         for k in list(mine) + [k for k in theirs if k not in mine]:
             v = merge(base.get(k, GONE), mine.get(k, GONE), theirs.get(k, GONE), path + (k,), log)
@@ -82,6 +92,9 @@ def merge(base, mine, theirs, path=(), log=None):
                 out[k] = v
         return out
     if all(isinstance(x, list) for x in (base, mine, theirs)):
+        items = by_item(base, mine, theirs)
+        if items:
+            return list(merge(*items, path, log).values())
         b, m, t = tagged(base), tagged(mine), tagged(theirs)
         added = [v for k, v in t.items() if k not in b and k not in m]
         removed = {k for k in b if k not in t and k in m}
@@ -93,6 +106,42 @@ def merge(base, mine, theirs, path=(), log=None):
             return [v for k, v in m.items() if k not in removed] + added
     log.append(('keep', path, base, theirs))
     return mine
+
+
+def dangling(names=None):
+    """(file, reference) pairs in the pack's entities, or in the same vanilla files for names=(tag, files)."""
+    docs = {}
+    for n in names[1] if names else [n for n in ours() if n.startswith('entities/')]:
+        text = fetch(names[0], n) if names else (PACK / n).read_text(encoding='utf-8-sig')
+        if text:
+            e = jsonc.Doc(text).data['minecraft:entity']
+            docs[e['description']['identifier']] = n, e
+
+    def walk(v, key=None):
+        yield key, v
+        for k, x in v.items() if isinstance(v, dict) else enumerate(v) if isinstance(v, list) else ():
+            yield from walk(x, k)
+
+    out = set()
+    for name, e in docs.values():
+        groups, events = e.get('component_groups', {}), e.get('events', {})
+        for key, v in walk({k: e.get(k) for k in ('components', 'component_groups', 'events')}):
+            if key == 'component_groups' and isinstance(v, list):
+                out |= {(name, 'group ' + g) for g in v if g not in groups}
+            elif key in ('event', 'trigger') and isinstance(v, str) and v not in events:
+                out.add((name, 'event ' + v))
+            elif key == 'into' and isinstance(v, str) and '<' in v:
+                target, event = v.rstrip('>').split('<')
+                if target in docs and event not in docs[target][1].get('events', {}):
+                    out.add((name, 'transformation ' + v))
+    return out
+
+
+def check(tag):
+    """Print undefined references, leaving out the ones vanilla itself ships."""
+    mine = dangling()
+    for name, what in sorted(mine - dangling((tag, {n for n, _ in mine}))):
+        print(f'  undefined  {name}: {what}')
 
 
 def short(v):
@@ -127,14 +176,18 @@ def run(tag, write):
           f'{totals["keep"]} touch values this pack also changed (ours kept, review them)')
     if write:
         PIN.write_text(json.dumps({**pin, 'version': tag}, indent=2) + '\n')
+        check(tag)
 
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument('command', choices=['diff', 'update'])
+    a.add_argument('command', choices=['diff', 'update', 'check'])
     a.add_argument('tag', nargs='?')
     args = a.parse_args()
     if args.command == 'update' and not args.tag:
         a.error('update needs a tag, for example: update ' + latest())
-    run(args.tag, args.command == 'update')
+    if args.command == 'check':
+        check(json.loads(PIN.read_text())['version'])
+    else:
+        run(args.tag, args.command == 'update')
