@@ -1,40 +1,52 @@
 {
-	"format_version": "1.18.20",
+	"format_version": "1.26.70",
 	"minecraft:entity": {
 		"description": {
 			"identifier": "minecraft:skeleton",
 			"is_spawnable": true,
 			"is_summonable": true,
-			"is_experimental": false,
 			"scripts": {
 				"animate": ["moon_stage"]
 			},
 			"animations": {
 				"moon_stage": "controller.animation.entity.normal.moon_stage"
-			}
+			},
+			"spawn_category": "monster"
 		},
 		"component_groups": {
 			"in_powder_snow": {
-				"minecraft:is_shaking": {},
-				"minecraft:timer": {
-					"looping": false,
-					"time": 20,
-					"time_down_event": {
-						"event": "become_stray_event"
-					}
-				},
 				"minecraft:environment_sensor": {
 					"triggers": [
 						{
+							"event": "got_out_of_powder_snow",
 							"filters": {
-								"test": "in_block",
-								"subject": "self",
-								"operator": "!=",
-								"value": "minecraft:powder_snow"
-							},
-							"event": "got_out_of_powder_snow"
+								"any_of": [
+									{
+										"operator": "not",
+										"test": "in_block",
+										"subject": "self",
+										"value": "minecraft:powder_snow"
+									},
+									{
+										"test": "has_equipment_tag",
+										"domain": "armor",
+										"value": "minecraft:leather_tier"
+									}
+								]
+							}
 						}
 					]
+				},
+				"minecraft:is_shaking": {},
+				"minecraft:timer": {
+					"looping": false,
+					"time": {
+						"min": 20,
+						"max": 20
+					},
+					"time_down_event": {
+						"event": "become_stray_event"
+					}
 				}
 			},
 			"got_out_of_powder_snow_environment_sensor": {
@@ -59,18 +71,18 @@
 			},
 			"become_stray": {
 				"minecraft:transformation": {
-					"into": "minecraft:stray",
-					"transformation_sound": "convert_to_stray",
-					"keep_level": true,
 					"drop_inventory": true,
-					"preserve_equipment": true
+					"into": "minecraft:stray",
+					"keep_level": true,
+					"preserve_equipment": true,
+					"transformation_sound": ["convert_to_stray"]
 				}
 			},
 			"resurge:normal_melee_mode": {
 				"minecraft:mark_variant": {
 					"value": 0 //标识普通状态
 				},
-				"minecraft:behavior.melee_attack": {
+				"minecraft:behavior.melee_box_attack": {
 					"priority": 1,
 					"track_target": true,
 					"speed_multiplier": 1.0
@@ -88,13 +100,21 @@
 							"event": "resurge:normal_ranged_mode"
 						},
 						{
+							"event": "got_in_powder_snow",
 							"filters": {
-								"test": "in_block",
-								"subject": "self",
-								"operator": "==",
-								"value": "minecraft:powder_snow"
-							},
-							"event": "got_in_powder_snow"
+								"all_of": [
+									{
+										"test": "in_block",
+										"value": "minecraft:powder_snow"
+									},
+									{
+										"test": "has_equipment_tag",
+										"domain": "armor",
+										"operator": "not",
+										"value": "minecraft:leather_tier"
+									}
+								]
+							}
 						}
 					]
 				}
@@ -147,15 +167,21 @@
 				},
 				"minecraft:behavior.ranged_attack": {
 					"priority": 1,
-					"attack_interval_min": 0.8,
-					"attack_interval_max": 2.4,
-					"attack_radius": 32.0,
+					"attack_interval": {
+						"min": 0.8,
+						"max": 2.4
+					},
+					"attack_range": {
+						"min": 0,
+						"max": 32.0
+					},
 					"speed_multiplier": 1.0,
 					"x_max_rotation": 60.0,
 					"y_max_head_rotation": 60.0
 				},
 				"minecraft:shooter": {
-					"def": "resurge:arrow_mob<resurge:skeleton_arrow>"
+					"def": "resurge:arrow_mob<resurge:skeleton_arrow>",
+					"sound": "bow"
 				},
 				"minecraft:environment_sensor": {
 					"triggers": [
@@ -167,13 +193,21 @@
 							"event": "resurge:normal_melee_mode"
 						},
 						{
+							"event": "got_in_powder_snow",
 							"filters": {
-								"test": "in_block",
-								"subject": "self",
-								"operator": "==",
-								"value": "minecraft:powder_snow"
-							},
-							"event": "got_in_powder_snow"
+								"all_of": [
+									{
+										"test": "in_block",
+										"value": "minecraft:powder_snow"
+									},
+									{
+										"test": "has_equipment_tag",
+										"domain": "armor",
+										"operator": "not",
+										"value": "minecraft:leather_tier"
+									}
+								]
+							}
 						}
 					]
 				}
@@ -188,7 +222,7 @@
 				}
 			},
 			"resurge:death_door_melee_mode": {
-				"minecraft:behavior.melee_attack": {
+				"minecraft:behavior.melee_box_attack": {
 					"priority": 1,
 					"track_target": true,
 					"speed_multiplier": 1.0,
@@ -255,15 +289,21 @@
 				},
 				"minecraft:behavior.ranged_attack": {
 					"priority": 1,
-					"attack_interval_min": 0.4,
-					"attack_interval_max": 1.2,
-					"attack_radius": 20.0,
+					"attack_interval": {
+						"min": 0.4,
+						"max": 1.2
+					},
+					"attack_range": {
+						"min": 0,
+						"max": 20.0
+					},
 					"speed_multiplier": 1.0,
 					"x_max_rotation": 60.0,
 					"y_max_head_rotation": 60.0
 				},
 				"minecraft:shooter": {
-					"def": "resurge:arrow_mob<resurge:skeleton_arrow>"
+					"def": "resurge:arrow_mob<resurge:skeleton_arrow>",
+					"sound": "bow"
 				},
 				"minecraft:environment_sensor": {
 					"triggers": [
@@ -283,7 +323,7 @@
 					"triggers": [
 						{
 							"cause": "fall",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"on_damage": {
@@ -294,41 +334,43 @@
 								},
 								"event": "resurge:rage"
 							},
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"on_damage": {
-								"filters": [
-									{
-										"any_of": [
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "attack"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "magic"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "projectile"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "sonic_boom"
-											}
-										]
-									},
-									{
-										"test": "is_mark_variant",
-										"subject": "self",
-										"value": 1
-									}
-								],
+								"filters": {
+									"all_of": [
+										{
+											"any_of": [
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "attack"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "magic"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "projectile"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "sonic_boom"
+												}
+											]
+										},
+										{
+											"test": "is_mark_variant",
+											"subject": "self",
+											"value": 1
+										}
+									]
+								},
 								"event": "universal:get_real_damage_1",
 								"target": "other"
 							}
@@ -341,7 +383,7 @@
 					"triggers": [
 						{
 							"cause": "fall",
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"on_damage": {
@@ -352,7 +394,7 @@
 								},
 								"event": "resurge:rage"
 							},
-							"deals_damage": false
+							"deals_damage": "no"
 						},
 						{
 							"on_damage": {
@@ -373,41 +415,43 @@
 								"event": "resurge:random_select_rage",
 								"target": "self"
 							},
-							"damage_modifier": -10000
+							"deals_damage": "no_but_side_effects_apply"
 						},
 						{
 							"on_damage": {
-								"filters": [
-									{
-										"any_of": [
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "attack"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "magic"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "projectile"
-											},
-											{
-												"test": "has_damage",
-												"subject": "self",
-												"value": "sonic_boom"
-											}
-										]
-									},
-									{
-										"test": "is_mark_variant",
-										"subject": "self",
-										"value": 1
-									}
-								],
+								"filters": {
+									"all_of": [
+										{
+											"any_of": [
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "attack"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "magic"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "projectile"
+												},
+												{
+													"test": "has_damage",
+													"subject": "self",
+													"value": "sonic_boom"
+												}
+											]
+										},
+										{
+											"test": "is_mark_variant",
+											"subject": "self",
+											"value": 1
+										}
+									]
+								},
 								"event": "universal:get_real_damage_1",
 								"target": "other"
 							}
@@ -424,7 +468,10 @@
 			"resurge:moon_rage_timer": {
 				"minecraft:timer": {
 					"looping": false,
-					"time": [0, 30],
+					"time": {
+						"min": 0,
+						"max": 30
+					},
 					"time_down_event": {
 						"event": "resurge:moon_rage"
 					}
@@ -443,7 +490,19 @@
 			"minecraft:experience_reward": {
 				"on_death": "query.last_hit_by_player ? 7 + (query.equipment_count * Math.Random(1,3)) : Math.Random(0,1)"
 			},
-			"minecraft:equip_item": {},
+			"minecraft:equip_item": {
+				"excluded_items": [
+					{
+						"item": "minecraft:banner:15"
+					},
+					{
+						"item": "minecraft:wolf_armor"
+					},
+					{
+						"tags": "q.any_tag('minecraft:horse_armor', 'minecraft:nautilus_armor')"
+					}
+				]
+			},
 			"minecraft:collision_box": {
 				"width": 0.6,
 				"height": 1.9
@@ -472,14 +531,11 @@
 			"minecraft:hurt_on_condition": {
 				"damage_conditions": [
 					{
-						"filters": {
-							"test": "in_lava",
-							"subject": "self",
-							"operator": "==",
-							"value": true
-						},
 						"cause": "lava",
-						"damage_per_tick": 4
+						"damage_per_tick": 4,
+						"filters": {
+							"test": "in_lava"
+						}
 					}
 				]
 			},
@@ -553,27 +609,27 @@
 					},
 					{
 						"item": "minecraft:stone_sword",
-						"want_amount": 1,
+						"priority": 5,
 						"surplus_amount": 1,
-						"priority": 3
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:golden_sword",
-						"want_amount": 1,
+						"priority": 3,
 						"surplus_amount": 1,
-						"priority": 4
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:wooden_sword",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:bow",
-						"want_amount": 1,
+						"priority": 7,
 						"surplus_amount": 1,
-						"priority": 6
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_helmet",
@@ -607,33 +663,33 @@
 					},
 					{
 						"item": "minecraft:leather_helmet",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:turtle_helmet",
-						"want_amount": 1,
+						"priority": 7,
 						"surplus_amount": 1,
-						"priority": 6
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:skull:0",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:skull:1",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:carved_pumpkin",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_chestplate",
@@ -667,9 +723,9 @@
 					},
 					{
 						"item": "minecraft:leather_chestplate",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_leggings",
@@ -703,9 +759,9 @@
 					},
 					{
 						"item": "minecraft:leather_leggings",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_boots",
@@ -739,11 +795,42 @@
 					},
 					{
 						"item": "minecraft:leather_boots",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_sword",
+						"priority": 4,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_helmet",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_chestplate",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_leggings",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_boots",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
 					}
-				]
+				],
+				"singular_pickup": true
 			},
 			"minecraft:follow_range": {
 				"value": 48,
@@ -780,7 +867,6 @@
 			},
 			"minecraft:behavior.hurt_by_target": {
 				"priority": 2,
-				"alert_same_type": true,
 				"entity_types": [
 					{
 						"filters": {
@@ -802,6 +888,12 @@
 									"subject": "other",
 									"operator": "!=",
 									"value": "arthropod"
+								},
+								{
+									"test": "is_family",
+									"subject": "other",
+									"operator": "!=",
+									"value": "breeze"
 								}
 							]
 						}
@@ -878,15 +970,19 @@
 				"goal_radius": 3,
 				"speed_multiplier": 1.0,
 				"pickup_based_on_chance": true,
-				"can_pickup_any_item": true
+				"can_pickup_any_item": true,
+				"excluded_items": [
+					{
+						"tags": "q.all_tags('minecraft:is_spear')"
+					}
+				]
 			},
 			"minecraft:behavior.random_stroll": {
 				"priority": 6,
 				"speed_multiplier": 1
 			},
 			"minecraft:behavior.look_at_player": {
-				"priority": 7,
-				"look_distance": 8
+				"priority": 7
 			},
 			"minecraft:behavior.random_look_around": {
 				"priority": 8
@@ -910,11 +1006,14 @@
 				]
 			},
 			"minecraft:physics": {},
-			"minecraft:pushable": {
-				"is_pushable": true,
-				"is_pushable_by_piston": true
+			"minecraft:conditional_bandwidth_optimization": {},
+			"minecraft:freezing_immune": {},
+			"minecraft:mob_effect_immunity": {
+				"mob_effects": ["freezing"]
 			},
-			"minecraft:conditional_bandwidth_optimization": {}
+			"minecraft:pushable_by_block": {},
+			"minecraft:pushable_by_entity": {},
+			"minecraft:rotation_locked_to_vehicle": {}
 		},
 		"events": {
 			"minecraft:entity_spawned": {},

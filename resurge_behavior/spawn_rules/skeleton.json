@@ -23,6 +23,78 @@
 					"max": "hard"
 				},
 				"minecraft:weight": {
+					"default": 50
+				},
+				"minecraft:herd": {
+					"min_size": 2,
+					"max_size": 3
+				},
+				"minecraft:biome_filter": {
+					"all_of": [
+						{
+							"test": "has_biome_tag",
+							"value": "monster"
+						},
+						{
+							"test": "has_biome_tag",
+							"value": "sulfur_caves"
+						}
+					]
+				}
+			},
+			{
+				"minecraft:spawns_on_surface": {},
+				"minecraft:spawns_underground": {},
+				"minecraft:spawns_on_block_prevented_filter": [
+					"minecraft:nether_wart_block",
+					"minecraft:shroomlight"
+				],
+				"minecraft:brightness_filter": {
+					"min": 0,
+					"max": 7,
+					"adjust_for_weather": true
+				},
+				"minecraft:difficulty_filter": {
+					"min": "easy",
+					"max": "hard"
+				},
+				"minecraft:weight": {
+					"default": 90
+				},
+				"minecraft:herd": {
+					"min_size": 1,
+					"max_size": 5
+				},
+				"minecraft:biome_filter": {
+					"all_of": [
+						{
+							"test": "has_biome_tag",
+							"value": "monster"
+						},
+						{
+							"test": "has_biome_tag",
+							"value": "ice_caves"
+						}
+					]
+				}
+			},
+			{
+				"minecraft:spawns_on_surface": {},
+				"minecraft:spawns_underground": {},
+				"minecraft:spawns_on_block_prevented_filter": [
+					"minecraft:nether_wart_block",
+					"minecraft:shroomlight"
+				],
+				"minecraft:brightness_filter": {
+					"min": 0,
+					"max": 7,
+					"adjust_for_weather": true
+				},
+				"minecraft:difficulty_filter": {
+					"min": "easy",
+					"max": "hard"
+				},
+				"minecraft:weight": {
 					"default": 80
 				},
 				"minecraft:herd": {
@@ -35,19 +107,32 @@
 							"all_of": [
 								{
 									"test": "has_biome_tag",
-									"operator": "==",
 									"value": "monster"
 								},
 								{
 									"test": "has_biome_tag",
 									"operator": "!=",
 									"value": "frozen"
+								},
+								{
+									"test": "has_biome_tag",
+									"operator": "!=",
+									"value": "mangrove_swamp"
+								},
+								{
+									"test": "has_biome_tag",
+									"operator": "!=",
+									"value": "sulfur_caves"
+								},
+								{
+									"test": "has_biome_tag",
+									"operator": "!=",
+									"value": "ice_caves"
 								}
 							]
 						},
 						{
 							"test": "has_biome_tag",
-							"operator": "==",
 							"value": "soulsand_valley"
 						}
 					]

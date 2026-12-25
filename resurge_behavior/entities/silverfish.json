@@ -1,36 +1,37 @@
 {
-	"format_version": "1.17.10",
+	"format_version": "1.26.50",
 	"minecraft:entity": {
 		"description": {
 			"identifier": "minecraft:silverfish",
 			"is_spawnable": true,
 			"is_summonable": true,
-			"is_experimental": false,
-			"runtime_identifier": "minecraft:spider"
+			"runtime_identifier": "minecraft:spider",
+			"spawn_category": "monster"
 		},
 		"component_groups": {
-			"minecraft:silverfish_calm": {
-				"minecraft:on_target_acquired": {
-					"event": "minecraft:become_angry",
-					"target": "self"
-				}
-			},
 			"minecraft:silverfish_angry": {
 				"minecraft:angry": {
-					"duration": -1,
 					"broadcast_anger": true,
+					"broadcast_anger_when_dying": false,
 					"broadcast_range": 20,
 					"calm_event": {
 						"event": "minecraft:on_calm",
 						"target": "self"
-					}
+					},
+					"duration": -1
 				},
-				"minecraft:behavior.melee_attack": {
-					"priority": 4,
-					"track_target": true
+				"minecraft:behavior.melee_box_attack": {
+					"track_target": true,
+					"priority": 4
 				},
 				"minecraft:behavior.silverfish_wake_up_friends": {
 					"priority": 1
+				}
+			},
+			"minecraft:silverfish_calm": {
+				"minecraft:on_target_acquired": {
+					"event": "minecraft:become_angry",
+					"target": "self"
 				}
 			}
 		},
@@ -40,13 +41,7 @@
 				"on_death": "query.last_hit_by_player ? 5 : 0"
 			},
 			"minecraft:type_family": {
-				"family": [
-					"silverfish",
-					"monster",
-					"lightweight",
-					"mob",
-					"arthropod"
-				]
+				"family": ["silverfish", "monster", "mob", "arthropod"]
 			},
 			"minecraft:breathable": {
 				"total_supply": 15,
@@ -78,7 +73,8 @@
 				"value": 0.25
 			},
 			"minecraft:navigation.walk": {
-				"can_path_over_water": true
+				"can_path_over_water": true,
+				"using_door_annotation": true
 			},
 			"minecraft:movement.basic": {},
 			"minecraft:jump.static": {},
@@ -101,7 +97,9 @@
 			},
 			"minecraft:behavior.nearest_attackable_target": {
 				"priority": 2,
-				"attack_interval": 10,
+				"attack_interval": {
+					"max": 10
+				},
 				"entity_types": [
 					{
 						"filters": {
@@ -124,7 +122,6 @@
 			},
 			"minecraft:behavior.hurt_by_target": {
 				"priority": 1,
-				"alert_same_type": true,
 				"entity_types": [
 					{
 						"filters": {
@@ -153,12 +150,14 @@
 				]
 			},
 			"minecraft:physics": {},
-			"minecraft:pushable": {
-				"is_pushable": true,
-				"is_pushable_by_piston": true
-			},
 			"minecraft:conditional_bandwidth_optimization": {},
-			"minecraft:block_climber": {}
+			"minecraft:block_climber": {},
+			"minecraft:mob_effect_immunity": {
+				"mob_effects": ["infested"]
+			},
+			"minecraft:pushable_by_entity": {},
+			"minecraft:pushable_by_block": {},
+			"minecraft:can_stand_on_powder_snow": {}
 		},
 		"events": {
 			"minecraft:entity_spawned": {

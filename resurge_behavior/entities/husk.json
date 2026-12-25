@@ -1,11 +1,10 @@
 {
-	"format_version": "1.17.20",
+	"format_version": "1.26.70",
 	"minecraft:entity": {
 		"description": {
 			"identifier": "minecraft:husk",
 			"is_spawnable": true,
 			"is_summonable": true,
-			"is_experimental": false,
 			"scripts": {
 				"animate": [
 					"desertification",
@@ -19,37 +18,67 @@
 				"wet_detector": "controller.animation.entity.normal.wet_detector",
 				"biome_detector": "animation.entity.husk.biome_detector",
 				"moon_stage": "controller.animation.entity.normal.moon_stage"
-			}
-		},
-		"component_groups": {
-			"minecraft:look_to_start_zombie_transformation": {
-				"minecraft:environment_sensor": {
-					"triggers": {
-						"filters": {
-							"test": "is_underwater",
-							"subject": "self",
-							"operator": "==",
-							"value": true
-						},
-						"event": "minecraft:start_transforming"
-					}
+			},
+			"properties": {
+				"minecraft:is_riding_camel_husk": {
+					"client_sync": false,
+					"default": false,
+					"type": "bool"
 				}
 			},
+			"spawn_category": "monster"
+		},
+		"component_groups": {
 			"minecraft:start_zombie_transformation": {
 				"minecraft:environment_sensor": {
-					"triggers": {
-						"filters": {
-							"test": "is_underwater",
-							"subject": "self",
-							"operator": "==",
-							"value": false
+					"triggers": [
+						{
+							"event": "minecraft:stop_transforming",
+							"filters": {
+								"test": "is_underwater",
+								"value": false
+							}
 						},
-						"event": "minecraft:stop_transforming"
-					}
+						{
+							"event": "minecraft:on_start_riding_camel_husk",
+							"filters": {
+								"all_of": [
+									{
+										"test": "is_vehicle_family",
+										"value": "camel_husk"
+									},
+									{
+										"domain": "minecraft:is_riding_camel_husk",
+										"test": "bool_property",
+										"value": false
+									}
+								]
+							}
+						},
+						{
+							"event": "minecraft:on_stop_riding_camel_husk",
+							"filters": {
+								"all_of": [
+									{
+										"operator": "not",
+										"test": "is_vehicle_family",
+										"value": "camel_husk"
+									},
+									{
+										"domain": "minecraft:is_riding_camel_husk",
+										"test": "bool_property"
+									}
+								]
+							}
+						}
+					]
 				},
 				"minecraft:timer": {
 					"looping": false,
-					"time": 30,
+					"time": {
+						"min": 30,
+						"max": 30
+					},
 					"time_down_event": {
 						"event": "minecraft:convert_to_zombie"
 					}
@@ -58,33 +87,33 @@
 			"minecraft:convert_to_zombie": {
 				"minecraft:transformation": {
 					"into": "minecraft:zombie<minecraft:as_adult>",
-					"transformation_sound": "convert_to_drowned",
-					"drop_equipment": false,
+					"transformation_sound": ["mob.husk.convert_to_zombie"],
 					"delay": {
 						"value": 15
-					}
+					},
+					"preserve_equipment": true
 				},
 				"minecraft:is_shaking": {}
 			},
 			"minecraft:convert_to_baby_zombie": {
 				"minecraft:transformation": {
 					"into": "minecraft:zombie<minecraft:as_baby>",
-					"transformation_sound": "convert_to_drowned",
-					"drop_equipment": false,
+					"transformation_sound": ["mob.husk.convert_to_zombie"],
 					"delay": {
 						"value": 15
-					}
+					},
+					"preserve_equipment": true
 				},
 				"minecraft:is_shaking": {}
 			},
 			"resurge:convert_to_baby_jockey_zombie": {
 				"minecraft:transformation": {
-					"into": "minecraft:zombie<resurge:as_baby_jockey>",
-					"transformation_sound": "convert_to_drowned",
-					"drop_equipment": false,
+					"into": "minecraft:zombie<minecraft:as_baby_jockey>",
+					"transformation_sound": ["mob.husk.convert_to_zombie"],
 					"delay": {
 						"value": 15
-					}
+					},
+					"preserve_equipment": true
 				},
 				"minecraft:is_shaking": {}
 			},
@@ -98,6 +127,20 @@
 				},
 				"minecraft:movement": {
 					"value": 0.48
+				},
+				"minecraft:collision_box": {
+					"height": 1.96,
+					"width": 0.98
+				},
+				"minecraft:type_family": {
+					"family": [
+						"baby_undead",
+						"husk",
+						"zombie",
+						"undead",
+						"monster",
+						"mob"
+					]
 				}
 			},
 			"minecraft:zombie_husk_adult": {
@@ -108,23 +151,29 @@
 					"value": 0.32
 				},
 				"minecraft:rideable": {
+					"family_types": ["baby_undead"],
 					"seat_count": 1,
-					"family_types": ["zombie"],
-					"seats": {
-						"position": [0.0, 1.1, -0.35],
-						"lock_rider_rotation": 0
-					}
+					"seats": [
+						{
+							"lock_rider_rotation": 0,
+							"position": [0, 1.175, -0.35]
+						}
+					]
 				},
 				"minecraft:behavior.mount_pathing": {
 					"priority": 2,
 					"speed_multiplier": 0.8,
 					"target_dist": 0.0,
 					"track_target": true
+				},
+				"minecraft:collision_box": {
+					"height": 1.9,
+					"width": 0.6
 				}
 			},
 			"minecraft:zombie_husk_jockey": {
 				"minecraft:behavior.find_mount": {
-					"priority": 1,
+					"priority": 0,
 					"within_radius": 16
 				}
 			},
@@ -225,7 +274,7 @@
 								"event": "resurge:random_select_rage",
 								"target": "self"
 							},
-							"damage_modifier": -10000
+							"deals_damage": "no_but_side_effects_apply"
 						},
 						{
 							"on_damage": {
@@ -318,7 +367,10 @@
 			"resurge:moon_rage_timer": {
 				"minecraft:timer": {
 					"looping": false,
-					"time": [0, 30],
+					"time": {
+						"min": 0,
+						"max": 30
+					},
 					"time_down_event": {
 						"event": "resurge:moon_rage"
 					}
@@ -342,6 +394,189 @@
 					"into": "resurge:husk_raged<resurge:as_baby_jockey_moon>",
 					"preserve_equipment": true
 				}
+			},
+			"minecraft:zombie_husk_rider": {
+				"minecraft:equipment": {
+					"table": "loot_tables/entities/zombie_rider_equipment.json"
+				},
+				"minecraft:loot": {
+					"table": "loot_tables/entities/husk_rider.json"
+				},
+				"minecraft:type_family": {
+					"family": [
+						"husk_rider",
+						"husk",
+						"zombie",
+						"undead",
+						"monster",
+						"mob"
+					]
+				}
+			},
+			"minecraft:on_camel_husk": {
+				"minecraft:behavior.use_kinetic_weapon": {
+					"approach_distance": 12,
+					"reposition_distance": {
+						"min": 8,
+						"max": 9
+					},
+					"reposition_speed_multiplier": 4,
+					"cooldown_distance": {
+						"min": 11,
+						"max": 13
+					},
+					"cooldown_speed_multiplier": 4,
+					"weapon_reach_multiplier": 0.5,
+					"weapon_min_speed_multiplier": 0.2,
+					"hijack_mount_navigation": true,
+					"speed_multiplier": 4,
+					"track_target": true,
+					"priority": 3
+				}
+			},
+			"minecraft:not_on_camel_husk": {
+				"minecraft:behavior.use_kinetic_weapon": {
+					"approach_distance": 10,
+					"reposition_distance": {
+						"min": 6,
+						"max": 7
+					},
+					"cooldown_distance": {
+						"min": 9,
+						"max": 11
+					},
+					"weapon_reach_multiplier": 0.5,
+					"weapon_min_speed_multiplier": 0.2,
+					"hijack_mount_navigation": true,
+					"track_target": true,
+					"priority": 3
+				}
+			},
+			"minecraft:look_to_start_transformations": {
+				"minecraft:environment_sensor": {
+					"triggers": [
+						{
+							"event": "minecraft:start_transforming_into_zombie",
+							"filters": {
+								"test": "is_underwater"
+							}
+						},
+						{
+							"event": "minecraft:start_transforming_into_frostbite",
+							"filters": {
+								"all_of": [
+									{
+										"test": "in_block",
+										"value": "minecraft:powder_snow"
+									},
+									{
+										"test": "has_equipment_tag",
+										"domain": "armor",
+										"operator": "not",
+										"value": "minecraft:leather_tier"
+									}
+								]
+							}
+						},
+						{
+							"event": "minecraft:on_start_riding_camel_husk",
+							"filters": {
+								"all_of": [
+									{
+										"test": "is_vehicle_family",
+										"value": "camel_husk"
+									},
+									{
+										"domain": "minecraft:is_riding_camel_husk",
+										"test": "bool_property",
+										"value": false
+									}
+								]
+							}
+						},
+						{
+							"event": "minecraft:on_stop_riding_camel_husk",
+							"filters": {
+								"all_of": [
+									{
+										"operator": "not",
+										"test": "is_vehicle_family",
+										"value": "camel_husk"
+									},
+									{
+										"domain": "minecraft:is_riding_camel_husk",
+										"test": "bool_property"
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			"minecraft:start_frostbite_transformation": {
+				"minecraft:environment_sensor": {
+					"triggers": [
+						{
+							"event": "minecraft:stop_transforming",
+							"filters": {
+								"any_of": [
+									{
+										"test": "in_block",
+										"operator": "not",
+										"value": "minecraft:powder_snow"
+									},
+									{
+										"test": "has_equipment_tag",
+										"domain": "armor",
+										"value": "minecraft:leather_tier"
+									}
+								]
+							}
+						},
+						{
+							"event": "minecraft:on_start_riding_camel_husk",
+							"filters": {
+								"all_of": [
+									{
+										"test": "is_vehicle_family",
+										"value": "camel_husk"
+									},
+									{
+										"domain": "minecraft:is_riding_camel_husk",
+										"test": "bool_property",
+										"value": false
+									}
+								]
+							}
+						},
+						{
+							"event": "minecraft:on_stop_riding_camel_husk",
+							"filters": {
+								"all_of": [
+									{
+										"operator": "not",
+										"test": "is_vehicle_family",
+										"value": "camel_husk"
+									},
+									{
+										"domain": "minecraft:is_riding_camel_husk",
+										"test": "bool_property"
+									}
+								]
+							}
+						}
+					]
+				},
+				"minecraft:timer": {
+					"looping": false,
+					"time": {
+						"min": 7,
+						"max": 7
+					},
+					"time_down_event": {
+						"event": "minecraft:convert_to_frostbite"
+					}
+				}
 			}
 		},
 		"components": {
@@ -351,7 +586,19 @@
 				"suffocate_time": 0,
 				"breathes_water": true
 			},
-			"minecraft:equip_item": {},
+			"minecraft:equip_item": {
+				"excluded_items": [
+					{
+						"item": "minecraft:banner:15"
+					},
+					{
+						"item": "minecraft:wolf_armor"
+					},
+					{
+						"tags": "q.any_tag('minecraft:horse_armor', 'minecraft:nautilus_armor')"
+					}
+				]
+			},
 			"minecraft:collision_box": {
 				"width": 0.6,
 				"height": 1.9
@@ -487,19 +734,19 @@
 						"item": "minecraft:stone_sword",
 						"want_amount": 1,
 						"surplus_amount": 1,
-						"priority": 3
+						"priority": 5
 					},
 					{
 						"item": "minecraft:golden_sword",
 						"want_amount": 1,
 						"surplus_amount": 1,
-						"priority": 4
+						"priority": 3
 					},
 					{
 						"item": "minecraft:wooden_sword",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_helmet",
@@ -533,33 +780,33 @@
 					},
 					{
 						"item": "minecraft:leather_helmet",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:turtle_helmet",
-						"want_amount": 1,
+						"priority": 7,
 						"surplus_amount": 1,
-						"priority": 6
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:skull:0",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:skull:1",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:carved_pumpkin",
-						"want_amount": 1,
+						"priority": 8,
 						"surplus_amount": 1,
-						"priority": 7
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_chestplate",
@@ -593,9 +840,9 @@
 					},
 					{
 						"item": "minecraft:leather_chestplate",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_leggings",
@@ -629,9 +876,9 @@
 					},
 					{
 						"item": "minecraft:leather_leggings",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
 					},
 					{
 						"item": "minecraft:netherite_boots",
@@ -665,22 +912,141 @@
 					},
 					{
 						"item": "minecraft:leather_boots",
-						"want_amount": 1,
+						"priority": 6,
 						"surplus_amount": 1,
-						"priority": 5
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_sword",
+						"priority": 4,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:netherite_spear",
+						"priority": 0,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:diamond_spear",
+						"priority": 1,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:iron_spear",
+						"priority": 2,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:golden_spear",
+						"priority": 3,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_spear",
+						"priority": 4,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:stone_spear",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:wooden_spear",
+						"priority": 6,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_helmet",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_chestplate",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_leggings",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
+					},
+					{
+						"item": "minecraft:copper_boots",
+						"priority": 5,
+						"surplus_amount": 1,
+						"want_amount": 1
 					}
-				]
+				],
+				"singular_pickup": true
 			},
 			"minecraft:environment_sensor": {
 				"triggers": [
 					{
+						"event": "minecraft:start_transforming_into_zombie",
 						"filters": {
-							"test": "is_underwater",
-							"subject": "self",
-							"operator": "==",
-							"value": true
-						},
-						"event": "minecraft:start_transforming"
+							"test": "is_underwater"
+						}
+					},
+					{
+						"event": "minecraft:start_transforming_into_frostbite",
+						"filters": {
+							"all_of": [
+								{
+									"test": "in_block",
+									"value": "minecraft:powder_snow"
+								},
+								{
+									"test": "has_equipment_tag",
+									"domain": "armor",
+									"operator": "not",
+									"value": "minecraft:leather_tier"
+								}
+							]
+						}
+					},
+					{
+						"event": "minecraft:on_start_riding_camel_husk",
+						"filters": {
+							"all_of": [
+								{
+									"test": "is_vehicle_family",
+									"value": "camel_husk"
+								},
+								{
+									"domain": "minecraft:is_riding_camel_husk",
+									"test": "bool_property",
+									"value": false
+								}
+							]
+						}
+					},
+					{
+						"event": "minecraft:on_stop_riding_camel_husk",
+						"filters": {
+							"all_of": [
+								{
+									"operator": "not",
+									"test": "is_vehicle_family",
+									"value": "camel_husk"
+								},
+								{
+									"domain": "minecraft:is_riding_camel_husk",
+									"test": "bool_property"
+								}
+							]
+						}
 					}
 				]
 			},
@@ -694,19 +1060,19 @@
 			"minecraft:behavior.equip_item": {
 				"priority": 2
 			},
-			"minecraft:behavior.melee_attack": {
-				"priority": 3,
+			"minecraft:behavior.melee_box_attack": {
+				"priority": 4,
+				"can_spread_on_fire": true,
 				"speed_multiplier": 1.0,
-				"track_target": true,
-				"reach_multiplier": 2.0
+				"track_target": true
 			},
 			"minecraft:behavior.stomp_turtle_egg": {
-				"priority": 4,
-				"speed_multiplier": 1,
-				"search_range": 10,
-				"search_height": 2,
 				"goal_radius": 1.14,
-				"interval": 20
+				"priority": 5,
+				"search_height": 2,
+				"interval": 20,
+				"search_range": 10,
+				"speed_multiplier": 1
 			},
 			"minecraft:behavior.move_to_land": {
 				"priority": 5,
@@ -733,16 +1099,14 @@
 				"speed_multiplier": 1
 			},
 			"minecraft:behavior.look_at_player": {
-				"priority": 8,
 				"look_distance": 6,
-				"probability": 0.02
+				"priority": 8
 			},
 			"minecraft:behavior.random_look_around": {
 				"priority": 9
 			},
 			"minecraft:behavior.hurt_by_target": {
 				"priority": 1,
-				"alert_same_type": true,
 				"entity_types": [
 					{
 						"filters": {
@@ -758,6 +1122,12 @@
 									"subject": "other",
 									"operator": "!=",
 									"value": "witch"
+								},
+								{
+									"test": "is_family",
+									"subject": "other",
+									"operator": "!=",
+									"value": "breeze"
 								}
 							]
 						}
@@ -832,88 +1202,63 @@
 				]
 			},
 			"minecraft:physics": {},
-			"minecraft:pushable": {
-				"is_pushable": true,
-				"is_pushable_by_piston": true
-			}
+			"minecraft:freezing_immune": {},
+			"minecraft:mob_effect_immunity": {
+				"mob_effects": ["freezing"]
+			},
+			"minecraft:offspring": {
+				"offspring_pairs": {
+					"minecraft:husk": "minecraft:husk"
+				}
+			},
+			"minecraft:pushable_by_entity": {},
+			"minecraft:pushable_by_block": {},
+			"minecraft:rotation_locked_to_vehicle": {},
+			"minecraft:spawn_egg_interaction": {}
 		},
 		"events": {
 			"minecraft:entity_spawned": {
 				"randomize": [
 					{
 						"weight": 940,
-						"remove": {},
-						"add": {
-							"component_groups": ["minecraft:zombie_husk_adult"]
-						}
+						"trigger": "minecraft:as_adult"
 					},
 					{
 						"weight": 50,
-						"remove": {},
-						"add": {
-							"component_groups": ["minecraft:zombie_husk_baby"]
-						}
+						"trigger": "minecraft:as_baby"
 					},
 					{
 						"weight": 10,
-						"remove": {},
-						"add": {
-							"component_groups": [
-								"minecraft:zombie_husk_baby",
-								"minecraft:zombie_husk_jockey"
-							]
-						}
+						"trigger": "minecraft:as_baby_jockey"
 					}
 				]
 			},
 			"minecraft:as_adult": {
 				"add": {
-					"component_groups": ["minecraft:zombie_husk_adult"]
+					"component_groups": [
+						"minecraft:zombie_husk_adult",
+						"minecraft:not_on_camel_husk"
+					]
 				}
 			},
 			"minecraft:as_baby": {
 				"add": {
-					"component_groups": ["minecraft:zombie_husk_baby"]
-				}
-			},
-			"resurge:as_baby_jockey": {
-				"add": {
 					"component_groups": [
 						"minecraft:zombie_husk_baby",
-						"minecraft:zombie_husk_jockey"
+						"minecraft:not_on_camel_husk"
 					]
 				}
-			},
-			"minecraft:start_transforming": {
-				"sequence": [
-					{
-						"filters": {
-							"test": "has_component",
-							"operator": "!=",
-							"value": "minecraft:timer"
-						},
-						"add": {
-							"component_groups": [
-								"minecraft:start_zombie_transformation"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"minecraft:look_to_start_zombie_transformation"
-							]
-						}
-					}
-				]
 			},
 			"minecraft:stop_transforming": {
 				"add": {
 					"component_groups": [
-						"minecraft:look_to_start_zombie_transformation"
+						"minecraft:look_to_start_transformations"
 					]
 				},
 				"remove": {
 					"component_groups": [
-						"minecraft:start_zombie_transformation"
+						"minecraft:start_zombie_transformation",
+						"minecraft:start_frostbite_transformation"
 					]
 				}
 			},
@@ -922,7 +1267,7 @@
 					{
 						"filters": {
 							"test": "has_component",
-							"operator": "!=",
+							"operator": "not",
 							"value": "minecraft:is_baby"
 						},
 						"add": {
@@ -1269,12 +1614,13 @@
 						//此处主动关闭僵尸转换，以避免出现僵尸转换timer被覆盖，无法恢复的情况
 						"add": {
 							"component_groups": [
-								"minecraft:look_to_start_zombie_transformation"
+								"minecraft:look_to_start_transformations"
 							]
 						},
 						"remove": {
 							"component_groups": [
-								"minecraft:start_zombie_transformation"
+								"minecraft:start_zombie_transformation",
+								"minecraft:start_frostbite_transformation"
 							]
 						}
 					},
@@ -1573,6 +1919,129 @@
 				"queue_command": {
 					"command": ["damage @s 10 none entity @s"]
 				}
+			},
+			"minecraft:entity_born": {
+				"trigger": "minecraft:as_baby"
+			},
+			"minecraft:as_baby_jockey": {
+				"add": {
+					"component_groups": [
+						"minecraft:zombie_husk_baby",
+						"minecraft:zombie_husk_jockey",
+						"minecraft:not_on_camel_husk"
+					]
+				}
+			},
+			"minecraft:spawn_as_rider": {
+				"add": {
+					"component_groups": [
+						"minecraft:zombie_husk_adult",
+						"minecraft:zombie_husk_rider",
+						"minecraft:on_camel_husk"
+					]
+				},
+				"set_property": {
+					"minecraft:is_riding_camel_husk": true
+				}
+			},
+			"minecraft:on_start_riding_camel_husk": {
+				"add": {
+					"component_groups": ["minecraft:on_camel_husk"]
+				},
+				"set_property": {
+					"minecraft:is_riding_camel_husk": true
+				},
+				"remove": {
+					"component_groups": ["minecraft:not_on_camel_husk"]
+				}
+			},
+			"minecraft:on_stop_riding_camel_husk": {
+				"add": {
+					"component_groups": ["minecraft:not_on_camel_husk"]
+				},
+				"set_property": {
+					"minecraft:is_riding_camel_husk": false
+				},
+				"remove": {
+					"component_groups": ["minecraft:on_camel_husk"]
+				}
+			},
+			"minecraft:start_transforming_into_zombie": {
+				"sequence": [
+					{
+						"filters": {
+							"test": "has_component",
+							"operator": "!=",
+							"value": "minecraft:timer"
+						},
+						"add": {
+							"component_groups": [
+								"minecraft:start_zombie_transformation"
+							]
+						},
+						"remove": {
+							"component_groups": [
+								"minecraft:look_to_start_transformations"
+							]
+						}
+					}
+				]
+			},
+			"minecraft:start_transforming_into_frostbite": {
+				"sequence": [
+					{
+						"filters": {
+							"test": "has_component",
+							"operator": "!=",
+							"value": "minecraft:timer"
+						},
+						"add": {
+							"component_groups": [
+								"minecraft:start_frostbite_transformation"
+							]
+						},
+						"remove": {
+							"component_groups": [
+								"minecraft:look_to_start_transformations"
+							]
+						}
+					}
+				]
+			},
+			"minecraft:convert_to_frostbite": {
+				"sequence": [
+					{
+						"filters": {
+							"test": "has_component",
+							"operator": "not",
+							"value": "minecraft:is_baby"
+						},
+						"add": {
+							"component_groups": ["minecraft:convert_to_zombie"]
+						},
+						"remove": {
+							"component_groups": [
+								"minecraft:start_frostbite_transformation"
+							]
+						}
+					},
+					{
+						"filters": {
+							"test": "has_component",
+							"value": "minecraft:is_baby"
+						},
+						"add": {
+							"component_groups": [
+								"minecraft:convert_to_baby_zombie"
+							]
+						},
+						"remove": {
+							"component_groups": [
+								"minecraft:start_frostbite_transformation"
+							]
+						}
+					}
+				]
 			}
 		}
 	}
