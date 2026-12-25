@@ -334,7 +334,7 @@
 					"value": 0.08
 				}
 			},
-			"resurge:damage_stage0": {
+			"resurge:damage_normal": {
 				"minecraft:damage_sensor": {
 					"triggers": [
 						{
@@ -353,7 +353,7 @@
 					]
 				}
 			},
-			"resurge:damage_stage1": {
+			"resurge:damage_reborn": {
 				"minecraft:damage_sensor": {
 					"triggers": [
 						{
@@ -366,10 +366,6 @@
 											"value": "fatal"
 										},
 										{
-											"test": "random_chance",
-											"value": 32
-										},
-										{
 											"test": "is_mark_variant",
 											"subject": "self",
 											"value": 0
@@ -379,139 +375,7 @@
 								"event": "resurge:random_select_rage",
 								"target": "self"
 							},
-							"damage_modifier": -10000 //此处使用减法将伤害降至0，以正常显示受伤动画
-						},
-						{
-							"on_damage": {
-								"filters": {
-									"test": "in_water_or_rain",
-									"subject": "self",
-									"value": true
-								}
-							},
-							"damage_multiplier": 0.84
-						},
-						{
-							"damage_multiplier": 0.92
-						}
-					]
-				}
-			},
-			"resurge:damage_stage2": {
-				"minecraft:damage_sensor": {
-					"triggers": [
-						{
-							"on_damage": {
-								"filters": {
-									"all_of": [
-										{
-											"test": "has_damage",
-											"subject": "self",
-											"value": "fatal"
-										},
-										{
-											"test": "random_chance",
-											"value": 16
-										},
-										{
-											"test": "is_mark_variant",
-											"subject": "self",
-											"value": 0
-										}
-									]
-								},
-								"event": "resurge:random_select_rage",
-								"target": "self"
-							},
-							"damage_modifier": -10000 //此处使用减法将伤害降至0，以正常显示受伤动画
-						},
-						{
-							"on_damage": {
-								"filters": {
-									"test": "in_water_or_rain",
-									"subject": "self",
-									"value": true
-								}
-							},
-							"damage_multiplier": 0.84
-						},
-						{
-							"damage_multiplier": 0.92
-						}
-					]
-				}
-			},
-			"resurge:damage_stage3": {
-				"minecraft:damage_sensor": {
-					"triggers": [
-						{
-							"on_damage": {
-								"filters": {
-									"all_of": [
-										{
-											"test": "has_damage",
-											"subject": "self",
-											"value": "fatal"
-										},
-										{
-											"test": "random_chance",
-											"value": 8
-										},
-										{
-											"test": "is_mark_variant",
-											"subject": "self",
-											"value": 0
-										}
-									]
-								},
-								"event": "resurge:random_select_rage",
-								"target": "self"
-							},
-							"damage_modifier": -10000 //此处使用减法将伤害降至0，以正常显示受伤动画
-						},
-						{
-							"on_damage": {
-								"filters": {
-									"test": "in_water_or_rain",
-									"subject": "self",
-									"value": true
-								}
-							},
-							"damage_multiplier": 0.84
-						},
-						{
-							"damage_multiplier": 0.92
-						}
-					]
-				}
-			},
-			"resurge:damage_stage4": {
-				"minecraft:damage_sensor": {
-					"triggers": [
-						{
-							"on_damage": {
-								"filters": {
-									"all_of": [
-										{
-											"test": "has_damage",
-											"subject": "self",
-											"value": "fatal"
-										},
-										{
-											"test": "random_chance",
-											"value": 4
-										},
-										{
-											"test": "is_mark_variant",
-											"subject": "self",
-											"value": 0
-										}
-									]
-								},
-								"event": "resurge:random_select_rage",
-								"target": "self"
-							},
-							"damage_modifier": -10000 //此处使用减法将伤害降至0，以正常显示受伤动画
+							"damage_modifier": -10000
 						},
 						{
 							"on_damage": {
@@ -1453,74 +1317,177 @@
 				]
 			},
 			"resurge:moon_stage0": {
-				"add": {
-					"component_groups": ["resurge:damage_stage0"]
-				},
-				"remove": {
-					"component_groups": [
-						"resurge:damage_stage1",
-						"resurge:damage_stage2",
-						"resurge:damage_stage3",
-						"resurge:damage_stage4",
-						"resurge:moon_rage_timer"
-					]
-				}
+				"sequence": [
+					{
+						"remove": {
+							"component_groups": ["resurge:moon_rage_timer"]
+						}
+					},
+					{
+						"add": {
+							"component_groups": ["resurge:damage_normal"]
+						},
+						"remove": {
+							"component_groups": ["resurge:damage_reborn"]
+						}
+					}
+				]
 			},
 			"resurge:moon_stage1": {
-				"add": {
-					"component_groups": ["resurge:damage_stage1"]
-				},
-				"remove": {
-					"component_groups": [
-						"resurge:damage_stage0",
-						"resurge:damage_stage2",
-						"resurge:damage_stage3",
-						"resurge:damage_stage4",
-						"resurge:moon_rage_timer"
-					]
-				}
+				"sequence": [
+					{
+						"remove": {
+							"component_groups": ["resurge:moon_rage_timer"]
+						}
+					},
+					{
+						"randomize": [
+							{
+								"weight": 1,
+								"add": {
+									"component_groups": [
+										"resurge:damage_reborn"
+									]
+								},
+								"remove": {
+									"component_groups": [
+										"resurge:damage_normal"
+									]
+								}
+							},
+							{
+								"weight": 31,
+								"add": {
+									"component_groups": [
+										"resurge:damage_normal"
+									]
+								},
+								"remove": {
+									"component_groups": [
+										"resurge:damage_reborn"
+									]
+								}
+							}
+						]
+					}
+				]
 			},
 			"resurge:moon_stage2": {
-				"add": {
-					"component_groups": ["resurge:damage_stage2"]
-				},
-				"remove": {
-					"component_groups": [
-						"resurge:damage_stage0",
-						"resurge:damage_stage1",
-						"resurge:damage_stage3",
-						"resurge:damage_stage4",
-						"resurge:moon_rage_timer"
-					]
-				}
+				"sequence": [
+					{
+						"remove": {
+							"component_groups": ["resurge:moon_rage_timer"]
+						}
+					},
+					{
+						"randomize": [
+							{
+								"weight": 1,
+								"add": {
+									"component_groups": [
+										"resurge:damage_reborn"
+									]
+								},
+								"remove": {
+									"component_groups": [
+										"resurge:damage_normal"
+									]
+								}
+							},
+							{
+								"weight": 15,
+								"add": {
+									"component_groups": [
+										"resurge:damage_normal"
+									]
+								},
+								"remove": {
+									"component_groups": [
+										"resurge:damage_reborn"
+									]
+								}
+							}
+						]
+					}
+				]
 			},
 			"resurge:moon_stage3": {
-				"add": {
-					"component_groups": ["resurge:damage_stage3"]
-				},
-				"remove": {
-					"component_groups": [
-						"resurge:damage_stage0",
-						"resurge:damage_stage1",
-						"resurge:damage_stage2",
-						"resurge:damage_stage4",
-						"resurge:moon_rage_timer"
-					]
-				}
+				"sequence": [
+					{
+						"remove": {
+							"component_groups": ["resurge:moon_rage_timer"]
+						}
+					},
+					{
+						"randomize": [
+							{
+								"weight": 1,
+								"add": {
+									"component_groups": [
+										"resurge:damage_reborn"
+									]
+								},
+								"remove": {
+									"component_groups": [
+										"resurge:damage_normal"
+									]
+								}
+							},
+							{
+								"weight": 7,
+								"add": {
+									"component_groups": [
+										"resurge:damage_normal"
+									]
+								},
+								"remove": {
+									"component_groups": [
+										"resurge:damage_reborn"
+									]
+								}
+							}
+						]
+					}
+				]
 			},
 			"resurge:moon_stage4_day": {
-				"add": {
-					"component_groups": ["resurge:damage_stage4"]
-				},
-				"remove": {
-					"component_groups": [
-						"resurge:damage_stage0",
-						"resurge:damage_stage1",
-						"resurge:damage_stage2",
-						"resurge:damage_stage3",
-						"resurge:moon_rage_timer"
-					]
-				}
+				"sequence": [
+					{
+						"remove": {
+							"component_groups": ["resurge:moon_rage_timer"]
+						}
+					},
+					{
+						"randomize": [
+							{
+								"weight": 1,
+								"add": {
+									"component_groups": [
+										"resurge:damage_reborn"
+									]
+								},
+								"remove": {
+									"component_groups": [
+										"resurge:damage_normal"
+									]
+								}
+							},
+							{
+								"weight": 3,
+								"add": {
+									"component_groups": [
+										"resurge:damage_normal"
+									]
+								},
+								"remove": {
+									"component_groups": [
+										"resurge:damage_reborn"
+									]
+								}
+							}
+						]
+					}
+				]
 			},
 			"resurge:moon_stage4_night": {
 				"sequence": [
@@ -1539,19 +1506,38 @@
 					},
 					{
 						"add": {
-							"component_groups": [
-								"resurge:damage_stage4",
-								"resurge:moon_rage_timer"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"resurge:damage_stage0",
-								"resurge:damage_stage1",
-								"resurge:damage_stage2",
-								"resurge:damage_stage3"
-							]
+							"component_groups": ["resurge:moon_rage_timer"]
 						}
+					},
+					{
+						"randomize": [
+							{
+								"weight": 1,
+								"add": {
+									"component_groups": [
+										"resurge:damage_reborn"
+									]
+								},
+								"remove": {
+									"component_groups": [
+										"resurge:damage_normal"
+									]
+								}
+							},
+							{
+								"weight": 3,
+								"add": {
+									"component_groups": [
+										"resurge:damage_normal"
+									]
+								},
+								"remove": {
+									"component_groups": [
+										"resurge:damage_reborn"
+									]
+								}
+							}
+						]
 					}
 				]
 			},
