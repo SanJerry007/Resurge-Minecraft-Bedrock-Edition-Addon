@@ -4,6 +4,8 @@
 
 {{include silverfish}}
 
+{{include archer}}
+
 {{include moon-rage}}
 
 {{include reborn}}

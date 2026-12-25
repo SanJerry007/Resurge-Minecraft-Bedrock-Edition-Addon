@@ -16,6 +16,8 @@ export function speedOf(entity) {
   return speed;
 }
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => trails.delete(removedEntityId));
+// 玩家的速度一直记着，随时能拿来预判
+system.runInterval(() => { for (const p of world.getAllPlayers()) speedOf(p); }, 5);
 
 // 能被怪物当作目标的玩家
 const PLAYABLE = { type: 'minecraft:player', excludeGameModes: ['Creative', 'Spectator'] };

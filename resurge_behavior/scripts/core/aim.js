@@ -13,9 +13,9 @@ export function aim(from, target, { speed, gravity, lead = 1, aside = 0 }) {
 }
 
 // 从 mob 的头部射出一枚弹射物
-export function shoot(mob, type, velocity) {
+export function shoot(mob, type, velocity, spawnEvent) {
   const from = mob.getHeadLocation(), n = Math.hypot(velocity.x, velocity.y, velocity.z) || 1;
-  const shot = mob.dimension.spawnEntity(type, { x: from.x + velocity.x / n, y: from.y, z: from.z + velocity.z / n });
+  const shot = mob.dimension.spawnEntity(type, { x: from.x + velocity.x / n, y: from.y, z: from.z + velocity.z / n }, { spawnEvent });
   const projectile = shot.getComponent('minecraft:projectile');
   projectile.owner = mob;
   projectile.shoot(velocity);

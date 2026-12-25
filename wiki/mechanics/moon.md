@@ -5,6 +5,6 @@
 ### 满月夜
 
 - 僵尸、尸壳、溺尸和骷髅会在 {{config:moon_rage_seconds}} 秒内狂暴，天亮后恢复平静。
-- 在满月夜死亡的狂暴僵尸族，有 {{pct loot specials/moon_loot:pools/0/conditions/0/chance}} 的概率额外掉落月亮的馈赠。
+- 在满月夜死亡的狂暴亡灵，有 {{pct loot specials/moon_loot:pools/0/conditions/0/chance}} 的概率额外掉落月亮的馈赠。
 
 {{loot specials/moon_loot}}

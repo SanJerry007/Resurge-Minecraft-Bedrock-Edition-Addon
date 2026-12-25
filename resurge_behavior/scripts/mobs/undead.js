@@ -47,6 +47,13 @@ system.runInterval(() => {
   }
 }, 40);
 
+// 满月夜死亡的狂暴亡灵，可能留下月亮的馈赠
+world.afterEvents.entityDie.subscribe(({ deadEntity: mob }) => {
+  if (!RAGING.includes(mob.typeId) || !isFullMoonNight()) return;
+  const { x, y, z } = mob.location;
+  mob.dimension.runCommand(`loot spawn ${x} ${y} ${z} loot "specials/moon_loot"`);
+});
+
 // ---- 狂暴骷髅：能量屏障完全挡下伤害，没挡下时可能用闪电反击 ----
 const powered = new Map(); // 生物 id -> { mob, until }
 world.beforeEvents.entityHurt.subscribe((event) => {

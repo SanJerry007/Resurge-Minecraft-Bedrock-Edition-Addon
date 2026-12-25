@@ -754,6 +754,8 @@ def fill(text, mob=None):
                 name, _, path = rest[5:].partition(':')
                 return pct(walk(read(f'loot_tables/{name}.json'), path, rest))
             return pct(value(rest, mob))
+        if head == 'ticks':
+            return num(value(rest, mob) / 20)
         if head == 'pct_rest':
             return pct(1 - value(rest, mob))
         if head == 'loot':
@@ -847,7 +849,7 @@ def mob_page(name):
     loot = base(e).get('minecraft:loot', {}).get('table')
     if loot and (PACK / loot).exists():
         out.append('<h2>掉落物</h2>' + loot_table(loot))
-        if 'minecraft:on_death' in e['components']:
+        if name in INDEX['calm_form']:
             out.append('<p>在满月夜死亡时，还可能掉落<a href="#moon">月亮的馈赠</a>。</p>')
     gear = equipment(name)
     if gear:

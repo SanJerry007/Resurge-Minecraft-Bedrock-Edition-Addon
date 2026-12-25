@@ -4,6 +4,8 @@
 
 {{include silverfish}}
 
+{{include archer}}
+
 ### 能量反击
 
 受到攻击、弹射物、魔法或音爆伤害时，平时有 {{pct config:raged_skeleton/thunder_chance}} 的概率、充能时有 {{pct config:raged_skeleton/thunder_chance_powered}} 的概率，用闪电劈向攻击者。

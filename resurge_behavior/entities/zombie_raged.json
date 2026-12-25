@@ -680,22 +680,6 @@
 					"damage_multiplier": 0.92
 				}
 			},
-			"minecraft:on_death": {
-				"filters": {
-					"all_of": [
-						{
-							"test": "moon_intensity",
-							"value": 1.0
-						},
-						{
-							"test": "is_daytime",
-							"value": false
-						}
-					]
-				},
-				"event": "resurge:moon_loot",
-				"target": "self"
-			},
 			"minecraft:physics": {},
 			"minecraft:conditional_bandwidth_optimization": {},
 			"minecraft:pushable_by_entity": {},
@@ -776,11 +760,6 @@
 						"resurge:zombie_raged_jockey",
 						"resurge:moon_variant"
 					]
-				}
-			},
-			"resurge:moon_loot": {
-				"queue_command": {
-					"command": ["loot spawn ~~~ loot \"specials/moon_loot\""]
 				}
 			},
 			"resurge:normal_mode": {

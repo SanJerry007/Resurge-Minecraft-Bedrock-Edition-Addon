@@ -105,6 +105,14 @@ export default {
     "burst_chance": [0, 0.15, 0.3, 0.45, 0.6],
     "spiderlings": [1, 1, 2, 3, 4]
   },
+  "archer": {
+    "lead": [0, 0.25, 0.5, 0.75, 1], // 预判的准度，1 为完全预判
+    "spread": [0.5, 0.35, 0.25, 0.15, 0.1], // 箭的散布，越大越歪
+    "volley": { "level": 2, "size": 3, "max": 7, "range": 32, "every_seconds": 8, "warn_ticks": 24 }, // 从弦月起，至少几只，最多几只一起
+    "retreat": { "distance": 4.5, "chance": [0, 0.3, 0.5, 0.7, 0.9], "cooldown_seconds": 5 },
+    "dodge_chance": [0, 0.2, 0.35, 0.5, 0.7],
+    "last": { "chance": [0, 0.1, 0.2, 0.3, 0.4], "warn_ticks": 30, "radius": 4, "frost_damage": 4 } // 流浪者、沼骸、焦骷髅的第二条命
+  },
   "raged_skeleton": {
     "barrier_chance": [0.015625, 0.0208, 0.0278, 0.037, 0.0476], // 完全挡下一次伤害，并进入充能
     "barrier_chance_fatal": 0.2,

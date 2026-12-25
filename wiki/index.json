@@ -11,6 +11,9 @@
 		},
 		"骷髅族": {
 			"skeleton": "骷髅",
+			"stray": "流浪者",
+			"bogged": "沼骸",
+			"parched": "焦骷髅",
 			"skeleton_raged": "狂暴骷髅"
 		},
 		"夜行生物": {

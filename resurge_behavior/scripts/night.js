@@ -53,7 +53,7 @@ function arrive(star, target, angle, count) {
     const mob = dim.spawnEntity(localKind(dim, type, at), { x: at.x + 0.5, y: at.y + (flying ? 20 : 0), z: at.z + 0.5 });
     if (!flying) mobs.push(mob);
   }
-  const walkers = mobs.filter((m) => !(m.typeId in CONFIG.mobs)); // 僵尸族自己会组队赶路
+  const walkers = mobs.filter((m) => !(m.typeId in CONFIG.mobs) && m.typeId !== 'minecraft:skeleton'); // 僵尸族自己会组队赶路，骷髅的射程够远
   if (walkers.length) march(walkers, target);
 }
 
