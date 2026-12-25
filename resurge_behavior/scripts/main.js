@@ -14,3 +14,7 @@ import './mobs/illagers.js';
 import './mobs/ravager.js';
 import './mobs/drowned.js';
 import './mobs/guardians.js';
+import './mobs/silverfish.js';
+import './mobs/endermite.js';
+import './mobs/creaking.js';
+import './mobs/breeze.js';

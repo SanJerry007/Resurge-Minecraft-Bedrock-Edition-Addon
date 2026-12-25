@@ -30,6 +30,16 @@ export function footing(dim, x, y, z, { reach = 4, height = 2 } = {}) {
   return undefined;
 }
 
+// 在 around 周围 radius 格处找一个能站的地方，先试 angle 方向
+export function spotAround(dim, around, radius, { angle = Math.random() * Math.PI * 2, height = 2 } = {}) {
+  for (let i = 0; i < 8; i++) {
+    const a = angle + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 0.7;
+    const feet = footing(dim, Math.floor(around.x + Math.cos(a) * radius), Math.floor(around.y), Math.floor(around.z + Math.sin(a) * radius), { reach: 5, height });
+    if (feet) return feet;
+  }
+  return undefined;
+}
+
 // (x, z) 这一列是两格以上深的水时，返回水面下一格
 function seaAt(dim, x, z) {
   let top;

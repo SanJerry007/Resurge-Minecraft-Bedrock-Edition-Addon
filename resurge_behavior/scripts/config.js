@@ -63,7 +63,7 @@ export default {
     "distance": [22, 30],
     "warn_seconds": 5, // 号角响起后多久到
     "mob_cap": 60, // 玩家周围已经有这么多怪物时不再增加
-    "max_depth": 24, // 躲在比地面低这么多的地方，来袭找不到你
+    "max_depth": 24, // 躲在比地面低这么多的地方，来的就换成蠹虫
     "awake_level": 3, // 月亮亮到这个等级，夜里睡不着
     "reward_debris": [0, 2, 3, 4, 6], // 撑过整夜得到的月亮碎片
     "gift_level": 4, // 亮到这个等级，撑过整夜再得一份月神恩赐
@@ -165,6 +165,26 @@ export default {
     "range": 16, "every_seconds": [24, 21, 18, 15, 12], "warn_ticks": 30, "pull_ticks": 50, "pull": 0.3,
     "shock": { "warn_ticks": 16, "radius": 5, "damage": 7 }, // 漩涡结束时放电
     "devour_range": 20, "devour_heal": 0.15, "devour_chance": [0.2, 0.4, 0.6, 0.8, 1] // 每吞一只守卫者恢复的生命比例
+  },
+  "silverfish": {
+    "range": 12, "hardness": 3.5, "depth": 5, // 离你多近开始钻墙，钻得动多硬的石头，最厚几格
+    "warn_ticks": 24, "ticks_per_block": 5, "rest_ticks": 40, // 钻墙的时间是预兆加上每格的时间，然后歇多久
+    "infest_ticks": 60, // 你躲在地底时，墙里传来声音多久后钻出来
+    "dive_ticks": 70, "dive_chance": [0, 0.15, 0.3, 0.45, 0.6]
+  },
+  "endermite": {
+    "chase_range": 24, "warn_ticks": 24, // 扔珍珠时离你这么近的会跟过去
+    "spawn_chance": [0, 0.08, 0.16, 0.24, 0.32], // 珍珠落地时带出一只末影螨的概率，另算原版的 5%
+    "rift_chance": [0, 0.15, 0.3, 0.45, 0.6], "rift_ticks": 30, "rift_radius": 3, "throw_distance": 8
+  },
+  "creaking": {
+    "range": 8, "reroot_ticks": 80, // 从多远以内挑新家，多久长好
+    "reroot_chance": [0, 0.25, 0.5, 0.75, 1]
+  },
+  "breeze": {
+    "gust": { "radius": 9, "every_seconds": [14, 12, 10, 8, 7], "warn_ticks": 26, "power": 1.6, "lift": 0.5 },
+    "storm_chance": [0, 0.15, 0.3, 0.45, 0.6],
+    "storm": { "ticks": 50, "pull_range": 9, "pull": 0.09, "radius": 3.5, "lift": 1.1 }
   },
   "raged_skeleton": {
     "barrier_chance": [0.015625, 0.0208, 0.0278, 0.037, 0.0476], // 完全挡下一次伤害，并进入充能

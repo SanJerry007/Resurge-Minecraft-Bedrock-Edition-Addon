@@ -3,7 +3,7 @@ import { ItemStack, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { cell, center, distance, kindAt, shift } from '../core/blocks.js';
 import { COLOR, sparkle } from '../core/fx.js';
-import { footing } from '../core/ground.js';
+import { footing, spotAround } from '../core/ground.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { WHISPER, isNight, moonLevel } from '../core/moon.js';
 import { secondLife } from '../core/second_life.js';
@@ -21,16 +21,6 @@ function jumpTo(mob, feet, face) {
   mob.dimension.playSound('mob.endermen.portal', mob.location);
   sparkle(mob.dimension, { ...mob.location, y: mob.location.y + 1.5 }, COLOR.void, 12, 0.8);
   mob.teleport({ x: feet.x + 0.5, y: feet.y, z: feet.z + 0.5 }, { facingLocation: face });
-}
-
-// 在 around 周围 radius 格处找一个能站的地方，先试 angle 方向
-function spotAround(dim, around, radius, angle = Math.random() * Math.PI * 2) {
-  for (let i = 0; i < 8; i++) {
-    const a = angle + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 0.7;
-    const feet = footing(dim, Math.floor(around.x + Math.cos(a) * radius), Math.floor(around.y), Math.floor(around.z + Math.sin(a) * radius), { reach: 5, height: TALL });
-    if (feet) return feet;
-  }
-  return undefined;
 }
 
 // 让它认准这个玩家。没有直接指定目标的接口，借用「被谁打了就打谁」
@@ -70,7 +60,7 @@ function steal(mob, target, now) {
     (own.loot ??= []).push(block.typeId);
     dim.playSound('mob.endermen.portal', middle, { pitch: 0.7 });
     block.setType('minecraft:air');
-    const away = spotAround(dim, target.location, 12);
+    const away = spotAround(dim, target.location, 12, { height: TALL });
     if (away) jumpTo(mob, away, target.location);
   });
 }
@@ -103,7 +93,7 @@ mind([TYPE], (mob, { target, gap, own, now }) => {
   own.creep = now + CREEP.every_seconds * 20;
   if (gap <= CREEP.strike_distance) return provoke(mob, target);
   const p = mob.location, t = target.location;
-  const feet = spotAround(mob.dimension, t, Math.max(3, gap - CREEP.step), Math.atan2(p.z - t.z, p.x - t.x) + (Math.random() - 0.5));
+  const feet = spotAround(mob.dimension, t, Math.max(3, gap - CREEP.step), { height: TALL, angle: Math.atan2(p.z - t.z, p.x - t.x) + (Math.random() - 0.5) });
   if (!feet) return;
   jumpTo(mob, feet, t);
   target.playSound('mob.endermen.stare', { pitch: 0.6, volume: 0.4 });
@@ -121,7 +111,7 @@ secondLife(TYPE, {
   begin(mob, killer) {
     const dim = mob.dimension, at = mob.location, health = mob.getComponent('minecraft:health');
     health.setCurrentValue(health.effectiveMax / 2);
-    const away = spotAround(dim, at, 10);
+    const away = spotAround(dim, at, 10, { height: TALL });
     if (away) jumpTo(mob, away, at);
     dim.spawnEntity('minecraft:endermite', at);
     if (killer) system.runTimeout(() => { if (mob.isValid && killer.isValid) provoke(mob, killer); }, 40);

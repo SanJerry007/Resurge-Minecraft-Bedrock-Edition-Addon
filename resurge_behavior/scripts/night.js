@@ -6,6 +6,7 @@ import { darkSpots, groundAt } from './core/ground.js';
 import { march } from './core/march.js';
 import { PHASES, moonLevel } from './core/moon.js';
 import { playersIn } from './core/senses.js';
+import { infest } from './mobs/silverfish.js';
 
 const N = CONFIG.night;
 const FLYING = ['minecraft:phantom'];
@@ -22,7 +23,7 @@ const recordOf = (p) => records.get(p.id) ?? records.set(p.id, { waves: 0, kills
 let night; // { day, omen, wave }
 
 const overworld = () => world.getDimension('overworld');
-// 藏在很深的地下时不算
+// 藏在很深的地下时不算，那里归蠹虫管
 const exposed = (p) => {
   const ground = groundAt(p.dimension, Math.floor(p.location.x), Math.floor(p.location.z));
   return !ground || ground.y - p.location.y < N.max_depth;
@@ -75,7 +76,8 @@ function arrive(star, target, spots, extra) {
 }
 
 function attack(star, level, last) {
-  const dim = overworld(), waiting = playersIn(dim).filter(exposed);
+  const dim = overworld(), everyone = playersIn(dim), waiting = everyone.filter(exposed);
+  for (const p of everyone) if (!waiting.includes(p) && infest(p, N.wave_size[level])) recordOf(p).waves++;
   while (waiting.length) {
     const lead = waiting.shift(), party = [lead];
     for (let i = waiting.length - 1; i >= 0; i--) if (distance(waiting[i].location, lead.location) < NEAR) party.push(...waiting.splice(i, 1));
