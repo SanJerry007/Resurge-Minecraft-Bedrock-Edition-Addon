@@ -18,6 +18,18 @@ export function groundAt(dim, x, z) {
   return undefined;
 }
 
+// (x, z) 这一列里离高度 y 最近的落脚点，头顶要有 height 格空位
+export function footing(dim, x, y, z, { reach = 4, height = 2 } = {}) {
+  for (let i = 0; i <= reach * 2; i++) {
+    const feet = { x, y: y + (i % 2 ? -1 : 1) * Math.ceil(i / 2), z };
+    if (!kindAt(dim, shift(feet, 0, -1, 0)).floor) continue;
+    let free = true;
+    for (let h = 0; h < height; h++) free &&= kindAt(dim, shift(feet, 0, h, 0)).open;
+    if (free) return feet;
+  }
+  return undefined;
+}
+
 // 以 around 为中心、朝 angle 方向 distance 格处，挑 count 个互相靠近的暗处
 export function darkSpots(dim, around, angle, distance, count) {
   const cx = around.x + Math.cos(angle) * distance, cz = around.z + Math.sin(angle) * distance, spots = [];

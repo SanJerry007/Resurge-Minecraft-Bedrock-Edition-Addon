@@ -113,6 +113,12 @@ export default {
     "dodge_chance": [0, 0.2, 0.35, 0.5, 0.7],
     "last": { "chance": [0, 0.1, 0.2, 0.3, 0.4], "warn_ticks": 30, "radius": 4, "frost_damage": 4 } // 流浪者、沼骸、焦骷髅的第二条命
   },
+  "enderman": {
+    "steal": { "hardness": 5, "reach": 6, "warn_ticks": 30, "every_seconds": 7, "level": 2 }, // 平时月亮亮到这个等级，才会帮围攻的僵尸偷墙
+    "creep": { "every_seconds": 3, "step": 6, "strike_distance": 4 }, // 残月夜每次靠近多少，多近就动手
+    "blink": { "chance": [0.05, 0.1, 0.15, 0.2, 0.25], "cooldown_seconds": 4, "warn_ticks": 8 }, // 每半秒的概率
+    "echo_chance": [0, 0.1, 0.2, 0.3, 0.4]
+  },
   "raged_skeleton": {
     "barrier_chance": [0.015625, 0.0208, 0.0278, 0.037, 0.0476], // 完全挡下一次伤害，并进入充能
     "barrier_chance_fatal": 0.2,

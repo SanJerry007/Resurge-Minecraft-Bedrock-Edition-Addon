@@ -2,6 +2,7 @@
 import { world } from '@minecraft/server';
 
 export const FULL = 4; // 满月的亮度等级
+export const WHISPER = 3; // 残月，末影人的夜晚
 export const PHASES = ['满月', '亏凸月', '下弦月', '残月', '新月', '峨眉月', '上弦月', '盈凸月']; // 按 getMoonPhase 的顺序
 
 // 0（新月）到 4（满月）

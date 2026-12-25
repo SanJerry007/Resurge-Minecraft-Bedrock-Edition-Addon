@@ -6,3 +6,4 @@ import './mobs/undead.js';
 import './mobs/creeper.js';
 import './mobs/spider.js';
 import './mobs/archers.js';
+import './mobs/enderman.js';
