@@ -169,5 +169,7 @@
 		"lightning": "闪电",
 		"entity_explosion": "爆炸"
 	},
-	"mobs": {}
+	"mobs": {
+		"chicken": "鸡"
+	}
 }

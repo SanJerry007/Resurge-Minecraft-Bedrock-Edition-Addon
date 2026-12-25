@@ -5,6 +5,7 @@ import './night.js';
 import './commands.js';
 import './horde/index.js';
 import './mobs/undead.js';
+import './mobs/zombie_villager.js';
 import './mobs/creeper.js';
 import './mobs/spider.js';
 import './mobs/archers.js';

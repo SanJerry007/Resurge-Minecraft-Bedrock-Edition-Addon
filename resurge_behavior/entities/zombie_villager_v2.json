@@ -8,6 +8,36 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:dice_low": {
+				"minecraft:attack": {
+					"damage": {
+						"min": 1,
+						"max": 20
+					},
+					"effect_name": "weakness",
+					"effect_duration": 30
+				}
+			},
+			"resurge:dice_mid": {
+				"minecraft:attack": {
+					"damage": {
+						"min": 21,
+						"max": 50
+					},
+					"effect_name": "weakness",
+					"effect_duration": 30
+				}
+			},
+			"resurge:dice_high": {
+				"minecraft:attack": {
+					"damage": {
+						"min": 51,
+						"max": 100
+					},
+					"effect_name": "weakness",
+					"effect_duration": 30
+				}
+			},
 			"baby": {
 				"minecraft:experience_reward": {
 					"on_death": "query.last_hit_by_player ? 16 + (query.equipment_count * Math.Random(1,8)) : Math.Random(0,1)"
@@ -1008,6 +1038,30 @@
 			"minecraft:spawn_egg_interaction": {}
 		},
 		"events": {
+			"resurge:dice_low": {
+				"remove": {
+					"component_groups": ["resurge:dice_mid", "resurge:dice_high"]
+				},
+				"add": {
+					"component_groups": ["resurge:dice_low"]
+				}
+			},
+			"resurge:dice_mid": {
+				"remove": {
+					"component_groups": ["resurge:dice_low", "resurge:dice_high"]
+				},
+				"add": {
+					"component_groups": ["resurge:dice_mid"]
+				}
+			},
+			"resurge:dice_high": {
+				"remove": {
+					"component_groups": ["resurge:dice_low", "resurge:dice_mid"]
+				},
+				"add": {
+					"component_groups": ["resurge:dice_high"]
+				}
+			},
 			"villager_converted": {
 				"remove": {},
 				"add": {

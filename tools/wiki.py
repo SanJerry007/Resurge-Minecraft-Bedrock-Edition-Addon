@@ -235,7 +235,7 @@ def clock(t):
 STATES = [
     ('slime_king', '史莱姆王'), ('slime_large', '大'), ('slime_medium', '中'), ('slime_small', '小'),
     ('out_biome', '其他群系'), ('in_biome', '沙漠或沙滩'), ('dry', '离水'), ('wet', '水中或雨中'), ('hunt_', '猎杀'),
-    ('power', '充能'), ('death_door', '死门'), ('normal', '平时'), ('baby', '幼年'), ('adult', '成年'),
+    ('dice_low', '灰光'), ('dice_mid', '金光'), ('dice_high', '红光'), ('power', '充能'), ('death_door', '死门'), ('normal', '平时'), ('baby', '幼年'), ('adult', '成年'),
     ('melee', '近战'), ('ranged', '远程'), ('johnny', '名为 Johnny'),
 ]
 
@@ -461,10 +461,14 @@ def entry(x):
 def loot_rows(table_path):
     rows = []
     for pool in read(table_path)['pools']:
-        chance, per_level, kill = 1, 0, False
+        chance, per_level, kill, who = 1, 0, False, []
         for c in pool.get('conditions', []):
             if c['condition'] == 'killed_by_player_or_pets':
                 kill = True
+            elif c['condition'] == 'is_baby':
+                who.append('幼年')
+            elif c['condition'] == 'passenger_of_entity':
+                who.append(f'骑着{NAMES["mobs"][c["entity_type"].split(":")[1]]}')
             elif c['condition'] == 'random_chance':
                 chance *= c['chance']
             elif c['condition'] == 'random_chance_with_looting':
@@ -475,12 +479,12 @@ def loot_rows(table_path):
             (low, high), looting, data = entry(x)
             some = (high - max(low, 1) + 1) / (high - low + 1)  # chance that the rolled count is not 0
             more = [f'数量最多 +{num(looting["max"])}' if looting else '', f'概率 +{pct(per_level * part * some)}' if per_level else '']
-            rows.append((x['name'], data, chance * part * some, [max(low, 1), high], '，'.join(m for m in more if m), kill))
+            rows.append((x['name'], data, chance * part * some, [max(low, 1), high], '，'.join(m for m in more if m), kill, '，'.join(who)))
     return rows
 
 
 def loot_table(table_path):
-    rows = [[item_link(n, d), pct(p), num(c), more, '是' if kill else ''] for n, d, p, c, more, kill in loot_rows(table_path)]
+    rows = [[item_link(n, d) + (f'<small>{who}</small>' if who else ''), pct(p), num(c), more, '是' if kill else ''] for n, d, p, c, more, kill, who in loot_rows(table_path)]
     return table(['物品', '概率', '数量', '每级抢夺', '需玩家击杀'], rows, 'stack')
 
 

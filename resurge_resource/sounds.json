@@ -2,13 +2,23 @@
 	"individual_event_sounds": {
 		"events": {}
 	},
-
 	"entity_sounds": {
 		"entities": {
 			"skeleton": {
 				"volume": 1.0,
 				"pitch": [0.8, 1.2],
 				"events": {
+					"ambient": "mob.skeleton.say",
+					"death": "mob.skeleton.death",
+					"hurt": {
+						"sound": "mob.skeleton.hurt",
+						"volume": 0.7
+					},
+					"step": {
+						"sound": "mob.skeleton.step",
+						"volume": 1.0,
+						"pitch": 1.0
+					},
 					"cast.spell": {
 						"sound": "beacon.power",
 						"volume": 1.0,
@@ -16,7 +26,6 @@
 					}
 				}
 			},
-
 			"resurge:zombie_raged": {
 				"pitch": [0.8, 1.2],
 				"volume": 1.0,
@@ -81,7 +90,6 @@
 					}
 				}
 			},
-
 			"resurge:thrown_thunder_trident": {
 				"volume": 1.0,
 				"pitch": [0.8, 1.2],
@@ -94,6 +102,47 @@
 					"riptide2": "item.trident.riptide_2",
 					"riptide3": "item.trident.riptide_3",
 					"thunder": "item.trident.thunder"
+				}
+			},
+			"resurge:spiderling": {
+				"volume": 0.6,
+				"pitch": [1.5, 1.9],
+				"events": {
+					"ambient": "mob.spider.say",
+					"hurt": "mob.spider.say",
+					"death": "mob.spider.death",
+					"step": {
+						"sound": "mob.spider.step",
+						"volume": 0.15,
+						"pitch": [1.4, 1.6]
+					}
+				}
+			},
+			"resurge:moonitar": {
+				"volume": 2.0,
+				"pitch": [0.45, 0.6],
+				"events": {
+					"ambient": "mob.allay.idle",
+					"hurt": "hit.amethyst_block",
+					"death": "mob.allay.death"
+				}
+			},
+			"resurge:moonitar_image": {
+				"volume": 1.0,
+				"pitch": [0.6, 0.8],
+				"events": {
+					"ambient": "",
+					"hurt": "random.glass",
+					"death": "random.glass"
+				}
+			},
+			"resurge:moon_anchor": {
+				"volume": 1.5,
+				"pitch": [0.8, 1.0],
+				"events": {
+					"ambient": "",
+					"hurt": "hit.amethyst_block",
+					"death": "break.amethyst_block"
 				}
 			}
 		}

@@ -95,6 +95,14 @@ export default {
   "hunt": { "chance_per_second": [0.01, 0.015, 0.02, 0.025, 0.03], "seconds": 8 },
   "moon_rage_seconds": 30, // 满月夜开始后，普通亡灵在这么久之内陆续狂暴；满月夜结束后同样陆续平静
   "death_door_reflect": 1, // 死门状态的骷髅受到攻击时，反伤给攻击者的真实伤害
+  "dice": { // 僵尸村民提前掷好下一击的轻重，头顶的光就是点数
+    "range": 20, // 离你多近时看得见光
+    "faces": [ // share 是掷到的机会，伤害范围写在实体文件的同名组件组里
+      { "event": "resurge:dice_low", "share": 0.2, "color": "dust" },
+      { "event": "resurge:dice_mid", "share": 0.3, "color": "gold" },
+      { "event": "resurge:dice_high", "share": 0.5, "color": "blood" }
+    ]
+  },
   "creeper": {
     "last_fuse_chance": [0, 0.1, 0.2, 0.35, 0.5], // 致命一击后引爆自己的概率
     "patience_seconds": 4, // 被盯着时最多忍多久

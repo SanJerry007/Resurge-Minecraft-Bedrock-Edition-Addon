@@ -16,25 +16,51 @@
 			},
 			"scripts": {
 				"pre_animation": [
-					"variable.tcos0 = (Math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed / variable.gliding_speed_value) * 57.3;"
+					"variable.tcos0 = (Math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed / variable.gliding_speed_value) * 57.3;",
+					"variable.riding_y_offset_baby_scaling = query.is_baby ? -0.5 : 0.0;",
+					"variable.riding_y_offset_with_respect_to_player = 1.0;",
+					"variable.riding_y_offset_on_vehicle_where_other_entites_can_stand = query.is_riding_any_entity_of_type('minecraft:minecart', 'minecraft:boat', 'minecraft:chest_boat') ? -3.0 : 0.0;",
+					"variable.unscaled_riding_y_offset = variable.riding_y_offset_with_respect_to_player + variable.riding_y_offset_on_vehicle_where_other_entites_can_stand;",
+					"variable.riding_y_offset = variable.riding_y_offset_baby_scaling * math.abs(variable.unscaled_riding_y_offset) + variable.unscaled_riding_y_offset + variable.riding_y_offset_baby_scaling * 0.2f;"
 				],
 				"animate": [
-					{ "humanoid_big_head": "query.is_baby" },
+					{
+						"humanoid_big_head": "query.is_baby"
+					},
 					"look_at_target",
 					"move",
-					{ "riding.arms": "query.is_riding" },
-					{ "riding.legs": "query.is_riding" },
+					{
+						"riding.body": "query.is_riding"
+					},
+					{
+						"riding.arms": "query.is_riding"
+					},
+					{
+						"riding.legs": "query.is_riding"
+					},
 					"holding",
-					{ "charging": "query.is_charging" },
+					{
+						"charging": "query.is_charging"
+					},
 					"attack_controller",
-					{ "brandish_spear": "variable.is_brandishing_spear" },
+					{
+						"brandish_spear": "variable.is_brandishing_spear"
+					},
 					"bob",
-					{ "damage_nearby_mobs": "variable.damage_nearby_mobs" },
+					{
+						"damage_nearby_mobs": "variable.damage_nearby_mobs"
+					},
 					{
 						"use_item_progress": "( variable.use_item_interval_progress > 0.0 ) || ( variable.use_item_startup_progress > 0.0 )"
 					},
-					{ "swimming": "variable.swim_amount > 0.0" }
-				]
+					{
+						"swimming": "variable.swim_amount > 0.0"
+					}
+				],
+				"should_update_effects_offscreen": "1.0",
+				"variables": {
+					"variable.is_brandishing_spear": "public"
+				}
 			},
 			"animations": {
 				"humanoid_big_head": "animation.humanoid.big_head",
@@ -54,13 +80,16 @@
 				"attack_controller": "controller.animation.drowned.attack.rotations",
 				"zombie_attack_bare_hand": "animation.zombie.attack_bare_hand",
 				"attack_rotations": "animation.drowned.attack.rotations",
-				"swimming": "animation.zombie.swimming"
+				"swimming": "animation.zombie.swimming",
+				"riding.body": "animation.humanoid.riding.body",
+				"baby_zombie_attack_bare_hand": "animation.zombie.baby_attack_bare_hand",
+				"baby_attack_rotations": "animation.drowned.attack.baby_rotations"
 			},
 			"render_controllers": ["controller.render.zombie_raged"],
 			"enable_attachables": true,
 			"spawn_egg": {
-				"texture": "spawn_egg",
-				"texture_index": 48
+				"base_color": "#8FF1D7",
+				"overlay_color": "#B3121D"
 			}
 		}
 	}

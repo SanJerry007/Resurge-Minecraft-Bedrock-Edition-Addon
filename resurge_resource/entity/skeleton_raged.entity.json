@@ -18,12 +18,15 @@
 				"charged": "geometry.skeleton.charged.v1.8"
 			},
 			"spawn_egg": {
-				"texture": "spawn_egg",
-				"texture_index": 9
+				"base_color": "#C1C1C1",
+				"overlay_color": "#B3121D"
 			},
 			"scripts": {
 				"pre_animation": [
-					"variable.tcos0 = (Math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed / variable.gliding_speed_value) * 57.3;"
+					"variable.tcos0 = (Math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed / variable.gliding_speed_value) * 57.3;",
+					"variable.riding_y_offset_with_respect_to_player = 0.5;",
+					"variable.riding_y_offset_on_vehicle_where_other_entites_can_stand = query.is_riding_any_entity_of_type('minecraft:minecart', 'minecraft:boat', 'minecraft:chest_boat') ? -3.0 : 0.0;",
+					"variable.riding_y_offset = variable.riding_y_offset_with_respect_to_player + variable.riding_y_offset_on_vehicle_where_other_entites_can_stand;"
 				]
 			},
 			"animations": {
@@ -43,43 +46,64 @@
 				"bow_and_arrow": "animation.humanoid.bow_and_arrow",
 				"swimming": "animation.zombie.swimming",
 				"use_item_progress": "animation.humanoid.use_item_progress",
-				"skeleton_attack": "animation.skeleton.attack"
+				"skeleton_attack": "animation.skeleton.attack",
+				"riding.body": "animation.humanoid.riding.body"
 			},
 			"animation_controllers": [
 				{
 					"look_at_target": "controller.animation.humanoid.look_at_target"
 				},
-				{ "move": "controller.animation.humanoid.move" },
-				{ "riding": "controller.animation.humanoid.riding" },
-				{ "holding": "controller.animation.humanoid.holding" },
+				{
+					"move": "controller.animation.humanoid.move"
+				},
+				{
+					"riding": "controller.animation.humanoid.riding"
+				},
+				{
+					"holding": "controller.animation.humanoid.holding"
+				},
 				{
 					"brandish_spear": "controller.animation.humanoid.brandish_spear"
 				},
-				{ "charging": "controller.animation.humanoid.charging" },
-				{ "attack": "controller.animation.humanoid.attack" },
-				{ "sneaking": "controller.animation.humanoid.sneaking" },
-				{ "bob": "controller.animation.humanoid.bob" },
+				{
+					"charging": "controller.animation.humanoid.charging"
+				},
+				{
+					"attack": "controller.animation.humanoid.attack"
+				},
+				{
+					"sneaking": "controller.animation.humanoid.sneaking"
+				},
+				{
+					"bob": "controller.animation.humanoid.bob"
+				},
 				{
 					"damage_nearby_mobs": "controller.animation.humanoid.damage_nearby_mobs"
 				},
 				{
 					"bow_and_arrow": "controller.animation.humanoid.bow_and_arrow"
 				},
-				{ "swimming": "controller.animation.zombie.swimming" },
+				{
+					"swimming": "controller.animation.zombie.swimming"
+				},
 				{
 					"use_item_progress": "controller.animation.humanoid.use_item_progress"
 				},
-				{ "skeleton_attack": "controller.animation.skeleton.attack" },
-				{ "skeleton_spell": "controller.animation.skeleton.spell" }
+				{
+					"skeleton_attack": "controller.animation.skeleton.attack"
+				},
+				{
+					"skeleton_spell": "controller.animation.skeleton.spell"
+				}
 			],
-			"particle_effects": {
-				"spell": "minecraft:evoker_spell"
-			},
 			"render_controllers": [
 				"controller.render.zombie_raged",
 				"controller.render.creeper_armor"
 			],
-			"enable_attachables": true
+			"enable_attachables": true,
+			"particle_effects": {
+				"spell": "minecraft:evoker_spell"
+			}
 		}
 	}
 }
