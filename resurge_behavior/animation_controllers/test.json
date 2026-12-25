@@ -21,7 +21,6 @@
 				}
 			}
 		},
-
 		"controller.animation.test.ground_test": {
 			"states": {
 				"default": {
@@ -42,7 +41,6 @@
 				}
 			}
 		},
-
 		"controller.animation.test.cast_test": {
 			"states": {
 				"default": {
@@ -63,7 +61,6 @@
 				}
 			}
 		},
-
 		"controller.animation.test.power_test": {
 			"states": {
 				"default": {
@@ -84,7 +81,6 @@
 				}
 			}
 		},
-
 		"controller.animation.test.charge_test": {
 			"states": {
 				"default": {
@@ -105,7 +101,6 @@
 				}
 			}
 		},
-
 		"controller.animation.test.time_test": {
 			"states": {
 				"default": {
@@ -158,11 +153,13 @@
 				}
 			}
 		},
-
 		"controller.animation.test.component.activation_test": {
 			"states": {
 				"default": {
-					"on_entry": ["/say not activated", "@s test:remove_temp_event"],
+					"on_entry": [
+						"/say not activated",
+						"@s test:remove_temp_event"
+					],
 					"transitions": [
 						{
 							"activated": "query.is_item_name_any('slot.weapon.mainhand', 0, 'minecraft:diamond_sword')"

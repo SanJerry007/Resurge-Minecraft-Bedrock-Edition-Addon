@@ -7,14 +7,17 @@
 			"is_summonable": true,
 			"is_experimental": false
 		},
-
 		"component_groups": {
 			"managed": {
 				"minecraft:managed_wandering_trader": {}
 			},
 			"despawning": {
 				"minecraft:type_family": {
-					"family": ["wandering_trader", "wandering_trader_despawning", "mob"]
+					"family": [
+						"wandering_trader",
+						"wandering_trader_despawning",
+						"mob"
+					]
 				}
 			},
 			"minecraft:scared": {
@@ -35,7 +38,6 @@
 				}
 			}
 		},
-
 		"components": {
 			"minecraft:type_family": {
 				"family": ["wandering_trader", "human", "mob"]
@@ -44,8 +46,14 @@
 			"minecraft:timer": {
 				"looping": false,
 				"random_time_choices": [
-					{ "weight": 50, "value": 2400 },
-					{ "weight": 50, "value": 3600 }
+					{
+						"weight": 50,
+						"value": 2400
+					},
+					{
+						"weight": 50,
+						"value": 3600
+					}
 				],
 				"time_down_event": {
 					"event": "minecraft:start_despawn",
@@ -133,7 +141,11 @@
 								}
 							]
 						},
-						{ "test": "distance_to_nearest_player", "operator": ">", "value": 24 }
+						{
+							"test": "distance_to_nearest_player",
+							"operator": ">",
+							"value": 24
+						}
 					]
 				}
 			},
@@ -203,7 +215,11 @@
 										}
 									]
 								},
-								{ "test": "is_visible", "subject": "self", "value": true },
+								{
+									"test": "is_visible",
+									"subject": "self",
+									"value": true
+								},
 								{
 									"any_of": [
 										{
@@ -246,7 +262,11 @@
 									"operator": "<",
 									"value": 18000
 								},
-								{ "test": "is_visible", "subject": "self", "value": true },
+								{
+									"test": "is_visible",
+									"subject": "self",
+									"value": true
+								},
 								{
 									"any_of": [
 										{
@@ -272,7 +292,11 @@
 					{
 						"filters": {
 							"any_of": [
-								{ "test": "is_family", "subject": "other", "value": "zombie" },
+								{
+									"test": "is_family",
+									"subject": "other",
+									"value": "zombie"
+								},
 								{
 									"test": "is_family",
 									"subject": "other",
@@ -283,9 +307,21 @@
 									"subject": "other",
 									"value": "zombie_pigman"
 								},
-								{ "test": "is_family", "subject": "other", "value": "illager" },
-								{ "test": "is_family", "subject": "other", "value": "vex" },
-								{ "test": "is_family", "subject": "other", "value": "zoglin" }
+								{
+									"test": "is_family",
+									"subject": "other",
+									"value": "illager"
+								},
+								{
+									"test": "is_family",
+									"subject": "other",
+									"value": "vex"
+								},
+								{
+									"test": "is_family",
+									"subject": "other",
+									"value": "zoglin"
+								}
 							]
 						},
 						"walk_speed_multiplier": 0.6,
@@ -298,9 +334,20 @@
 				"priority": 5,
 				"filters": {
 					"all_of": [
-						{ "test": "is_daytime", "value": true },
-						{ "test": "is_visible", "subject": "self", "value": false },
-						{ "test": "is_avoiding_mobs", "subject": "self", "value": false }
+						{
+							"test": "is_daytime",
+							"value": true
+						},
+						{
+							"test": "is_visible",
+							"subject": "self",
+							"value": false
+						},
+						{
+							"test": "is_avoiding_mobs",
+							"subject": "self",
+							"value": false
+						}
 					]
 				}
 			},
@@ -348,13 +395,11 @@
 					"component_groups": ["minecraft:scared"]
 				}
 			},
-
 			"universal:lightning_bolt_attack": {
 				"queue_command": {
 					"command": ["summon lightning_bolt"]
 				}
 			},
-
 			"universal:get_real_damage_1": {
 				"queue_command": {
 					"command": ["damage @s 1 none entity @s"]

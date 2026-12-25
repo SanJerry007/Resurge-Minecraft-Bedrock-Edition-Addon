@@ -83,7 +83,6 @@
 					"offset": [0, -0.1, 0]
 				}
 			},
-
 			"resurge:player_water_arrow": {
 				"minecraft:projectile": {
 					"on_hit": {
@@ -148,7 +147,6 @@
 				}
 			}
 		},
-
 		"components": {
 			"minecraft:collision_box": {
 				"width": 0.25,
@@ -203,7 +201,6 @@
 				}
 			}
 		},
-
 		"events": {
 			"minecraft:entity_spawned": {
 				"sequence": [
@@ -238,7 +235,6 @@
 					}
 				]
 			},
-
 			"resurge:player_night_watcher_bow_arrow": {
 				"randomize": [
 					{
@@ -250,7 +246,9 @@
 					{
 						"weight": 10,
 						"add": {
-							"component_groups": ["resurge:player_water_levitation_arrow"]
+							"component_groups": [
+								"resurge:player_water_levitation_arrow"
+							]
 						}
 					}
 				]

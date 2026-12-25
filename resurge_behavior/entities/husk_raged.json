@@ -7,7 +7,6 @@
 			"is_summonable": true,
 			"is_experimental": false,
 			"runtime_identifier": "minecraft:husk",
-
 			"scripts": {
 				"animate": [
 					"desertification",
@@ -25,7 +24,6 @@
 				"full_moon_stage": "controller.animation.entity.raged.full_moon_stage"
 			}
 		},
-
 		"component_groups": {
 			"resurge:husk_raged_baby": {
 				"minecraft:experience_reward": {
@@ -67,13 +65,11 @@
 					"within_radius": 16
 				}
 			},
-
 			"resurge:moon_variant": {
 				"minecraft:variant": {
 					"value": 1
 				}
 			},
-
 			"resurge:dry_movement_baby": {
 				"minecraft:movement": {
 					"value": 0.6
@@ -94,7 +90,6 @@
 					"value": 0.34
 				}
 			},
-
 			"resurge:out_biome_normal_knockback": {
 				"minecraft:knockback_resistance": {
 					"value": 0.32
@@ -115,7 +110,6 @@
 					"value": 0.64
 				}
 			},
-
 			"resurge:out_biome_property": {
 				"minecraft:attack": {
 					"damage": 7,
@@ -140,7 +134,6 @@
 					"mob_effect": "weakness"
 				}
 			},
-
 			"resurge:normal_mark": {
 				"minecraft:mark_variant": {
 					"value": 0 //标识普通状态
@@ -154,7 +147,6 @@
 						"bamboo",
 						"sweet_berry_bush",
 						"powder_snow",
-
 						//###动物与植物类物品
 						//#半实心方块
 						"bamboo",
@@ -162,7 +154,6 @@
 						"chorus_plant",
 						"cocoa",
 						"waterlily",
-
 						//#全透明方块
 						"vine",
 						"glow_lichen",
@@ -205,7 +196,6 @@
 						"weeping_vines",
 						"wheat",
 						"mangrove_propagule",
-
 						//###其它装饰性方块
 						//#半实心方块
 						"turtle_egg"
@@ -226,7 +216,6 @@
 						"bamboo",
 						"sweet_berry_bush",
 						"powder_snow",
-
 						//###工作类方块
 						//#方块(不重要)
 						"crafting_table",
@@ -238,7 +227,6 @@
 						"loom",
 						"bookshelf",
 						"composter",
-
 						//###红石类物品
 						//#绊线钩
 						"tripwire",
@@ -248,7 +236,6 @@
 						"sticky_piston",
 						"pistonArmCollision",
 						"stickyPistonArmCollision",
-
 						//###木质方块
 						//#原木、去皮原木
 						"log",
@@ -353,7 +340,6 @@
 						"mangrove_wall_sign",
 						//#梯子
 						"ladder",
-
 						//###硬度[0,1]的方块
 						//#楼梯
 						"quartz_stairs",
@@ -405,7 +391,6 @@
 						//#全透明方块
 						"scaffolding",
 						"powder_snow",
-
 						//###硬度(1,2)的方块
 						//#半砖
 						"blackstone_double_slab",
@@ -492,7 +477,6 @@
 						"medium_amethyst_bud",
 						"large_amethyst_bud",
 						"amethyst_cluster",
-
 						//###硬度2的方块
 						//#楼梯
 						"stone_stairs", //圆石
@@ -500,7 +484,6 @@
 						//#方块
 						"cobblestone",
 						"mossy_cobblestone",
-
 						//###动物与植物类物品
 						//#方块
 						"melon_block",
@@ -565,7 +548,6 @@
 						"weeping_vines",
 						"wheat",
 						"mangrove_propagule",
-
 						//###其它装饰性方块
 						//#方块
 						"lit_pumpkin",
@@ -595,7 +577,6 @@
 					}
 				}
 			},
-
 			"resurge:moon_calm_timer": {
 				"minecraft:timer": {
 					"looping": false,
@@ -606,7 +587,6 @@
 				},
 				"minecraft:is_shaking": {}
 			},
-
 			"resurge:adult_calm": {
 				"minecraft:transformation": {
 					"into": "minecraft:husk<minecraft:as_adult>",
@@ -626,7 +606,6 @@
 				}
 			}
 		},
-
 		"components": {
 			"minecraft:is_hidden_when_invisible": {},
 			"minecraft:breathable": {
@@ -640,7 +619,6 @@
 				"height": 1.9
 			},
 			"minecraft:nameable": {},
-
 			"minecraft:type_family": {
 				"family": [
 					"husk_raged",
@@ -661,7 +639,6 @@
 					"bamboo",
 					"sweet_berry_bush",
 					"powder_snow",
-
 					//###动物与植物类物品
 					//#半实心方块
 					"bamboo",
@@ -669,7 +646,6 @@
 					"chorus_plant",
 					"cocoa",
 					"waterlily",
-
 					//#全透明方块
 					"vine",
 					"glow_lichen",
@@ -720,7 +696,6 @@
 			"minecraft:equipment": {
 				"table": "loot_tables/entities/zombie_equipment.json"
 			},
-
 			"minecraft:health": {
 				"value": 60,
 				"max": 60
@@ -735,7 +710,6 @@
 				"value": 0.32
 			},
 			"minecraft:conditional_bandwidth_optimization": {},
-
 			"minecraft:navigation.climb": {
 				"is_amphibious": true,
 				"can_pass_doors": true,
@@ -762,7 +736,6 @@
 						"surplus_amount": 1,
 						"priority": 0
 					},
-
 					{
 						"item": "minecraft:netherite_sword",
 						"want_amount": 1,
@@ -969,16 +942,13 @@
 					}
 				]
 			},
-
 			"minecraft:despawn": {
 				"despawn_from_distance": {}
 			},
-
 			"minecraft:follow_range": {
 				"value": 60,
 				"max": 60
 			},
-
 			"minecraft:behavior.equip_item": {
 				"priority": 2
 			},
@@ -1130,7 +1100,6 @@
 					}
 				]
 			},
-
 			"minecraft:damage_sensor": {
 				"triggers": [
 					{
@@ -1173,14 +1142,12 @@
 				"event": "resurge:moon_loot",
 				"target": "self"
 			},
-
 			"minecraft:physics": {},
 			"minecraft:pushable": {
 				"is_pushable": true,
 				"is_pushable_by_piston": true
 			}
 		},
-
 		"events": {
 			"minecraft:entity_spawned": {
 				"randomize": [
@@ -1222,18 +1189,26 @@
 			},
 			"resurge:as_baby_jockey": {
 				"add": {
-					"component_groups": ["resurge:husk_raged_baby", "resurge:husk_raged_jockey"]
+					"component_groups": [
+						"resurge:husk_raged_baby",
+						"resurge:husk_raged_jockey"
+					]
 				}
 			},
-
 			"resurge:as_adult_moon": {
 				"add": {
-					"component_groups": ["resurge:husk_raged_adult", "resurge:moon_variant"]
+					"component_groups": [
+						"resurge:husk_raged_adult",
+						"resurge:moon_variant"
+					]
 				}
 			},
 			"resurge:as_baby_moon": {
 				"add": {
-					"component_groups": ["resurge:husk_raged_baby", "resurge:moon_variant"]
+					"component_groups": [
+						"resurge:husk_raged_baby",
+						"resurge:moon_variant"
+					]
 				}
 			},
 			"resurge:as_baby_jockey_moon": {
@@ -1245,13 +1220,11 @@
 					]
 				}
 			},
-
 			"resurge:moon_loot": {
 				"queue_command": {
 					"command": ["loot spawn ~~~ loot \"specials/moon_loot\""]
 				}
 			},
-
 			"resurge:become_dry": {
 				"sequence": [
 					{
@@ -1312,7 +1285,6 @@
 					}
 				]
 			},
-
 			"resurge:out_biome": {
 				"sequence": [
 					{
@@ -1329,7 +1301,9 @@
 							"value": 0
 						},
 						"add": {
-							"component_groups": ["resurge:out_biome_normal_knockback"]
+							"component_groups": [
+								"resurge:out_biome_normal_knockback"
+							]
 						},
 						"remove": {
 							"component_groups": [
@@ -1345,7 +1319,9 @@
 							"value": 1
 						},
 						"add": {
-							"component_groups": ["resurge:out_biome_hunt_knockback"]
+							"component_groups": [
+								"resurge:out_biome_hunt_knockback"
+							]
 						},
 						"remove": {
 							"component_groups": [
@@ -1373,7 +1349,9 @@
 							"value": 0
 						},
 						"add": {
-							"component_groups": ["resurge:in_biome_normal_knockback"]
+							"component_groups": [
+								"resurge:in_biome_normal_knockback"
+							]
 						},
 						"remove": {
 							"component_groups": [
@@ -1389,7 +1367,9 @@
 							"value": 1
 						},
 						"add": {
-							"component_groups": ["resurge:in_biome_hunt_knockback"]
+							"component_groups": [
+								"resurge:in_biome_hunt_knockback"
+							]
 						},
 						"remove": {
 							"component_groups": [
@@ -1401,7 +1381,6 @@
 					}
 				]
 			},
-
 			"resurge:normal_mode": {
 				"sequence": [
 					{
@@ -1435,7 +1414,9 @@
 							]
 						},
 						"add": {
-							"component_groups": ["resurge:out_biome_normal_knockback"]
+							"component_groups": [
+								"resurge:out_biome_normal_knockback"
+							]
 						},
 						"remove": {
 							"component_groups": [
@@ -1461,7 +1442,9 @@
 							]
 						},
 						"add": {
-							"component_groups": ["resurge:in_biome_normal_knockback"]
+							"component_groups": [
+								"resurge:in_biome_normal_knockback"
+							]
 						},
 						"remove": {
 							"component_groups": [
@@ -1482,7 +1465,10 @@
 							"value": "minecraft:timer"
 						},
 						"add": {
-							"component_groups": ["resurge:hunt_mark", "resurge:hunt_timer"]
+							"component_groups": [
+								"resurge:hunt_mark",
+								"resurge:hunt_timer"
+							]
 						},
 						"remove": {
 							"component_groups": ["resurge:normal_mark"]
@@ -1519,7 +1505,9 @@
 							]
 						},
 						"add": {
-							"component_groups": ["resurge:out_biome_hunt_knockback"]
+							"component_groups": [
+								"resurge:out_biome_hunt_knockback"
+							]
 						},
 						"remove": {
 							"component_groups": [
@@ -1554,7 +1542,9 @@
 							]
 						},
 						"add": {
-							"component_groups": ["resurge:in_biome_hunt_knockback"]
+							"component_groups": [
+								"resurge:in_biome_hunt_knockback"
+							]
 						},
 						"remove": {
 							"component_groups": [
@@ -1587,7 +1577,6 @@
 					}
 				]
 			},
-
 			"resurge:full_moon_night": {
 				"filters": {
 					"test": "is_variant",
@@ -1644,7 +1633,9 @@
 							]
 						},
 						"add": {
-							"component_groups": ["resurge:out_biome_normal_knockback"]
+							"component_groups": [
+								"resurge:out_biome_normal_knockback"
+							]
 						},
 						"remove": {
 							"component_groups": [
@@ -1678,7 +1669,9 @@
 							]
 						},
 						"add": {
-							"component_groups": ["resurge:in_biome_normal_knockback"]
+							"component_groups": [
+								"resurge:in_biome_normal_knockback"
+							]
 						},
 						"remove": {
 							"component_groups": [
@@ -1690,7 +1683,6 @@
 					}
 				]
 			},
-
 			"resurge:calm": {
 				"sequence": [
 					{
@@ -1725,20 +1717,20 @@
 									"value": "minecraft:behavior.find_mount"
 								},
 								"add": {
-									"component_groups": ["resurge:baby_jockey_calm"]
+									"component_groups": [
+										"resurge:baby_jockey_calm"
+									]
 								}
 							}
 						]
 					}
 				]
 			},
-
 			"universal:lightning_bolt_attack": {
 				"queue_command": {
 					"command": ["summon lightning_bolt"]
 				}
 			},
-
 			"universal:get_real_damage_1": {
 				"queue_command": {
 					"command": ["damage @s 1 none entity @s"]

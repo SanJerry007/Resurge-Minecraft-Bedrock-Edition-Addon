@@ -7,7 +7,7 @@
 			"timeline": {
 				"0.00": [
 					"/scoreboard objectives add resurge_temp dummy 复生-临时变量",
-                    "/scoreboard objectives add death_count dummy 死亡次数榜"
+					"/scoreboard objectives add death_count dummy 死亡次数榜"
 				]
 			}
 		}

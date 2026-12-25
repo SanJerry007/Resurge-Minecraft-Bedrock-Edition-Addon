@@ -14,7 +14,6 @@
 				"spawn_effect": "controller.animation.entity.player.spawn_effect"
 			}
 		},
-
 		"component_groups": {
 			"minecraft:add_bad_omen": {
 				"minecraft:spell_effects": {
@@ -51,7 +50,6 @@
 				}
 			}
 		},
-
 		"components": {
 			"minecraft:experience_reward": {
 				"on_death": "Math.Min(query.player_level * 7, 100)"
@@ -126,8 +124,8 @@
 				"allow_name_tag_renaming": false
 			},
 			"minecraft:physics": {
-                "push_towards_closest_space": true
-            },
+				"push_towards_closest_space": true
+			},
 			"minecraft:pushable": {
 				"is_pushable": false,
 				"is_pushable_by_piston": true
@@ -176,7 +174,6 @@
 				}
 			}
 		},
-
 		"events": {
 			"minecraft:gain_bad_omen": {
 				"add": {
@@ -188,7 +185,9 @@
 					"component_groups": ["minecraft:add_bad_omen"]
 				},
 				"add": {
-					"component_groups": ["minecraft:clear_bad_omen_spell_effect"]
+					"component_groups": [
+						"minecraft:clear_bad_omen_spell_effect"
+					]
 				}
 			},
 			"minecraft:trigger_raid": {
@@ -201,13 +200,11 @@
 					"component_groups": ["minecraft:raid_trigger"]
 				}
 			},
-
 			"universal:lightning_bolt_attack": {
 				"queue_command": {
 					"command": ["summon lightning_bolt"]
 				}
 			},
-
 			"universal:get_real_damage_1": {
 				"queue_command": {
 					"command": ["damage @s 1 none entity @s"]

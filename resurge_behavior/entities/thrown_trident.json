@@ -7,7 +7,6 @@
 			"is_summonable": false,
 			"is_experimental": false
 		},
-
 		"component_groups": {
 			"resurge:destroy_mode": {
 				"minecraft:projectile": {
@@ -44,7 +43,6 @@
 					"offset": [0, -0.1, 0]
 				}
 			},
-
 			"resurge:explode": {
 				"minecraft:explode": {
 					"fuse_length": 0,
@@ -56,7 +54,6 @@
 				}
 			}
 		},
-
 		"components": {
 			"minecraft:collision_box": {
 				"width": 0.25,
@@ -100,7 +97,6 @@
 				}
 			}
 		},
-
 		"events": {
 			"resurge:destroy_mode": {
 				"add": {

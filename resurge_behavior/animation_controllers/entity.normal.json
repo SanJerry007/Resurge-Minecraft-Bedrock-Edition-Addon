@@ -21,7 +21,6 @@
 				}
 			}
 		},
-
 		"controller.animation.entity.normal.moon_stage": {
 			"states": {
 				"default": {

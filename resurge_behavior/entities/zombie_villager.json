@@ -15,7 +15,6 @@
 					"preserve_equipment": true
 				}
 			},
-
 			"baby": {
 				"minecraft:experience_reward": {
 					"on_death": "query.last_hit_by_player ? 16 + (query.equipment_count * Math.Random(1,8)) : Math.Random(0,1)"
@@ -55,7 +54,6 @@
 					"within_radius": 16
 				}
 			},
-
 			"from_abandoned_village": {
 				"minecraft:navigation.walk": {
 					"is_amphibious": true,
@@ -65,7 +63,6 @@
 					"avoid_sun": false
 				}
 			},
-
 			"to_villager": {
 				"minecraft:transformation": {
 					"into": "minecraft:villager",
@@ -95,7 +92,6 @@
 				},
 				"minecraft:is_shaking": {}
 			},
-
 			"farmer": {
 				"minecraft:type_family": {
 					"family": [
@@ -277,14 +273,18 @@
 				}
 			}
 		},
-
 		"components": {
 			// Zombie_villager Components
 			"minecraft:is_hidden_when_invisible": {},
-            "minecraft:type_family": {
-				"family": ["zombie_villager", "zombie", "undead", "monster", "mob"]
+			"minecraft:type_family": {
+				"family": [
+					"zombie_villager",
+					"zombie",
+					"undead",
+					"monster",
+					"mob"
+				]
 			},
-
 			"minecraft:navigation.climb": {
 				"is_amphibious": true,
 				"can_pass_doors": true,
@@ -327,7 +327,6 @@
 				"width": 0.6,
 				"height": 1.9
 			},
-
 			"minecraft:health": {
 				"value": 48,
 				"max": 48
@@ -385,7 +384,6 @@
 						"surplus_amount": 1,
 						"priority": 0
 					},
-
 					{
 						"item": "minecraft:netherite_sword",
 						"want_amount": 1,
@@ -592,7 +590,6 @@
 					}
 				]
 			},
-
 			"minecraft:interact": {
 				"interactions": {
 					// Curing the villager
@@ -622,12 +619,10 @@
 			"minecraft:despawn": {
 				"despawn_from_distance": {}
 			},
-
 			"minecraft:follow_range": {
 				"value": 48,
 				"max": 48
 			},
-
 			"minecraft:behavior.equip_item": {
 				"priority": 2
 			},
@@ -704,7 +699,7 @@
 				"must_see_forget_duration": 20.0,
 				"persist_time": 3,
 				"reselect_targets": true,
-                "within_radius": 48.0, //因定义了follow_range，此处实际无效
+				"within_radius": 48.0, //因定义了follow_range，此处实际无效
 				"entity_types": [
 					{
 						"filters": {
@@ -771,7 +766,6 @@
 			},
 			"minecraft:conditional_bandwidth_optimization": {}
 		},
-
 		"events": {
 			"villager_converted": {
 				"remove": {},
@@ -820,51 +814,75 @@
 						"randomize": [
 							{
 								"weight": 5,
-								"add": { "component_groups": ["farmer"] }
+								"add": {
+									"component_groups": ["farmer"]
+								}
 							},
 							{
 								"weight": 5,
-								"add": { "component_groups": ["fisherman"] }
+								"add": {
+									"component_groups": ["fisherman"]
+								}
 							},
 							{
 								"weight": 5,
-								"add": { "component_groups": ["shepherd"] }
+								"add": {
+									"component_groups": ["shepherd"]
+								}
 							},
 							{
 								"weight": 5,
-								"add": { "component_groups": ["fletcher"] }
+								"add": {
+									"component_groups": ["fletcher"]
+								}
 							},
 							{
 								"weight": 20,
-								"add": { "component_groups": ["librarian"] }
+								"add": {
+									"component_groups": ["librarian"]
+								}
 							},
 							{
 								"weight": 20,
-								"add": { "component_groups": ["cartographer"] }
+								"add": {
+									"component_groups": ["cartographer"]
+								}
 							},
 							{
 								"weight": 20,
-								"add": { "component_groups": ["cleric"] }
+								"add": {
+									"component_groups": ["cleric"]
+								}
 							},
 							{
 								"weight": 6,
-								"add": { "component_groups": ["armorer"] }
+								"add": {
+									"component_groups": ["armorer"]
+								}
 							},
 							{
 								"weight": 6,
-								"add": { "component_groups": ["weaponsmith"] }
+								"add": {
+									"component_groups": ["weaponsmith"]
+								}
 							},
 							{
 								"weight": 6,
-								"add": { "component_groups": ["toolsmith"] }
+								"add": {
+									"component_groups": ["toolsmith"]
+								}
 							},
 							{
 								"weight": 10,
-								"add": { "component_groups": ["butcher"] }
+								"add": {
+									"component_groups": ["butcher"]
+								}
 							},
 							{
 								"weight": 10,
-								"add": { "component_groups": ["leatherworker"] }
+								"add": {
+									"component_groups": ["leatherworker"]
+								}
 							}
 						]
 					}
@@ -884,7 +902,9 @@
 							"subject": "other",
 							"value": "minecraft:is_baby"
 						},
-						"add": { "component_groups": ["baby"] }
+						"add": {
+							"component_groups": ["baby"]
+						}
 					},
 					// Transform adult villager to adult zombie
 					{
@@ -894,7 +914,9 @@
 							"operator": "!=",
 							"value": "minecraft:is_baby"
 						},
-						"add": { "component_groups": ["adult"] }
+						"add": {
+							"component_groups": ["adult"]
+						}
 					},
 					// Transform farmer zombie to farmer villager
 					{
@@ -903,7 +925,9 @@
 							"subject": "other",
 							"value": "farmer"
 						},
-						"add": { "component_groups": ["farmer"] }
+						"add": {
+							"component_groups": ["farmer"]
+						}
 					},
 					// Transform fisherman zombie to fisherman villager
 					{
@@ -912,7 +936,9 @@
 							"subject": "other",
 							"value": "fisherman"
 						},
-						"add": { "component_groups": ["fisherman"] }
+						"add": {
+							"component_groups": ["fisherman"]
+						}
 					},
 					// Transform shepherd zombie to shepherd villager
 					{
@@ -921,7 +947,9 @@
 							"subject": "other",
 							"value": "shepherd"
 						},
-						"add": { "component_groups": ["shepherd"] }
+						"add": {
+							"component_groups": ["shepherd"]
+						}
 					},
 					// Transform fletcher zombie to fletcher villager
 					{
@@ -930,7 +958,9 @@
 							"subject": "other",
 							"value": "fletcher"
 						},
-						"add": { "component_groups": ["fletcher"] }
+						"add": {
+							"component_groups": ["fletcher"]
+						}
 					},
 					// Transform librarian zombie to librarian villager
 					{
@@ -939,7 +969,9 @@
 							"subject": "other",
 							"value": "librarian"
 						},
-						"add": { "component_groups": ["librarian"] }
+						"add": {
+							"component_groups": ["librarian"]
+						}
 					},
 					// Transform cartographer zombie to cartographer villager
 					{
@@ -948,7 +980,9 @@
 							"subject": "other",
 							"value": "cartographer"
 						},
-						"add": { "component_groups": ["cartographer"] }
+						"add": {
+							"component_groups": ["cartographer"]
+						}
 					},
 					// Transform cleric zombie to cleric villager
 					{
@@ -957,7 +991,9 @@
 							"subject": "other",
 							"value": "cleric"
 						},
-						"add": { "component_groups": ["cleric"] }
+						"add": {
+							"component_groups": ["cleric"]
+						}
 					},
 					// Transform armorer zombie to armorer villager
 					{
@@ -966,7 +1002,9 @@
 							"subject": "other",
 							"value": "armorer"
 						},
-						"add": { "component_groups": ["armorer"] }
+						"add": {
+							"component_groups": ["armorer"]
+						}
 					},
 					// Transform weaponsmith zombie to weaponsmith villager
 					{
@@ -975,7 +1013,9 @@
 							"subject": "other",
 							"value": "weaponsmith"
 						},
-						"add": { "component_groups": ["weaponsmith"] }
+						"add": {
+							"component_groups": ["weaponsmith"]
+						}
 					},
 					// Transform toolsmith zombie to toolsmith villager
 					{
@@ -984,7 +1024,9 @@
 							"subject": "other",
 							"value": "toolsmith"
 						},
-						"add": { "component_groups": ["toolsmith"] }
+						"add": {
+							"component_groups": ["toolsmith"]
+						}
 					},
 					// Transform butcher zombie to butcher villager
 					{
@@ -993,7 +1035,9 @@
 							"subject": "other",
 							"value": "butcher"
 						},
-						"add": { "component_groups": ["butcher"] }
+						"add": {
+							"component_groups": ["butcher"]
+						}
 					},
 					// Transform leatherworker zombie to leatherworker villager
 					{
@@ -1002,15 +1046,17 @@
 							"subject": "other",
 							"value": "leatherworker"
 						},
-						"add": { "component_groups": ["leatherworker"] }
+						"add": {
+							"component_groups": ["leatherworker"]
+						}
 					}
 				]
 			},
-
 			"minecraft:become_cleric": {
-				"add": { "component_groups": ["cleric"] }
+				"add": {
+					"component_groups": ["cleric"]
+				}
 			},
-
 			"from_village": {
 				"sequence": [
 					{
@@ -1052,51 +1098,75 @@
 						"randomize": [
 							{
 								"weight": 5,
-								"add": { "component_groups": ["farmer"] }
+								"add": {
+									"component_groups": ["farmer"]
+								}
 							},
 							{
 								"weight": 5,
-								"add": { "component_groups": ["fisherman"] }
+								"add": {
+									"component_groups": ["fisherman"]
+								}
 							},
 							{
 								"weight": 5,
-								"add": { "component_groups": ["shepherd"] }
+								"add": {
+									"component_groups": ["shepherd"]
+								}
 							},
 							{
 								"weight": 5,
-								"add": { "component_groups": ["fletcher"] }
+								"add": {
+									"component_groups": ["fletcher"]
+								}
 							},
 							{
 								"weight": 20,
-								"add": { "component_groups": ["librarian"] }
+								"add": {
+									"component_groups": ["librarian"]
+								}
 							},
 							{
 								"weight": 20,
-								"add": { "component_groups": ["cartographer"] }
+								"add": {
+									"component_groups": ["cartographer"]
+								}
 							},
 							{
 								"weight": 20,
-								"add": { "component_groups": ["cleric"] }
+								"add": {
+									"component_groups": ["cleric"]
+								}
 							},
 							{
 								"weight": 6,
-								"add": { "component_groups": ["armorer"] }
+								"add": {
+									"component_groups": ["armorer"]
+								}
 							},
 							{
 								"weight": 6,
-								"add": { "component_groups": ["weaponsmith"] }
+								"add": {
+									"component_groups": ["weaponsmith"]
+								}
 							},
 							{
 								"weight": 6,
-								"add": { "component_groups": ["toolsmith"] }
+								"add": {
+									"component_groups": ["toolsmith"]
+								}
 							},
 							{
 								"weight": 10,
-								"add": { "component_groups": ["butcher"] }
+								"add": {
+									"component_groups": ["butcher"]
+								}
 							},
 							{
 								"weight": 10,
-								"add": { "component_groups": ["leatherworker"] }
+								"add": {
+									"component_groups": ["leatherworker"]
+								}
 							}
 						]
 					},
@@ -1107,13 +1177,11 @@
 					}
 				]
 			},
-
 			"universal:lightning_bolt_attack": {
 				"queue_command": {
 					"command": ["summon lightning_bolt"]
 				}
 			},
-
 			"universal:get_real_damage_1": {
 				"queue_command": {
 					"command": ["damage @s 1 none entity @s"]

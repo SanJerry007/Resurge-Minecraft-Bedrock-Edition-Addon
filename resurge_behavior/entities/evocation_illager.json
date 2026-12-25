@@ -62,7 +62,13 @@
 				"on_death": "10"
 			},
 			"minecraft:type_family": {
-				"family": ["evocation_illager", "human", "monster", "illager", "mob"]
+				"family": [
+					"evocation_illager",
+					"human",
+					"monster",
+					"illager",
+					"mob"
+				]
 			},
 			"minecraft:breathable": {
 				"total_supply": 15,
@@ -111,7 +117,6 @@
 			},
 			"minecraft:behavior.summon_entity": {
 				"priority": 2,
-
 				"summon_choices": [
 					{
 						"min_activation_range": 0.0,
@@ -198,8 +203,16 @@
 						"weight": 3,
 						"filters": {
 							"all_of": [
-								{ "test": "is_family", "subject": "other", "value": "sheep" },
-								{ "test": "is_color", "subject": "other", "value": "blue" }
+								{
+									"test": "is_family",
+									"subject": "other",
+									"value": "sheep"
+								},
+								{
+									"test": "is_color",
+									"subject": "other",
+									"value": "blue"
+								}
 							]
 						},
 						"start_sound_event": "cast.spell",
@@ -284,7 +297,6 @@
 					}
 				]
 			},
-
 			"minecraft:behavior.look_at_player": {
 				"priority": 9,
 				"look_distance": 3.0,
@@ -293,7 +305,11 @@
 			"minecraft:behavior.look_at_entity": {
 				"priority": 10,
 				"look_distance": 8.0,
-				"filters": { "test": "is_family", "subject": "other", "value": "mob" }
+				"filters": {
+					"test": "is_family",
+					"subject": "other",
+					"value": "mob"
+				}
 			},
 			"minecraft:behavior.hurt_by_target": {
 				"priority": 1
@@ -323,32 +339,44 @@
 				// Event must be called exactly this for village to fire it when a raid is lost
 				"sequence": [
 					{
-						"add": { "component_groups": ["minecraft:celebrate"] }
+						"add": {
+							"component_groups": ["minecraft:celebrate"]
+						}
 					},
 					{
-						"filters": { "test": "has_nametag", "value": false },
-						"remove": { "component_groups": ["minecraft:raid_persistence"] }
+						"filters": {
+							"test": "has_nametag",
+							"value": false
+						},
+						"remove": {
+							"component_groups": ["minecraft:raid_persistence"]
+						}
 					}
 				]
 			},
 			"minecraft:stop_celebrating": {
-				"remove": { "component_groups": ["minecraft:celebrate"] }
+				"remove": {
+					"component_groups": ["minecraft:celebrate"]
+				}
 			},
 			"minecraft:raid_expired": {
 				"sequence": [
 					{
-						"filters": { "test": "has_nametag", "value": false },
-						"remove": { "component_groups": ["minecraft:raid_persistence"] }
+						"filters": {
+							"test": "has_nametag",
+							"value": false
+						},
+						"remove": {
+							"component_groups": ["minecraft:raid_persistence"]
+						}
 					}
 				]
 			},
-
 			"universal:lightning_bolt_attack": {
 				"queue_command": {
 					"command": ["summon lightning_bolt"]
 				}
 			},
-
 			"universal:get_real_damage_1": {
 				"queue_command": {
 					"command": ["damage @s 1 none entity @s"]

@@ -7,13 +7,11 @@
 			"is_summonable": true,
 			"is_experimental": false
 		},
-
 		"component_groups": {
 			"minecraft:snowman_sheared": {
 				"minecraft:is_sheared": {}
 			}
 		},
-
 		"components": {
 			"minecraft:is_hidden_when_invisible": {},
 			"minecraft:type_family": {
@@ -96,7 +94,7 @@
 						},
 						"play_sounds": "shear",
 						"interact_text": "action.interact.shear",
-                        "vibration": "shear",
+						"vibration": "shear",
 						"on_interact": {
 							"filters": {
 								"all_of": [
@@ -179,7 +177,6 @@
 			},
 			"minecraft:conditional_bandwidth_optimization": {}
 		},
-
 		"events": {
 			"minecraft:on_sheared": {
 				"remove": {},
@@ -187,13 +184,11 @@
 					"component_groups": ["minecraft:snowman_sheared"]
 				}
 			},
-
 			"universal:lightning_bolt_attack": {
 				"queue_command": {
 					"command": ["summon lightning_bolt"]
 				}
 			},
-
 			"universal:get_real_damage_1": {
 				"queue_command": {
 					"command": ["damage @s 1 none entity @s"]

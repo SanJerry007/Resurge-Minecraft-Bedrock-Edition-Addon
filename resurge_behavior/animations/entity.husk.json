@@ -22,9 +22,7 @@
 			"loop": true,
 			"animation_length": 2.0,
 			"timeline": {
-				"0.00": [
-					"@s resurge:check_biome"
-				]
+				"0.00": ["@s resurge:check_biome"]
 			}
 		}
 	}

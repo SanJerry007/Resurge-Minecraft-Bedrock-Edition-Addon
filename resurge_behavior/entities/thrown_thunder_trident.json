@@ -8,7 +8,6 @@
 			"is_experimental": false,
 			"runtime_identifier": "minecraft:thrown_trident"
 		},
-
 		"components": {
 			"minecraft:collision_box": {
 				"width": 0.25,
@@ -30,7 +29,7 @@
 				"reflect_on_hurt": false,
 				"multiple_targets": true,
 				"catch_fire": true,
-                "stop_on_hurt": false,
+				"stop_on_hurt": false,
 				"liquid_inertia": 0.99,
 				"hit_sound": "item.trident.hit",
 				"hit_ground_sound": "item.trident.hit_ground",

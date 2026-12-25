@@ -90,7 +90,6 @@
 				}
 			}
 		},
-
 		"components": {
 			"minecraft:hurt_on_condition": {
 				"damage_conditions": [
@@ -129,14 +128,12 @@
 				}
 			}
 		},
-
 		"events": {
 			"minecraft:entity_spawned": {
 				"add": {
 					"component_groups": ["resurge:default_arrow"]
 				}
 			},
-
 			"resurge:skeleton_arrow": {
 				"add": {
 					"component_groups": ["resurge:default_arrow"]
@@ -153,7 +150,9 @@
 					{
 						"weight": 10,
 						"add": {
-							"component_groups": ["resurge:water_power_levitation_arrow"]
+							"component_groups": [
+								"resurge:water_power_levitation_arrow"
+							]
 						}
 					}
 				]

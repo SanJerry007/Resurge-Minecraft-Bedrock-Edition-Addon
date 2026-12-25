@@ -13,27 +13,22 @@
 					"minecraft:nether_wart_block",
 					"minecraft:shroomlight"
 				],
-
 				"minecraft:brightness_filter": {
 					"min": 0,
 					"max": 7,
 					"adjust_for_weather": true
 				},
-
 				"minecraft:difficulty_filter": {
 					"min": "easy",
 					"max": "hard"
 				},
-
 				"minecraft:weight": {
 					"default": 80
 				},
-
 				"minecraft:herd": {
 					"min_size": 1,
 					"max_size": 5
 				},
-
 				"minecraft:biome_filter": {
 					"any_of": [
 						{

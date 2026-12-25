@@ -66,7 +66,6 @@
 					"preserve_equipment": true
 				}
 			},
-
 			"resurge:normal_melee_mode": {
 				"minecraft:mark_variant": {
 					"value": 0 //标识普通状态
@@ -179,7 +178,6 @@
 					]
 				}
 			},
-
 			"resurge:death_door_property": {
 				"minecraft:mark_variant": {
 					"value": 1 //标识死门状态
@@ -280,7 +278,6 @@
 					]
 				}
 			},
-
 			"resurge:damage_stage0": {
 				"minecraft:damage_sensor": {
 					"triggers": [
@@ -370,11 +367,11 @@
 											"test": "random_chance",
 											"value": 32
 										},
-                                        {
-                                            "test": "is_mark_variant",
-                                            "subject": "self",
-                                            "value": 0
-                                        }
+										{
+											"test": "is_mark_variant",
+											"subject": "self",
+											"value": 0
+										}
 									]
 								},
 								"event": "resurge:random_select_rage",
@@ -453,11 +450,11 @@
 											"test": "random_chance",
 											"value": 16
 										},
-                                        {
-                                            "test": "is_mark_variant",
-                                            "subject": "self",
-                                            "value": 0
-                                        }
+										{
+											"test": "is_mark_variant",
+											"subject": "self",
+											"value": 0
+										}
 									]
 								},
 								"event": "resurge:random_select_rage",
@@ -536,11 +533,11 @@
 											"test": "random_chance",
 											"value": 8
 										},
-                                        {
-                                            "test": "is_mark_variant",
-                                            "subject": "self",
-                                            "value": 0
-                                        }
+										{
+											"test": "is_mark_variant",
+											"subject": "self",
+											"value": 0
+										}
 									]
 								},
 								"event": "resurge:random_select_rage",
@@ -619,11 +616,11 @@
 											"test": "random_chance",
 											"value": 4
 										},
-                                        {
-                                            "test": "is_mark_variant",
-                                            "subject": "self",
-                                            "value": 0
-                                        }
+										{
+											"test": "is_mark_variant",
+											"subject": "self",
+											"value": 0
+										}
 									]
 								},
 								"event": "resurge:random_select_rage",
@@ -671,14 +668,12 @@
 					]
 				}
 			},
-
 			"resurge:rage": {
 				"minecraft:transformation": {
 					"into": "resurge:skeleton_raged",
 					"preserve_equipment": true
 				}
 			},
-
 			"resurge:moon_rage_timer": {
 				"minecraft:timer": {
 					"looping": false,
@@ -689,7 +684,6 @@
 				},
 				"minecraft:is_shaking": {}
 			},
-
 			"resurge:moon_rage": {
 				"minecraft:transformation": {
 					"into": "resurge:skeleton_raged<resurge:from_moon>",
@@ -697,7 +691,6 @@
 				}
 			}
 		},
-
 		"components": {
 			"minecraft:is_hidden_when_invisible": {},
 			"minecraft:experience_reward": {
@@ -716,11 +709,14 @@
 				"suffocate_time": 0,
 				"breathes_water": true
 			},
-
 			"minecraft:break_blocks": {
-				"breakable_blocks": ["web", "cactus", "bamboo", "sweet_berry_bush"]
+				"breakable_blocks": [
+					"web",
+					"cactus",
+					"bamboo",
+					"sweet_berry_bush"
+				]
 			},
-
 			"minecraft:burns_in_daylight": {},
 			"minecraft:health": {
 				"value": 36,
@@ -740,7 +736,6 @@
 					}
 				]
 			},
-
 			"minecraft:loot": {
 				"table": "loot_tables/entities/skeleton.json"
 			},
@@ -753,7 +748,6 @@
 					}
 				]
 			},
-
 			"minecraft:friction_modifier": {
 				"value": 1.0
 			},
@@ -781,7 +775,6 @@
 			"minecraft:can_fly": {},
 			"minecraft:floats_in_liquid": {},
 			"minecraft:nameable": {},
-
 			"minecraft:despawn": {
 				"despawn_from_distance": {}
 			},
@@ -793,7 +786,6 @@
 						"surplus_amount": 1,
 						"priority": 0
 					},
-
 					{
 						"item": "minecraft:netherite_sword",
 						"want_amount": 1,
@@ -1006,12 +998,10 @@
 					}
 				]
 			},
-
 			"minecraft:follow_range": {
 				"value": 48,
 				"max": 48
 			},
-
 			"minecraft:behavior.summon_entity": {
 				"priority": 0,
 				"summon_choices": [
@@ -1154,7 +1144,6 @@
 			"minecraft:behavior.random_look_around": {
 				"priority": 8
 			},
-
 			"minecraft:environment_sensor": {
 				"triggers": [
 					{
@@ -1173,7 +1162,6 @@
 					}
 				]
 			},
-
 			"minecraft:physics": {},
 			"minecraft:pushable": {
 				"is_pushable": true,
@@ -1181,7 +1169,6 @@
 			},
 			"minecraft:conditional_bandwidth_optimization": {}
 		},
-
 		"events": {
 			"minecraft:entity_spawned": {},
 			"become_stray_event": {
@@ -1199,10 +1186,11 @@
 					"component_groups": ["in_powder_snow"]
 				},
 				"add": {
-					"component_groups": ["got_out_of_powder_snow_environment_sensor"]
+					"component_groups": [
+						"got_out_of_powder_snow_environment_sensor"
+					]
 				}
 			},
-
 			"resurge:normal_melee_mode": {
 				"add": {
 					"component_groups": ["resurge:normal_melee_mode"]
@@ -1225,7 +1213,6 @@
 					]
 				}
 			},
-
 			"resurge:death_door_melee_mode": {
 				"add": {
 					"component_groups": ["resurge:death_door_melee_mode"]
@@ -1252,7 +1239,6 @@
 					]
 				}
 			},
-
 			"resurge:moon_stage0": {
 				"add": {
 					"component_groups": ["resurge:damage_stage0"]
@@ -1339,7 +1325,9 @@
 							"value": "minecraft:damage_over_time"
 						},
 						"add": {
-							"component_groups": ["got_out_of_powder_snow_environment_sensor"]
+							"component_groups": [
+								"got_out_of_powder_snow_environment_sensor"
+							]
 						}
 					},
 					{
@@ -1360,7 +1348,6 @@
 					}
 				]
 			},
-
 			"resurge:random_select_rage": {
 				"randomize": [
 					{
@@ -1452,13 +1439,11 @@
 					"component_groups": ["resurge:moon_rage"]
 				}
 			},
-
 			"universal:lightning_bolt_attack": {
 				"queue_command": {
 					"command": ["summon lightning_bolt"]
 				}
 			},
-
 			"universal:get_real_damage_1": {
 				"queue_command": {
 					"command": ["damage @s 1 none entity @s"]

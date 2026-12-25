@@ -51,7 +51,6 @@
 				}
 			]
 		},
-
 		{
 			"rolls": 1,
 			"entries": [
@@ -99,7 +98,6 @@
 				}
 			]
 		},
-
 		{
 			"conditions": [
 				{
@@ -178,7 +176,6 @@
 				}
 			]
 		},
-
 		{
 			"conditions": [
 				{
@@ -197,7 +194,7 @@
 					"name": "resurge:blue_energy_core",
 					"weight": 4
 				},
-                {
+				{
 					"type": "item",
 					"name": "resurge:moon_silk",
 					"weight": 2,
@@ -223,7 +220,6 @@
 				}
 			]
 		},
-
 		{
 			"conditions": [
 				{

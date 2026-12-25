@@ -37,15 +37,11 @@
 			"minecraft:repairable": {
 				"repair_items": [
 					{
-						"items": [
-							"resurge:moon_rock"
-						],
+						"items": ["resurge:moon_rock"],
 						"repair_amount": 50
 					},
 					{
-						"items": [
-							"resurge:night_watcher_bow"
-						],
+						"items": ["resurge:night_watcher_bow"],
 						"repair_amount": "query.remaining_durability"
 					}
 				]

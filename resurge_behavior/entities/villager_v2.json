@@ -7,7 +7,6 @@
 			"is_summonable": false,
 			"is_experimental": false
 		},
-
 		"component_groups": {
 			"minecraft:celebrate": {
 				"minecraft:behavior.celebrate_survive": {
@@ -28,11 +27,9 @@
 					"timeout_cooldown": 8.0
 				}
 			},
-
 			"trade_resupply_component_group": {
 				"minecraft:trade_resupply": {}
 			},
-
 			"become_witch": {
 				"minecraft:transformation": {
 					"into": "minecraft:witch",
@@ -45,7 +42,6 @@
 					"keep_level": true
 				}
 			},
-
 			"work_schedule": {
 				"minecraft:scheduler": {
 					"min_delay_secs": 0,
@@ -646,7 +642,6 @@
 					]
 				}
 			},
-
 			//every goal that has to do with villagers working should go here (work goals, secondary goals)
 			//so they can be successfuly removed on schedule change
 			"job_specific_goals": {
@@ -658,7 +653,6 @@
 				"minecraft:behavior.mingle": {},
 				"minecraft:behavior.sleep": {}
 			},
-
 			"work_schedule_villager": {
 				"minecraft:behavior.work": {
 					"priority": 7,
@@ -853,7 +847,6 @@
 					"dist_from_boundary": [5.0, 0.0, 5.0]
 				}
 			},
-
 			"behavior_peasant": {
 				"minecraft:shareables": {
 					"items": [
@@ -935,7 +928,6 @@
 					]
 				}
 			},
-
 			// A grouping of components that should never be added
 			// however, they are here to flush out any artifact component groups
 			// that might linger between villager job switches
@@ -943,10 +935,15 @@
 				"minecraft:behavior.trade_interest": {},
 				"minecraft:economy_trade_table": {}
 			},
-
 			"unskilled": {
 				"minecraft:type_family": {
-					"family": ["villager", "peasant", "unskilled", "human", "mob"]
+					"family": [
+						"villager",
+						"peasant",
+						"unskilled",
+						"human",
+						"mob"
+					]
 				},
 				"minecraft:variant": {
 					"value": 0
@@ -988,7 +985,13 @@
 			},
 			"fisherman": {
 				"minecraft:type_family": {
-					"family": ["villager", "peasant", "fisherman", "human", "mob"]
+					"family": [
+						"villager",
+						"peasant",
+						"fisherman",
+						"human",
+						"mob"
+					]
 				},
 				"minecraft:variant": {
 					"value": 2
@@ -1022,7 +1025,13 @@
 			},
 			"shepherd": {
 				"minecraft:type_family": {
-					"family": ["villager", "peasant", "shepherd", "human", "mob"]
+					"family": [
+						"villager",
+						"peasant",
+						"shepherd",
+						"human",
+						"mob"
+					]
 				},
 				"minecraft:variant": {
 					"value": 3
@@ -1056,7 +1065,13 @@
 			},
 			"fletcher": {
 				"minecraft:type_family": {
-					"family": ["villager", "peasant", "fletcher", "human", "mob"]
+					"family": [
+						"villager",
+						"peasant",
+						"fletcher",
+						"human",
+						"mob"
+					]
 				},
 				"minecraft:variant": {
 					"value": 4
@@ -1192,7 +1207,13 @@
 			},
 			"armorer": {
 				"minecraft:type_family": {
-					"family": ["villager", "blacksmith", "armorer", "human", "mob"]
+					"family": [
+						"villager",
+						"blacksmith",
+						"armorer",
+						"human",
+						"mob"
+					]
 				},
 				"minecraft:variant": {
 					"value": 8
@@ -1226,7 +1247,13 @@
 			},
 			"weaponsmith": {
 				"minecraft:type_family": {
-					"family": ["villager", "blacksmith", "weaponsmith", "human", "mob"]
+					"family": [
+						"villager",
+						"blacksmith",
+						"weaponsmith",
+						"human",
+						"mob"
+					]
 				},
 				"minecraft:variant": {
 					"value": 9
@@ -1260,7 +1287,13 @@
 			},
 			"toolsmith": {
 				"minecraft:type_family": {
-					"family": ["villager", "blacksmith", "toolsmith", "human", "mob"]
+					"family": [
+						"villager",
+						"blacksmith",
+						"toolsmith",
+						"human",
+						"mob"
+					]
 				},
 				"minecraft:variant": {
 					"value": 10
@@ -1294,7 +1327,13 @@
 			},
 			"butcher": {
 				"minecraft:type_family": {
-					"family": ["villager", "artisan", "butcher", "human", "mob"]
+					"family": [
+						"villager",
+						"artisan",
+						"butcher",
+						"human",
+						"mob"
+					]
 				},
 				"minecraft:variant": {
 					"value": 11
@@ -1328,7 +1367,13 @@
 			},
 			"leatherworker": {
 				"minecraft:type_family": {
-					"family": ["villager", "artisan", "leatherworker", "human", "mob"]
+					"family": [
+						"villager",
+						"artisan",
+						"leatherworker",
+						"human",
+						"mob"
+					]
 				},
 				"minecraft:variant": {
 					"value": 12
@@ -1362,7 +1407,13 @@
 			},
 			"mason": {
 				"minecraft:type_family": {
-					"family": ["villager", "artisan", "stone_mason", "human", "mob"]
+					"family": [
+						"villager",
+						"artisan",
+						"stone_mason",
+						"human",
+						"mob"
+					]
 				},
 				"minecraft:variant": {
 					"value": 13
@@ -1402,7 +1453,6 @@
 					"value": 14
 				}
 			},
-
 			"baby": {
 				"minecraft:is_baby": {},
 				"minecraft:scale": {
@@ -1418,10 +1468,14 @@
 				"minecraft:behavior.take_flower": {
 					"priority": 9,
 					"filters": {
-						"all_of": [{ "test": "is_daytime", "value": true }]
+						"all_of": [
+							{
+								"test": "is_daytime",
+								"value": true
+							}
+						]
 					}
 				},
-
 				"minecraft:preferred_path": {
 					"max_fall_blocks": 1,
 					"jump_cost": 5,
@@ -1593,7 +1647,6 @@
 					]
 				}
 			},
-
 			"villager_skin_0": {
 				"minecraft:skin_id": {
 					"value": 0
@@ -1624,7 +1677,6 @@
 					"value": 5
 				}
 			},
-
 			"desert_villager": {
 				"minecraft:mark_variant": {
 					"value": 1
@@ -1664,7 +1716,6 @@
 				}
 			}
 		},
-
 		"components": {
 			"minecraft:is_hidden_when_invisible": {},
 			"minecraft:type_family": {
@@ -1760,9 +1811,18 @@
 										"subject": "other",
 										"value": "zombie"
 									},
-									{ "test": "is_family", "subject": "other", "value": "husk" }
+									{
+										"test": "is_family",
+										"subject": "other",
+										"value": "husk"
+									}
 								],
-								"all_of": [{ "test": "has_damage", "value": "fatal" }]
+								"all_of": [
+									{
+										"test": "has_damage",
+										"value": "fatal"
+									}
+								]
 							},
 							"event": "become_zombie"
 						}
@@ -1788,12 +1848,23 @@
 				"filters": {
 					"all_of": [
 						{
-							"all_of": [{ "test": "in_water", "value": false }]
+							"all_of": [
+								{
+									"test": "in_water",
+									"value": false
+								}
+							]
 						},
 						{
 							"any_of": [
-								{ "test": "on_ground", "value": true },
-								{ "test": "is_sleeping", "value": true }
+								{
+									"test": "on_ground",
+									"value": true
+								},
+								{
+									"test": "is_sleeping",
+									"value": true
+								}
 							]
 						}
 					]
@@ -1805,15 +1876,31 @@
 					{
 						"filters": {
 							"any_of": [
-								{ "test": "is_family", "subject": "other", "value": "zombie" },
+								{
+									"test": "is_family",
+									"subject": "other",
+									"value": "zombie"
+								},
 								{
 									"test": "is_family",
 									"subject": "other",
 									"value": "zombie_villager"
 								},
-								{ "test": "is_family", "subject": "other", "value": "illager" },
-								{ "test": "is_family", "subject": "other", "value": "vex" },
-								{ "test": "is_family", "subject": "other", "value": "zoglin" }
+								{
+									"test": "is_family",
+									"subject": "other",
+									"value": "illager"
+								},
+								{
+									"test": "is_family",
+									"subject": "other",
+									"value": "vex"
+								},
+								{
+									"test": "is_family",
+									"subject": "other",
+									"value": "zoglin"
+								}
 							]
 						},
 						"max_dist": 8,
@@ -1880,11 +1967,16 @@
 			"become_zombie": {
 				"sequence": [
 					{
-						"filters": { "test": "is_difficulty", "value": "normal" },
+						"filters": {
+							"test": "is_difficulty",
+							"value": "normal"
+						},
 						"randomize": [
 							{
 								"weight": 50,
-								"add": { "component_groups": ["become_zombie"] }
+								"add": {
+									"component_groups": ["become_zombie"]
+								}
 							},
 							{
 								"weight": 50
@@ -1892,7 +1984,10 @@
 						]
 					},
 					{
-						"filters": { "test": "is_difficulty", "value": "hard" },
+						"filters": {
+							"test": "is_difficulty",
+							"value": "hard"
+						},
 						"add": {
 							"component_groups": ["become_zombie"]
 						}
@@ -1910,27 +2005,39 @@
 						"randomize": [
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_0"] }
+								"add": {
+									"component_groups": ["villager_skin_0"]
+								}
 							},
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_1"] }
+								"add": {
+									"component_groups": ["villager_skin_1"]
+								}
 							},
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_2"] }
+								"add": {
+									"component_groups": ["villager_skin_2"]
+								}
 							},
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_3"] }
+								"add": {
+									"component_groups": ["villager_skin_3"]
+								}
 							},
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_4"] }
+								"add": {
+									"component_groups": ["villager_skin_4"]
+								}
 							},
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_5"] }
+								"add": {
+									"component_groups": ["villager_skin_5"]
+								}
 							}
 						]
 					},
@@ -1943,7 +2050,12 @@
 						"randomize": [
 							{
 								"weight": 5,
-								"add": { "component_groups": ["baby", "child_schedule"] }
+								"add": {
+									"component_groups": [
+										"baby",
+										"child_schedule"
+									]
+								}
 							},
 							{
 								"weight": 95,
@@ -2117,21 +2229,27 @@
 								}
 							]
 						},
-						"add": { "component_groups": ["desert_villager"] }
+						"add": {
+							"component_groups": ["desert_villager"]
+						}
 					},
 					{
 						"filters": {
 							"test": "has_biome_tag",
 							"value": "jungle"
 						},
-						"add": { "component_groups": ["jungle_villager"] }
+						"add": {
+							"component_groups": ["jungle_villager"]
+						}
 					},
 					{
 						"filters": {
 							"test": "has_biome_tag",
 							"value": "savanna"
 						},
-						"add": { "component_groups": ["savanna_villager"] }
+						"add": {
+							"component_groups": ["savanna_villager"]
+						}
 					},
 					{
 						"filters": {
@@ -2155,7 +2273,9 @@
 								}
 							]
 						},
-						"add": { "component_groups": ["snow_villager"] }
+						"add": {
+							"component_groups": ["snow_villager"]
+						}
 					},
 					{
 						"filters": {
@@ -2170,7 +2290,9 @@
 								}
 							]
 						},
-						"add": { "component_groups": ["swamp_villager"] }
+						"add": {
+							"component_groups": ["swamp_villager"]
+						}
 					},
 					{
 						"filters": {
@@ -2194,11 +2316,12 @@
 								}
 							]
 						},
-						"add": { "component_groups": ["taiga_villager"] }
+						"add": {
+							"component_groups": ["taiga_villager"]
+						}
 					}
 				]
 			},
-
 			"minecraft:spawn_from_village": {
 				"sequence": [
 					{
@@ -2210,11 +2333,18 @@
 						"randomize": [
 							{
 								"weight": 5,
-								"add": { "component_groups": ["baby", "child_schedule"] }
+								"add": {
+									"component_groups": [
+										"baby",
+										"child_schedule"
+									]
+								}
 							},
 							{
 								"weight": 95,
-								"add": { "component_groups": ["adult"] },
+								"add": {
+									"component_groups": ["adult"]
+								},
 								"sequence": [
 									{
 										"randomize": [
@@ -2253,53 +2383,86 @@
 						"randomize": [
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_0"] }
+								"add": {
+									"component_groups": ["villager_skin_0"]
+								}
 							},
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_1"] }
+								"add": {
+									"component_groups": ["villager_skin_1"]
+								}
 							},
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_2"] }
+								"add": {
+									"component_groups": ["villager_skin_2"]
+								}
 							},
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_3"] }
+								"add": {
+									"component_groups": ["villager_skin_3"]
+								}
 							},
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_4"] }
+								"add": {
+									"component_groups": ["villager_skin_4"]
+								}
 							},
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_5"] }
+								"add": {
+									"component_groups": ["villager_skin_5"]
+								}
 							}
 						]
 					},
 					{
 						"filters": {
 							"any_of": [
-								{ "test": "has_biome_tag", "value": "desert" },
-								{ "test": "has_biome_tag", "value": "mesa" }
+								{
+									"test": "has_biome_tag",
+									"value": "desert"
+								},
+								{
+									"test": "has_biome_tag",
+									"value": "mesa"
+								}
 							]
 						},
-						"add": { "component_groups": ["desert_villager"] }
+						"add": {
+							"component_groups": ["desert_villager"]
+						}
 					},
 					{
-						"filters": { "test": "has_biome_tag", "value": "jungle" },
-						"add": { "component_groups": ["jungle_villager"] }
+						"filters": {
+							"test": "has_biome_tag",
+							"value": "jungle"
+						},
+						"add": {
+							"component_groups": ["jungle_villager"]
+						}
 					},
 					{
-						"filters": { "test": "has_biome_tag", "value": "savanna" },
-						"add": { "component_groups": ["savanna_villager"] }
+						"filters": {
+							"test": "has_biome_tag",
+							"value": "savanna"
+						},
+						"add": {
+							"component_groups": ["savanna_villager"]
+						}
 					},
 					{
 						"filters": {
 							"any_of": [
 								{
 									"all_of": [
-										{ "test": "has_biome_tag", "value": "cold" },
+										{
+											"test": "has_biome_tag",
+											"value": "cold"
+										},
 										{
 											"test": "has_biome_tag",
 											"operator": "!=",
@@ -2307,10 +2470,15 @@
 										}
 									]
 								},
-								{ "test": "has_biome_tag", "value": "frozen" }
+								{
+									"test": "has_biome_tag",
+									"value": "frozen"
+								}
 							]
 						},
-						"add": { "component_groups": ["snow_villager"] }
+						"add": {
+							"component_groups": ["snow_villager"]
+						}
 					},
 					{
 						"filters": {
@@ -2325,25 +2493,38 @@
 								}
 							]
 						},
-						"add": { "component_groups": ["swamp_villager"] }
+						"add": {
+							"component_groups": ["swamp_villager"]
+						}
 					},
 					{
 						"filters": {
 							"all_of": [
 								{
 									"any_of": [
-										{ "test": "has_biome_tag", "value": "taiga" },
-										{ "test": "has_biome_tag", "value": "extreme_hills" }
+										{
+											"test": "has_biome_tag",
+											"value": "taiga"
+										},
+										{
+											"test": "has_biome_tag",
+											"value": "extreme_hills"
+										}
 									]
 								},
-								{ "test": "has_biome_tag", "operator": "!=", "value": "cold" }
+								{
+									"test": "has_biome_tag",
+									"operator": "!=",
+									"value": "cold"
+								}
 							]
 						},
-						"add": { "component_groups": ["taiga_villager"] }
+						"add": {
+							"component_groups": ["taiga_villager"]
+						}
 					}
 				]
 			},
-
 			"minecraft:entity_transformed": {
 				"sequence": [
 					// Transform to baby villager
@@ -2354,7 +2535,9 @@
 							"operator": "==",
 							"value": "minecraft:is_baby"
 						},
-						"add": { "component_groups": ["baby", "child_schedule"] }
+						"add": {
+							"component_groups": ["baby", "child_schedule"]
+						}
 					},
 					{
 						// Transform to adult villager
@@ -2368,7 +2551,10 @@
 							// Transform to adult villager
 							{
 								"add": {
-									"component_groups": ["adult", "make_and_receive_love"]
+									"component_groups": [
+										"adult",
+										"make_and_receive_love"
+									]
 								}
 							},
 							// Transform to farmer villager
@@ -2583,7 +2769,9 @@
 									"subject": "other",
 									"value": 0
 								},
-								"add": { "component_groups": ["villager_skin_0"] }
+								"add": {
+									"component_groups": ["villager_skin_0"]
+								}
 							},
 							{
 								"filters": {
@@ -2591,7 +2779,9 @@
 									"subject": "other",
 									"value": 1
 								},
-								"add": { "component_groups": ["villager_skin_1"] }
+								"add": {
+									"component_groups": ["villager_skin_1"]
+								}
 							},
 							{
 								"filters": {
@@ -2599,7 +2789,9 @@
 									"subject": "other",
 									"value": 2
 								},
-								"add": { "component_groups": ["villager_skin_2"] }
+								"add": {
+									"component_groups": ["villager_skin_2"]
+								}
 							},
 							{
 								"filters": {
@@ -2607,7 +2799,9 @@
 									"subject": "other",
 									"value": 3
 								},
-								"add": { "component_groups": ["villager_skin_3"] }
+								"add": {
+									"component_groups": ["villager_skin_3"]
+								}
 							},
 							{
 								"filters": {
@@ -2615,7 +2809,9 @@
 									"subject": "other",
 									"value": 4
 								},
-								"add": { "component_groups": ["villager_skin_4"] }
+								"add": {
+									"component_groups": ["villager_skin_4"]
+								}
 							},
 							{
 								"filters": {
@@ -2623,7 +2819,9 @@
 									"subject": "other",
 									"value": 5
 								},
-								"add": { "component_groups": ["villager_skin_5"] }
+								"add": {
+									"component_groups": ["villager_skin_5"]
+								}
 							},
 							{
 								"filters": {
@@ -2631,7 +2829,9 @@
 									"subject": "other",
 									"value": 1
 								},
-								"add": { "component_groups": ["desert_villager"] }
+								"add": {
+									"component_groups": ["desert_villager"]
+								}
 							},
 							{
 								"filters": {
@@ -2639,7 +2839,9 @@
 									"subject": "other",
 									"value": 2
 								},
-								"add": { "component_groups": ["jungle_villager"] }
+								"add": {
+									"component_groups": ["jungle_villager"]
+								}
 							},
 							{
 								"filters": {
@@ -2647,7 +2849,9 @@
 									"subject": "other",
 									"value": 3
 								},
-								"add": { "component_groups": ["savanna_villager"] }
+								"add": {
+									"component_groups": ["savanna_villager"]
+								}
 							},
 							{
 								"filters": {
@@ -2655,7 +2859,9 @@
 									"subject": "other",
 									"value": 4
 								},
-								"add": { "component_groups": ["snow_villager"] }
+								"add": {
+									"component_groups": ["snow_villager"]
+								}
 							},
 							{
 								"filters": {
@@ -2663,7 +2869,9 @@
 									"subject": "other",
 									"value": 5
 								},
-								"add": { "component_groups": ["swamp_villager"] }
+								"add": {
+									"component_groups": ["swamp_villager"]
+								}
 							},
 							{
 								"filters": {
@@ -2671,7 +2879,9 @@
 									"subject": "other",
 									"value": 6
 								},
-								"add": { "component_groups": ["taiga_villager"] }
+								"add": {
+									"component_groups": ["taiga_villager"]
+								}
 							}
 						]
 					},
@@ -2688,53 +2898,98 @@
 								"randomize": [
 									{
 										"weight": 1,
-										"add": { "component_groups": ["villager_skin_0"] }
+										"add": {
+											"component_groups": [
+												"villager_skin_0"
+											]
+										}
 									},
 									{
 										"weight": 1,
-										"add": { "component_groups": ["villager_skin_1"] }
+										"add": {
+											"component_groups": [
+												"villager_skin_1"
+											]
+										}
 									},
 									{
 										"weight": 1,
-										"add": { "component_groups": ["villager_skin_2"] }
+										"add": {
+											"component_groups": [
+												"villager_skin_2"
+											]
+										}
 									},
 									{
 										"weight": 1,
-										"add": { "component_groups": ["villager_skin_3"] }
+										"add": {
+											"component_groups": [
+												"villager_skin_3"
+											]
+										}
 									},
 									{
 										"weight": 1,
-										"add": { "component_groups": ["villager_skin_4"] }
+										"add": {
+											"component_groups": [
+												"villager_skin_4"
+											]
+										}
 									},
 									{
 										"weight": 1,
-										"add": { "component_groups": ["villager_skin_5"] }
+										"add": {
+											"component_groups": [
+												"villager_skin_5"
+											]
+										}
 									}
 								]
 							},
 							{
 								"filters": {
 									"any_of": [
-										{ "test": "has_biome_tag", "value": "desert" },
-										{ "test": "has_biome_tag", "value": "mesa" }
+										{
+											"test": "has_biome_tag",
+											"value": "desert"
+										},
+										{
+											"test": "has_biome_tag",
+											"value": "mesa"
+										}
 									]
 								},
-								"add": { "component_groups": ["desert_villager"] }
+								"add": {
+									"component_groups": ["desert_villager"]
+								}
 							},
 							{
-								"filters": { "test": "has_biome_tag", "value": "jungle" },
-								"add": { "component_groups": ["jungle_villager"] }
+								"filters": {
+									"test": "has_biome_tag",
+									"value": "jungle"
+								},
+								"add": {
+									"component_groups": ["jungle_villager"]
+								}
 							},
 							{
-								"filters": { "test": "has_biome_tag", "value": "savanna" },
-								"add": { "component_groups": ["savanna_villager"] }
+								"filters": {
+									"test": "has_biome_tag",
+									"value": "savanna"
+								},
+								"add": {
+									"component_groups": ["savanna_villager"]
+								}
 							},
 							{
 								"filters": {
 									"any_of": [
 										{
 											"all_of": [
-												{ "test": "has_biome_tag", "value": "cold" },
+												{
+													"test": "has_biome_tag",
+													"value": "cold"
+												},
 												{
 													"test": "has_biome_tag",
 													"operator": "!=",
@@ -2742,10 +2997,15 @@
 												}
 											]
 										},
-										{ "test": "has_biome_tag", "value": "frozen" }
+										{
+											"test": "has_biome_tag",
+											"value": "frozen"
+										}
 									]
 								},
-								"add": { "component_groups": ["snow_villager"] }
+								"add": {
+									"component_groups": ["snow_villager"]
+								}
 							},
 							{
 								"filters": {
@@ -2760,14 +3020,19 @@
 										}
 									]
 								},
-								"add": { "component_groups": ["swamp_villager"] }
+								"add": {
+									"component_groups": ["swamp_villager"]
+								}
 							},
 							{
 								"filters": {
 									"all_of": [
 										{
 											"any_of": [
-												{ "test": "has_biome_tag", "value": "taiga" },
+												{
+													"test": "has_biome_tag",
+													"value": "taiga"
+												},
 												{
 													"test": "has_biome_tag",
 													"value": "extreme_hills"
@@ -2781,13 +3046,14 @@
 										}
 									]
 								},
-								"add": { "component_groups": ["taiga_villager"] }
+								"add": {
+									"component_groups": ["taiga_villager"]
+								}
 							}
 						]
 					}
 				]
 			},
-
 			"minecraft:entity_born": {
 				"sequence": [
 					{
@@ -2799,53 +3065,94 @@
 						"randomize": [
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_0"] }
+								"add": {
+									"component_groups": ["villager_skin_0"]
+								}
 							},
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_1"] }
+								"add": {
+									"component_groups": ["villager_skin_1"]
+								}
 							},
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_2"] }
+								"add": {
+									"component_groups": ["villager_skin_2"]
+								}
 							},
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_3"] }
+								"add": {
+									"component_groups": ["villager_skin_3"]
+								}
 							},
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_4"] }
+								"add": {
+									"component_groups": ["villager_skin_4"]
+								}
 							},
 							{
 								"weight": 1,
-								"add": { "component_groups": ["villager_skin_5"] }
+								"add": {
+									"component_groups": ["villager_skin_5"]
+								}
 							}
 						]
 					},
 					{
-						"add": { "component_groups": ["baby", "unskilled", "child_schedule"] }
+						"add": {
+							"component_groups": [
+								"baby",
+								"unskilled",
+								"child_schedule"
+							]
+						}
 					},
 					{
-						"filters": { "test": "has_biome_tag", "value": "desert" },
-						"add": { "component_groups": ["desert_villager"] }
+						"filters": {
+							"test": "has_biome_tag",
+							"value": "desert"
+						},
+						"add": {
+							"component_groups": ["desert_villager"]
+						}
 					},
 					{
-						"filters": { "test": "has_biome_tag", "value": "jungle" },
-						"add": { "component_groups": ["jungle_villager"] }
+						"filters": {
+							"test": "has_biome_tag",
+							"value": "jungle"
+						},
+						"add": {
+							"component_groups": ["jungle_villager"]
+						}
 					},
 					{
-						"filters": { "test": "has_biome_tag", "value": "savanna" },
-						"add": { "component_groups": ["savanna_villager"] }
+						"filters": {
+							"test": "has_biome_tag",
+							"value": "savanna"
+						},
+						"add": {
+							"component_groups": ["savanna_villager"]
+						}
 					},
 					{
 						"filters": {
 							"any_of": [
-								{ "test": "has_biome_tag", "value": "cold" },
-								{ "test": "has_biome_tag", "value": "frozen" }
+								{
+									"test": "has_biome_tag",
+									"value": "cold"
+								},
+								{
+									"test": "has_biome_tag",
+									"value": "frozen"
+								}
 							]
 						},
-						"add": { "component_groups": ["snow_villager"] }
+						"add": {
+							"component_groups": ["snow_villager"]
+						}
 					},
 					{
 						"filters": {
@@ -2860,15 +3167,21 @@
 								}
 							]
 						},
-						"add": { "component_groups": ["swamp_villager"] }
+						"add": {
+							"component_groups": ["swamp_villager"]
+						}
 					},
 					{
-						"filters": { "test": "has_biome_tag", "value": "taiga" },
-						"add": { "component_groups": ["taiga_villager"] }
+						"filters": {
+							"test": "has_biome_tag",
+							"value": "taiga"
+						},
+						"add": {
+							"component_groups": ["taiga_villager"]
+						}
 					}
 				]
 			},
-
 			"minecraft:spawn_farmer": {
 				"randomize": [
 					{
@@ -2882,7 +3195,9 @@
 								"basic_schedule"
 							]
 						},
-						"remove": { "component_groups": ["baby", "child_schedule"] }
+						"remove": {
+							"component_groups": ["baby", "child_schedule"]
+						}
 					},
 					{
 						"weight": 5,
@@ -2895,7 +3210,9 @@
 								"basic_schedule"
 							]
 						},
-						"remove": { "component_groups": ["baby", "child_schedule"] }
+						"remove": {
+							"component_groups": ["baby", "child_schedule"]
+						}
 					},
 					{
 						"weight": 5,
@@ -2908,7 +3225,9 @@
 								"basic_schedule"
 							]
 						},
-						"remove": { "component_groups": ["baby", "child_schedule"] }
+						"remove": {
+							"component_groups": ["baby", "child_schedule"]
+						}
 					},
 					{
 						"weight": 5,
@@ -2921,7 +3240,9 @@
 								"basic_schedule"
 							]
 						},
-						"remove": { "component_groups": ["baby", "child_schedule"] }
+						"remove": {
+							"component_groups": ["baby", "child_schedule"]
+						}
 					},
 					{
 						"weight": 5,
@@ -2934,11 +3255,12 @@
 								"work_schedule"
 							]
 						},
-						"remove": { "component_groups": ["baby", "child_schedule"] }
+						"remove": {
+							"component_groups": ["baby", "child_schedule"]
+						}
 					}
 				]
 			},
-
 			"minecraft:spawn_librarian": {
 				"randomize": [
 					{
@@ -2952,7 +3274,9 @@
 								"basic_schedule"
 							]
 						},
-						"remove": { "component_groups": ["baby", "child_schedule"] }
+						"remove": {
+							"component_groups": ["baby", "child_schedule"]
+						}
 					},
 					{
 						"weight": 20,
@@ -2963,11 +3287,12 @@
 								"basic_schedule"
 							]
 						},
-						"remove": { "component_groups": ["baby", "child_schedule"] }
+						"remove": {
+							"component_groups": ["baby", "child_schedule"]
+						}
 					}
 				]
 			},
-
 			"minecraft:spawn_cleric": {
 				"add": {
 					"component_groups": [
@@ -2978,9 +3303,10 @@
 						"basic_schedule"
 					]
 				},
-				"remove": { "component_groups": ["baby", "child_schedule"] }
+				"remove": {
+					"component_groups": ["baby", "child_schedule"]
+				}
 			},
-
 			"minecraft:spawn_armorer": {
 				"randomize": [
 					{
@@ -2994,7 +3320,9 @@
 								"basic_schedule"
 							]
 						},
-						"remove": { "component_groups": ["baby", "child_schedule"] }
+						"remove": {
+							"component_groups": ["baby", "child_schedule"]
+						}
 					},
 					{
 						"weight": 6,
@@ -3007,7 +3335,9 @@
 								"basic_schedule"
 							]
 						},
-						"remove": { "component_groups": ["baby", "child_schedule"] }
+						"remove": {
+							"component_groups": ["baby", "child_schedule"]
+						}
 					},
 					{
 						"weight": 6,
@@ -3020,11 +3350,12 @@
 								"basic_schedule"
 							]
 						},
-						"remove": { "component_groups": ["baby", "child_schedule"] }
+						"remove": {
+							"component_groups": ["baby", "child_schedule"]
+						}
 					}
 				]
 			},
-
 			"minecraft:spawn_butcher": {
 				"randomize": [
 					{
@@ -3038,7 +3369,9 @@
 								"basic_schedule"
 							]
 						},
-						"remove": { "component_groups": ["baby", "child_schedule"] }
+						"remove": {
+							"component_groups": ["baby", "child_schedule"]
+						}
 					},
 					{
 						"weight": 10,
@@ -3051,16 +3384,19 @@
 								"basic_schedule"
 							]
 						},
-						"remove": { "component_groups": ["baby", "child_schedule"] }
+						"remove": {
+							"component_groups": ["baby", "child_schedule"]
+						}
 					}
 				]
 			},
-
 			"minecraft:ageable_grow_up": {
 				"randomize": [
 					{
 						"weight": 10,
-						"remove": { "component_groups": ["baby", "child_schedule"] },
+						"remove": {
+							"component_groups": ["baby", "child_schedule"]
+						},
 						"add": {
 							"component_groups": [
 								"adult",
@@ -3073,7 +3409,9 @@
 					},
 					{
 						"weight": 90,
-						"remove": { "component_groups": ["baby", "child_schedule"] },
+						"remove": {
+							"component_groups": ["baby", "child_schedule"]
+						},
 						"add": {
 							"component_groups": [
 								"adult",
@@ -3086,7 +3424,6 @@
 					}
 				]
 			},
-
 			"minecraft:become_unskilled": {
 				"remove": {
 					"component_groups": [
@@ -3106,7 +3443,6 @@
 					]
 				}
 			},
-
 			"minecraft:become_cleric": {
 				"remove": {
 					"component_groups": [
@@ -3126,7 +3462,6 @@
 					]
 				}
 			},
-
 			"minecraft:become_farmer": {
 				"remove": {
 					"component_groups": [
@@ -3146,7 +3481,6 @@
 					]
 				}
 			},
-
 			"minecraft:become_fisherman": {
 				"remove": {
 					"component_groups": [
@@ -3166,7 +3500,6 @@
 					]
 				}
 			},
-
 			"minecraft:become_fletcher": {
 				"remove": {
 					"component_groups": [
@@ -3186,7 +3519,6 @@
 					]
 				}
 			},
-
 			"minecraft:become_librarian": {
 				"remove": {
 					"component_groups": [
@@ -3206,7 +3538,6 @@
 					]
 				}
 			},
-
 			"minecraft:become_cartographer": {
 				"remove": {
 					"component_groups": [
@@ -3226,7 +3557,6 @@
 					]
 				}
 			},
-
 			"minecraft:become_armorer": {
 				"remove": {
 					"component_groups": [
@@ -3246,7 +3576,6 @@
 					]
 				}
 			},
-
 			"minecraft:become_weaponsmith": {
 				"remove": {
 					"component_groups": [
@@ -3266,7 +3595,6 @@
 					]
 				}
 			},
-
 			"minecraft:become_toolsmith": {
 				"remove": {
 					"component_groups": [
@@ -3286,7 +3614,6 @@
 					]
 				}
 			},
-
 			"minecraft:become_butcher": {
 				"remove": {
 					"component_groups": [
@@ -3306,7 +3633,6 @@
 					]
 				}
 			},
-
 			"minecraft:become_leatherworker": {
 				"remove": {
 					"component_groups": [
@@ -3326,7 +3652,6 @@
 					]
 				}
 			},
-
 			"minecraft:become_sheperd": {
 				"remove": {
 					"component_groups": [
@@ -3346,7 +3671,6 @@
 					]
 				}
 			},
-
 			"minecraft:become_mason": {
 				"remove": {
 					"component_groups": [
@@ -3366,7 +3690,6 @@
 					]
 				}
 			},
-
 			"minecraft:schedule_wander_villager": {
 				"remove": {
 					"component_groups": [
@@ -3379,10 +3702,12 @@
 					]
 				},
 				"add": {
-					"component_groups": ["make_and_receive_love", "wander_schedule_villager"]
+					"component_groups": [
+						"make_and_receive_love",
+						"wander_schedule_villager"
+					]
 				}
 			},
-
 			"minecraft:schedule_gather_villager": {
 				"remove": {
 					"component_groups": [
@@ -3395,10 +3720,12 @@
 					]
 				},
 				"add": {
-					"component_groups": ["make_and_receive_love", "gather_schedule_villager"]
+					"component_groups": [
+						"make_and_receive_love",
+						"gather_schedule_villager"
+					]
 				}
 			},
-
 			"minecraft:schedule_home_villager": {
 				"remove": {
 					"component_groups": [
@@ -3411,15 +3738,16 @@
 					]
 				},
 				"add": {
-					"component_groups": ["make_and_receive_love", "home_schedule_villager"]
+					"component_groups": [
+						"make_and_receive_love",
+						"home_schedule_villager"
+					]
 				}
 			},
-
 			"minecraft:schedule_bed_villager": {
 				"remove": {
 					"component_groups": [
 						"make_and_receive_love",
-
 						"home_schedule_villager",
 						"gather_schedule_villager",
 						"wander_schedule_villager",
@@ -3428,9 +3756,10 @@
 						"trade_resupply_component_group"
 					]
 				},
-				"add": { "component_groups": ["bed_schedule_villager"] }
+				"add": {
+					"component_groups": ["bed_schedule_villager"]
+				}
 			},
-
 			"minecraft:schedule_play_villager": {
 				"remove": {
 					"component_groups": [
@@ -3442,9 +3771,10 @@
 						"trade_resupply_component_group"
 					]
 				},
-				"add": { "component_groups": ["play_schedule_villager"] }
+				"add": {
+					"component_groups": ["play_schedule_villager"]
+				}
 			},
-
 			"minecraft:schedule_work_pro_villager": {
 				"remove": {
 					"component_groups": [
@@ -3456,10 +3786,12 @@
 					]
 				},
 				"add": {
-					"component_groups": ["make_and_receive_love", "work_schedule_villager"]
+					"component_groups": [
+						"make_and_receive_love",
+						"work_schedule_villager"
+					]
 				}
 			},
-
 			"minecraft:schedule_work_farmer": {
 				"remove": {
 					"component_groups": [
@@ -3471,9 +3803,13 @@
 						"play_schedule_villager"
 					]
 				},
-				"add": { "component_groups": ["make_and_receive_love", "work_schedule_farmer"] }
+				"add": {
+					"component_groups": [
+						"make_and_receive_love",
+						"work_schedule_farmer"
+					]
+				}
 			},
-
 			"minecraft:schedule_work_fisher": {
 				"remove": {
 					"component_groups": [
@@ -3485,9 +3821,13 @@
 						"play_schedule_villager"
 					]
 				},
-				"add": { "component_groups": ["make_and_receive_love", "work_schedule_fisher"] }
+				"add": {
+					"component_groups": [
+						"make_and_receive_love",
+						"work_schedule_fisher"
+					]
+				}
 			},
-
 			"minecraft:schedule_work_librarian": {
 				"remove": {
 					"component_groups": [
@@ -3499,27 +3839,31 @@
 						"play_schedule_villager"
 					]
 				},
-				"add": { "component_groups": ["work_schedule_librarian"] }
+				"add": {
+					"component_groups": ["work_schedule_librarian"]
+				}
 			},
 			"minecraft:resupply_trades": {
-				"add": { "component_groups": ["trade_resupply_component_group"] }
+				"add": {
+					"component_groups": ["trade_resupply_component_group"]
+				}
 			},
-
 			"minecraft:start_celebrating": {
 				// Event must be called exactly this for village to fire it when a raid is won
-				"add": { "component_groups": ["minecraft:celebrate"] }
+				"add": {
+					"component_groups": ["minecraft:celebrate"]
+				}
 			},
-
 			"minecraft:stop_celebrating": {
-				"remove": { "component_groups": ["minecraft:celebrate"] }
+				"remove": {
+					"component_groups": ["minecraft:celebrate"]
+				}
 			},
-
 			"universal:lightning_bolt_attack": {
 				"queue_command": {
 					"command": ["summon lightning_bolt"]
 				}
 			},
-
 			"universal:get_real_damage_1": {
 				"queue_command": {
 					"command": ["damage @s 1 none entity @s"]

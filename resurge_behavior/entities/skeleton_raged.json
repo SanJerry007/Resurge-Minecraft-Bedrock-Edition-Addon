@@ -20,7 +20,6 @@
 					"value": 1
 				}
 			},
-
 			"resurge:normal_mode_controller": {
 				"minecraft:mark_variant": {
 					"value": 0 //标识普通状态
@@ -143,7 +142,6 @@
 					]
 				}
 			},
-
 			"resurge:power_mode_controller": {
 				"minecraft:is_charged": {},
 				"minecraft:mark_variant": {
@@ -272,7 +270,6 @@
 						"cactus",
 						"bamboo",
 						"sweet_berry_bush",
-
 						//###工作类方块
 						//#方块(不重要)
 						"crafting_table",
@@ -284,7 +281,6 @@
 						"loom",
 						"bookshelf",
 						"composter",
-
 						//###红石类物品
 						//#绊线钩
 						"tripwire",
@@ -294,7 +290,6 @@
 						"sticky_piston",
 						"pistonArmCollision",
 						"stickyPistonArmCollision",
-
 						//###木质方块
 						//#原木、去皮原木
 						"log",
@@ -399,7 +394,6 @@
 						"mangrove_wall_sign",
 						//#梯子
 						"ladder",
-
 						//###硬度[0,1]的方块
 						//#楼梯
 						"quartz_stairs",
@@ -451,7 +445,6 @@
 						//#全透明方块
 						"scaffolding",
 						"powder_snow",
-
 						//###硬度(1,2)的方块
 						//#半砖
 						"blackstone_double_slab",
@@ -538,7 +531,6 @@
 						"medium_amethyst_bud",
 						"large_amethyst_bud",
 						"amethyst_cluster",
-
 						//###硬度2的方块
 						//#楼梯
 						"stone_stairs", //圆石
@@ -546,7 +538,6 @@
 						//#方块
 						"cobblestone",
 						"mossy_cobblestone",
-
 						//###动物与植物类物品
 						//#方块
 						"melon_block",
@@ -569,7 +560,6 @@
 						"chorus_plant",
 						"cocoa",
 						"waterlily",
-
 						//###其它装饰性方块
 						//#方块
 						"lit_pumpkin",
@@ -588,7 +578,6 @@
 					]
 				}
 			},
-
 			"resurge:damage_stage0": {
 				"minecraft:damage_sensor": {
 					"triggers": [
@@ -1319,7 +1308,6 @@
 					]
 				}
 			},
-
 			"resurge:moon_calm_timer": {
 				"minecraft:timer": {
 					"looping": false,
@@ -1330,7 +1318,6 @@
 				},
 				"minecraft:is_shaking": {}
 			},
-
 			"resurge:calm": {
 				"minecraft:transformation": {
 					"into": "minecraft:skeleton",
@@ -1338,7 +1325,6 @@
 				}
 			}
 		},
-
 		"components": {
 			"minecraft:is_hidden_when_invisible": {},
 			"minecraft:experience_reward": {
@@ -1350,14 +1336,20 @@
 				"height": 1.9
 			},
 			"minecraft:type_family": {
-				"family": ["skeleton_raged", "raged", "skeleton", "undead", "monster", "mob"]
+				"family": [
+					"skeleton_raged",
+					"raged",
+					"skeleton",
+					"undead",
+					"monster",
+					"mob"
+				]
 			},
 			"minecraft:breathable": {
 				"total_supply": 15,
 				"suffocate_time": 0,
 				"breathes_water": true
 			},
-
 			"minecraft:break_blocks": {
 				"breakable_blocks": [
 					"web",
@@ -1367,7 +1359,6 @@
 					"pointed_dripstone"
 				]
 			},
-
 			"minecraft:health": {
 				"value": 48,
 				"max": 48
@@ -1386,7 +1377,6 @@
 					}
 				]
 			},
-
 			"minecraft:loot": {
 				"table": "loot_tables/entities/skeleton_raged.json"
 			},
@@ -1399,7 +1389,6 @@
 					}
 				]
 			},
-
 			"minecraft:friction_modifier": {
 				"value": 1.0
 			},
@@ -1427,7 +1416,6 @@
 			"minecraft:can_fly": {},
 			"minecraft:floats_in_liquid": {},
 			"minecraft:nameable": {},
-
 			"minecraft:despawn": {
 				"despawn_from_distance": {}
 			},
@@ -1439,7 +1427,6 @@
 						"surplus_amount": 1,
 						"priority": 0
 					},
-
 					{
 						"item": "minecraft:netherite_sword",
 						"want_amount": 1,
@@ -1652,12 +1639,10 @@
 					}
 				]
 			},
-
 			"minecraft:follow_range": {
 				"value": 60,
 				"max": 60
 			},
-
 			"minecraft:behavior.summon_entity": {
 				"priority": 0,
 				"summon_choices": [
@@ -1807,7 +1792,6 @@
 			"minecraft:behavior.random_look_around": {
 				"priority": 8
 			},
-
 			"minecraft:environment_sensor": {
 				"triggers": [
 					{
@@ -1826,7 +1810,6 @@
 					}
 				]
 			},
-
 			"minecraft:physics": {},
 			"minecraft:pushable": {
 				"is_pushable": true,
@@ -1834,7 +1817,6 @@
 			},
 			"minecraft:conditional_bandwidth_optimization": {}
 		},
-
 		"events": {
 			"minecraft:entity_spawned": {},
 			"resurge:from_moon": {
@@ -1842,7 +1824,6 @@
 					"component_groups": ["resurge:moon_variant"]
 				}
 			},
-
 			"resurge:has_power": {
 				"sequence": [
 					{
@@ -1852,7 +1833,9 @@
 							"value": "minecraft:timer"
 						},
 						"add": {
-							"component_groups": ["resurge:power_mode_controller"]
+							"component_groups": [
+								"resurge:power_mode_controller"
+							]
 						},
 						"remove": {
 							"component_groups": [
@@ -1907,7 +1890,6 @@
 					]
 				}
 			},
-
 			"resurge:normal_melee_mode": {
 				"add": {
 					"component_groups": ["resurge:normal_melee_mode"]
@@ -1924,7 +1906,6 @@
 					"component_groups": ["resurge:normal_melee_mode"]
 				}
 			},
-
 			"resurge:power_melee_mode": {
 				"add": {
 					"component_groups": ["resurge:power_melee_mode"]
@@ -1941,7 +1922,6 @@
 					"component_groups": ["resurge:power_melee_mode"]
 				}
 			},
-
 			"resurge:moon_stage0": {
 				"sequence": [
 					//此处主动关闭充能模式，以避免出现充能timer被覆盖，无法恢复的情况
@@ -2163,19 +2143,16 @@
 					}
 				]
 			},
-
 			"resurge:calm": {
 				"add": {
 					"component_groups": ["resurge:calm"]
 				}
 			},
-
 			"universal:lightning_bolt_attack": {
 				"queue_command": {
 					"command": ["summon lightning_bolt ~~~"]
 				}
 			},
-
 			"universal:get_real_damage_1": {
 				"queue_command": {
 					"command": ["damage @s 1 none entity @s"]

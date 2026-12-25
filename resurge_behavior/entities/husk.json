@@ -7,7 +7,12 @@
 			"is_summonable": true,
 			"is_experimental": false,
 			"scripts": {
-				"animate": ["desertification", "wet_detector", "biome_detector", "moon_stage"]
+				"animate": [
+					"desertification",
+					"wet_detector",
+					"biome_detector",
+					"moon_stage"
+				]
 			},
 			"animations": {
 				"desertification": "animation.entity.husk.desertification",
@@ -16,7 +21,6 @@
 				"moon_stage": "controller.animation.entity.normal.moon_stage"
 			}
 		},
-
 		"component_groups": {
 			"minecraft:look_to_start_zombie_transformation": {
 				"minecraft:environment_sensor": {
@@ -84,7 +88,6 @@
 				},
 				"minecraft:is_shaking": {}
 			},
-
 			"minecraft:zombie_husk_baby": {
 				"minecraft:experience_reward": {
 					"on_death": "query.last_hit_by_player ? 14 + (query.equipment_count * Math.Random(1,6)) : Math.Random(0,1)"
@@ -125,7 +128,6 @@
 					"within_radius": 16
 				}
 			},
-
 			"resurge:dry_movement_baby": {
 				"minecraft:movement": {
 					"value": 0.48
@@ -146,7 +148,6 @@
 					"value": 0.272
 				}
 			},
-
 			"resurge:out_biome_property": {
 				"minecraft:attack": {
 					"damage": 5,
@@ -174,7 +175,6 @@
 					"value": 0.16
 				}
 			},
-
 			"resurge:damage_stage0": {
 				"minecraft:damage_sensor": {
 					"triggers": [
@@ -415,7 +415,6 @@
 					]
 				}
 			},
-
 			"resurge:send_event": {
 				"minecraft:mark_variant": {
 					"value": 1 //标识逝者不休状态
@@ -461,7 +460,6 @@
 					]
 				}
 			},
-
 			"resurge:adult_rage": {
 				"minecraft:transformation": {
 					"into": "resurge:husk_raged<resurge:as_adult>",
@@ -480,7 +478,6 @@
 					"preserve_equipment": true
 				}
 			},
-
 			"resurge:moon_rage_timer": {
 				"minecraft:timer": {
 					"looping": false,
@@ -491,7 +488,6 @@
 				},
 				"minecraft:is_shaking": {}
 			},
-
 			"resurge:adult_moon_rage": {
 				"minecraft:transformation": {
 					"into": "resurge:husk_raged<resurge:as_adult_moon>",
@@ -511,7 +507,6 @@
 				}
 			}
 		},
-
 		"components": {
 			"minecraft:is_hidden_when_invisible": {},
 			"minecraft:breathable": {
@@ -525,7 +520,6 @@
 				"height": 1.9
 			},
 			"minecraft:nameable": {},
-
 			"minecraft:type_family": {
 				"family": ["husk", "zombie", "undead", "monster", "mob"]
 			},
@@ -547,7 +541,6 @@
 					"chorus_plant",
 					"cocoa",
 					"waterlily",
-
 					//#全透明方块
 					"vine",
 					"glow_lichen",
@@ -598,7 +591,6 @@
 			"minecraft:equipment": {
 				"table": "loot_tables/entities/zombie_equipment.json"
 			},
-
 			"minecraft:health": {
 				"value": 44,
 				"max": 44
@@ -610,7 +602,6 @@
 				"effect_duration": 30
 			},
 			"minecraft:conditional_bandwidth_optimization": {},
-
 			"minecraft:navigation.climb": {
 				"is_amphibious": true,
 				"can_pass_doors": true,
@@ -637,7 +628,6 @@
 						"surplus_amount": 1,
 						"priority": 0
 					},
-
 					{
 						"item": "minecraft:netherite_sword",
 						"want_amount": 1,
@@ -860,12 +850,10 @@
 			"minecraft:despawn": {
 				"despawn_from_distance": {}
 			},
-
 			"minecraft:follow_range": {
 				"value": 48,
 				"max": 48
 			},
-
 			"minecraft:behavior.equip_item": {
 				"priority": 2
 			},
@@ -1012,7 +1000,6 @@
 				"is_pushable_by_piston": true
 			}
 		},
-
 		"events": {
 			"minecraft:entity_spawned": {
 				"randomize": [
@@ -1060,7 +1047,6 @@
 					]
 				}
 			},
-
 			"minecraft:start_transforming": {
 				"sequence": [
 					{
@@ -1070,7 +1056,9 @@
 							"value": "minecraft:timer"
 						},
 						"add": {
-							"component_groups": ["minecraft:start_zombie_transformation"]
+							"component_groups": [
+								"minecraft:start_zombie_transformation"
+							]
 						},
 						"remove": {
 							"component_groups": [
@@ -1082,10 +1070,14 @@
 			},
 			"minecraft:stop_transforming": {
 				"add": {
-					"component_groups": ["minecraft:look_to_start_zombie_transformation"]
+					"component_groups": [
+						"minecraft:look_to_start_zombie_transformation"
+					]
 				},
 				"remove": {
-					"component_groups": ["minecraft:start_zombie_transformation"]
+					"component_groups": [
+						"minecraft:start_zombie_transformation"
+					]
 				}
 			},
 			"minecraft:convert_to_zombie": {
@@ -1100,7 +1092,9 @@
 							"component_groups": ["minecraft:convert_to_zombie"]
 						},
 						"remove": {
-							"component_groups": ["minecraft:start_zombie_transformation"]
+							"component_groups": [
+								"minecraft:start_zombie_transformation"
+							]
 						}
 					},
 					{
@@ -1116,7 +1110,9 @@
 									"value": "minecraft:behavior.find_mount"
 								},
 								"add": {
-									"component_groups": ["minecraft:convert_to_baby_zombie"]
+									"component_groups": [
+										"minecraft:convert_to_baby_zombie"
+									]
 								}
 							},
 							{
@@ -1132,12 +1128,13 @@
 							}
 						],
 						"remove": {
-							"component_groups": ["minecraft:start_zombie_transformation"]
+							"component_groups": [
+								"minecraft:start_zombie_transformation"
+							]
 						}
 					}
 				]
 			},
-
 			"resurge:become_dry": {
 				"sequence": [
 					{
@@ -1198,15 +1195,44 @@
 					}
 				]
 			},
-
 			"resurge:check_biome": {
 				"sequence": [
 					{
-						"filters": { "any_of": [{ "test": "has_biome_tag", "subject": "self", "operator": "==", "value": "desert" }, { "test": "has_biome_tag", "subject": "self", "operator": "==", "value": "beach" }] },
+						"filters": {
+							"any_of": [
+								{
+									"test": "has_biome_tag",
+									"subject": "self",
+									"operator": "==",
+									"value": "desert"
+								},
+								{
+									"test": "has_biome_tag",
+									"subject": "self",
+									"operator": "==",
+									"value": "beach"
+								}
+							]
+						},
 						"trigger": "resurge:in_biome"
 					},
 					{
-						"filters": { "all_of": [{ "test": "has_biome_tag", "subject": "self", "operator": "!=", "value": "desert" }, { "test": "has_biome_tag", "subject": "self", "operator": "!=", "value": "beach" }] },
+						"filters": {
+							"all_of": [
+								{
+									"test": "has_biome_tag",
+									"subject": "self",
+									"operator": "!=",
+									"value": "desert"
+								},
+								{
+									"test": "has_biome_tag",
+									"subject": "self",
+									"operator": "!=",
+									"value": "beach"
+								}
+							]
+						},
 						"trigger": "resurge:out_biome"
 					}
 				]
@@ -1227,7 +1253,6 @@
 					"component_groups": ["resurge:out_biome_property"]
 				}
 			},
-
 			"resurge:moon_stage0": {
 				"add": {
 					"component_groups": ["resurge:damage_stage0"]
@@ -1308,7 +1333,9 @@
 							]
 						},
 						"remove": {
-							"component_groups": ["minecraft:start_zombie_transformation"]
+							"component_groups": [
+								"minecraft:start_zombie_transformation"
+							]
 						}
 					},
 					{
@@ -1329,7 +1356,6 @@
 					}
 				]
 			},
-
 			"resurge:random_select_rage": {
 				"randomize": [
 					{
@@ -1358,7 +1384,9 @@
 											"value": "minecraft:behavior.find_mount"
 										},
 										"add": {
-											"component_groups": ["resurge:baby_rage"]
+											"component_groups": [
+												"resurge:baby_rage"
+											]
 										}
 									},
 									{
@@ -1367,7 +1395,9 @@
 											"value": "minecraft:behavior.find_mount"
 										},
 										"add": {
-											"component_groups": ["resurge:baby_jockey_rage"]
+											"component_groups": [
+												"resurge:baby_jockey_rage"
+											]
 										}
 									}
 								]
@@ -1420,7 +1450,9 @@
 											"value": "minecraft:behavior.find_mount"
 										},
 										"add": {
-											"component_groups": ["resurge:baby_rage"]
+											"component_groups": [
+												"resurge:baby_rage"
+											]
 										}
 									},
 									{
@@ -1429,7 +1461,9 @@
 											"value": "minecraft:behavior.find_mount"
 										},
 										"add": {
-											"component_groups": ["resurge:baby_jockey_rage"]
+											"component_groups": [
+												"resurge:baby_jockey_rage"
+											]
 										}
 									}
 								]
@@ -1472,7 +1506,9 @@
 									"value": "minecraft:behavior.find_mount"
 								},
 								"add": {
-									"component_groups": ["resurge:baby_jockey_rage"]
+									"component_groups": [
+										"resurge:baby_jockey_rage"
+									]
 								}
 							}
 						]
@@ -1504,7 +1540,9 @@
 									"value": "minecraft:behavior.find_mount"
 								},
 								"add": {
-									"component_groups": ["resurge:baby_moon_rage"]
+									"component_groups": [
+										"resurge:baby_moon_rage"
+									]
 								}
 							},
 							{
@@ -1513,20 +1551,20 @@
 									"value": "minecraft:behavior.find_mount"
 								},
 								"add": {
-									"component_groups": ["resurge:baby_jockey_moon_rage"]
+									"component_groups": [
+										"resurge:baby_jockey_moon_rage"
+									]
 								}
 							}
 						]
 					}
 				]
 			},
-
 			"universal:lightning_bolt_attack": {
 				"queue_command": {
 					"command": ["summon lightning_bolt"]
 				}
 			},
-
 			"universal:get_real_damage_1": {
 				"queue_command": {
 					"command": ["damage @s 1 none entity @s"]

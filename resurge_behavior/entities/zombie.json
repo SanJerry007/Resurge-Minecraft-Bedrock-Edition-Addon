@@ -80,7 +80,6 @@
 				},
 				"minecraft:is_shaking": {}
 			},
-
 			"minecraft:zombie_baby": {
 				"minecraft:experience_reward": {
 					"on_death": "query.last_hit_by_player ? 10 + (query.equipment_count * Math.Random(1,6)) : Math.Random(0,1)"
@@ -121,7 +120,6 @@
 					"within_radius": 16
 				}
 			},
-
 			"resurge:damage_stage0": {
 				"minecraft:damage_sensor": {
 					"triggers": {
@@ -265,7 +263,6 @@
 					]
 				}
 			},
-
 			"resurge:send_event": {
 				"minecraft:mark_variant": {
 					"value": 1 //标识逝者不休状态
@@ -311,7 +308,6 @@
 					]
 				}
 			},
-
 			"resurge:adult_rage": {
 				"minecraft:transformation": {
 					"into": "resurge:zombie_raged<resurge:as_adult>",
@@ -330,7 +326,6 @@
 					"preserve_equipment": true
 				}
 			},
-
 			"resurge:moon_rage_timer": {
 				"minecraft:timer": {
 					"looping": false,
@@ -341,7 +336,6 @@
 				},
 				"minecraft:is_shaking": {}
 			},
-
 			"resurge:adult_moon_rage": {
 				"minecraft:transformation": {
 					"into": "resurge:zombie_raged<resurge:as_adult_moon>",
@@ -361,11 +355,9 @@
 				}
 			}
 		},
-
 		"components": {
 			"minecraft:is_hidden_when_invisible": {},
 			"minecraft:nameable": {},
-
 			"minecraft:type_family": {
 				"family": ["zombie", "undead", "monster", "mob"]
 			},
@@ -445,7 +437,6 @@
 						"surplus_amount": 1,
 						"priority": 0
 					},
-
 					{
 						"item": "minecraft:netherite_sword",
 						"want_amount": 1,
@@ -652,7 +643,6 @@
 					}
 				]
 			},
-
 			"minecraft:environment_sensor": {
 				"triggers": [
 					{
@@ -668,12 +658,10 @@
 			"minecraft:despawn": {
 				"despawn_from_distance": {}
 			},
-
 			"minecraft:follow_range": {
 				"value": 48,
 				"max": 48
 			},
-
 			"minecraft:behavior.equip_item": {
 				"priority": 2
 			},
@@ -821,7 +809,6 @@
 			},
 			"minecraft:conditional_bandwidth_optimization": {}
 		},
-
 		"events": {
 			"minecraft:entity_spawned": {
 				"randomize": [
@@ -863,10 +850,12 @@
 			},
 			"resurge:as_baby_jockey": {
 				"add": {
-					"component_groups": ["minecraft:zombie_baby", "minecraft:zombie_jockey"]
+					"component_groups": [
+						"minecraft:zombie_baby",
+						"minecraft:zombie_jockey"
+					]
 				}
 			},
-
 			"minecraft:start_transforming": {
 				"sequence": [
 					{
@@ -876,7 +865,9 @@
 							"value": "minecraft:timer"
 						},
 						"add": {
-							"component_groups": ["minecraft:start_drowned_transformation"]
+							"component_groups": [
+								"minecraft:start_drowned_transformation"
+							]
 						},
 						"remove": {
 							"component_groups": [
@@ -888,10 +879,14 @@
 			},
 			"minecraft:stop_transforming": {
 				"add": {
-					"component_groups": ["minecraft:look_to_start_drowned_transformation"]
+					"component_groups": [
+						"minecraft:look_to_start_drowned_transformation"
+					]
 				},
 				"remove": {
-					"component_groups": ["minecraft:start_drowned_transformation"]
+					"component_groups": [
+						"minecraft:start_drowned_transformation"
+					]
 				}
 			},
 			"minecraft:convert_to_drowned": {
@@ -903,10 +898,14 @@
 							"value": "minecraft:is_baby"
 						},
 						"add": {
-							"component_groups": ["minecraft:convert_to_drowned"]
+							"component_groups": [
+								"minecraft:convert_to_drowned"
+							]
 						},
 						"remove": {
-							"component_groups": ["minecraft:start_drowned_transformation"]
+							"component_groups": [
+								"minecraft:start_drowned_transformation"
+							]
 						}
 					},
 					{
@@ -922,7 +921,9 @@
 									"value": "minecraft:behavior.find_mount"
 								},
 								"add": {
-									"component_groups": ["minecraft:convert_to_baby_drowned"]
+									"component_groups": [
+										"minecraft:convert_to_baby_drowned"
+									]
 								}
 							},
 							{
@@ -938,12 +939,13 @@
 							}
 						],
 						"remove": {
-							"component_groups": ["minecraft:start_drowned_transformation"]
+							"component_groups": [
+								"minecraft:start_drowned_transformation"
+							]
 						}
 					}
 				]
 			},
-
 			"resurge:moon_stage0": {
 				"add": {
 					"component_groups": ["resurge:damage_stage0"]
@@ -1024,7 +1026,9 @@
 							]
 						},
 						"remove": {
-							"component_groups": ["minecraft:start_drowned_transformation"]
+							"component_groups": [
+								"minecraft:start_drowned_transformation"
+							]
 						}
 					},
 					{
@@ -1045,7 +1049,6 @@
 					}
 				]
 			},
-
 			"resurge:random_select_rage": {
 				"randomize": [
 					{
@@ -1074,7 +1077,9 @@
 											"value": "minecraft:behavior.find_mount"
 										},
 										"add": {
-											"component_groups": ["resurge:baby_rage"]
+											"component_groups": [
+												"resurge:baby_rage"
+											]
 										}
 									},
 									{
@@ -1083,7 +1088,9 @@
 											"value": "minecraft:behavior.find_mount"
 										},
 										"add": {
-											"component_groups": ["resurge:baby_jockey_rage"]
+											"component_groups": [
+												"resurge:baby_jockey_rage"
+											]
 										}
 									}
 								]
@@ -1136,7 +1143,9 @@
 											"value": "minecraft:behavior.find_mount"
 										},
 										"add": {
-											"component_groups": ["resurge:baby_rage"]
+											"component_groups": [
+												"resurge:baby_rage"
+											]
 										}
 									},
 									{
@@ -1145,7 +1154,9 @@
 											"value": "minecraft:behavior.find_mount"
 										},
 										"add": {
-											"component_groups": ["resurge:baby_jockey_rage"]
+											"component_groups": [
+												"resurge:baby_jockey_rage"
+											]
 										}
 									}
 								]
@@ -1188,7 +1199,9 @@
 									"value": "minecraft:behavior.find_mount"
 								},
 								"add": {
-									"component_groups": ["resurge:baby_jockey_rage"]
+									"component_groups": [
+										"resurge:baby_jockey_rage"
+									]
 								}
 							}
 						]
@@ -1220,7 +1233,9 @@
 									"value": "minecraft:behavior.find_mount"
 								},
 								"add": {
-									"component_groups": ["resurge:baby_moon_rage"]
+									"component_groups": [
+										"resurge:baby_moon_rage"
+									]
 								}
 							},
 							{
@@ -1229,20 +1244,20 @@
 									"value": "minecraft:behavior.find_mount"
 								},
 								"add": {
-									"component_groups": ["resurge:baby_jockey_moon_rage"]
+									"component_groups": [
+										"resurge:baby_jockey_moon_rage"
+									]
 								}
 							}
 						]
 					}
 				]
 			},
-
 			"universal:lightning_bolt_attack": {
 				"queue_command": {
 					"command": ["summon lightning_bolt"]
 				}
 			},
-
 			"universal:get_real_damage_1": {
 				"queue_command": {
 					"command": ["damage @s 1 none entity @s"]

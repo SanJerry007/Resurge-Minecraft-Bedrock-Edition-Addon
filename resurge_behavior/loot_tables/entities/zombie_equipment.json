@@ -42,7 +42,7 @@
 						}
 					]
 				},
-                {
+				{
 					"type": "item",
 					"name": "minecraft:diamond_pickaxe",
 					"weight": 1,
@@ -53,7 +53,7 @@
 						}
 					]
 				},
-                {
+				{
 					"type": "item",
 					"name": "minecraft:diamond_hoe",
 					"weight": 1,
@@ -97,7 +97,7 @@
 						}
 					]
 				},
-                {
+				{
 					"type": "item",
 					"name": "minecraft:iron_pickaxe",
 					"weight": 19,
@@ -108,7 +108,7 @@
 						}
 					]
 				},
-                {
+				{
 					"type": "item",
 					"name": "minecraft:iron_hoe",
 					"weight": 19,
@@ -121,7 +121,6 @@
 				}
 			]
 		},
-        
 		{
 			"conditions": [
 				{
@@ -140,7 +139,6 @@
 				"bonus_rolls": 2,
 				"bonus_chance": 0.2
 			},
-
 			"entries": [
 				{
 					"type": "loot_table",

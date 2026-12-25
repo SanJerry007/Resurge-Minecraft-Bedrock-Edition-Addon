@@ -7,7 +7,6 @@
 			"is_summonable": true,
 			"is_experimental": false
 		},
-
 		"component_groups": {
 			"minecraft:celebrate": {
 				"minecraft:behavior.celebrate": {
@@ -64,10 +63,10 @@
 						}
 					]
 				},
-                "minecraft:follow_range": {
-                    "value": 80,
-                    "max": 80
-                }
+				"minecraft:follow_range": {
+					"value": 80,
+					"max": 80
+				}
 			},
 			"minecraft:default_targeting": {
 				"minecraft:behavior.nearest_attackable_target": {
@@ -255,7 +254,6 @@
 				}
 			}
 		},
-
 		"components": {
 			"minecraft:is_hidden_when_invisible": {},
 			"minecraft:experience_reward": {
@@ -277,7 +275,6 @@
 					}
 				]
 			},
-
 			// vindicator Components
 			"minecraft:type_family": {
 				"family": ["vindicator", "human", "monster", "illager", "mob"]
@@ -331,7 +328,6 @@
 			"minecraft:equipment": {
 				"table": "loot_tables/entities/vindicator_gear.json"
 			},
-
 			// vindicator Behaviors
 			"minecraft:behavior.float": {
 				"priority": 0
@@ -365,7 +361,6 @@
 				"is_pushable_by_piston": true
 			}
 		},
-
 		"events": {
 			"minecraft:entity_spawned": {
 				"add": {
@@ -447,32 +442,44 @@
 				// Event must be called exactly this for village to fire it when a raid is lost
 				"sequence": [
 					{
-						"add": { "component_groups": ["minecraft:celebrate"] }
+						"add": {
+							"component_groups": ["minecraft:celebrate"]
+						}
 					},
 					{
-						"filters": { "test": "has_nametag", "value": false },
-						"remove": { "component_groups": ["minecraft:raid_persistence"] }
+						"filters": {
+							"test": "has_nametag",
+							"value": false
+						},
+						"remove": {
+							"component_groups": ["minecraft:raid_persistence"]
+						}
 					}
 				]
 			},
 			"minecraft:stop_celebrating": {
-				"remove": { "component_groups": ["minecraft:celebrate"] }
+				"remove": {
+					"component_groups": ["minecraft:celebrate"]
+				}
 			},
 			"minecraft:raid_expired": {
 				"sequence": [
 					{
-						"filters": { "test": "has_nametag", "value": false },
-						"remove": { "component_groups": ["minecraft:raid_persistence"] }
+						"filters": {
+							"test": "has_nametag",
+							"value": false
+						},
+						"remove": {
+							"component_groups": ["minecraft:raid_persistence"]
+						}
 					}
 				]
 			},
-
 			"universal:lightning_bolt_attack": {
 				"queue_command": {
 					"command": ["summon lightning_bolt"]
 				}
 			},
-
 			"universal:get_real_damage_1": {
 				"queue_command": {
 					"command": ["damage @s 1 none entity @s"]

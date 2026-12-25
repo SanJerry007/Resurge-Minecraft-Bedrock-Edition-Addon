@@ -22,9 +22,7 @@
 							"default": "!query.is_alive"
 						}
 					],
-                    "on_exit":[
-                        "/scoreboard players add @s death_count 1"
-                    ]
+					"on_exit": ["/scoreboard players add @s death_count 1"]
 				}
 			}
 		}

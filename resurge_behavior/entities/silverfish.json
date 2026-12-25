@@ -8,7 +8,6 @@
 			"is_experimental": false,
 			"runtime_identifier": "minecraft:spider"
 		},
-
 		"component_groups": {
 			"minecraft:silverfish_calm": {
 				"minecraft:on_target_acquired": {
@@ -35,14 +34,19 @@
 				}
 			}
 		},
-
 		"components": {
 			"minecraft:is_hidden_when_invisible": {},
 			"minecraft:experience_reward": {
 				"on_death": "query.last_hit_by_player ? 5 : 0"
 			},
 			"minecraft:type_family": {
-				"family": ["silverfish", "monster", "lightweight", "mob", "arthropod"]
+				"family": [
+					"silverfish",
+					"monster",
+					"lightweight",
+					"mob",
+					"arthropod"
+				]
 			},
 			"minecraft:breathable": {
 				"total_supply": 15,
@@ -179,13 +183,11 @@
 					"component_groups": ["minecraft:silverfish_calm"]
 				}
 			},
-
 			"universal:lightning_bolt_attack": {
 				"queue_command": {
 					"command": ["summon lightning_bolt"]
 				}
 			},
-
 			"universal:get_real_damage_1": {
 				"queue_command": {
 					"command": ["damage @s 1 none entity @s"]

@@ -7,7 +7,6 @@
 			"is_summonable": true,
 			"is_experimental": false
 		},
-
 		"component_groups": {
 			"minecraft:celebrate": {
 				"minecraft:behavior.celebrate": {
@@ -236,7 +235,6 @@
 				}
 			}
 		},
-
 		"components": {
 			"minecraft:is_hidden_when_invisible": {},
 			"minecraft:experience_reward": {
@@ -404,7 +402,6 @@
 				"value": 64
 			}
 		},
-
 		"events": {
 			"minecraft:entity_spawned": {
 				"add": {
@@ -422,7 +419,10 @@
 			},
 			"minecraft:spawn_as_patrol_follower": {
 				"add": {
-					"component_groups": ["minecraft:ranged_attack", "minecraft:patrol_follower"]
+					"component_groups": [
+						"minecraft:ranged_attack",
+						"minecraft:patrol_follower"
+					]
 				}
 			},
 			"minecraft:spawn_as_illager_captain": {
@@ -446,55 +446,81 @@
 			},
 			"minecraft:promote_to_patrol_captain": {
 				"add": {
-					"component_groups": ["minecraft:ranged_attack", "minecraft:patrol_captain"]
+					"component_groups": [
+						"minecraft:ranged_attack",
+						"minecraft:patrol_captain"
+					]
 				},
 				"remove": {
 					"component_groups": ["minecraft:patrol_follower"]
 				}
 			},
 			"minecraft:melee_mode": {
-				"remove": { "component_groups": ["minecraft:ranged_attack"] },
-				"add": { "component_groups": ["minecraft:melee_attack"] }
+				"remove": {
+					"component_groups": ["minecraft:ranged_attack"]
+				},
+				"add": {
+					"component_groups": ["minecraft:melee_attack"]
+				}
 			},
 			"minecraft:ranged_mode": {
-				"remove": { "component_groups": ["minecraft:melee_attack"] },
-				"add": { "component_groups": ["minecraft:ranged_attack"] }
+				"remove": {
+					"component_groups": ["minecraft:melee_attack"]
+				},
+				"add": {
+					"component_groups": ["minecraft:ranged_attack"]
+				}
 			},
 			"minecraft:start_celebrating": {
 				// Event must be called exactly this for village to fire it when a raid is lost
 				"sequence": [
 					{
-						"add": { "component_groups": ["minecraft:celebrate"] }
+						"add": {
+							"component_groups": ["minecraft:celebrate"]
+						}
 					},
 					{
-						"filters": { "test": "has_nametag", "value": false },
-						"remove": { "component_groups": ["minecraft:raid_persistence"] }
+						"filters": {
+							"test": "has_nametag",
+							"value": false
+						},
+						"remove": {
+							"component_groups": ["minecraft:raid_persistence"]
+						}
 					}
 				]
 			},
 			"minecraft:stop_celebrating": {
-				"remove": { "component_groups": ["minecraft:celebrate"] }
+				"remove": {
+					"component_groups": ["minecraft:celebrate"]
+				}
 			},
 			"minecraft:raid_expired": {
 				"sequence": [
 					{
-						"filters": { "test": "has_nametag", "value": false },
-						"remove": { "component_groups": ["minecraft:raid_persistence"] }
+						"filters": {
+							"test": "has_nametag",
+							"value": false
+						},
+						"remove": {
+							"component_groups": ["minecraft:raid_persistence"]
+						}
 					}
 				]
 			},
 			"minecraft:calm": {
 				"remove": {
-					"component_groups": ["minecraft:melee_attack", "minecraft:ranged_attack"]
+					"component_groups": [
+						"minecraft:melee_attack",
+						"minecraft:ranged_attack"
+					]
 				}
 			},
-
 			"universal:lightning_bolt_attack": {
 				"queue_command": {
 					"command": ["summon lightning_bolt"]
 				}
 			},
-
 			"universal:get_real_damage_1": {
 				"queue_command": {
 					"command": ["damage @s 1 none entity @s"]

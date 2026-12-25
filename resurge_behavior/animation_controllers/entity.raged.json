@@ -134,7 +134,10 @@
 					]
 				},
 				"hunt": {
-					"on_entry": ["variable.rand_number = 1;", "@s resurge:hunt_mode"],
+					"on_entry": [
+						"variable.rand_number = 1;",
+						"@s resurge:hunt_mode"
+					],
 					"transitions": [
 						{
 							"stage0": "query.moon_brightness == 0.0"
@@ -175,7 +178,6 @@
 				}
 			}
 		},
-
 		"controller.animation.entity.raged.full_moon_stage": {
 			"states": {
 				"default": {

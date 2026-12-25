@@ -1,8 +1,8 @@
 {
 	"pools": [
-        {
+		{
 			"rolls": 1,
-            "conditions": [
+			"conditions": [
 				{
 					"condition": "random_chance",
 					"chance": 0.35
@@ -13,18 +13,18 @@
 					"type": "item",
 					"name": "minecraft:trident",
 					"weight": 30,
-                    "functions": [
+					"functions": [
 						{
 							"function": "enchant_random_gear",
 							"chance": 0.5
 						}
 					]
 				},
-                {
+				{
 					"type": "item",
 					"name": "minecraft:fishing_rod",
 					"weight": 5,
-                    "functions": [
+					"functions": [
 						{
 							"function": "enchant_random_gear",
 							"chance": 0.5
@@ -49,7 +49,7 @@
 				}
 			]
 		},
-        {
+		{
 			"conditions": [
 				{
 					"condition": "random_difficulty_chance",
@@ -67,7 +67,6 @@
 				"bonus_rolls": 2,
 				"bonus_chance": 0.2
 			},
-
 			"entries": [
 				{
 					"type": "loot_table",

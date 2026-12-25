@@ -35,15 +35,11 @@
 			"minecraft:repairable": {
 				"repair_items": [
 					{
-						"items": [
-							"minecraft:trident"
-						],
+						"items": ["minecraft:trident"],
 						"repair_amount": 50
 					},
 					{
-						"items": [
-							"resurge:thunder_trident"
-						],
+						"items": ["resurge:thunder_trident"],
 						"repair_amount": "query.remaining_durability"
 					}
 				]

@@ -41,7 +41,6 @@
 				"bonus_rolls": 2,
 				"bonus_chance": 0.2
 			},
-
 			"entries": [
 				{
 					"type": "loot_table",
