@@ -1,12 +1,14 @@
 // 行军：一群怪物沿同一条路走向目标，走近了就交还给原版 AI。
 import { system } from '@minecraft/server';
-import { cell, distance } from './blocks.js';
+import { cell, center, distance, kindAt } from './blocks.js';
 import { marching } from './mind.js';
 import { findPath } from './path.js';
 import { drive, standing } from './walker.js';
 
 const REPLAN = 100;
 const PACE = 0.42; // 全队统一的步速，一起到
+const WIDE = ['minecraft:ravager', 'minecraft:zombie_horse', 'minecraft:skeleton_horse', 'minecraft:spider', 'minecraft:slime'];
+const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const columns = new Set();
 
 export function march(mobs, target, until = 14) {
@@ -14,15 +16,29 @@ export function march(mobs, target, until = 14) {
     const unit = drive(mob);
     marching.add(mob.id);
     unit.boost = PACE / (mob.getComponent('minecraft:movement')?.defaultValue ?? PACE);
+    if (WIDE.includes(mob.typeId)) unit.half = 0.8;
     return unit;
   });
   columns.add({ units, target, until, due: 0 });
 }
 
+// 卡在树中间两秒，就跨到路线的下一格
+function unstick(unit) {
+  const pos = unit.mob.location;
+  unit.stuck = unit.steps && unit.spot && distance(pos, unit.spot) < 0.3 ? unit.stuck + 1 : 0;
+  unit.spot = pos;
+  if (unit.stuck < 4) return;
+  unit.stuck = 0;
+  unit.mob.teleport(center(unit.steps[Math.min(unit.at + 1, unit.end)]));
+}
+
 function plan(column, now) {
   const lead = column.units[0].mob, dim = lead.dimension;
   column.due = now + REPLAN;
-  findPath({ dim, from: standing(dim, lead.location), to: cell(column.target.location), near: 3 }).then((path) => {
+  // 队里有身子宽的，就走宽敞的地方：身边每有一面墙，当作多走两步
+  const extraCost = column.units.some((unit) => unit.half > 0.5)
+    ? (x, y, z) => SIDES.reduce((cost, [dx, dz]) => cost + (kindAt(dim, { x: x + dx, y: y + 1, z: z + dz }).open ? 0 : 0.5), 0) : undefined;
+  findPath({ dim, from: standing(dim, lead.location), to: cell(column.target.location), near: 3, extraCost }).then((path) => {
     if (path) for (const unit of column.units) if (unit.mob.isValid) unit.follow(path.steps);
   });
 }
@@ -38,8 +54,10 @@ system.runInterval(() => {
         unit.release();
         unit.boost = 1;
         marching.delete(unit.mob.id);
+        return false;
       }
-      return !near;
+      unstick(unit);
+      return true;
     });
     if (!column.units.length) columns.delete(column);
     else if (now >= column.due) plan(column, now);

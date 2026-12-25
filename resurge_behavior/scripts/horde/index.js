@@ -26,7 +26,7 @@ function enlist(mob, level) {
   s.pos = mob.location;
   // 逝者不休有自己的缓慢效果，不去指挥它
   const slow = mob.getEffect('slowness');
-  s.free = !(slow && slow.amplifier < 9) && !mob.isInWater;
+  s.free = !(slow && slow.amplifier < 9) && !mob.isInWater && !mob.getComponent('minecraft:riding'); // 骑兵自成一队
   equip(s, level);
   return s;
 }

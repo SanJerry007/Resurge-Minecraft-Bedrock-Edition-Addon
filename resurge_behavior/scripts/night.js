@@ -63,17 +63,43 @@ function approach(target, count, taken) {
   return best;
 }
 
-// 从一个方向来的一队
-function arrive(star, target, spots, extra) {
-  const dim = target.dimension, mobs = [];
-  for (const at of spots) {
-    if (distance(at, target.location) < N.distance[0] / 2) continue; // 你自己走过去了
-    const type = extra.pop() ?? pick(star.mobs), flying = FLYING.includes(type), local = at.sea && !flying ? SEA : localKind(dim, type, at);
-    const mob = dim.spawnEntity(local, { x: at.x + 0.5, y: at.y + (flying ? 20 : 0), z: at.z + 0.5 });
-    if (!flying && !at.sea) mobs.push(mob);
+// 头领。骑着东西来的，骑手才是头领
+const CAPTAIN = 'resurge:captain';
+function captain(dim, who, at) {
+  const mount = dim.spawnEntity(who.type, at, who.event ? { spawnEvent: who.event } : undefined);
+  let lead = mount;
+  if (who.rider) {
+    lead = who.rider_event ? dim.spawnEntity(who.rider, at, { spawnEvent: who.rider_event }) : dim.spawnEntity(localKind(dim, who.rider, at), at);
+    mount.getComponent('minecraft:rideable').addRider(lead);
   }
-  const walkers = mobs.filter((m) => !(m.typeId in CONFIG.mobs) && m.typeId !== 'minecraft:skeleton'); // 僵尸族自己会组队赶路，骷髅的射程够远
+  for (const [slot, item] of Object.entries(who.gear ?? {})) lead.runCommand(`replaceitem entity @s ${slot} 0 ${item}`);
+  lead.addTag(CAPTAIN);
+  return mount;
+}
+
+// 从一个方向来的一队，captains 是跟着来的头领
+function arrive(star, target, spots, captains) {
+  const dim = target.dimension, mobs = [];
+  for (const spot of spots) {
+    if (distance(spot, target.location) < N.distance[0] / 2) continue; // 你自己走过去了
+    const at = { x: spot.x + 0.5, y: spot.y, z: spot.z + 0.5 }, who = captains.pop();
+    if (who) {
+      const mob = captain(dim, who, at);
+      if (!who.alone) mobs.push(mob);
+      continue;
+    }
+    const type = pick(star.mobs), flying = FLYING.includes(type);
+    if (flying) dim.spawnEntity(type, { ...at, y: at.y + 20 });
+    else mobs.push(dim.spawnEntity(spot.sea ? SEA : localKind(dim, type, spot), at));
+  }
+  // 僵尸族自己会组队赶路，骷髅的射程够远，水里的自己会游
+  const walkers = mobs.filter((m) => !(m.typeId in CONFIG.mobs) && m.typeId !== 'minecraft:skeleton' && !m.isInWater);
   if (walkers.length) march(walkers, target);
+}
+
+// 最后一波，报上头领的名字
+function herald(star, boss, party) {
+  for (const p of party) p.onScreenDisplay.setTitle(`${star.color}${boss.mobs.map((who) => who.name).join('、')}`, { subtitle: `§7${boss.hint}`, fadeInDuration: 10, stayDuration: 60, fadeOutDuration: 20 });
 }
 
 function attack(star, level, last) {
@@ -87,11 +113,13 @@ function attack(star, level, last) {
     const count = Math.min(Math.round(N.wave_size[level] * (1 + N.extra_player * (party.length - 1))), N.mob_cap - around);
     const sides = Math.min(N.sides[level], count), taken = [];
     for (let i = 0; i < sides; i++) {
-      const extra = last && !i ? [...star.last ?? []] : [], { angle, spots } = approach(lead, Math.ceil(count / sides) + extra.length, taken);
+      const { angle, spots } = approach(lead, Math.ceil(count / sides), taken), boss = last && !i && (spots[0]?.sea ? N.sea_last : star.last);
+      const captains = boss ? boss.mobs.flatMap((who) => Array(Math.round(who.count * (1 + N.extra_player * (party.length - 1)))).fill(who)) : [];
+      if (boss) herald(star, boss, party);
       taken.push(angle);
       const far = (d) => ({ x: lead.location.x + Math.cos(angle) * d, y: lead.location.y, z: lead.location.z + Math.sin(angle) * d });
       system.runTimeout(() => { dim.playSound('raid.horn', far(16), { volume: 4, pitch: 0.8 }); }, 1 + i * 15); // 号角从来的方向传来
-      system.runTimeout(() => { if (lead.isValid) arrive(star, party[i % party.length], spots, extra); }, N.warn_seconds * 20 + i * 15);
+      system.runTimeout(() => { if (lead.isValid) arrive(star, party[i % party.length], spots, captains); }, N.warn_seconds * 20 + i * 15);
     }
   }
 }
@@ -133,6 +161,16 @@ system.runInterval(() => {
     if (star.mobs) dawn(star, level);
   }
 }, 20);
+
+// 头领挨到致命一击就算打赢了，哪怕它还有第二条命
+world.beforeEvents.entityHurt.subscribe(({ hurtEntity: mob }) => {
+  if (!mob.hasTag(CAPTAIN) || mob.getComponent('minecraft:health').currentValue > 0) return;
+  const { dimension, location } = mob;
+  system.run(() => {
+    if (mob.isValid && !mob.removeTag(CAPTAIN)) return; // 同一刻挨了两下，只算一次
+    dimension.spawnItem(new ItemStack('resurge:moon_debris', N.captain_debris), location);
+  });
+});
 
 // 死过一次，这一夜就从头算
 world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {

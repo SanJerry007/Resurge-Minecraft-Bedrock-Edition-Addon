@@ -210,11 +210,18 @@ def nights():
     for phase, star in enumerate(n['stars']):
         level = abs(4 - phase)
         kinds = '、'.join(mob_link(m.split(':')[1]) for m, _ in star.get('mobs', []))
-        if star.get('last'):
-            kinds += '，最后一波加上' + '、'.join(mob_link(m.split(':')[1]) for m in star['last'])
+        boss = captains(star['last']) if 'last' in star else ''
         gift = f'{num(n["reward_debris"][level])} 个月亮碎片' + ('、1 份月神恩赐' if level >= n['gift_level'] else '')
-        rows.append([f'<i class="moon" data-moon="{level}"></i>{PHASES[phase]}', star['name'], *((kinds, num(n['wave_size'][level]), num(n['sides'][level]), gift) if kinds else ('没有来袭', '', '', ''))])
-    return table(['月相', '夜晚', '来袭的生物', '每波数量', '方向', '黎明奖励'], rows, 'stack')
+        rows.append([f'<i class="moon" data-moon="{level}"></i>{PHASES[phase]}', star['name'], *((kinds, boss, num(n['wave_size'][level]), num(n['sides'][level]), gift) if kinds else ('没有来袭', '', '', '', ''))])
+    return table(['月相', '夜晚', '来袭的生物', '最后一波的头领', '每波数量', '方向', '黎明奖励'], rows, 'stack')
+
+
+def captains(last):
+    def link(who):
+        short = who['type'].split(':')[1]
+        name = f'<a href="#{short}">{who["name"]}</a>' if short in MOBS else who['name']
+        return f'{num(who["count"])} 只{name}'
+    return '、'.join(link(who) for who in last['mobs'])
 
 
 def clock(t):
@@ -226,6 +233,7 @@ def clock(t):
 # ---------- stats ----------
 
 STATES = [
+    ('slime_king', '史莱姆王'), ('slime_large', '大'), ('slime_medium', '中'), ('slime_small', '小'),
     ('out_biome', '其他群系'), ('in_biome', '沙漠或沙滩'), ('dry', '离水'), ('wet', '水中或雨中'), ('hunt_', '猎杀'),
     ('power', '充能'), ('death_door', '死门'), ('normal', '平时'), ('baby', '幼年'), ('adult', '成年'),
     ('melee', '近战'), ('ranged', '远程'), ('johnny', '名为 Johnny'),
@@ -276,6 +284,13 @@ def experience(c):
         return f'{m[1]}，每件装备再加 {m[2]}–{m[3]}'
     m = re.search(r'\? ?(\d+)', str(c['on_death']))
     return m[1] if m else str(c['on_death'])
+
+
+def reward(e):
+    found = variants(e, 'minecraft:experience_reward', lambda x: x if 'on_death' in x else None)
+    if any('query.variant' in str(v['on_death']) for v, _ in found):  # slimes give as much as their size
+        return show(variants(e, 'minecraft:variant'), lambda c: num(c['value']))
+    return show(found, experience)
 
 
 def projectile(ref):
@@ -403,7 +418,7 @@ def stats(e):
         '主动攻击': targets(e),
         '阳光下燃烧': '是' if 'minecraft:burns_in_daylight' in c else '',
         '阵营': '、'.join(NAMES['families'][f] for f in ('human', 'friend', 'darkness', 'raged') if f in c.get('minecraft:type_family', {}).get('family', [])),
-        '掉落经验': show(variants(e, 'minecraft:experience_reward', lambda x: x if 'on_death' in x else None), experience),
+        '掉落经验': reward(e),
     }
 
 
@@ -743,6 +758,8 @@ def fill(text, mob=None):
             return moontable(rest, mob)
         if head == 'nights':
             return nights()
+        if head == 'captains':
+            return captains(value(rest, mob))
         if head == 'clock':
             v = value(rest, mob)
             return '、'.join(clock(t) for t in (v if isinstance(v, list) else [v]))

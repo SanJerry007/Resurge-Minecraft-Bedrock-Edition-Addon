@@ -37,7 +37,7 @@ const mark = (mob) => mob.getComponent('minecraft:mark_variant')?.value ?? 0; //
 system.runInterval(() => {
   if (isFullMoonNight()) {
     for (const type of CALM) for (const mob of everywhere(type)) {
-      if (!waiting.has(mob.id) && !mark(mob)) {
+      if (!waiting.has(mob.id) && !mark(mob) && !mob.getComponent('minecraft:riding') && !mob.hasTag('resurge:captain')) { // 变身会从马上掉下来，骑兵不变
         mob.triggerEvent('resurge:moon_touched');
         schedule(mob, 'resurge:moon_rage', isFullMoonNight);
       }

@@ -6,7 +6,7 @@
 
 - {{clock config:night/omen_time}}，天空给出预兆，告诉你今晚是什么夜。
 - {{clock config:night/waves}}，各来袭一次。先响号角，声音从它们来的方向传来，{{config:night/warn_seconds}} 秒后出现在 {{config:night/distance}} 格外的暗处。
-- 有些夜晚的最后一波带着头领。
+- 最后一波有头领带队，来之前会报上它的名字。每个头领倒下时掉落 {{config:night/captain_debris}} 个月亮碎片，倒下后又复生的也算。
 - 有了[月之权杖](#item-moon_scepter)，可以在白天挑今晚的月相。
 - {{clock config:night/dawn_time}}，天亮。撑过的波数越多，月亮碎片越多。中途死亡，之前撑过的波数作废。
 
@@ -17,7 +17,7 @@
 ### 怎样躲过去
 
 - 月亮不太亮的夜晚可以睡过去。盈凸月、满月和亏凸月的夜晚睡不着，床只能用来设重生点。
-- 躲在海上没有用：四面都是水的时候，来的会换成溺尸。
+- 躲在海上没有用：四面都是水的时候，来的会换成溺尸，头领是 {{captains config:night/sea_last}}。
 - 躲到地底也不安全：比地面低 {{config:night/max_depth}} 格以上的地方，来袭找不到你，来的会换成从石头里钻出来的[蠹虫](#silverfish)。
 - 光照高于 7 的地方不会出现来袭的生物。它们会挑暗处够多的方向来，只照亮一侧没有用。
 - 难度为和平，或游戏规则 `doMobSpawning` 关闭时，没有来袭。

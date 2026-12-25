@@ -3,6 +3,7 @@ import { BlockPermutation, BlockVolume, system, world } from '@minecraft/server'
 import CONFIG from '../config.js';
 import { distance, shift } from '../core/blocks.js';
 import { COLOR, sparkle } from '../core/fx.js';
+import { mind } from '../core/mind.js';
 import { isNight, moonLevel } from '../core/moon.js';
 
 const C = CONFIG.creaking;
@@ -20,6 +21,13 @@ function nextHome(dim, heart) {
     return isLog(shift(c, dx, dy, dz)) && isLog(shift(c, -dx, -dy, -dz));
   });
 }
+
+// 跟着夜晚来的嘎枝没有心，一碰就碎，但一来就盯上了你
+mind(['minecraft:creaking'], (mob, { own }) => {
+  if (own.woken || !mob.hasTag('resurge:captain')) return;
+  own.woken = true;
+  mob.triggerEvent('minecraft:become_hostile');
+});
 
 world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, dimension: dim }) => {
   if (brokenBlockPermutation.type.id !== HEART || !isNight() || Math.random() >= C.reroot_chance[moonLevel()]) return;

@@ -21,9 +21,9 @@ export const arrived = (pos, step) => flat(pos, center(step)) < 0.35 && Math.abs
 export const isNearPath = (steps, pos) => steps.some((p) => distance(center(p), pos) <= JOIN);
 
 // 从 pos 直线走到 step 是否一路平坦
-function straight(dim, pos, step) {
+function straight(dim, pos, step, half) {
   const aim = center(step), d = flat(pos, aim), n = Math.ceil(d * 2), y = step.y;
-  const sx = -(aim.z - pos.z) / d * 0.3, sz = (aim.x - pos.x) / d * 0.3; // 身体两侧
+  const sx = -(aim.z - pos.z) / d * half, sz = (aim.x - pos.x) / d * half; // 身体两侧
   for (let i = 1; i <= n; i++) for (const k of [-1, 1]) {
     const c = { x: Math.floor(pos.x + (aim.x - pos.x) * i / n + sx * k), y, z: Math.floor(pos.z + (aim.z - pos.z) * i / n + sz * k) };
     if (!kindAt(dim, c).open || !kindAt(dim, shift(c, 0, 1, 0)).open || !kindAt(dim, shift(c, 0, -1, 0)).floor) return false;
@@ -37,6 +37,7 @@ export class Walker {
     this.steps = undefined;
     this.at = this.end = 0;
     this.boost = 1; // 步速倍率
+    this.half = 0.3; // 半个身子的宽度
     this.held = false;
   }
 
@@ -84,7 +85,7 @@ export class Walker {
     if (now % 4 === 0 && mob.isOnGround) for (let i = Math.min(this.at + LOOK, this.end); i > this.at; i--) {
       if (off(i) > LOOK) continue;
       const level = steps.slice(this.at, i + 1).every((p) => p.y === steps[this.at].y);
-      if (level && Math.abs(pos.y - steps[i].y) < 0.6 && straight(mob.dimension, pos, steps[i])) { this.at = i; break; }
+      if (level && Math.abs(pos.y - steps[i].y) < 0.6 && straight(mob.dimension, pos, steps[i], this.half)) { this.at = i; break; }
     }
     const step = steps[this.at], aim = center(step), d = flat(pos, aim);
     if (d > JOIN + LOOK || pos.y < step.y - 3) return this.release(); // 掉队了，重新归队

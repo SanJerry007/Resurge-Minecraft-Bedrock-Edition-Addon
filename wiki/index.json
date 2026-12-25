@@ -7,14 +7,16 @@
 			"zombie_villager_v2": "僵尸村民",
 			"zombie_raged": "狂暴僵尸",
 			"husk_raged": "狂暴尸壳",
-			"drowned_raged": "狂暴溺尸"
+			"drowned_raged": "狂暴溺尸",
+			"zombie_horse": "僵尸骑士"
 		},
 		"骷髅族": {
 			"skeleton": "骷髅",
 			"stray": "流浪者",
 			"bogged": "沼骸",
 			"parched": "焦骷髅",
-			"skeleton_raged": "狂暴骷髅"
+			"skeleton_raged": "狂暴骷髅",
+			"skeleton_horse": "骷髅骑兵"
 		},
 		"夜行生物": {
 			"creeper": "苦力怕",

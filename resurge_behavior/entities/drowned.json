@@ -307,7 +307,7 @@
 			},
 			"resurge:wet_property": {
 				"minecraft:attack": {
-					"damage": 6,
+					"damage": 5,
 					"effect_name": "mining_fatigue",
 					"effect_duration": 30
 				},

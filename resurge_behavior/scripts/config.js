@@ -67,16 +67,25 @@ export default {
     "awake_level": 3, // 月亮亮到这个等级，夜里睡不着
     "reward_debris": [0, 2, 3, 4, 6], // 撑过整夜得到的月亮碎片
     "gift_level": 4, // 亮到这个等级，撑过整夜再得一份月神恩赐
-    "stars": [ // 顺序同月相：满月、亏凸月、下弦月、残月、新月、峨眉月、上弦月、盈凸月。last 是最后一波才出现的头领
-      { "name": "尸潮", "color": "§4", "hint": "它们会挖墙，也会从背后来。", "sound": "mob.zombie.say", "mobs": [["minecraft:zombie", 8], ["minecraft:skeleton", 2]] },
-      { "name": "骨雨", "color": "§f", "hint": "站着不动就是靶子，带上盾牌。", "sound": "mob.skeleton.say", "mobs": [["minecraft:skeleton", 7], ["minecraft:zombie", 3]] },
-      { "name": "蛛网", "color": "§2", "hint": "跑得越直，网来得越准。", "sound": "mob.spider.say", "mobs": [["minecraft:spider", 8], ["minecraft:cave_spider", 2]] },
-      { "name": "低语", "color": "§5", "hint": "看好你的墙。", "sound": "mob.endermen.stare", "mobs": [["minecraft:enderman", 6], ["minecraft:zombie", 4]] },
+    "captain_debris": 2, // 每个头领倒下时掉落的月亮碎片
+    "stars": [ // 顺序同月相：满月、亏凸月、下弦月、残月、新月、峨眉月、上弦月、盈凸月。last 是最后一波才出现的头领，倒下时掉落月亮碎片，alone 表示自己会赶路
+      { "name": "尸潮", "color": "§4", "hint": "它们会挖墙，也会从背后来。", "sound": "mob.zombie.say", "mobs": [["minecraft:zombie", 8], ["minecraft:skeleton", 2]],
+        "last": { "hint": "马蹄声近了，站到墙后面去。", "mobs": [{ "name": "僵尸骑士", "type": "minecraft:zombie_horse", "event": "minecraft:spawn_adult", "count": 2, "rider": "minecraft:zombie", "rider_event": "minecraft:spawn_as_rider", "gear": { "slot.weapon.mainhand": "iron_spear", "slot.armor.head": "iron_helmet" } }] } },
+      { "name": "骨雨", "color": "§f", "hint": "站着不动就是靶子，带上盾牌。", "sound": "mob.skeleton.say", "mobs": [["minecraft:skeleton", 7], ["minecraft:zombie", 3]],
+        "last": { "hint": "它们绕着你跑，先射马。", "mobs": [{ "name": "骷髅骑兵", "type": "minecraft:skeleton_horse", "event": "minecraft:spring_trap", "count": 3, "rider": "minecraft:skeleton", "gear": { "slot.armor.head": "iron_helmet" } }] } },
+      { "name": "蛛网", "color": "§2", "hint": "跑得越直，网来得越准。", "sound": "mob.spider.say", "mobs": [["minecraft:spider", 8], ["minecraft:cave_spider", 2]],
+        "last": { "hint": "墙挡不住它们，背上还有弓。", "mobs": [{ "name": "蜘蛛骑士", "type": "minecraft:spider", "event": "minecraft:entity_spawned_with_biome_specific_jockey", "count": 3 }] } },
+      { "name": "低语", "color": "§5", "hint": "看好你的墙。", "sound": "mob.endermen.stare", "mobs": [["minecraft:enderman", 6], ["minecraft:zombie", 4]],
+        "last": { "hint": "一个要盯着看，一个千万别看。", "mobs": [{ "name": "嘎枝", "type": "minecraft:creaking", "count": 2 }] } },
       { "name": "静夜", "color": "§8", "hint": "今晚没有东西会来，好好睡一觉。", "sound": "ambient.cave" },
-      { "name": "炼药", "color": "§d", "hint": "先找到女巫，别的都不急。", "sound": "mob.witch.ambient", "mobs": [["minecraft:witch", 3], ["minecraft:slime", 4], ["minecraft:zombie", 3]] },
-      { "name": "行军", "color": "§8", "hint": "听见号角就该上墙了。", "sound": "mob.pillager.idle", "mobs": [["minecraft:pillager", 6], ["minecraft:vindicator", 3]], "last": ["minecraft:evocation_illager", "minecraft:ravager"] },
-      { "name": "空袭", "color": "§9", "hint": "记得抬头，也别忘了脚下的嘶嘶声。", "sound": "mob.phantom.idle", "mobs": [["minecraft:phantom", 5], ["minecraft:creeper", 5]] }
-    ]
+      { "name": "炼药", "color": "§d", "hint": "先找到女巫，别的都不急。", "sound": "mob.witch.ambient", "mobs": [["minecraft:witch", 3], ["minecraft:slime", 4], ["minecraft:zombie", 3]],
+        "last": { "hint": "地面在抖，别站在它要落下的地方。", "mobs": [{ "name": "史莱姆王", "type": "minecraft:slime", "event": "resurge:spawn_king", "count": 1, "alone": true }] } },
+      { "name": "行军", "color": "§8", "hint": "听见号角就该上墙了。", "sound": "mob.pillager.idle", "mobs": [["minecraft:pillager", 6], ["minecraft:vindicator", 3]],
+        "last": { "hint": "先除掉举手念咒的那个。", "mobs": [{ "name": "唤魔者", "type": "minecraft:evocation_illager", "count": 1 }, { "name": "劫掠兽", "type": "minecraft:ravager", "count": 1 }] } },
+      { "name": "空袭", "color": "§9", "hint": "记得抬头，也别忘了脚下的嘶嘶声。", "sound": "mob.phantom.idle", "mobs": [["minecraft:phantom", 5], ["minecraft:creeper", 5]],
+        "last": { "hint": "风会把你推出去，离边缘远一点。", "mobs": [{ "name": "旋风人", "type": "minecraft:breeze", "count": 2 }] } }
+    ],
+    "sea_last": { "hint": "它们骑着东西冲过来了，快上岸。", "mobs": [{ "name": "鹦鹉螺骑士", "type": "minecraft:zombie_nautilus", "count": 2, "rider": "minecraft:drowned" }] } // 四面都是水时，换成它们
   },
   "rebirth": { // 亡灵受到致命一击时死而复生
     "chance": [0, 0.03125, 0.0625, 0.125, 0.25],
@@ -126,7 +135,14 @@ export default {
     "fury_level": 2, "fury_seconds": 10, // 从弦月起，没人受伤时改扔狂躁药
     "bats_chance": [0, 0.15, 0.3, 0.45, 0.6], "bats": 6, "bats_seconds": 10
   },
-  "slime": { "merge_seconds": [0, 10, 8, 6, 5], "merge_range": 4, "stick_seconds": 2 }, // 0 为不会合并
+  "slime": {
+    "merge_seconds": [0, 10, 8, 6, 5], "merge_range": 4, "stick_seconds": 2, // 0 为不会合并
+    "king": {
+      "distance": [4, 18], "every_seconds": 7, "travel_seconds": 3, "warn_ticks": 24, "fly_ticks": 18, "height": 6, "radius": 4, "damage": 6, // 离得比 18 格远就每 3 秒跳近一次；蓄力多久，飞多久，跳多高，压中多大一圈
+      "hold_seconds": 5, "release_damage": 12, // 吞住多久，打它多少伤害才吐出来
+      "regrow_seconds": 10, "regrow_range": 8, "piece_health": 12 // 碎块多久不清掉就聚回来，每只碎块给它多少生命
+    }
+  },
   "phantom": {
     "cargo_chance": [0, 0, 0.3, 0.6, 0.8], "drop_range": 8, // 带着小僵尸的概率，水平方向离你多近才投
     "knock": 1.4,
@@ -149,6 +165,10 @@ export default {
     "damage": 8, "knock": 2,
     "max_hardness": 2, // 硬度不超过它的墙会被撞穿
     "last_chance": [0, 0.15, 0.3, 0.45, 0.6]
+  },
+  "rider": {
+    "circle": { "radius": [10, 14], "speed": 0.45, "lost": 26 }, // 绕着你跑的半径和速度，离得比 lost 还远就重新找路
+    "charge": { "distance": [7, 18], "every_seconds": 7, "warn_ticks": 26, "run_ticks": 26, "speed": 0.9, "damage": 7, "knock": 2, "fall_seconds": 3 } // 撞墙后被甩下马，晕多久
   },
   "drowned": {
     "every_seconds": [16, 12, 10, 8, 6], // 同一位玩家两次被抓或被掀船的间隔
