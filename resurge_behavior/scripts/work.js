@@ -1,7 +1,7 @@
 // 干活：背包、挖方块、放方块，以及全服的速度上限。
 import { world, system, ItemStack } from '@minecraft/server';
 import CONFIG from './config.js';
-import { kindAt, materialOf, shift } from './blocks.js';
+import { hardnessOf, kindAt, materialOf, shift } from './blocks.js';
 
 const { dig: DIG, limits: LIMITS } = CONFIG;
 const PLACED_KEY = 'resurge:placed_blocks';
@@ -54,8 +54,8 @@ const sites = new Map(); // 正在挖的方块 -> { type, left, workers, touched
 const keyOf = (dim, c) => `${dim.id}|${c.x},${c.y},${c.z}`;
 export const workersAt = (dim, c) => sites.get(keyOf(dim, c))?.workers.size ?? 0;
 
-// 挖 ticks 刻。挖穿返回 true。同一个方块的进度由所有工人共享。
-export function digBlock(mob, bag, bagSize, speed, target, ticks) {
+// 挖 ticks 刻。挖穿返回 true。同一个方块的进度由所有工人共享。hold 为真时只差一点，先不挖穿。
+export function digBlock(mob, bag, bagSize, speed, target, ticks, hold = false) {
   const dim = mob.dimension, kind = kindAt(dim, target);
   if (kind.open) return true;
   if (!kind.dig) return false;
@@ -69,6 +69,7 @@ export function digBlock(mob, bag, bagSize, speed, target, ticks) {
   site.workers.set(mob.id, now);
   site.touched = now;
   site.left -= ticks * speed;
+  if (hold) site.left = Math.max(site.left, 1);
   const middle = { x: target.x + 0.5, y: target.y + 0.5, z: target.z + 0.5 };
   if (site.left > 0 || budget.digs <= 0) {
     if (now - site.hit >= 6) {
@@ -99,7 +100,9 @@ world.afterEvents.worldLoad.subscribe(() => {
 });
 
 export function placeBlock(mob, bag, target) {
-  const dim = mob.dimension, type = Object.keys(bag)[0];
+  const dim = mob.dimension;
+  const type = Object.keys(bag).sort((a, b) => hardnessOf.get(b) - hardnessOf.get(a))[0]; // 先用硬的，不容易被玩家挖断
+ 
   if (!type || budget.places <= 0 || placed.length >= LIMITS.placed_max || kindAt(dim, target).floor) return false;
   const block = dim.getBlock(target);
   if (!block) return false;

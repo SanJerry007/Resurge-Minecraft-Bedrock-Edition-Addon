@@ -35,9 +35,13 @@ export default {
   },
   "squad": {
     "range": 32, // 追同一个目标、且在这个距离内的僵尸组成小队
-    "size": [1, 3, 5, 8, 12],
-    "engineers": [1, 1, 2, 2, 3], // 工兵数量
-    "flankers": [0, 0, 0, 2, 4], // 包抄数量
+    "size": [1, 3, 4, 5, 6], // 每支小队最多几只
+    "engineers": [1, 1, 2, 2, 3], // 每支小队的工兵数量
+    "routes": [1, 1, 2, 3, 4], // 最多从几个方向进攻：正面、背后、左、右
+    "route_min": 3, // 每多开一路至少要有几只
+    "spread_seconds": 4, // 在别队的突破口或不归自己的方向动工，每格多算几秒
+    "sync_seconds": [0, 0, 1, 2, 3], // 各路约好同时破墙，最多互相等几秒
+    "intercept_seconds": [0, 0, 0.5, 1, 1.5], // 侧翼赶往目标几秒后的位置
     "think_seconds": 0.5,
     "stuck_seconds": 1, // 这么久没有更接近目标，才开始挖和搭
     "share_range": 8 // 运输在这个距离内把方块交给工兵
@@ -48,7 +52,7 @@ export default {
     "places_per_second": 10,
     "placed_max": 400,
     "placed_seconds": 60, // 搭的方块多久后碎裂
-    "path_nodes": 1200 // 一次寻路最多展开的格子
+    "path_nodes": 2400 // 一次寻路最多展开的格子
   },
   "skeleton": { "powered_seconds": 16, "reach": 4 }, // 狂暴骷髅充能时会挖开挡住视线的方块
   "death_drop": 0.5 // 死亡时掉落背包里的比例

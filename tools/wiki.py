@@ -850,7 +850,7 @@ def home_data():
         ['僵尸自带方块', level(n['start_blocks'])],
         ['狂暴僵尸自带方块', level(r['start_blocks'])],
         ['小队人数', level(s['size'])],
-        ['包抄数量', level(s['flankers'])],
+        ['进攻方向', level(s['routes'])],
     ]
 
 

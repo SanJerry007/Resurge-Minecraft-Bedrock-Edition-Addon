@@ -2,7 +2,7 @@
 import CONFIG from './config.js';
 import { HARDNESS, MATERIALS } from './hardness.js';
 
-const hardnessOf = new Map(Object.entries(HARDNESS).flatMap(([h, names]) => names.split(' ').map((n) => [`minecraft:${n}`, Number(h)])));
+export const hardnessOf = new Map(Object.entries(HARDNESS).flatMap(([h, names]) => names.split(' ').map((n) => [`minecraft:${n}`, Number(h)])));
 const materials = new Set(MATERIALS.split(' ').map((n) => `minecraft:${n}`));
 const TURNS_INTO = {
   'minecraft:stone': 'minecraft:cobblestone',
