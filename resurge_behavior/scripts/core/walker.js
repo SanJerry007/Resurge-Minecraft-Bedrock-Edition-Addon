@@ -82,6 +82,7 @@ export class Walker {
     while (this.at < this.end && (arrived(pos, steps[this.at]) || off(this.at + 1) < off(this.at))) this.at++;
     // 平地上能斜着切过去就不沿格子拐弯
     if (now % 4 === 0 && mob.isOnGround) for (let i = Math.min(this.at + LOOK, this.end); i > this.at; i--) {
+      if (off(i) > LOOK) continue;
       const level = steps.slice(this.at, i + 1).every((p) => p.y === steps[this.at].y);
       if (level && Math.abs(pos.y - steps[i].y) < 0.6 && straight(mob.dimension, pos, steps[i])) { this.at = i; break; }
     }

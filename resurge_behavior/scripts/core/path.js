@@ -38,7 +38,7 @@ class Heap {
   }
 }
 
-function* search({ dim, from, to, near = 1, maxHardness = -1, digSpeed = 1, placeSeconds, blocks = 0, extraCost }, done) {
+function* search({ dim, from, to, near = 1, maxHardness = -1, digSpeed = 1, placeSeconds, blocks = 0, extraCost, only }, done) {
   const half = SPAN / 2, cache = new Map();
   const index = (x, y, z) => ((x - from.x + half) * SPAN + (y - from.y + half)) * SPAN + (z - from.z + half);
   const inside = (x, y, z) => Math.abs(x - from.x) < half && Math.abs(y - from.y) < half && Math.abs(z - from.z) < half;
@@ -56,7 +56,7 @@ function* search({ dim, from, to, near = 1, maxHardness = -1, digSpeed = 1, plac
     for (const [x, y, z] of cells) {
       const k = at(x, y, z);
       if (k.open) continue;
-      if (!k.dig || k.dig.hardness > maxHardness) return undefined;
+      if (!k.dig || k.dig.hardness > maxHardness || (only && k.dig.sound !== only)) return undefined;
       cost += k.dig.seconds / digSpeed;
       dig.push({ x, y, z });
     }

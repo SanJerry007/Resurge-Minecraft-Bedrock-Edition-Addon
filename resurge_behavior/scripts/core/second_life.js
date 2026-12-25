@@ -14,7 +14,7 @@ export const spend = (mob) => spent.add(mob.id);
 
 world.beforeEvents.entityHurt.subscribe((event) => {
   const { hurtEntity: mob, damageSource } = event, spec = lives.get(mob.typeId);
-  if (!spec || spent.has(mob.id)) return;
+  if (event.cancel || !spec || spent.has(mob.id)) return;
   // 事件触发时，血量已经是扣除之后的数
   if (mob.getComponent('minecraft:health').currentValue > 0 || FINAL.includes(damageSource.cause)) return;
   if (spec.allow && !spec.allow(mob, damageSource)) return;

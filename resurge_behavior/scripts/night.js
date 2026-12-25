@@ -45,11 +45,26 @@ function localKind(dim, type, at) {
   return kinds?.[tags.find((t) => kinds[t])] ?? type;
 }
 
+// 挑一个落脚点最多的方向，避开水面和已经选过的方向
+function approach(target, count, taken) {
+  const turn = Math.random() * Math.PI * 2, [min, max] = N.distance;
+  let best;
+  for (let i = 0; i < 8; i++) {
+    const angle = turn + i * Math.PI / 4;
+    if (taken.some((a) => Math.cos(a - angle) > 0.5)) continue;
+    const spots = darkSpots(target.dimension, target.location, angle, min + Math.random() * (max - min), count);
+    if (!best || spots.length > best.spots.length) best = { angle, spots };
+    if (spots.length === count) break;
+  }
+  return best;
+}
+
 // 从一个方向来的一队
-function arrive(star, target, angle, count) {
-  const dim = target.dimension, [min, max] = N.distance, mobs = [];
-  for (const at of darkSpots(dim, target.location, angle, min + Math.random() * (max - min), count)) {
-    const type = pick(star.mobs), flying = FLYING.includes(type);
+function arrive(star, target, spots, extra) {
+  const dim = target.dimension, mobs = [];
+  for (const at of spots) {
+    if (distance(at, target.location) < N.distance[0] / 2) continue; // 你自己走过去了
+    const type = extra.pop() ?? pick(star.mobs), flying = FLYING.includes(type);
     const mob = dim.spawnEntity(localKind(dim, type, at), { x: at.x + 0.5, y: at.y + (flying ? 20 : 0), z: at.z + 0.5 });
     if (!flying) mobs.push(mob);
   }
@@ -57,7 +72,7 @@ function arrive(star, target, angle, count) {
   if (walkers.length) march(walkers, target);
 }
 
-function attack(star, level) {
+function attack(star, level, last) {
   const dim = overworld(), waiting = playersIn(dim).filter(exposed);
   while (waiting.length) {
     const lead = waiting.shift(), party = [lead];
@@ -65,12 +80,13 @@ function attack(star, level) {
     for (const p of party) recordOf(p).waves++;
     const around = dim.getEntities({ families: ['monster'], location: lead.location, maxDistance: 64 }).length;
     const count = Math.min(Math.round(N.wave_size[level] * (1 + N.extra_player * (party.length - 1))), N.mob_cap - around);
-    const sides = Math.min(N.sides[level], count), turn = Math.random() * Math.PI * 2;
+    const sides = Math.min(N.sides[level], count), taken = [];
     for (let i = 0; i < sides; i++) {
-      const angle = turn + (i + Math.random() * 0.5) * Math.PI * 2 / sides;
+      const extra = last && !i ? [...star.last ?? []] : [], { angle, spots } = approach(lead, Math.ceil(count / sides) + extra.length, taken);
+      taken.push(angle);
       const far = (d) => ({ x: lead.location.x + Math.cos(angle) * d, y: lead.location.y, z: lead.location.z + Math.sin(angle) * d });
       system.runTimeout(() => { dim.playSound('raid.horn', far(16), { volume: 4, pitch: 0.8 }); }, 1 + i * 15); // 号角从来的方向传来
-      system.runTimeout(() => { if (lead.isValid) arrive(star, party[i % party.length], angle, Math.ceil(count / sides)); }, N.warn_seconds * 20 + i * 15);
+      system.runTimeout(() => { if (lead.isValid) arrive(star, party[i % party.length], spots, extra); }, N.warn_seconds * 20 + i * 15);
     }
   }
 }
@@ -105,7 +121,7 @@ system.runInterval(() => {
   }
   if (star.mobs && night.wave < N.waves.length && time >= N.waves[night.wave]) {
     night.wave++;
-    attack(star, level);
+    attack(star, level, night.wave === N.waves.length);
   }
   if (!night.dawn && time >= N.dawn_time) {
     night.dawn = true;

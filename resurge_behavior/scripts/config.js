@@ -67,14 +67,14 @@ export default {
     "awake_level": 3, // 月亮亮到这个等级，夜里睡不着
     "reward_debris": [0, 2, 3, 4, 6], // 撑过整夜得到的月亮碎片
     "gift_level": 4, // 亮到这个等级，撑过整夜再得一份月神恩赐
-    "stars": [ // 顺序同月相：满月、亏凸月、下弦月、残月、新月、峨眉月、上弦月、盈凸月
+    "stars": [ // 顺序同月相：满月、亏凸月、下弦月、残月、新月、峨眉月、上弦月、盈凸月。last 是最后一波才出现的头领
       { "name": "尸潮", "color": "§4", "hint": "它们会挖墙，也会从背后来。", "sound": "mob.zombie.say", "mobs": [["minecraft:zombie", 8], ["minecraft:skeleton", 2]] },
       { "name": "骨雨", "color": "§f", "hint": "站着不动就是靶子，带上盾牌。", "sound": "mob.skeleton.say", "mobs": [["minecraft:skeleton", 7], ["minecraft:zombie", 3]] },
       { "name": "蛛网", "color": "§2", "hint": "跑得越直，网来得越准。", "sound": "mob.spider.say", "mobs": [["minecraft:spider", 8], ["minecraft:cave_spider", 2]] },
       { "name": "低语", "color": "§5", "hint": "看好你的墙。", "sound": "mob.endermen.stare", "mobs": [["minecraft:enderman", 6], ["minecraft:zombie", 4]] },
       { "name": "静夜", "color": "§8", "hint": "今晚没有东西会来，好好睡一觉。", "sound": "ambient.cave" },
       { "name": "炼药", "color": "§d", "hint": "先找到女巫，别的都不急。", "sound": "mob.witch.ambient", "mobs": [["minecraft:witch", 3], ["minecraft:slime", 4], ["minecraft:zombie", 3]] },
-      { "name": "行军", "color": "§8", "hint": "听见号角就该上墙了。", "sound": "mob.pillager.idle", "mobs": [["minecraft:pillager", 6], ["minecraft:vindicator", 3]] },
+      { "name": "行军", "color": "§8", "hint": "听见号角就该上墙了。", "sound": "mob.pillager.idle", "mobs": [["minecraft:pillager", 6], ["minecraft:vindicator", 3]], "last": ["minecraft:evocation_illager", "minecraft:ravager"] },
       { "name": "空袭", "color": "§9", "hint": "记得抬头，也别忘了脚下的嘶嘶声。", "sound": "mob.phantom.idle", "mobs": [["minecraft:phantom", 5], ["minecraft:creeper", 5]] }
     ]
   },
@@ -130,6 +130,24 @@ export default {
     "cargo_chance": [0, 0, 0.3, 0.6, 0.8], "drop_range": 8, // 带着小僵尸的概率，水平方向离你多近才投
     "knock": 1.4,
     "dive_chance": [0, 0.1, 0.2, 0.3, 0.4], "dive_ticks": 28, "blast": 4
+  },
+  "illager": {
+    "pillager": { "cover_seconds": 12, "return_distance": 4, "reload_ticks": 28 }, // 木板多久后消失；离旧木板多近就跑回去躲
+    "vindicator": {
+      "range": 24, "max_hardness": 3, "dig_speed": 3, // 只砍斧头能砍的方块
+      "berserk_chance": [0, 0.15, 0.3, 0.45, 0.6], "berserk_seconds": 6, "berserk_health": 0.3
+    },
+    "evoker": {
+      "range": 16, "ritual_ticks": 60, "fallen_seconds": 20, "cooldown_seconds": 8, // 叫回多远、倒下多久以内的同伴
+      "guard_range": 8, // 这个距离内有恼鬼时，箭伤不到唤魔者
+      "totem_chance": [0, 0.15, 0.3, 0.45, 0.6]
+    }
+  },
+  "ravager": {
+    "distance": [5, 16], "cooldown_seconds": 10, "warn_ticks": 30, "run_ticks": 24, "speed": 0.8,
+    "damage": 8, "knock": 2,
+    "max_hardness": 2, // 硬度不超过它的墙会被撞穿
+    "last_chance": [0, 0.15, 0.3, 0.45, 0.6]
   },
   "raged_skeleton": {
     "barrier_chance": [0.015625, 0.0208, 0.0278, 0.037, 0.0476], // 完全挡下一次伤害，并进入充能

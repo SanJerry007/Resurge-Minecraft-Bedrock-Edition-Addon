@@ -20,6 +20,7 @@ const ARROWS = { // 各自射什么：[弹射物, 生成事件, 速度]
   'minecraft:parched': ['minecraft:arrow', undefined, 1.6],
 };
 const TYPES = Object.keys(ARROWS);
+const LEADERS = [...TYPES, 'minecraft:pillager']; // 会预判的
 const GRAVITY = 0.05;
 const ASIDE = [0, 1.7, -1.7, 3.2, -3.2, 0.8, -0.8]; // 齐射时每支箭往旁边偏多少格
 const nextVolley = new Map(); // 玩家 id -> 下一次齐射的时间
@@ -29,7 +30,7 @@ const armed = (mob) => system.currentTick < (memoryOf(mob).shot ?? 0) + 200; // 
 world.afterEvents.entitySpawn.subscribe(({ entity: arrow }) => {
   if (!arrow.isValid || !arrow.typeId.includes('arrow')) return;
   const projectile = arrow.getComponent('minecraft:projectile'), mob = projectile?.owner;
-  if (!mob?.isValid || !TYPES.includes(mob.typeId) || memoryOf(mob).volley) return;
+  if (!mob?.isValid || !LEADERS.includes(mob.typeId) || memoryOf(mob).volley) return;
   memoryOf(mob).shot = system.currentTick;
   const v = arrow.getVelocity(), speed = Math.hypot(v.x, v.y, v.z);
   if (speed < 0.5) return;

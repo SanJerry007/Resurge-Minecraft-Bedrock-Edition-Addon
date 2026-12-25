@@ -10,3 +10,5 @@ import './mobs/enderman.js';
 import './mobs/witch.js';
 import './mobs/slime.js';
 import './mobs/phantom.js';
+import './mobs/illagers.js';
+import './mobs/ravager.js';
