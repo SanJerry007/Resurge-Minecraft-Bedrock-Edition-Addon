@@ -40,4 +40,16 @@
 | 与火同行 | 月亮对下界的影响。 |
 | 黑月诅咒 | 深暗之域的变化。 |
 
-行为规则在[行为包](resurge_behavior/)中，模型和纹理在[资源包](resurge_resource/)中。[开发记录](documentation/)列出了相对原版的改动。
+行为规则在[行为包](resurge_behavior/)中，模型和纹理在[资源包](resurge_resource/)中。旧的[开发记录](documentation/)列出了相对原版的改动。
+
+## 维护文档
+
+wiki 由程序从附加包生成，改了数值不用再手动改文档。
+
+1. 修改行为包里的 JSON 或 [scripts/config.js](resurge_behavior/scripts/config.js)。
+2. 先运行一次 `pip install markdown-it-py pillow`，再运行 `python tools/wiki.py`，打开 `site/index.html` 查看。如果某个页面引用的数值已经不存在，生成会停下并指出是哪一处。
+3. 技能说明写在 [wiki/](wiki/) 里，数值用 `{{占位符}}` 引用。
+
+跟进游戏新版本时，用 `python tools/vanilla.py diff` 列出原版自 [vanilla.json](vanilla.json) 记录的版本以来改了什么，再用 `python tools/vanilla.py update <标签>` 合并。
+
+方块硬度数据来自 [EndstoneMC Bedrock Data](https://github.com/EndstoneMC/bedrock-data)（CC BY 4.0）。

@@ -1,0 +1,46 @@
+{
+	"mobs": {
+		"僵尸族": {
+			"zombie": "僵尸",
+			"husk": "尸壳",
+			"drowned": "溺尸",
+			"zombie_villager_v2": "僵尸村民",
+			"zombie_raged": "狂暴僵尸",
+			"husk_raged": "狂暴尸壳",
+			"drowned_raged": "狂暴溺尸"
+		},
+		"骷髅族": {
+			"skeleton": "骷髅",
+			"skeleton_raged": "狂暴骷髅"
+		},
+		"其他生物": {
+			"pillager": "掠夺者",
+			"vindicator": "卫道士",
+			"evocation_illager": "唤魔者",
+			"witch": "女巫",
+			"villager_v2": "村民",
+			"wandering_trader": "流浪商人",
+			"iron_golem": "铁傀儡",
+			"snow_golem": "雪傀儡",
+			"warden": "监守者",
+			"silverfish": "蠹虫"
+		}
+	},
+	"calm_form": {
+		"zombie_raged": "zombie",
+		"husk_raged": "husk",
+		"drowned_raged": "drowned",
+		"skeleton_raged": "skeleton"
+	},
+	"no_page": ["player", "villager", "zombie_villager", "arrow", "arrow_mob", "thrown_trident", "thrown_thunder_trident"],
+	"mechanics": {
+		"moon": "月相",
+		"rage": "狂暴与死而复生",
+		"hunt": "猎杀",
+		"dig": "挖掘与背包",
+		"build": "搭方块",
+		"squad": "蜂群小队",
+		"relations": "生物关系",
+		"player": "玩家"
+	}
+}

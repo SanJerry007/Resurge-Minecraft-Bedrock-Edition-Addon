@@ -42,4 +42,16 @@ This beta targets Bedrock 1.20.0 and does not load fully on current versions. Th
 | Fire Walk with Me | The moon's influence on the Nether. |
 | Moonless Doom | Changes in the Deep Dark. |
 
-The [behavior pack](resurge_behavior/) contains entity rules, and the [resource pack](resurge_resource/) contains models and textures. The [development notes](documentation/) describe changes from vanilla in Chinese.
+The [behavior pack](resurge_behavior/) contains entity rules, and the [resource pack](resurge_resource/) contains models and textures. The older [development notes](documentation/) describe changes from vanilla in Chinese.
+
+## Maintain the Docs
+
+The Chinese wiki is generated from the pack, so a changed value never has to be copied into a document.
+
+1. Edit the pack JSON or [scripts/config.js](resurge_behavior/scripts/config.js).
+2. Run `pip install markdown-it-py pillow` once, then `python tools/wiki.py`, and open `site/index.html`. The build stops when a page refers to a value that no longer exists.
+3. Skill descriptions are in [wiki/](wiki/). Write numbers there as `{{placeholders}}`.
+
+To follow a new Minecraft version, run `python tools/vanilla.py diff` to list what Mojang changed since the version in [vanilla.json](vanilla.json), then `python tools/vanilla.py update <tag>` to merge it.
+
+Block hardness comes from [EndstoneMC Bedrock Data](https://github.com/EndstoneMC/bedrock-data) (CC BY 4.0).

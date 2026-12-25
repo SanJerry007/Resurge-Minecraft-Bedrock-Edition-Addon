@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>复生 wiki</title>
+<meta name="claude:search" content="复生（Resurge）基岩版附加包的 wiki。查询每种生物与原版的数值差异、技能、掉落概率和生成规则，以及物品、合成、月相和僵尸小队机制。首页可以切换月相，查看亡灵数值的变化。夜色主题，类似 Minecraft Wiki。">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=ZCOOL+QingKe+HuangYou&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a class="brand" href="#home">复生</a>
+<div class="find"><input id="search" type="search" placeholder="搜索生物、物品、机制" aria-label="搜索" autocomplete="off"><div id="results" hidden></div></div>
+<button id="menu" type="button" aria-expanded="false" aria-controls="nav">目录</button>
+</header>
+<div class="shell">
+<nav id="nav" aria-label="目录">%NAV%</nav>
+<main>%MAIN%</main>
+</div>
+<footer>复生 %VERSION%，原版数值取自 %VANILLA%。方块硬度数据来自 <a href="https://github.com/EndstoneMC/bedrock-data">EndstoneMC Bedrock Data</a>（CC BY 4.0）。<a href="%REPO%">GitHub</a></footer>
+<script type="application/json" id="data">%DATA%</script>
+<script src="app.js"></script>
+</body>
+</html>

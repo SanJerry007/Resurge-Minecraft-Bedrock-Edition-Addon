@@ -1,0 +1,40 @@
+{
+	"items": {
+		"arrow": "箭", "bone": "骨头", "bone_meal": "骨粉", "bow": "弓", "carrot": "胡萝卜", "coral_block": "珊瑚块", "coral_fan": "珊瑚扇",
+		"chainmail_helmet": "锁链头盔", "chainmail_chestplate": "锁链胸甲", "chainmail_leggings": "锁链护腿", "chainmail_boots": "锁链靴子",
+		"diamond_helmet": "钻石头盔", "diamond_chestplate": "钻石胸甲", "diamond_leggings": "钻石护腿", "diamond_boots": "钻石靴子",
+		"golden_helmet": "金头盔", "golden_chestplate": "金胸甲", "golden_leggings": "金护腿", "golden_boots": "金靴子",
+		"iron_helmet": "铁头盔", "iron_chestplate": "铁胸甲", "iron_leggings": "铁护腿", "iron_boots": "铁靴子",
+		"leather_helmet": "皮革帽子", "leather_chestplate": "皮革外套", "leather_leggings": "皮革裤子", "leather_boots": "皮革靴子",
+		"diamond_sword": "钻石剑", "diamond_axe": "钻石斧", "diamond_shovel": "钻石锹", "diamond_pickaxe": "钻石镐", "diamond_hoe": "钻石锄",
+		"iron_sword": "铁剑", "iron_axe": "铁斧", "iron_shovel": "铁锹", "iron_pickaxe": "铁镐", "iron_hoe": "铁锄",
+		"fishing_rod": "钓鱼竿", "flint": "燧石", "gravel": "沙砾", "iron_ingot": "铁锭", "iron_nugget": "铁粒", "kelp": "海带", "leather": "皮革",
+		"nautilus_shell": "鹦鹉螺壳", "potato": "马铃薯", "prismarine_shard": "海晶碎片", "quartz": "下界石英", "rotten_flesh": "腐肉",
+		"sand": "沙子", "sand:1": "红沙", "scute": "鳞甲", "sea_pickle": "海泡菜", "seagrass": "海草", "sponge": "海绵", "trident": "三叉戟",
+		"skull": "骷髅头颅", "skull:0": "骷髅头颅", "skull:2": "僵尸的头", "arrow:42": "缓降之箭（延长版）",
+		"zombie_spawn_egg": "僵尸刷怪蛋", "husk_spawn_egg": "尸壳刷怪蛋", "drowned_spawn_egg": "溺尸刷怪蛋", "skeleton_spawn_egg": "骷髅刷怪蛋"
+	},
+	"blocks": {
+		"gravel": "沙砾", "sand": "沙子", "coarse_dirt": "砂土", "dirt_with_roots": "缠根泥土", "grass_path": "土径", "dirt": "泥土",
+		"podzol": "灰化土", "grass_block": "草方块", "mud": "泥巴", "farmland": "耕地", "netherrack": "下界岩", "sandstone": "砂岩",
+		"oak_planks": "橡木木板", "stone": "石头", "cobblestone": "圆石", "iron_block": "铁块", "obsidian": "黑曜石"
+	},
+	"effects": {
+		"resistance": "抗性提升", "weakness": "虚弱", "slowness": "缓慢", "absorption": "伤害吸收", "speed": "速度", "strength": "力量",
+		"night_vision": "夜视", "hunger": "饥饿", "mining_fatigue": "挖掘疲劳", "levitation": "漂浮", "wither": "凋零", "nausea": "反胃"
+	},
+	"families": {
+		"player": "玩家", "human": "人类生物", "friend": "友善生物", "darkness": "黑暗生物", "raged": "狂暴生物", "zombie": "僵尸族",
+		"skeleton": "骷髅族", "undead": "亡灵生物", "arthropod": "节肢动物", "illager": "灾厄村民", "monster": "怪物",
+		"allay": "悦灵", "axolotl": "美西螈", "baby_turtle": "小海龟", "turtle": "海龟", "bee": "蜜蜂", "creeper": "苦力怕", "dolphin": "海豚",
+		"drowned": "溺尸", "husk": "尸壳", "hoglin": "疣猪兽", "zoglin": "僵尸疣猪兽", "irongolem": "铁傀儡", "snowgolem": "雪傀儡", "pillager": "掠夺者",
+		"vindicator": "卫道士", "evocation_illager": "唤魔者", "silverfish": "蠹虫", "villager": "村民", "wandering_trader": "流浪商人",
+		"warden": "监守者", "witch": "女巫", "wolf": "狼", "zombie_villager": "僵尸村民", "zombie_raged": "狂暴僵尸族", "husk_raged": "狂暴尸壳",
+		"drowned_raged": "狂暴溺尸", "skeleton_raged": "狂暴骷髅"
+	},
+	"biomes": {
+		"beach": "沙滩", "desert": "沙漠", "dripstone_caves": "溶洞", "frozen": "冰冻群系", "monster": "主世界大部分群系", "nether": "下界",
+		"ocean": "海洋", "river": "河流", "soulsand_valley": "灵魂沙峡谷"
+	},
+	"damage": { "fall": "摔落", "lightning": "闪电", "entity_explosion": "爆炸" }
+}
