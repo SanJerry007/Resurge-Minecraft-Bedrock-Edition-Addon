@@ -21,7 +21,7 @@
 					]
 				},
 				"player_kill": {
-					"on_entry": ["/summon resurge_base:moon_loot"]
+					"on_entry": ["/loot spawn ~~~ loot \"specials/moon_loot\""]
 				}
 			}
 		}

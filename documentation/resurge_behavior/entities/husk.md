@@ -23,7 +23,7 @@
 | :-------------: | :---------------------------------------------: | :------------------------------: |
 | desertification |      animation.entity.husk.desertification      |            沙漠化技能            |
 |  wet_detector   | controller.animation.entity.normal.wet_detector |   在雨中或水中时，获得移速减益   |
-| biome_detector  | controller.animation.entity.husk.biome_detector | 在沙漠与沙滩群系时，获得属性加成 |
+| biome_detector  | animation.entity.husk.biome_detector | 在沙漠与沙滩群系时，获得属性加成 |
 |   moon_stage    |  controller.animation.entity.normal.moon_stage  |    根据不同月相，调用不同事件    |
 
 
@@ -900,58 +900,58 @@
 
 | 条件 | 添加组件组 | 移除组件组 | 执行命令            |
 | :--: | :--------- | :--------- | :------------------ |
-|  ——  | ——         | ——         | damage @s 1 none @s |
+|  ——  | ——         | ——         | damage @s 1 none entity @s |
 
 #### universal:get_real_damage_2
 
 | 条件 | 添加组件组 | 移除组件组 | 执行命令            |
 | :--: | :--------- | :--------- | :------------------ |
-|  ——  | ——         | ——         | damage @s 2 none @s |
+|  ——  | ——         | ——         | damage @s 2 none entity @s |
 
 #### universal:get_real_damage_3
 
 | 条件 | 添加组件组 | 移除组件组 | 执行命令            |
 | :--: | :--------- | :--------- | :------------------ |
-|  ——  | ——         | ——         | damage @s 3 none @s |
+|  ——  | ——         | ——         | damage @s 3 none entity @s |
 
 #### universal:get_real_damage_4
 
 | 条件 | 添加组件组 | 移除组件组 | 执行命令            |
 | :--: | :--------- | :--------- | :------------------ |
-|  ——  | ——         | ——         | damage @s 4 none @s |
+|  ——  | ——         | ——         | damage @s 4 none entity @s |
 
 #### universal:get_real_damage_5
 
 | 条件 | 添加组件组 | 移除组件组 | 执行命令            |
 | :--: | :--------- | :--------- | :------------------ |
-|  ——  | ——         | ——         | damage @s 5 none @s |
+|  ——  | ——         | ——         | damage @s 5 none entity @s |
 
 #### universal:get_real_damage_6
 
 | 条件 | 添加组件组 | 移除组件组 | 执行命令            |
 | :--: | :--------- | :--------- | :------------------ |
-|  ——  | ——         | ——         | damage @s 6 none @s |
+|  ——  | ——         | ——         | damage @s 6 none entity @s |
 
 #### universal:get_real_damage_7
 
 | 条件 | 添加组件组 | 移除组件组 | 执行命令            |
 | :--: | :--------- | :--------- | :------------------ |
-|  ——  | ——         | ——         | damage @s 7 none @s |
+|  ——  | ——         | ——         | damage @s 7 none entity @s |
 
 #### universal:get_real_damage_8
 
 | 条件 | 添加组件组 | 移除组件组 | 执行命令            |
 | :--: | :--------- | :--------- | :------------------ |
-|  ——  | ——         | ——         | damage @s 8 none @s |
+|  ——  | ——         | ——         | damage @s 8 none entity @s |
 
 #### universal:get_real_damage_9
 
 | 条件 | 添加组件组 | 移除组件组 | 执行命令            |
 | :--: | :--------- | :--------- | :------------------ |
-|  ——  | ——         | ——         | damage @s 9 none @s |
+|  ——  | ——         | ——         | damage @s 9 none entity @s |
 
 #### universal:get_real_damage_10
 
 | 条件 | 添加组件组 | 移除组件组 | 执行命令             |
 | :--: | :--------- | :--------- | :------------------- |
-|  ——  | ——         | ——         | damage @s 10 none @s |
+|  ——  | ——         | ——         | damage @s 10 none entity @s |

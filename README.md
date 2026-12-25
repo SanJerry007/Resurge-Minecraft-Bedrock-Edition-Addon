@@ -6,12 +6,14 @@ Resurge is a Minecraft Bedrock survival add-on that ties undead encounters to th
 
 The beta includes four enraged variants: zombie, husk, drowned, and skeleton. The [zombie behavior file](resurge_behavior/entities/zombie.json) shows how the moon phase changes the chance of a transformation.
 
+From v0.4.0, zombies and husks that cannot reach a target pillar up or bridge gaps with blocks they carry. A brighter moon gives them more blocks. The [building notes](documentation/resurge_behavior/scripts/builder.md) list the limits.
+
 ## Install the Beta
 
 1. Download [resurge-addon-v0.3.2.mcaddon](https://github.com/SanJerry007/Resurge-Minecraft-Bedrock-Edition-Addon/releases/download/beta/resurge-addon-v0.3.2.mcaddon) and open it with Minecraft Bedrock Edition.
 2. In your world's settings, activate Resurge under both **Behavior Packs** and **Resource Packs**.
 
-This beta targets Bedrock 1.20.0. Compatibility with newer versions is unverified. See the [release notes](https://github.com/SanJerry007/Resurge-Minecraft-Bedrock-Edition-Addon/releases/tag/beta) for changes to individual mobs.
+This beta targets Bedrock 1.20.0 and does not load fully on current versions. The source on this branch is v0.4.0, which requires Bedrock 1.26 and has been loaded on Bedrock Dedicated Server 1.26.71. See the [release notes](https://github.com/SanJerry007/Resurge-Minecraft-Bedrock-Edition-Addon/releases/tag/beta) for changes to individual mobs.
 
 ## Compare Bedrock Survival Add-Ons
 

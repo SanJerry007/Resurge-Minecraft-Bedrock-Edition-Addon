@@ -43,7 +43,7 @@
 							"default": "!query.has_target"
 						},
 						{
-							"targeted": "!query.moon_brightness == 0.0"
+							"targeted": "query.moon_brightness != 0.0"
 						},
 						{
 							"update_rand_number": "(query.life_time - variable.last_time) >= 1"
@@ -63,7 +63,7 @@
 							"default": "!query.has_target"
 						},
 						{
-							"targeted": "!query.moon_brightness == 0.25"
+							"targeted": "query.moon_brightness != 0.25"
 						},
 						{
 							"update_rand_number": "(query.life_time - variable.last_time) >= 1"
@@ -83,7 +83,7 @@
 							"default": "!query.has_target"
 						},
 						{
-							"targeted": "!query.moon_brightness == 0.5"
+							"targeted": "query.moon_brightness != 0.5"
 						},
 						{
 							"update_rand_number": "(query.life_time - variable.last_time) >= 1"
@@ -103,7 +103,7 @@
 							"default": "!query.has_target"
 						},
 						{
-							"targeted": "!query.moon_brightness == 0.75"
+							"targeted": "query.moon_brightness != 0.75"
 						},
 						{
 							"update_rand_number": "(query.life_time - variable.last_time) >= 1"
@@ -123,7 +123,7 @@
 							"default": "!query.has_target"
 						},
 						{
-							"targeted": "!query.moon_brightness == 1.0"
+							"targeted": "query.moon_brightness != 1.0"
 						},
 						{
 							"update_rand_number": "(query.life_time - variable.last_time) >= 1"

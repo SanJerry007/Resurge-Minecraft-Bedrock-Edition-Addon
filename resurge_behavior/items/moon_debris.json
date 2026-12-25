@@ -1,15 +1,14 @@
 {
-	"format_version": "1.16.100",
+	"format_version": "1.21.90",
 	"minecraft:item": {
 		"description": {
 			"identifier": "resurge:moon_debris",
-			"category": "items"
+			"menu_category": {
+				"category": "items"
+			}
 		},
-
 		"components": {
-			"minecraft:icon": {
-				"texture": "moon_debris"
-			},
+			"minecraft:icon": "moon_debris",
 			"minecraft:display_name": {
 				"value": "月亮碎片"
 			}

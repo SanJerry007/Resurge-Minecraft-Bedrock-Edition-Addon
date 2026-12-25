@@ -12,7 +12,7 @@
 			"animations": {
 				"desertification": "animation.entity.husk.desertification",
 				"wet_detector": "controller.animation.entity.normal.wet_detector",
-				"biome_detector": "controller.animation.entity.husk.biome_detector",
+				"biome_detector": "animation.entity.husk.biome_detector",
 				"moon_stage": "controller.animation.entity.normal.moon_stage"
 			}
 		},
@@ -1199,6 +1199,18 @@
 				]
 			},
 
+			"resurge:check_biome": {
+				"sequence": [
+					{
+						"filters": { "any_of": [{ "test": "has_biome_tag", "subject": "self", "operator": "==", "value": "desert" }, { "test": "has_biome_tag", "subject": "self", "operator": "==", "value": "beach" }] },
+						"trigger": "resurge:in_biome"
+					},
+					{
+						"filters": { "all_of": [{ "test": "has_biome_tag", "subject": "self", "operator": "!=", "value": "desert" }, { "test": "has_biome_tag", "subject": "self", "operator": "!=", "value": "beach" }] },
+						"trigger": "resurge:out_biome"
+					}
+				]
+			},
 			"resurge:out_biome": {
 				"add": {
 					"component_groups": ["resurge:out_biome_property"]
@@ -1367,7 +1379,7 @@
 						"add": {
 							"component_groups": ["resurge:send_event"]
 						},
-						"run_command": {
+						"queue_command": {
 							"command": [
 								"effect @s resistance 600 3 false",
 								"effect @s weakness 600 1 false",
@@ -1510,59 +1522,59 @@
 			},
 
 			"universal:lightning_bolt_attack": {
-				"run_command": {
+				"queue_command": {
 					"command": ["summon lightning_bolt"]
 				}
 			},
 
 			"universal:get_real_damage_1": {
-				"run_command": {
-					"command": ["damage @s 1 none @s"]
+				"queue_command": {
+					"command": ["damage @s 1 none entity @s"]
 				}
 			},
 			"universal:get_real_damage_2": {
-				"run_command": {
-					"command": ["damage @s 2 none @s"]
+				"queue_command": {
+					"command": ["damage @s 2 none entity @s"]
 				}
 			},
 			"universal:get_real_damage_3": {
-				"run_command": {
-					"command": ["damage @s 3 none @s"]
+				"queue_command": {
+					"command": ["damage @s 3 none entity @s"]
 				}
 			},
 			"universal:get_real_damage_4": {
-				"run_command": {
-					"command": ["damage @s 4 none @s"]
+				"queue_command": {
+					"command": ["damage @s 4 none entity @s"]
 				}
 			},
 			"universal:get_real_damage_5": {
-				"run_command": {
-					"command": ["damage @s 5 none @s"]
+				"queue_command": {
+					"command": ["damage @s 5 none entity @s"]
 				}
 			},
 			"universal:get_real_damage_6": {
-				"run_command": {
-					"command": ["damage @s 6 none @s"]
+				"queue_command": {
+					"command": ["damage @s 6 none entity @s"]
 				}
 			},
 			"universal:get_real_damage_7": {
-				"run_command": {
-					"command": ["damage @s 7 none @s"]
+				"queue_command": {
+					"command": ["damage @s 7 none entity @s"]
 				}
 			},
 			"universal:get_real_damage_8": {
-				"run_command": {
-					"command": ["damage @s 8 none @s"]
+				"queue_command": {
+					"command": ["damage @s 8 none entity @s"]
 				}
 			},
 			"universal:get_real_damage_9": {
-				"run_command": {
-					"command": ["damage @s 9 none @s"]
+				"queue_command": {
+					"command": ["damage @s 9 none entity @s"]
 				}
 			},
 			"universal:get_real_damage_10": {
-				"run_command": {
-					"command": ["damage @s 10 none @s"]
+				"queue_command": {
+					"command": ["damage @s 10 none entity @s"]
 				}
 			}
 		}

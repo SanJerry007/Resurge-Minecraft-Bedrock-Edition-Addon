@@ -1,15 +1,14 @@
 {
-	"format_version": "1.16.100",
+	"format_version": "1.21.90",
 	"minecraft:item": {
 		"description": {
 			"identifier": "resurge:zombie_leather",
-			"category": "nature"
+			"menu_category": {
+				"category": "nature"
+			}
 		},
-
 		"components": {
-			"minecraft:icon": {
-				"texture": "zombie_leather"
-			},
+			"minecraft:icon": "zombie_leather",
 			"minecraft:display_name": {
 				"value": "尸皮"
 			}

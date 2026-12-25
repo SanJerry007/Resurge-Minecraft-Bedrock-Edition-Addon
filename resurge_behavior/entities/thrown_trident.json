@@ -111,7 +111,7 @@
 				"add": {
 					"component_groups": ["resurge:explode"]
 				},
-				"run_command": {
+				"queue_command": {
 					"command": ["summon lightning_bolt ~~~"]
 				}
 			}

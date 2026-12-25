@@ -50,7 +50,7 @@
 					"on_entry": ["@s resurge:moon_stage0"],
 					"transitions": [
 						{
-							"default": "!query.moon_brightness == 0.0"
+							"default": "query.moon_brightness != 0.0"
 						}
 					]
 				},
@@ -58,7 +58,7 @@
 					"on_entry": ["@s resurge:moon_stage1"],
 					"transitions": [
 						{
-							"default": "!query.moon_brightness == 0.25"
+							"default": "query.moon_brightness != 0.25"
 						}
 					]
 				},
@@ -66,7 +66,7 @@
 					"on_entry": ["@s resurge:moon_stage2"],
 					"transitions": [
 						{
-							"default": "!query.moon_brightness == 0.5"
+							"default": "query.moon_brightness != 0.5"
 						}
 					]
 				},
@@ -74,7 +74,7 @@
 					"on_entry": ["@s resurge:moon_stage3"],
 					"transitions": [
 						{
-							"default": "!query.moon_brightness == 0.75"
+							"default": "query.moon_brightness != 0.75"
 						}
 					]
 				},
