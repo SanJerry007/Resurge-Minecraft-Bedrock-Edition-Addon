@@ -673,7 +673,7 @@ def dig_cells(hard):
             out.append('挖不动')
             continue
         t = max(d['min_seconds'], hard * d['seconds_per_hardness']) / (c[tier]['dig_speed'] * speed)
-        out.append(f'{t:.3g} 秒<small>{num(d["workers"])} 只合挖 {t / d["workers"]:.2g} 秒</small>')
+        out.append(f'{num(round(t, 2))} 秒<small>{num(d["workers"])} 只合挖 {num(round(t / d["workers"], 2))} 秒</small>')
     return out
 
 

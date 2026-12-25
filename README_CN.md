@@ -11,7 +11,7 @@
 1. 下载 [resurge-addon-v0.3.2.mcaddon](https://github.com/SanJerry007/Resurge-Minecraft-Bedrock-Edition-Addon/releases/download/beta/resurge-addon-v0.3.2.mcaddon)，用 Minecraft 基岩版打开。
 2. 进入世界设置，在「行为包」和「资源包」中分别启用《复生》。
 
-这个版本面向基岩版 1.20.0，在新版游戏里无法完整加载。当前分支的源码是 v0.4.0，需要基岩版 1.26，已在 1.26.71 专用服务器上加载验证。从 v0.4.0 起，僵尸和尸壳够不到目标时会垫高或铺路，月亮越亮带的方块越多，具体限制见[搭方块说明](documentation/resurge_behavior/scripts/builder.md)。各类生物的具体改动见[版本说明](https://github.com/SanJerry007/Resurge-Minecraft-Bedrock-Edition-Addon/releases/tag/beta)。
+这个版本面向基岩版 1.20.0，在新版游戏里无法完整加载。当前分支的源码是 v0.4.0，需要基岩版 1.26，已在 1.26.71 专用服务器上加载验证。从 v0.4.0 起，追同一个目标的僵尸会组成小队，走不通时一起规划最快的路线，用自己背包里的方块挖开、铺路或垫高。月亮越亮，小队越大、配合越好。全部数值在 [config.js](resurge_behavior/scripts/config.js)。各类生物的具体改动见[版本说明](https://github.com/SanJerry007/Resurge-Minecraft-Bedrock-Edition-Addon/releases/tag/beta)。
 
 ## 基岩版生存附加包对比
 

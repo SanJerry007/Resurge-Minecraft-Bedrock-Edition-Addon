@@ -6,7 +6,7 @@ Resurge is a Minecraft Bedrock survival add-on that ties undead encounters to th
 
 The beta includes four enraged variants: zombie, husk, drowned, and skeleton. The [zombie behavior file](resurge_behavior/entities/zombie.json) shows how the moon phase changes the chance of a transformation.
 
-From v0.4.0, zombies and husks that cannot reach a target pillar up or bridge gaps with blocks they carry. A brighter moon gives them more blocks. The [building notes](documentation/resurge_behavior/scripts/builder.md) list the limits.
+From v0.4.0, zombies chasing the same target form a squad. When the way is blocked they plan the quickest route together, then dig, bridge or pillar up with blocks from their own bags. A brighter moon makes larger, better organised squads. All values are in [config.js](resurge_behavior/scripts/config.js).
 
 ## Install the Beta
 
