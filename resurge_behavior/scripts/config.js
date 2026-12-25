@@ -53,6 +53,31 @@ export default {
     "placed_seconds": 60, // 搭的方块多久后碎裂
     "path_nodes": 2400 // 一次寻路最多展开的格子
   },
+  "night": { // 夜晚的时间用游戏时间表示，13000 入夜，23000 天亮
+    "omen_time": 12400,
+    "waves": [14000, 16500, 19000],
+    "dawn_time": 23000,
+    "wave_size": [0, 4, 6, 8, 11], // 每位玩家每波面对的数量
+    "sides": [0, 1, 1, 2, 3], // 从几个方向来
+    "extra_player": 0.6, // 一伙人里每多一位玩家，数量增加的比例
+    "distance": [22, 30],
+    "warn_seconds": 5, // 号角响起后多久到
+    "mob_cap": 60, // 玩家周围已经有这么多怪物时不再增加
+    "max_depth": 24, // 躲在比地面低这么多的地方，来袭找不到你
+    "awake_level": 3, // 月亮亮到这个等级，夜里睡不着
+    "reward_debris": [0, 2, 3, 4, 6], // 撑过整夜得到的月亮碎片
+    "gift_level": 4, // 亮到这个等级，撑过整夜再得一份月神恩赐
+    "stars": [ // 顺序同月相：满月、亏凸月、下弦月、残月、新月、峨眉月、上弦月、盈凸月
+      { "name": "尸潮", "color": "§4", "hint": "它们会挖墙，也会从背后来。", "sound": "mob.zombie.say", "mobs": [["minecraft:zombie", 8], ["minecraft:skeleton", 2]] },
+      { "name": "骨雨", "color": "§f", "hint": "站着不动就是靶子，带上盾牌。", "sound": "mob.skeleton.say", "mobs": [["minecraft:skeleton", 7], ["minecraft:zombie", 3]] },
+      { "name": "蛛网", "color": "§2", "hint": "跑得越直，网来得越准。", "sound": "mob.spider.say", "mobs": [["minecraft:spider", 8], ["minecraft:cave_spider", 2]] },
+      { "name": "低语", "color": "§5", "hint": "看好你的墙。", "sound": "mob.endermen.stare", "mobs": [["minecraft:enderman", 6], ["minecraft:zombie", 4]] },
+      { "name": "静夜", "color": "§8", "hint": "今晚没有东西会来，好好睡一觉。", "sound": "ambient.cave" },
+      { "name": "炼药", "color": "§d", "hint": "先找到女巫，别的都不急。", "sound": "mob.witch.ambient", "mobs": [["minecraft:witch", 3], ["minecraft:slime", 4], ["minecraft:zombie", 3]] },
+      { "name": "行军", "color": "§8", "hint": "听见号角就该上墙了。", "sound": "mob.pillager.idle", "mobs": [["minecraft:pillager", 6], ["minecraft:vindicator", 3]] },
+      { "name": "空袭", "color": "§9", "hint": "记得抬头，也别忘了脚下的嘶嘶声。", "sound": "mob.phantom.idle", "mobs": [["minecraft:phantom", 5], ["minecraft:creeper", 5]] }
+    ]
+  },
   "rebirth": { // 亡灵受到致命一击时死而复生
     "chance": [0, 0.03125, 0.0625, 0.125, 0.25],
     "rage_share": 0.6 // 复生后直接狂暴的占比，其余进入逝者不休或死门

@@ -1,0 +1,133 @@
+// 夜晚导演：每种月相有自己的主角。黄昏给预兆，夜里分几波来袭，黎明奖励撑过来的人。
+import { ItemStack, system, world } from '@minecraft/server';
+import CONFIG from './config.js';
+import { distance } from './core/blocks.js';
+import { darkSpots, groundAt } from './core/ground.js';
+import { march } from './core/march.js';
+import { PHASES, moonLevel } from './core/moon.js';
+import { playersIn } from './core/senses.js';
+
+const N = CONFIG.night;
+const FLYING = ['minecraft:phantom'];
+const NEAR = 48; // 这个距离内的玩家算作一伙，合并成一次来袭
+// 同一种怪物在不同群系换成当地的样子
+const LOCAL = {
+  'minecraft:zombie': { desert: 'minecraft:husk' },
+  'minecraft:skeleton': { frozen: 'minecraft:stray', swamp: 'minecraft:bogged', desert: 'minecraft:parched' },
+};
+
+const records = new Map(); // 玩家 id -> { waves: 撑过的波数, kills }
+const recordOf = (p) => records.get(p.id) ?? records.set(p.id, { waves: 0, kills: 0 }).get(p.id);
+let night; // { day, omen, wave }
+
+const overworld = () => world.getDimension('overworld');
+// 藏在很深的地下时不算
+const exposed = (p) => {
+  const ground = groundAt(p.dimension, Math.floor(p.location.x), Math.floor(p.location.z));
+  return !ground || ground.y - p.location.y < N.max_depth;
+};
+
+function omen(star, phase) {
+  for (const p of playersIn(overworld())) {
+    p.onScreenDisplay.setTitle(`${star.color}${star.name}`, { subtitle: `§7今晚${PHASES[phase]}`, fadeInDuration: 20, stayDuration: 70, fadeOutDuration: 30 });
+    p.sendMessage(`§7${star.hint}`);
+    p.playSound(star.sound, { pitch: 0.6, volume: 1 });
+  }
+}
+
+function pick(mobs) {
+  let roll = Math.random() * mobs.reduce((sum, [, weight]) => sum + weight, 0);
+  return mobs.find(([, weight]) => (roll -= weight) < 0)[0];
+}
+
+function localKind(dim, type, at) {
+  const kinds = LOCAL[type], tags = kinds ? dim.getBiome(at)?.getTags() ?? [] : [];
+  return kinds?.[tags.find((t) => kinds[t])] ?? type;
+}
+
+// 从一个方向来的一队
+function arrive(star, target, angle, count) {
+  const dim = target.dimension, [min, max] = N.distance, mobs = [];
+  for (const at of darkSpots(dim, target.location, angle, min + Math.random() * (max - min), count)) {
+    const type = pick(star.mobs), flying = FLYING.includes(type);
+    const mob = dim.spawnEntity(localKind(dim, type, at), { x: at.x + 0.5, y: at.y + (flying ? 20 : 0), z: at.z + 0.5 });
+    if (!flying) mobs.push(mob);
+  }
+  const walkers = mobs.filter((m) => !(m.typeId in CONFIG.mobs)); // 僵尸族自己会组队赶路
+  if (walkers.length) march(walkers, target);
+}
+
+function attack(star, level) {
+  const dim = overworld(), waiting = playersIn(dim).filter(exposed);
+  while (waiting.length) {
+    const lead = waiting.shift(), party = [lead];
+    for (let i = waiting.length - 1; i >= 0; i--) if (distance(waiting[i].location, lead.location) < NEAR) party.push(...waiting.splice(i, 1));
+    for (const p of party) recordOf(p).waves++;
+    const around = dim.getEntities({ families: ['monster'], location: lead.location, maxDistance: 64 }).length;
+    const count = Math.min(Math.round(N.wave_size[level] * (1 + N.extra_player * (party.length - 1))), N.mob_cap - around);
+    const sides = Math.min(N.sides[level], count), turn = Math.random() * Math.PI * 2;
+    for (let i = 0; i < sides; i++) {
+      const angle = turn + (i + Math.random() * 0.5) * Math.PI * 2 / sides;
+      const far = (d) => ({ x: lead.location.x + Math.cos(angle) * d, y: lead.location.y, z: lead.location.z + Math.sin(angle) * d });
+      system.runTimeout(() => { dim.playSound('raid.horn', far(16), { volume: 4, pitch: 0.8 }); }, 1 + i * 15); // 号角从来的方向传来
+      system.runTimeout(() => { if (lead.isValid) arrive(star, party[i % party.length], angle, Math.ceil(count / sides)); }, N.warn_seconds * 20 + i * 15);
+    }
+  }
+}
+
+function dawn(star, level) {
+  for (const p of world.getAllPlayers()) {
+    const { waves, kills } = records.get(p.id) ?? {};
+    if (!waves) continue;
+    const box = p.getComponent('minecraft:inventory').container;
+    const gifts = [['resurge:moon_debris', Math.ceil(N.reward_debris[level] * waves / N.waves.length)]];
+    if (level >= N.gift_level && waves === N.waves.length) gifts.push(['resurge:moon_gift', 1]);
+    for (const [type, amount] of gifts) {
+      const rest = amount && box.addItem(new ItemStack(type, amount));
+      if (rest) p.dimension.spawnItem(rest, p.location);
+    }
+    p.sendMessage(`§e天亮了。你撑过了 ${waves} 波${star.name}，击败 ${kills} 只怪物。`);
+    p.playSound('random.levelup');
+  }
+}
+
+system.runInterval(() => {
+  const time = world.getTimeOfDay(), day = world.getDay(), phase = world.getMoonPhase(), star = N.stars[phase], level = moonLevel();
+  if (night?.day !== day) {
+    // 中途进服或重启，已经过去的波次不补
+    night = { day, omen: time > N.omen_time + 200, wave: N.waves.filter((t) => t < time - 100).length, dawn: time > N.dawn_time };
+    records.clear();
+  }
+  if (world.getDifficulty() === 'Peaceful' || !world.gameRules.doMobSpawning) return;
+  if (!night.omen && time >= N.omen_time) {
+    night.omen = true;
+    omen(star, phase);
+  }
+  if (star.mobs && night.wave < N.waves.length && time >= N.waves[night.wave]) {
+    night.wave++;
+    attack(star, level);
+  }
+  if (!night.dawn && time >= N.dawn_time) {
+    night.dawn = true;
+    if (star.mobs) dawn(star, level);
+  }
+}, 20);
+
+// 死过一次，这一夜就从头算
+world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
+  if (deadEntity.typeId === 'minecraft:player') records.delete(deadEntity.id);
+  else if (records.has(damageSource.damagingEntity?.id) && deadEntity.matches({ families: ['monster'] })) recordOf(damageSource.damagingEntity).kills++;
+});
+
+// 月亮太亮的夜晚睡不着，床只能用来设重生点
+world.beforeEvents.playerInteractWithBlock.subscribe((event) => {
+  const { player, block } = event;
+  if (block.typeId !== 'minecraft:bed' || block.dimension.id !== 'minecraft:overworld' || moonLevel() < N.awake_level || world.getTimeOfDay() < N.omen_time) return;
+  event.cancel = true;
+  if (!event.isFirstEvent) return;
+  const { x, y, z } = block.location, dimension = block.dimension;
+  system.run(() => {
+    player.setSpawnPoint({ dimension, x, y, z });
+    player.onScreenDisplay.setActionBar('§7月光太亮，睡不着。重生点已经设好');
+  });
+});

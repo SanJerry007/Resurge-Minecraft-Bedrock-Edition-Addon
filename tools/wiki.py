@@ -54,7 +54,10 @@ def read(rel):
 
 @cached
 def entity(name):
-    return read(f'entities/{name}.json')['minecraft:entity']
+    """The entity as players meet it: the pack's version, or the vanilla one the pack leaves alone."""
+    if (PACK / f'entities/{name}.json').exists():
+        return read(f'entities/{name}.json')['minecraft:entity']
+    return original(name)
 
 
 @cached
@@ -193,6 +196,29 @@ def moontable(spec, mob):
     rows = [part.split('=', 1) for part in spec.split('|')]
     body = [[esc(label.strip()), *moon_row(ref.strip(), mob)] for label, ref in rows]
     return table(['', *(f'<i class="moon" data-moon="{i}"></i>{m}' for i, m in enumerate(MOONS))], body, 'moons')
+
+
+PHASES = ['满月', '亏凸月', '下弦月', '残月', '新月', '峨眉月', '上弦月', '盈凸月']
+
+
+def mob_link(name):
+    return f'<a href="#{name}">{MOBS[name]}</a>' if name in MOBS else NAMES['mobs'][name]
+
+
+def nights():
+    n, rows = config()['night'], []
+    for phase, star in enumerate(n['stars']):
+        level = abs(4 - phase)
+        kinds = '、'.join(mob_link(m.split(':')[1]) for m, _ in star.get('mobs', []))
+        gift = f'{n["reward_debris"][level]} 个月亮碎片' + ('、1 份月神恩赐' if level >= n['gift_level'] else '')
+        rows.append([f'<i class="moon" data-moon="{level}"></i>{PHASES[phase]}', star['name'], *((kinds, n['wave_size'][level], n['sides'][level], gift) if kinds else ('没有来袭', '', '', ''))])
+    return table(['月相', '夜晚', '来袭的生物', '每波数量', '方向', '黎明奖励'], rows, 'stack')
+
+
+def clock(t):
+    """Game ticks as time of day: 0 is 6:00."""
+    minutes = round((t / 1000 + 6) % 24 * 60)
+    return f'{minutes // 60}:{minutes % 60:02d}'
 
 
 # ---------- stats ----------
@@ -699,6 +725,11 @@ def fill(text, mob=None):
             return fill((WIKI / f'skills/{rest}.md').read_text(encoding='utf-8'), mob)
         if head == 'moontable':
             return moontable(rest, mob)
+        if head == 'nights':
+            return nights()
+        if head == 'clock':
+            v = value(rest, mob)
+            return '、'.join(clock(t) for t in (v if isinstance(v, list) else [v]))
         if head == 'digtimes':
             return digtable(rest.split())
         if head == 'steps':
@@ -806,6 +837,8 @@ def mob_page(name):
     e = entity(name)
     note = WIKI / f'mobs/{name}.md'
     text = prose(note, name) if note.exists() else ''
+    if not (PACK / f'entities/{name}.json').exists():
+        return text  # changed by scripts only
     intro, _, skills = text.partition('<h3>')
     art = f'<img class="sprite" src="img/{name}.png" alt="{MOBS[name]}">' if name in INDEX['calm_form'] else ''
     out = [f'<div class="lead">{art}<div>{intro}{comparison(name)}</div></div>']
@@ -852,10 +885,10 @@ def home():
 
 
 def build():
-    known = set(MOBS) | set(INDEX['no_page'])
-    missing = {p.stem for p in (PACK / 'entities').glob('*.json')} ^ known
+    files, notes = {p.stem for p in (PACK / 'entities').glob('*.json')}, {p.stem for p in (WIKI / 'mobs').glob('*.md')}
+    missing = (files - set(MOBS) - set(INDEX['no_page'])) | (set(MOBS) - files - notes) | (notes - set(MOBS))
     if missing:
-        raise Broken(f'wiki/index.json does not match resurge_behavior/entities: {", ".join(sorted(missing))}')
+        raise Broken(f'wiki/index.json does not match the entities and wiki/mobs: {", ".join(sorted(missing))}')
     SITE.mkdir(exist_ok=True)  # kept, because a preview server may be running in it
     shutil.rmtree(SITE / 'img', ignore_errors=True)
     images()

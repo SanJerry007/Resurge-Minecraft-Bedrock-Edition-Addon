@@ -13,11 +13,15 @@
 			"skeleton": "骷髅",
 			"skeleton_raged": "狂暴骷髅"
 		},
-		"其他生物": {
+		"夜行生物": {
+			"witch": "女巫"
+		},
+		"灾厄村民": {
 			"pillager": "掠夺者",
 			"vindicator": "卫道士",
-			"evocation_illager": "唤魔者",
-			"witch": "女巫",
+			"evocation_illager": "唤魔者"
+		},
+		"其他生物": {
 			"villager_v2": "村民",
 			"wandering_trader": "流浪商人",
 			"iron_golem": "铁傀儡",
@@ -32,9 +36,18 @@
 		"drowned_raged": "drowned",
 		"skeleton_raged": "skeleton"
 	},
-	"no_page": ["player", "villager", "zombie_villager", "arrow", "arrow_mob", "thrown_trident", "thrown_thunder_trident"],
+	"no_page": [
+		"player",
+		"villager",
+		"zombie_villager",
+		"arrow",
+		"arrow_mob",
+		"thrown_trident",
+		"thrown_thunder_trident"
+	],
 	"mechanics": {
 		"moon": "月相",
+		"night": "夜晚",
 		"rage": "狂暴与死而复生",
 		"hunt": "猎杀",
 		"dig": "挖掘与背包",

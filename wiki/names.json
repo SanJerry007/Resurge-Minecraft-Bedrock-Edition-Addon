@@ -163,5 +163,13 @@
 		"fall": "摔落",
 		"lightning": "闪电",
 		"entity_explosion": "爆炸"
+	},
+	"mobs": {
+		"creeper": "苦力怕",
+		"spider": "蜘蛛",
+		"cave_spider": "洞穴蜘蛛",
+		"enderman": "末影人",
+		"slime": "史莱姆",
+		"phantom": "幻翼"
 	}
 }

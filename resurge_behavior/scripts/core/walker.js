@@ -33,6 +33,7 @@ export class Walker {
     this.mob = mob;
     this.steps = undefined;
     this.at = this.end = 0;
+    this.boost = 1; // 步速倍率
     this.held = false;
   }
 
@@ -83,7 +84,7 @@ export class Walker {
     }
     const step = steps[this.at], aim = center(step), d = flat(pos, aim);
     if (d > JOIN + LOOK || pos.y < step.y - 3) return this.release(); // 掉队了，重新归队
-    const v = mob.getVelocity(), top = (mob.getComponent('minecraft:movement')?.defaultValue ?? 0.3) * 0.6 * (this.boost ?? 1), speed = Math.min(top, d);
+    const v = mob.getVelocity(), top = (mob.getComponent('minecraft:movement')?.defaultValue ?? 0.3) * 0.6 * this.boost, speed = Math.min(top, d);
     let x = d > 0.1 ? (aim.x - pos.x) / d * speed : 0, z = d > 0.1 ? (aim.z - pos.z) / d * speed : 0, y = 0;
     const front = cell({ x: pos.x + Math.sign(x) * 0.6 * Math.min(1, Math.abs(x) * 8), y: step.y, z: pos.z + Math.sign(z) * 0.6 * Math.min(1, Math.abs(z) * 8) });
     if (step.y <= pos.y + 0.1 && kindAt(mob.dimension, shift(front, 0, -1, 0)).open && step.y > pos.y - 0.5) { x = 0; z = 0; } // 前面还没有地面

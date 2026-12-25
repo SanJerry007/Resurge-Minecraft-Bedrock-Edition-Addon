@@ -1,0 +1,20 @@
+每种月相的夜晚都有自己的主角。八天一个轮回，抬头看月亮就知道今晚谁会来。
+
+{{nights}}
+
+### 一夜的流程
+
+- {{clock config:night/omen_time}}，天空给出预兆，告诉你今晚是什么夜。
+- {{clock config:night/waves}}，各来袭一次。先响号角，声音从它们来的方向传来，{{config:night/warn_seconds}} 秒后出现在 {{config:night/distance}} 格外的暗处。
+- {{clock config:night/dawn_time}}，天亮。撑过的波数越多，月亮碎片越多。中途死亡，之前撑过的波数作废。
+
+### 人多的时候
+
+同一处每多一位玩家，来袭的数量增加 {{pct config:night/extra_player}}。周围的怪物达到 {{config:night/mob_cap}} 只后不再增加。
+
+### 怎样躲过去
+
+- 月亮不太亮的夜晚可以睡过去。盈凸月、满月和亏凸月的夜晚睡不着，床只能用来设重生点。
+- 躲到比地面低 {{config:night/max_depth}} 格以上的地方，来袭找不到你，但也没有奖励。
+- 光照高于 7 的地方不会出现来袭的生物。
+- 难度为和平，或游戏规则 `doMobSpawning` 关闭时，没有来袭。
