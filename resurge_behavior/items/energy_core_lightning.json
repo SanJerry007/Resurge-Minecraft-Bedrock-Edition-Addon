@@ -10,9 +10,13 @@
 		"components": {
 			"minecraft:icon": "lightning_energy_core",
 			"minecraft:display_name": {
-				"value": "雷电内核"
+				"value": "§e雷电内核§r\n§7使用后召唤闪电劈向准星处§r"
 			},
-			"minecraft:glint": true
+			"minecraft:glint": true,
+			"minecraft:cooldown": {
+				"category": "resurge_energy_core_lightning",
+				"duration": 5
+			}
 		}
 	}
 }

@@ -624,36 +624,46 @@
 				"entity_types": [
 					{
 						"filters": {
-							"any_of": [
+							"all_of": [
 								{
-									"test": "is_family",
-									"subject": "other",
-									"value": "player"
-								},
-								{
-									"test": "is_family",
-									"subject": "other",
-									"value": "friend"
-								},
-								{
-									"all_of": [
+									"any_of": [
 										{
 											"test": "is_family",
 											"subject": "other",
-											"value": "human"
+											"value": "player"
 										},
 										{
 											"test": "is_family",
 											"subject": "other",
-											"operator": "!=",
-											"value": "witch"
+											"value": "friend"
+										},
+										{
+											"all_of": [
+												{
+													"test": "is_family",
+													"subject": "other",
+													"value": "human"
+												},
+												{
+													"test": "is_family",
+													"subject": "other",
+													"operator": "!=",
+													"value": "witch"
+												}
+											]
+										},
+										{
+											"test": "is_family",
+											"subject": "other",
+											"value": "darkness"
 										}
 									]
 								},
 								{
-									"test": "is_family",
+									"test": "has_tag",
 									"subject": "other",
-									"value": "darkness"
+									"operator": "!=",
+									"value": "resurge_scent"
 								}
 							]
 						},

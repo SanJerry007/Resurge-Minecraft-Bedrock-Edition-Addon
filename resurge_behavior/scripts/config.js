@@ -55,5 +55,16 @@ export default {
     "path_nodes": 2400 // 一次寻路最多展开的格子
   },
   "skeleton": { "powered_seconds": 16, "reach": 4 }, // 狂暴骷髅充能时会挖开挡住视线的方块
-  "death_drop": 0.5 // 死亡时掉落背包里的比例
+  "death_drop": 0.5, // 死亡时掉落背包里的比例
+  "items": {
+    "red_core": { "seconds": 16, "after_seconds": 10 }, // 狂暴多久，之后虚弱多久
+    "blue_core": { "seconds": 16 },
+    "lightning_core": { "range": 48, "bolts": 3 },
+    "moon_silk": { "seconds": 20 },
+    "zombie_leather": { "seconds": 60 },
+    "zombie_brain": { "experience": [30, 60] },
+    "night_watcher": { "bonus_damage": [2, 4, 6, 8, 10], "slow_seconds": 3 }, // 随月相变化
+    "thunder_trident": { "return_seconds": 1 },
+    "ritual_stone": { "health": 2, "max_uses": 10, "hunted_minutes": 20 }
+  }
 };

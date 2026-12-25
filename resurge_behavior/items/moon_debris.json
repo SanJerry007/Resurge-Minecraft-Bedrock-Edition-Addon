@@ -10,7 +10,7 @@
 		"components": {
 			"minecraft:icon": "moon_debris",
 			"minecraft:display_name": {
-				"value": "月亮碎片"
+				"value": "月亮碎片\n§7使用后查看月相与下一次满月§r"
 			}
 		}
 	}

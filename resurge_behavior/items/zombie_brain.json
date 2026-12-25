@@ -10,7 +10,7 @@
 		"components": {
 			"minecraft:icon": "zombie_brain",
 			"minecraft:display_name": {
-				"value": "逝者之脑"
+				"value": "逝者之脑\n§7吃下会获得经验，代价是虚弱§r"
 			},
 			"minecraft:food": {
 				"nutrition": 4,

@@ -96,7 +96,9 @@ export function digBlock(mob, bag, bagSize, speed, target, ticks, hold = false) 
 let placed = []; // [维度, x, y, z, 方块, 到期时间]
 let placedDirty = false;
 world.afterEvents.worldLoad.subscribe(() => {
-  placed = JSON.parse(world.getDynamicProperty(PLACED_KEY) ?? '[]');
+  // 重启后游戏刻可能从头计，到期时间不能晚于从现在起的一整段
+  const latest = system.currentTick + LIMITS.placed_seconds * 20;
+  placed = JSON.parse(world.getDynamicProperty(PLACED_KEY) ?? '[]').map((p) => [...p.slice(0, 5), Math.min(p[5], latest)]);
 });
 
 export function placeBlock(mob, bag, target) {

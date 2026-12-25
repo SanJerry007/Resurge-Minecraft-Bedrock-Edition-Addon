@@ -19,6 +19,7 @@ const LOOK = 6; // 最多往前看几格，用来拉直路线
 const HIT = 1.8; // 够得到目标的距离
 const CLOSE = 4; // 侧翼小队到了这么近就直接冲
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]]; // 正面、背后、左、右，相对正面方向 [前, 侧]
+const FULL = 4; // 满月的亮度等级
 const GAP = 2; // 突破口之间至少隔开的格数
 const DIMENSIONS = ['overworld', 'nether', 'the_end'];
 
@@ -48,19 +49,23 @@ function enlist(mob, level) {
     ants.set(mob.id, s = { mob, tier: TIERS[tierName], bag: openBag(mob, tierName), role: 'charger', hunt: 0, ready: 0 });
   }
   s.pos = mob.location;
-  s.bagSize = s.tier.bag_size[level];
   s.speed = (mob.getComponent('minecraft:movement')?.defaultValue ?? 0.3) * 0.6;
   // 逝者不休有自己的缓慢效果，不去指挥它
   const slow = mob.getEffect('slowness');
   s.free = !(slow && slow.amplifier < 9) && !mob.isInWater;
-  s.able = s.free && s.bagSize > 0;
+  equip(s, level);
   return s;
+}
+
+function equip(s, level) {
+  s.bagSize = s.tier.bag_size[level];
+  s.able = s.free && s.bagSize > 0;
 }
 
 // 稳定版 API 读不到生物的攻击目标，按实体 JSON 里的索敌规则选最近的一个
 function targetsIn(dim) {
   const found = [
-    ...dim.getEntities({ type: 'minecraft:player', excludeGameModes: ['Creative', 'Spectator'] }),
+    ...dim.getEntities({ type: 'minecraft:player', excludeGameModes: ['Creative', 'Spectator'], excludeTags: ['resurge_scent'] }),
     ...dim.getEntities({ families: ['human'], excludeTypes: ['minecraft:witch'] }),
     ...dim.getEntities({ families: ['friend'] }),
   ];
@@ -69,7 +74,8 @@ function targetsIn(dim) {
     const raw = old ? { x: (pos.x - old.pos.x) / THINK, z: (pos.z - old.pos.z) / THINK } : { x: 0, z: 0 };
     const speed = Math.hypot(raw.x, raw.z) > 1 ? { x: 0, z: 0 } : raw; // 传送不算移动
     trails.set(e.id, { pos, speed });
-    return { id: e.id, pos, speed };
+    const hunted = e.typeId === 'minecraft:player' && (e.getDynamicProperty('resurge:hunted_until') ?? 0) > Date.now(); // 用过祭石
+    return { id: e.id, pos, speed, hunted };
   });
 }
 
@@ -324,7 +330,7 @@ const reaches = (s, c) => distance({ ...s.pos, y: s.pos.y + 1 }, { x: c.x + 0.5,
 
 // 只差最后一块时先别挖穿，等其他几路也就位，一起破墙
 function waitForOthers(q, now) {
-  const limit = SQUAD.sync_seconds[moonLevel()] * 20;
+  const limit = SQUAD.sync_seconds[q.target.hunted ? FULL : moonLevel()] * 20;
   q.poised = now;
   if (!limit || !rivalsOf(q).some((o) => o.canWork && o.plan && o.lastWork >= 0 && !(now - o.poised < THINK))) return false;
   q.holdSince ??= now;
@@ -444,10 +450,13 @@ system.runInterval(() => {
       if (!group) groups.set(best.id, group = { target: best, members: [] });
       group.members.push(s);
     }
-    for (const { target, members } of groups.values()) assignSquads(dim, members, target, level);
+    for (const { target, members } of groups.values()) {
+      if (target.hunted) for (const s of members) equip(s, FULL);
+      assignSquads(dim, members, target, target.hunted ? FULL : level);
+    }
   }
   for (const [id, q] of squads) {
-    if (q.members.length) command(q, level, now);
+    if (q.members.length) command(q, q.target.hunted ? FULL : level, now);
     else squads.delete(id);
   }
 }, THINK);

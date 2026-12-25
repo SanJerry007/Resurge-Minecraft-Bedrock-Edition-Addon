@@ -48,6 +48,66 @@
 						"target": "self"
 					}
 				}
+			},
+			"resurge:life_1": {
+				"minecraft:health": {
+					"value": 22,
+					"max": 22
+				}
+			},
+			"resurge:life_2": {
+				"minecraft:health": {
+					"value": 24,
+					"max": 24
+				}
+			},
+			"resurge:life_3": {
+				"minecraft:health": {
+					"value": 26,
+					"max": 26
+				}
+			},
+			"resurge:life_4": {
+				"minecraft:health": {
+					"value": 28,
+					"max": 28
+				}
+			},
+			"resurge:life_5": {
+				"minecraft:health": {
+					"value": 30,
+					"max": 30
+				}
+			},
+			"resurge:life_6": {
+				"minecraft:health": {
+					"value": 32,
+					"max": 32
+				}
+			},
+			"resurge:life_7": {
+				"minecraft:health": {
+					"value": 34,
+					"max": 34
+				}
+			},
+			"resurge:life_8": {
+				"minecraft:health": {
+					"value": 36,
+					"max": 36
+				}
+			},
+			"resurge:life_9": {
+				"minecraft:health": {
+					"value": 38,
+					"max": 38
+				}
+			},
+			"resurge:life_10": {
+				"minecraft:health": {
+					"value": 40,
+					"max": 40
+				}
 			}
 		},
 		"components": {
@@ -450,6 +510,186 @@
 			"minecraft:gain_raid_omen": {
 				"add": {
 					"component_groups": ["minecraft:add_raid_omen"]
+				}
+			},
+			"resurge:life_1": {
+				"remove": {
+					"component_groups": [
+						"resurge:life_2",
+						"resurge:life_3",
+						"resurge:life_4",
+						"resurge:life_5",
+						"resurge:life_6",
+						"resurge:life_7",
+						"resurge:life_8",
+						"resurge:life_9",
+						"resurge:life_10"
+					]
+				},
+				"add": {
+					"component_groups": ["resurge:life_1"]
+				}
+			},
+			"resurge:life_2": {
+				"remove": {
+					"component_groups": [
+						"resurge:life_1",
+						"resurge:life_3",
+						"resurge:life_4",
+						"resurge:life_5",
+						"resurge:life_6",
+						"resurge:life_7",
+						"resurge:life_8",
+						"resurge:life_9",
+						"resurge:life_10"
+					]
+				},
+				"add": {
+					"component_groups": ["resurge:life_2"]
+				}
+			},
+			"resurge:life_3": {
+				"remove": {
+					"component_groups": [
+						"resurge:life_1",
+						"resurge:life_2",
+						"resurge:life_4",
+						"resurge:life_5",
+						"resurge:life_6",
+						"resurge:life_7",
+						"resurge:life_8",
+						"resurge:life_9",
+						"resurge:life_10"
+					]
+				},
+				"add": {
+					"component_groups": ["resurge:life_3"]
+				}
+			},
+			"resurge:life_4": {
+				"remove": {
+					"component_groups": [
+						"resurge:life_1",
+						"resurge:life_2",
+						"resurge:life_3",
+						"resurge:life_5",
+						"resurge:life_6",
+						"resurge:life_7",
+						"resurge:life_8",
+						"resurge:life_9",
+						"resurge:life_10"
+					]
+				},
+				"add": {
+					"component_groups": ["resurge:life_4"]
+				}
+			},
+			"resurge:life_5": {
+				"remove": {
+					"component_groups": [
+						"resurge:life_1",
+						"resurge:life_2",
+						"resurge:life_3",
+						"resurge:life_4",
+						"resurge:life_6",
+						"resurge:life_7",
+						"resurge:life_8",
+						"resurge:life_9",
+						"resurge:life_10"
+					]
+				},
+				"add": {
+					"component_groups": ["resurge:life_5"]
+				}
+			},
+			"resurge:life_6": {
+				"remove": {
+					"component_groups": [
+						"resurge:life_1",
+						"resurge:life_2",
+						"resurge:life_3",
+						"resurge:life_4",
+						"resurge:life_5",
+						"resurge:life_7",
+						"resurge:life_8",
+						"resurge:life_9",
+						"resurge:life_10"
+					]
+				},
+				"add": {
+					"component_groups": ["resurge:life_6"]
+				}
+			},
+			"resurge:life_7": {
+				"remove": {
+					"component_groups": [
+						"resurge:life_1",
+						"resurge:life_2",
+						"resurge:life_3",
+						"resurge:life_4",
+						"resurge:life_5",
+						"resurge:life_6",
+						"resurge:life_8",
+						"resurge:life_9",
+						"resurge:life_10"
+					]
+				},
+				"add": {
+					"component_groups": ["resurge:life_7"]
+				}
+			},
+			"resurge:life_8": {
+				"remove": {
+					"component_groups": [
+						"resurge:life_1",
+						"resurge:life_2",
+						"resurge:life_3",
+						"resurge:life_4",
+						"resurge:life_5",
+						"resurge:life_6",
+						"resurge:life_7",
+						"resurge:life_9",
+						"resurge:life_10"
+					]
+				},
+				"add": {
+					"component_groups": ["resurge:life_8"]
+				}
+			},
+			"resurge:life_9": {
+				"remove": {
+					"component_groups": [
+						"resurge:life_1",
+						"resurge:life_2",
+						"resurge:life_3",
+						"resurge:life_4",
+						"resurge:life_5",
+						"resurge:life_6",
+						"resurge:life_7",
+						"resurge:life_8",
+						"resurge:life_10"
+					]
+				},
+				"add": {
+					"component_groups": ["resurge:life_9"]
+				}
+			},
+			"resurge:life_10": {
+				"remove": {
+					"component_groups": [
+						"resurge:life_1",
+						"resurge:life_2",
+						"resurge:life_3",
+						"resurge:life_4",
+						"resurge:life_5",
+						"resurge:life_6",
+						"resurge:life_7",
+						"resurge:life_8",
+						"resurge:life_9"
+					]
+				},
+				"add": {
+					"component_groups": ["resurge:life_10"]
 				}
 			}
 		}

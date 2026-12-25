@@ -10,7 +10,7 @@
 		"components": {
 			"minecraft:icon": "thunder_trident",
 			"minecraft:display_name": {
-				"value": "§b雷霆三叉戟§r"
+				"value": "§b雷霆三叉戟§r\n§7投掷命中时召唤闪电，会回到手中§r"
 			},
 			"minecraft:max_stack_size": 1,
 			"minecraft:hand_equipped": true,

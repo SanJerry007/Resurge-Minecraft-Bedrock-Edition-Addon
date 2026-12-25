@@ -10,9 +10,13 @@
 		"components": {
 			"minecraft:icon": "red_energy_core",
 			"minecraft:display_name": {
-				"value": "§c红色能量核心§r"
+				"value": "§c红色能量核心§r\n§7使用后进入狂暴，结束后虚弱§r"
 			},
-			"minecraft:glint": true
+			"minecraft:glint": true,
+			"minecraft:cooldown": {
+				"category": "resurge_energy_core_red",
+				"duration": 30
+			}
 		}
 	}
 }

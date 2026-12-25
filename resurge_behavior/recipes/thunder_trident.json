@@ -1,0 +1,30 @@
+{
+	"format_version": "1.20.10",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "resurge:thunder_trident"
+		},
+		"tags": ["crafting_table"],
+		"pattern": [" L ", " T ", " R "],
+		"key": {
+			"L": {
+				"item": "resurge:lightning_energy_core"
+			},
+			"T": {
+				"item": "minecraft:trident"
+			},
+			"R": {
+				"item": "resurge:moon_rock"
+			}
+		},
+		"unlock": [
+			{
+				"item": "resurge:lightning_energy_core"
+			}
+		],
+		"result": {
+			"item": "resurge:thunder_trident",
+			"count": 1
+		}
+	}
+}

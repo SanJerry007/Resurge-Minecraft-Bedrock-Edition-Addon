@@ -105,8 +105,8 @@
 				},
 				{
 					"condition": "random_chance_with_looting",
-					"chance": 0.1,
-					"looting_multiplier": 0.025
+					"chance": 0.25,
+					"looting_multiplier": 0.05
 				}
 			],
 			"rolls": 1,
@@ -183,8 +183,8 @@
 				},
 				{
 					"condition": "random_chance_with_looting",
-					"chance": 0.025,
-					"looting_multiplier": 0.01
+					"chance": 0.1,
+					"looting_multiplier": 0.025
 				}
 			],
 			"rolls": 1,
@@ -217,6 +217,20 @@
 					"type": "item",
 					"name": "resurge:skeleton_body",
 					"weight": 1
+				},
+				{
+					"type": "item",
+					"name": "resurge:night_watcher_bow",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_damage",
+							"damage": {
+								"min": 0.2,
+								"max": 0.8
+							}
+						}
+					]
 				}
 			]
 		},

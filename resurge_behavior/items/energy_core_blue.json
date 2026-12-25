@@ -10,9 +10,13 @@
 		"components": {
 			"minecraft:icon": "blue_energy_core",
 			"minecraft:display_name": {
-				"value": "§b蓝色能量核心§r"
+				"value": "§b蓝色能量核心§r\n§7使用后展开能量屏障§r"
 			},
-			"minecraft:glint": true
+			"minecraft:glint": true,
+			"minecraft:cooldown": {
+				"category": "resurge_energy_core_blue",
+				"duration": 30
+			}
 		}
 	}
 }

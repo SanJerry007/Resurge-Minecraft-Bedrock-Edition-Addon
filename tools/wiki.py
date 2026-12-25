@@ -568,13 +568,13 @@ def items():
     for p in sorted((PACK / 'items').glob('*.json')):
         d = jsonc.load(p).data['minecraft:item']
         ident = d['description']['identifier']
-        out[ident] = {'c': d['components'], 'name': re.sub('§.', '', d['components']['minecraft:display_name']['value']), 'file': p.name}
+        out[ident] = {'c': d['components'], 'name': re.sub('§.', '', d['components']['minecraft:display_name']['value'].split('\n')[0]), 'file': p.name}
     return out
 
 
 @cached
 def food_effects():
-    text = (PACK / 'scripts/food.js').read_text(encoding='utf-8')
+    text = (PACK / 'scripts/items.js').read_text(encoding='utf-8')
     body = re.search(r'const BODY = (\[.*?\]);', text, re.S)[1]
     table_ = re.search(r'const FOOD = (\{.*?\n\});', text, re.S)[1].replace(': BODY', ': ' + body)
     return jsonc.Doc(table_.replace("'", '"')).data
@@ -594,6 +594,11 @@ def sources(ident):
     out += [f'<a href="#moon">满月夜</a>击败狂暴僵尸族，{pct(p)}' for n, _, p, *_ in loot_rows('loot_tables/specials/moon_loot.json') if n == ident]
     out += ['<a href="#recipes">合成</a>' for r in recipes() if r['result'] == ident]
     return out
+
+
+def note(short):
+    path = ROOT / 'wiki' / 'items' / f'{short}.md'
+    return prose(path, None) if path.exists() else ''
 
 
 def items_page():
@@ -623,7 +628,7 @@ def items_page():
             rows.append(['用途', '、'.join(dict.fromkeys(used))])
         body = ''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a, b in rows)
         out.append(f'<article class="thing" id="item-{short}"><img src="img/{short}.png" alt=""><div><h2>{esc(it["name"])}</h2>'
-                   f'<div class="scroll"><table class="plain">{body}</table></div></div></article>')
+                   f'{note(short)}<div class="scroll"><table class="plain">{body}</table></div></div></article>')
     return ''.join(out)
 
 
