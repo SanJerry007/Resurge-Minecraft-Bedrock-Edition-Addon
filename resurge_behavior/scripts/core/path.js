@@ -1,7 +1,7 @@
 // 寻路：走、跳、落下、挖穿、铺路、垫高都折算成秒，找总时间最短的路线（A*）。
 // 每一步：{ x, y, z, dig: [要挖开的格子], place: 要放方块的格子, pillar: 是否原地垫高 }
 import { system } from '@minecraft/server';
-import CONFIG from './config.js';
+import CONFIG from '../config.js';
 import { kindAt } from './blocks.js';
 
 const WALK = 0.25, CLIMB = 0.4, FALL = 0.1, MAX_FALL = 4;

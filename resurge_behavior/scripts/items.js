@@ -1,15 +1,13 @@
 // 物品的作用。数值在 config.js 的 items 里。
 import { world, system, ItemStack } from '@minecraft/server';
 import CONFIG from './config.js';
-import { moonLevel } from './work.js';
+import { PHASES, isNight, moonLevel } from './core/moon.js';
 
 const I = CONFIG.items;
 const SCENT = 'resurge_scent'; // 实体 JSON 的索敌规则也用这个标签
-const PHASES = ['满月', '亏凸月', '下弦月', '残月', '新月', '峨眉月', '上弦月', '盈凸月'];
 const TRIDENT = 'resurge:thunder_trident';
 const BOW = 'resurge:night_watcher_bow';
 const mainhand = (e) => e.getComponent('minecraft:equippable')?.getEquipment('Mainhand');
-const isNight = () => world.getTimeOfDay() >= 13000 && world.getTimeOfDay() < 23000;
 const isUndead = (e) => !!e.getComponent('minecraft:type_family')?.hasTypeFamily('undead');
 const effects = (e, list, seconds) => {
   for (const [name, amplifier] of list) e.addEffect(name, seconds * 20, { amplifier });
@@ -117,12 +115,6 @@ const washOff = (p) => {
 world.afterEvents.entityHurt.subscribe(({ hurtEntity, damageSource }) => {
   const by = damageSource.damagingEntity;
   if (by?.typeId === 'minecraft:player' && by.hasTag(SCENT) && hurtEntity.getComponent('minecraft:type_family')?.hasTypeFamily('zombie')) washOff(by);
-});
-
-// ---- 祭石：生命上限在重生后要重新套用 ----
-world.afterEvents.playerSpawn.subscribe(({ player }) => {
-  const life = player.getDynamicProperty('resurge:life');
-  if (life) player.triggerEvent(`resurge:life_${life}`);
 });
 
 // ---- 守夜人：夜晚射出的箭对亡灵有额外伤害，手持时能看清黑夜 ----

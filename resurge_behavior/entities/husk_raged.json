@@ -10,17 +10,13 @@
 				"animate": [
 					"desertification",
 					"wet_detector",
-					"biome_detector",
-					"random_hunt",
-					"full_moon_stage"
+					"biome_detector"
 				]
 			},
 			"animations": {
 				"desertification": "animation.entity.husk.desertification",
 				"wet_detector": "controller.animation.entity.normal.wet_detector",
-				"biome_detector": "animation.entity.husk.biome_detector",
-				"random_hunt": "controller.animation.entity.raged.random_hunt",
-				"full_moon_stage": "controller.animation.entity.raged.full_moon_stage"
+				"biome_detector": "animation.entity.husk.biome_detector"
 			},
 			"spawn_category": "monster"
 		},
@@ -170,19 +166,6 @@
 						"event": "resurge:normal_mode"
 					}
 				}
-			},
-			"resurge:moon_calm_timer": {
-				"minecraft:timer": {
-					"looping": false,
-					"time": {
-						"min": 0,
-						"max": 30
-					},
-					"time_down_event": {
-						"event": "resurge:calm"
-					}
-				},
-				"minecraft:is_shaking": {}
 			},
 			"resurge:adult_calm": {
 				"minecraft:transformation": {
@@ -1268,110 +1251,6 @@
 					}
 				]
 			},
-			"resurge:full_moon_night": {
-				"filters": {
-					"test": "is_variant",
-					"value": 1
-				},
-				"remove": {
-					"component_groups": ["resurge:moon_calm_timer"]
-				}
-			},
-			"resurge:non_full_moon_night": {
-				"sequence": [
-					//此处主动关闭猎杀模式，以避免出现猎杀timer被覆盖，无法恢复的情况
-					{
-						"filters": {
-							"test": "is_variant",
-							"value": 1
-						},
-						"add": {
-							"component_groups": [
-								"resurge:normal_mark",
-								"resurge:moon_calm_timer"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"resurge:hunt_mark",
-								"resurge:hunt_timer"
-							]
-						}
-					},
-					{
-						"filters": {
-							"all_of": [
-								{
-									"test": "is_variant",
-									"value": 1
-								},
-								{
-									"none_of": [
-										{
-											"test": "is_biome",
-											"subject": "self",
-											"value": "desert"
-										},
-										{
-											"test": "is_biome",
-											"subject": "self",
-											"value": "beach"
-										}
-									]
-								}
-							]
-						},
-						"add": {
-							"component_groups": [
-								"resurge:out_biome_normal_knockback"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"resurge:out_biome_hunt_knockback",
-								"resurge:in_biome_normal_knockback",
-								"resurge:in_biome_hunt_knockback"
-							]
-						}
-					},
-					{
-						"filters": {
-							"all_of": [
-								{
-									"test": "is_variant",
-									"value": 1
-								},
-								{
-									"any_of": [
-										{
-											"test": "is_biome",
-											"subject": "self",
-											"value": "desert"
-										},
-										{
-											"test": "is_biome",
-											"subject": "self",
-											"value": "beach"
-										}
-									]
-								}
-							]
-						},
-						"add": {
-							"component_groups": [
-								"resurge:in_biome_normal_knockback"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"resurge:out_biome_normal_knockback",
-								"resurge:out_biome_hunt_knockback",
-								"resurge:in_biome_hunt_knockback"
-							]
-						}
-					}
-				]
-			},
 			"resurge:calm": {
 				"sequence": [
 					{
@@ -1414,61 +1293,6 @@
 						]
 					}
 				]
-			},
-			"universal:lightning_bolt_attack": {
-				"queue_command": {
-					"command": ["summon lightning_bolt"]
-				}
-			},
-			"universal:get_real_damage_1": {
-				"queue_command": {
-					"command": ["damage @s 1 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_2": {
-				"queue_command": {
-					"command": ["damage @s 2 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_3": {
-				"queue_command": {
-					"command": ["damage @s 3 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_4": {
-				"queue_command": {
-					"command": ["damage @s 4 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_5": {
-				"queue_command": {
-					"command": ["damage @s 5 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_6": {
-				"queue_command": {
-					"command": ["damage @s 6 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_7": {
-				"queue_command": {
-					"command": ["damage @s 7 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_8": {
-				"queue_command": {
-					"command": ["damage @s 8 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_9": {
-				"queue_command": {
-					"command": ["damage @s 9 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_10": {
-				"queue_command": {
-					"command": ["damage @s 10 none entity @s"]
-				}
 			}
 		}
 	}

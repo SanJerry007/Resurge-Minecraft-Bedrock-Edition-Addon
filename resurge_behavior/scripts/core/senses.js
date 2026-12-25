@@ -1,0 +1,42 @@
+// 感知：谁在场、往哪跑、看不看得见。稳定版 API 读不到生物的攻击目标，索敌都在这里做。
+import { system, world } from '@minecraft/server';
+
+export const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const STILL = { x: 0, z: 0 };
+const trails = new Map(); // 实体 id -> { pos, at, speed }
+
+// 水平速度（格/刻），用两次位置之差算。传送不算移动
+export function speedOf(entity) {
+  const now = system.currentTick, old = trails.get(entity.id);
+  if (old && now - old.at < 5) return old.speed;
+  const pos = entity.location, gap = old ? now - old.at : Infinity;
+  const raw = gap <= 40 ? { x: (pos.x - old.pos.x) / gap, z: (pos.z - old.pos.z) / gap } : STILL;
+  const speed = Math.hypot(raw.x, raw.z) > 1 ? STILL : raw;
+  trails.set(entity.id, { pos, at: now, speed });
+  return speed;
+}
+world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => trails.delete(removedEntityId));
+
+// 能被怪物当作目标的玩家
+const PLAYABLE = { type: 'minecraft:player', excludeGameModes: ['Creative', 'Spectator'] };
+export const playersIn = (dim, options = {}) => dim.getEntities({ ...PLAYABLE, ...options });
+export const nearestPlayer = (mob, range) => playersIn(mob.dimension, { location: mob.location, maxDistance: range, closest: 1 })[0];
+
+export function direction(from, to) {
+  const d = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) || 1;
+  return { x: (to.x - from.x) / d, y: (to.y - from.y) / d, z: (to.z - from.z) / d };
+}
+
+// 两点之间第一个挡住视线的方块，没有则返回 undefined
+export function blockBetween(dim, from, to, reach = Infinity) {
+  const d = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
+  if (d < 0.5) return undefined;
+  return dim.getBlockFromRay(from, direction(from, to), { maxDistance: Math.min(d, reach) })?.block;
+}
+export const canSee = (mob, target) => !blockBetween(mob.dimension, mob.getHeadLocation(), target.getHeadLocation());
+
+// 玩家是否正朝着 pos 看。cos 越大要求越准
+export function isWatching(player, pos, cos = 0.6) {
+  const v = player.getViewDirection(), d = direction(player.getHeadLocation(), pos);
+  return v.x * d.x + v.y * d.y + v.z * d.z > cos;
+}

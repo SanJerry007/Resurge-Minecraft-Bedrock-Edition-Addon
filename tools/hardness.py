@@ -1,4 +1,4 @@
-"""Generate resurge_behavior/scripts/hardness.js from a dump of the game itself.
+"""Generate resurge_behavior/scripts/core/hardness.js from a dump of the game itself.
 
     python tools/hardness.py r26_u7
 
@@ -13,7 +13,7 @@ import tarfile
 import urllib.request
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / 'resurge_behavior' / 'scripts' / 'hardness.js'
+OUT = Path(__file__).resolve().parent.parent / 'resurge_behavior' / 'scripts' / 'core' / 'hardness.js'
 URL = 'https://codeload.github.com/EndstoneMC/bedrock-data/tar.gz/refs/heads/'
 # Full cubes that make sense as a zombie's building material. Falling blocks are left out.
 MATERIAL = re.compile(r'(dirt|stone|deepslate|netherrack|planks|log|wood|stem|hyphae|terracotta|concrete|bricks?|'

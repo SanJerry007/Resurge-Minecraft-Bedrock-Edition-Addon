@@ -1,5 +1,5 @@
 // 方块的性质：能不能穿过、能不能站、要挖多久、能不能当建材。
-import CONFIG from './config.js';
+import CONFIG from '../config.js';
 import { HARDNESS, MATERIALS } from './hardness.js';
 
 export const hardnessOf = new Map(Object.entries(HARDNESS).flatMap(([h, names]) => names.split(' ').map((n) => [`minecraft:${n}`, Number(h)])));

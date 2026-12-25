@@ -1,6 +1,6 @@
 ### 复活保护
 
-每次复活都会获得{{effects controller entity.player:controller.animation.entity.player.spawn_effect/states/alive/on_entry}}。
+每次复活都会获得{{effects config:respawn}}。
 
 ### 饥饿
 

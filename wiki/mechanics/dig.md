@@ -17,6 +17,6 @@
 
 {{moontable 僵尸和尸壳自带=config:tiers/normal/start_blocks | 僵尸和尸壳背包=config:tiers/normal/bag_size | 狂暴形态自带=config:tiers/raged/start_blocks | 狂暴形态背包=config:tiers/raged/bag_size}}
 
-狂暴骷髅不带背包，充能时会挖开 {{config:skeleton/reach}} 格内挡住视线的方块。
+狂暴骷髅不带背包，充能时会挖开 {{config:raged_skeleton/dig_reach}} 格内挡住视线的方块。
 
 死亡时掉落背包里 {{pct config:death_drop}} 的方块。

@@ -2,4 +2,4 @@
 
 受到致命一击时，有概率免疫这次伤害，概率由[月相](#moon)决定。
 
-{{moontable 触发概率=rebirth @}}
+{{moontable 触发概率=rebirth}}

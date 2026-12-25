@@ -158,28 +158,13 @@ def table(head, rows, cls=''):
 
 # ---------- moon ----------
 
-def rebirth(mob):
-    """Chance to survive a fatal blow for each moon level, from the weights rolled on a moon change."""
-    out = []
-    for level in range(5):
-        event = entity(mob)['events'][f'resurge:moon_stage{level}' + ('_day' if level == 4 else '')]
-        rolls = [s['randomize'] for s in event['sequence'] if 'randomize' in s]
-        if not rolls:
-            out.append('0')
-            continue
-        hit = sum(r['weight'] for r in rolls[0] if 'resurge:damage_reborn' in r['add']['component_groups'])
-        total = sum(r['weight'] for r in rolls[0])
-        out.append(f'1/{num(total / hit)}')
-    return out
+def rebirth():
+    """Chance to survive a fatal blow for each moon level."""
+    return ['0' if not c else f'1/{num(round(1 / c))}' for c in config()['rebirth']['chance']]
 
 
 def hunt():
-    states = controller('entity.raged')['controller.animation.entity.raged.random_hunt']['states']
-    out = []
-    for level in range(5):
-        text = ' '.join(states[f'stage{level}']['on_entry'])
-        out.append(pct(re.search(r'rand_number <= ([\d.]+)', text)[1]))
-    return out
+    return [pct(c) for c in config()['hunt']['chance_per_second']]
 
 
 def base(e):
@@ -193,21 +178,15 @@ def base(e):
     return out
 
 
-def barrier(mob, branch):
-    path = f'minecraft:damage_sensor/triggers/2/on_damage/filters/all_of/1/any_of/{branch}/all_of/1/value'
-    n = [walk(entity(mob)["component_groups"][f"resurge:damage_stage{i}"], path, "barrier") for i in range(5)]
-    return [f'{100 * (1 - (1 - 1 / v) ** 2):.1f}%' for v in n]  # the engine rolls twice for a trigger that cancels damage
-
-
 def moon_row(ref, mob):
     name, *args = ref.split()
     args = [mob if a == '@' else a for a in args]
-    if name in ('rebirth', 'hunt', 'barrier'):
-        return globals()[name](*args)
-    row = value(ref, mob)
+    if name in ('rebirth', 'hunt'):
+        return globals()[name]()
+    row = value(args[0] if name == 'pct' else ref, mob)
     if not isinstance(row, list) or len(row) != 5:
         raise Broken(f'{ref}: expected five moon levels')
-    return [num(x) for x in row]
+    return [pct(x) if name == 'pct' else num(x) for x in row]
 
 
 def moontable(spec, mob):
@@ -676,7 +655,7 @@ def steps(ref):
 @cached
 def hardness():
     """{block id: hardness}, from the table the scripts use."""
-    text = (PACK / 'scripts/hardness.js').read_text(encoding='utf-8')
+    text = (PACK / 'scripts/core/hardness.js').read_text(encoding='utf-8')
     groups = jsonc.Doc(re.search(r'export const HARDNESS = (\{.*?\n\});', text, re.S)[1]).data
     return {float(h): names.split() for h, names in groups.items()}
 
@@ -731,7 +710,10 @@ def fill(text, mob=None):
             if rest.startswith('controller '):
                 name, _, path = rest.split(' ', 1)[1].partition(':')
                 return effects(walk(controller(name), path, rest))
-            return effects(value(rest, mob))
+            found = value(rest, mob)
+            if isinstance(found[0], list):
+                return '、'.join(effect(e, a, t) for e, t, a in found)
+            return effects(found)
         if head == 'weight':
             ref, i = rest.rsplit(' ', 1)
             w = [x['weight'] for x in value(ref, mob)]
@@ -741,10 +723,8 @@ def fill(text, mob=None):
                 name, _, path = rest[5:].partition(':')
                 return pct(walk(read(f'loot_tables/{name}.json'), path, rest))
             return pct(value(rest, mob))
-        if head == 'one_in':
-            return f'1/{num(value(rest, mob))}'
-        if head == 'digits':
-            return re.search(r'\d+', value(rest, mob))[0]
+        if head == 'pct_rest':
+            return pct(1 - value(rest, mob))
         if head == 'loot':
             return loot_table(f'loot_tables/{rest}.json')
         if head == 'vanilla':
@@ -850,7 +830,7 @@ def home_data():
     level = lambda v: [num(x) for x in v]
     n, r, s = c['tiers']['normal'], c['tiers']['raged'], c['squad']
     return [
-        ['死而复生的概率', rebirth('zombie')],
+        ['死而复生的概率', rebirth()],
         ['每秒进入猎杀', hunt()],
         ['僵尸自带方块', level(n['start_blocks'])],
         ['狂暴僵尸自带方块', level(r['start_blocks'])],

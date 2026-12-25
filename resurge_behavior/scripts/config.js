@@ -28,7 +28,6 @@ export default {
     "seconds_per_hardness": 2.5, // 单只、速度为 1 时，每点硬度要挖多少秒
     "min_seconds": 0.25,
     "hunt_speed": 2, // 猎杀期间挖掘速度的倍率
-    "hunt_seconds": 8,
     "workers": 3, // 最多几只合挖一块
     "reach": 3,
     "gather_range": 6 // 缺方块时在多大范围里找材料
@@ -54,8 +53,23 @@ export default {
     "placed_seconds": 60, // 搭的方块多久后碎裂
     "path_nodes": 2400 // 一次寻路最多展开的格子
   },
-  "skeleton": { "powered_seconds": 16, "reach": 4 }, // 狂暴骷髅充能时会挖开挡住视线的方块
+  "rebirth": { // 亡灵受到致命一击时死而复生
+    "chance": [0, 0.03125, 0.0625, 0.125, 0.25],
+    "rage_share": 0.6 // 复生后直接狂暴的占比，其余进入逝者不休或死门
+  },
+  "hunt": { "chance_per_second": [0.01, 0.015, 0.02, 0.025, 0.03], "seconds": 8 },
+  "moon_rage_seconds": 30, // 满月夜开始后，普通亡灵在这么久之内陆续狂暴；满月夜结束后同样陆续平静
+  "death_door_reflect": 1, // 死门状态的骷髅受到攻击时，反伤给攻击者的真实伤害
+  "raged_skeleton": {
+    "barrier_chance": [0.015625, 0.0208, 0.0278, 0.037, 0.0476], // 完全挡下一次伤害，并进入充能
+    "barrier_chance_fatal": 0.2,
+    "thunder_chance": 0.1, // 用闪电反击
+    "thunder_chance_powered": 0.2,
+    "powered_seconds": 16,
+    "dig_reach": 4 // 充能时挖开这个距离内挡住视线的方块
+  },
   "death_drop": 0.5, // 死亡时掉落背包里的比例
+  "respawn": [["resistance", 10, 4], ["strength", 10, 0], ["absorption", 30, 1], ["night_vision", 30, 1]], // 复活后的保护：效果、秒、等级（0 为 1 级）
   "items": {
     "red_core": { "seconds": 16, "after_seconds": 10 }, // 狂暴多久，之后虚弱多久
     "blue_core": { "seconds": 16 },

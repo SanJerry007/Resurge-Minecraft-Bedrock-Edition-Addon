@@ -5,13 +5,6 @@
 			"identifier": "minecraft:player",
 			"is_spawnable": false,
 			"is_summonable": false,
-			"scripts": {
-				"animate": ["resurge_base", "spawn_effect"]
-			},
-			"animations": {
-				"resurge_base": "animation.resurge.base.scoreboard",
-				"spawn_effect": "controller.animation.entity.player.spawn_effect"
-			},
 			"spawn_category": "creature"
 		},
 		"component_groups": {
@@ -440,61 +433,6 @@
 			"minecraft:remove_raid_trigger": {
 				"remove": {
 					"component_groups": ["minecraft:raid_trigger"]
-				}
-			},
-			"universal:lightning_bolt_attack": {
-				"queue_command": {
-					"command": ["summon lightning_bolt"]
-				}
-			},
-			"universal:get_real_damage_1": {
-				"queue_command": {
-					"command": ["damage @s 1 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_2": {
-				"queue_command": {
-					"command": ["damage @s 2 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_3": {
-				"queue_command": {
-					"command": ["damage @s 3 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_4": {
-				"queue_command": {
-					"command": ["damage @s 4 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_5": {
-				"queue_command": {
-					"command": ["damage @s 5 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_6": {
-				"queue_command": {
-					"command": ["damage @s 6 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_7": {
-				"queue_command": {
-					"command": ["damage @s 7 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_8": {
-				"queue_command": {
-					"command": ["damage @s 8 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_9": {
-				"queue_command": {
-					"command": ["damage @s 9 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_10": {
-				"queue_command": {
-					"command": ["damage @s 10 none entity @s"]
 				}
 			},
 			"minecraft:clear_add_raid_omen": {

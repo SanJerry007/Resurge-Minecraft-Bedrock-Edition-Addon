@@ -6,11 +6,10 @@
 			"is_spawnable": true,
 			"is_summonable": true,
 			"scripts": {
-				"animate": ["wet_detector", "moon_stage"]
+				"animate": ["wet_detector"]
 			},
 			"animations": {
-				"wet_detector": "controller.animation.entity.normal.wet_detector",
-				"moon_stage": "controller.animation.entity.normal.moon_stage"
+				"wet_detector": "controller.animation.entity.normal.wet_detector"
 			},
 			"spawn_category": "monster"
 		},
@@ -332,65 +331,6 @@
 					"value": 0.08
 				}
 			},
-			"resurge:damage_normal": {
-				"minecraft:damage_sensor": {
-					"triggers": [
-						{
-							"on_damage": {
-								"filters": {
-									"test": "in_water_or_rain",
-									"subject": "self",
-									"value": true
-								}
-							},
-							"damage_multiplier": 0.84
-						},
-						{
-							"damage_multiplier": 0.92
-						}
-					]
-				}
-			},
-			"resurge:damage_reborn": {
-				"minecraft:damage_sensor": {
-					"triggers": [
-						{
-							"on_damage": {
-								"filters": {
-									"all_of": [
-										{
-											"test": "has_damage",
-											"subject": "self",
-											"value": "fatal"
-										},
-										{
-											"test": "is_mark_variant",
-											"subject": "self",
-											"value": 0
-										}
-									]
-								},
-								"event": "resurge:random_select_rage",
-								"target": "self"
-							},
-							"deals_damage": "no_but_side_effects_apply"
-						},
-						{
-							"on_damage": {
-								"filters": {
-									"test": "in_water_or_rain",
-									"subject": "self",
-									"value": true
-								}
-							},
-							"damage_multiplier": 0.84
-						},
-						{
-							"damage_multiplier": 0.92
-						}
-					]
-				}
-			},
 			"resurge:send_event": {
 				"minecraft:mark_variant": {
 					"value": 1 //标识逝者不休状态
@@ -453,19 +393,6 @@
 					"into": "resurge:drowned_raged<resurge:as_baby_jockey>",
 					"preserve_equipment": true
 				}
-			},
-			"resurge:moon_rage_timer": {
-				"minecraft:timer": {
-					"looping": false,
-					"time": {
-						"min": 0,
-						"max": 30
-					},
-					"time_down_event": {
-						"event": "resurge:moon_rage"
-					}
-				},
-				"minecraft:is_shaking": {}
 			},
 			"resurge:adult_moon_rage": {
 				"minecraft:transformation": {
@@ -629,6 +556,9 @@
 					"into": "minecraft:zombie<minecraft:as_baby>",
 					"transformation_sound": ["convert_to_zombie"]
 				}
+			},
+			"resurge:moon_touched": {
+				"minecraft:is_shaking": {}
 			}
 		},
 		"components": {
@@ -1267,6 +1197,23 @@
 						"check_if_target_is_immersed_in_water": true
 					}
 				]
+			},
+			"minecraft:damage_sensor": {
+				"triggers": [
+					{
+						"on_damage": {
+							"filters": {
+								"test": "in_water_or_rain",
+								"subject": "self",
+								"value": true
+							}
+						},
+						"damage_multiplier": 0.84
+					},
+					{
+						"damage_multiplier": 0.92
+					}
+				]
 			}
 		},
 		"events": {
@@ -1561,295 +1508,6 @@
 					}
 				]
 			},
-			"resurge:moon_stage0": {
-				"sequence": [
-					{
-						"remove": {
-							"component_groups": ["resurge:moon_rage_timer"]
-						}
-					},
-					{
-						"add": {
-							"component_groups": ["resurge:damage_normal"]
-						},
-						"remove": {
-							"component_groups": ["resurge:damage_reborn"]
-						}
-					}
-				]
-			},
-			"resurge:moon_stage1": {
-				"sequence": [
-					{
-						"remove": {
-							"component_groups": ["resurge:moon_rage_timer"]
-						}
-					},
-					{
-						"randomize": [
-							{
-								"weight": 1,
-								"add": {
-									"component_groups": [
-										"resurge:damage_reborn"
-									]
-								},
-								"remove": {
-									"component_groups": [
-										"resurge:damage_normal"
-									]
-								}
-							},
-							{
-								"weight": 31,
-								"add": {
-									"component_groups": [
-										"resurge:damage_normal"
-									]
-								},
-								"remove": {
-									"component_groups": [
-										"resurge:damage_reborn"
-									]
-								}
-							}
-						]
-					}
-				]
-			},
-			"resurge:moon_stage2": {
-				"sequence": [
-					{
-						"remove": {
-							"component_groups": ["resurge:moon_rage_timer"]
-						}
-					},
-					{
-						"randomize": [
-							{
-								"weight": 1,
-								"add": {
-									"component_groups": [
-										"resurge:damage_reborn"
-									]
-								},
-								"remove": {
-									"component_groups": [
-										"resurge:damage_normal"
-									]
-								}
-							},
-							{
-								"weight": 15,
-								"add": {
-									"component_groups": [
-										"resurge:damage_normal"
-									]
-								},
-								"remove": {
-									"component_groups": [
-										"resurge:damage_reborn"
-									]
-								}
-							}
-						]
-					}
-				]
-			},
-			"resurge:moon_stage3": {
-				"sequence": [
-					{
-						"remove": {
-							"component_groups": ["resurge:moon_rage_timer"]
-						}
-					},
-					{
-						"randomize": [
-							{
-								"weight": 1,
-								"add": {
-									"component_groups": [
-										"resurge:damage_reborn"
-									]
-								},
-								"remove": {
-									"component_groups": [
-										"resurge:damage_normal"
-									]
-								}
-							},
-							{
-								"weight": 7,
-								"add": {
-									"component_groups": [
-										"resurge:damage_normal"
-									]
-								},
-								"remove": {
-									"component_groups": [
-										"resurge:damage_reborn"
-									]
-								}
-							}
-						]
-					}
-				]
-			},
-			"resurge:moon_stage4_day": {
-				"sequence": [
-					{
-						"remove": {
-							"component_groups": ["resurge:moon_rage_timer"]
-						}
-					},
-					{
-						"randomize": [
-							{
-								"weight": 1,
-								"add": {
-									"component_groups": [
-										"resurge:damage_reborn"
-									]
-								},
-								"remove": {
-									"component_groups": [
-										"resurge:damage_normal"
-									]
-								}
-							},
-							{
-								"weight": 3,
-								"add": {
-									"component_groups": [
-										"resurge:damage_normal"
-									]
-								},
-								"remove": {
-									"component_groups": [
-										"resurge:damage_reborn"
-									]
-								}
-							}
-						]
-					}
-				]
-			},
-			"resurge:moon_stage4_night": {
-				"sequence": [
-					{
-						//此处主动关闭尸壳转换，以避免出现尸壳转换timer被覆盖，无法恢复的情况
-						"add": {
-							"component_groups": [
-								"minecraft:look_to_start_transformations"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"minecraft:start_zombie_transformation",
-								"resurge:start_husk_transformation"
-							]
-						}
-					},
-					{
-						"add": {
-							"component_groups": ["resurge:moon_rage_timer"]
-						}
-					},
-					{
-						"randomize": [
-							{
-								"weight": 1,
-								"add": {
-									"component_groups": [
-										"resurge:damage_reborn"
-									]
-								},
-								"remove": {
-									"component_groups": [
-										"resurge:damage_normal"
-									]
-								}
-							},
-							{
-								"weight": 3,
-								"add": {
-									"component_groups": [
-										"resurge:damage_normal"
-									]
-								},
-								"remove": {
-									"component_groups": [
-										"resurge:damage_reborn"
-									]
-								}
-							}
-						]
-					}
-				]
-			},
-			"resurge:random_select_rage": {
-				"randomize": [
-					{
-						"weight": 60,
-						"sequence": [
-							{
-								"filters": {
-									"test": "has_component",
-									"operator": "!=",
-									"value": "minecraft:is_baby"
-								},
-								"add": {
-									"component_groups": ["resurge:adult_rage"]
-								}
-							},
-							{
-								"filters": {
-									"test": "has_component",
-									"value": "minecraft:is_baby"
-								},
-								"sequence": [
-									{
-										"filters": {
-											"test": "has_component",
-											"operator": "!=",
-											"value": "minecraft:behavior.find_mount"
-										},
-										"add": {
-											"component_groups": [
-												"resurge:baby_rage"
-											]
-										}
-									},
-									{
-										"filters": {
-											"test": "has_component",
-											"value": "minecraft:behavior.find_mount"
-										},
-										"add": {
-											"component_groups": [
-												"resurge:baby_jockey_rage"
-											]
-										}
-									}
-								]
-							}
-						]
-					},
-					{
-						"weight": 40,
-						"add": {
-							"component_groups": ["resurge:send_event"]
-						},
-						"queue_command": {
-							"command": [
-								"effect @s resistance 600 3 false",
-								"effect @s weakness 600 1 false",
-								"effect @s slowness 600 1 false"
-							]
-						}
-					}
-				]
-			},
 			"resurge:random_rage": {
 				"randomize": [
 					{
@@ -1991,61 +1649,6 @@
 					}
 				]
 			},
-			"universal:lightning_bolt_attack": {
-				"queue_command": {
-					"command": ["summon lightning_bolt"]
-				}
-			},
-			"universal:get_real_damage_1": {
-				"queue_command": {
-					"command": ["damage @s 1 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_2": {
-				"queue_command": {
-					"command": ["damage @s 2 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_3": {
-				"queue_command": {
-					"command": ["damage @s 3 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_4": {
-				"queue_command": {
-					"command": ["damage @s 4 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_5": {
-				"queue_command": {
-					"command": ["damage @s 5 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_6": {
-				"queue_command": {
-					"command": ["damage @s 6 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_7": {
-				"queue_command": {
-					"command": ["damage @s 7 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_8": {
-				"queue_command": {
-					"command": ["damage @s 8 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_9": {
-				"queue_command": {
-					"command": ["damage @s 9 none entity @s"]
-				}
-			},
-			"universal:get_real_damage_10": {
-				"queue_command": {
-					"command": ["damage @s 10 none entity @s"]
-				}
-			},
 			"minecraft:entity_born": {
 				"trigger": "minecraft:as_baby"
 			},
@@ -2147,6 +1750,23 @@
 						}
 					}
 				]
+			},
+			"resurge:undying": {
+				"add": {
+					"component_groups": ["resurge:send_event"]
+				},
+				"queue_command": {
+					"command": [
+						"effect @s resistance 600 3 false",
+						"effect @s weakness 600 1 false",
+						"effect @s slowness 600 1 false"
+					]
+				}
+			},
+			"resurge:moon_touched": {
+				"add": {
+					"component_groups": ["resurge:moon_touched"]
+				}
 			}
 		}
 	}

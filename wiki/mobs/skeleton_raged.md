@@ -6,13 +6,13 @@
 
 ### 能量反击
 
-受到攻击、弹射物、魔法或音爆伤害时，平时有 {{one_in @:component_groups/resurge:damage_stage0/minecraft:damage_sensor/triggers/3/on_damage/filters/all_of/1/any_of/0/all_of/1/value}} 的概率、充能时有 {{one_in @:component_groups/resurge:damage_stage0/minecraft:damage_sensor/triggers/3/on_damage/filters/all_of/1/any_of/1/all_of/1/value}} 的概率，用闪电劈向攻击者。
+受到攻击、弹射物、魔法或音爆伤害时，平时有 {{pct config:raged_skeleton/thunder_chance}} 的概率、充能时有 {{pct config:raged_skeleton/thunder_chance_powered}} 的概率，用闪电劈向攻击者。
 
 ### 能量屏障
 
-同样的伤害也可能被完全挡下，并让它进入充能。
+同样的伤害也可能被完全挡下，并让它进入充能。致命伤害被挡下的概率是 {{pct config:raged_skeleton/barrier_chance_fatal}}，非致命伤害由月相决定：
 
-{{moontable 非致命伤害=barrier @ 1 | 致命伤害=barrier @ 0}}
+{{moontable 挡下的概率=pct config:raged_skeleton/barrier_chance}}
 
 ### 充能
 

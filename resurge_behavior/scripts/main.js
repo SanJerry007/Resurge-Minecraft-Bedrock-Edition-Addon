@@ -1,3 +1,4 @@
+import './player.js';
 import './items.js';
-import './swarm.js';
-import './sniper.js';
+import './horde/index.js';
+import './mobs/undead.js';
