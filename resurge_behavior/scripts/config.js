@@ -119,6 +119,18 @@ export default {
     "blink": { "chance": [0.05, 0.1, 0.15, 0.2, 0.25], "cooldown_seconds": 4, "warn_ticks": 8 }, // 每半秒的概率
     "echo_chance": [0, 0.1, 0.2, 0.3, 0.4]
   },
+  "witch": {
+    "range": 14, "every_seconds": 5, "keep_distance": 6, "splash": 3,
+    "heal": 10, "heal_below": 0.7, // 亡灵的生命低于这个比例，就扔疗伤药
+    "fury_level": 2, "fury_seconds": 10, // 从弦月起，没人受伤时改扔狂躁药
+    "bats_chance": [0, 0.15, 0.3, 0.45, 0.6], "bats": 6, "bats_seconds": 10
+  },
+  "slime": { "merge_seconds": [0, 10, 8, 6, 5], "merge_range": 4, "stick_seconds": 2 }, // 0 为不会合并
+  "phantom": {
+    "cargo_chance": [0, 0, 0.3, 0.6, 0.8], "drop_range": 8, // 带着小僵尸的概率，水平方向离你多近才投
+    "knock": 1.4,
+    "dive_chance": [0, 0.1, 0.2, 0.3, 0.4], "dive_ticks": 28, "blast": 4
+  },
   "raged_skeleton": {
     "barrier_chance": [0.015625, 0.0208, 0.0278, 0.037, 0.0476], // 完全挡下一次伤害，并进入充能
     "barrier_chance_fatal": 0.2,

@@ -7,3 +7,6 @@ import './mobs/creeper.js';
 import './mobs/spider.js';
 import './mobs/archers.js';
 import './mobs/enderman.js';
+import './mobs/witch.js';
+import './mobs/slime.js';
+import './mobs/phantom.js';

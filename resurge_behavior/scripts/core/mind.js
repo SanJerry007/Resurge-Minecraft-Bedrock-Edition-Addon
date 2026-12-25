@@ -37,7 +37,7 @@ system.runInterval(() => {
       if (!old || gap < old.gap) near.set(mob.id, { mob, target, gap });
     }
   }
-  for (const { mob, target, gap } of near.values()) minds.get(mob.typeId)(mob, { target, gap, own: memoryOf(mob), now });
+  for (const { mob, target, gap } of near.values()) if (mob.isValid) minds.get(mob.typeId)(mob, { target, gap, own: memoryOf(mob), now });
 }, EVERY);
 
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => {

@@ -21,7 +21,9 @@
 			"spider": "蜘蛛",
 			"cave_spider": "洞穴蜘蛛",
 			"enderman": "末影人",
-			"witch": "女巫"
+			"witch": "女巫",
+			"slime": "史莱姆",
+			"phantom": "幻翼"
 		},
 		"灾厄村民": {
 			"pillager": "掠夺者",
@@ -52,7 +54,8 @@
 		"thrown_trident",
 		"thrown_thunder_trident",
 		"web_ball",
-		"spiderling"
+		"spiderling",
+		"brew"
 	],
 	"mechanics": {
 		"moon": "月相",

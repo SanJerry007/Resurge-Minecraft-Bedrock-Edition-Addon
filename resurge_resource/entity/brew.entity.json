@@ -1,0 +1,14 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "resurge:brew",
+			"materials": { "default": "snowball" },
+			"textures": { "default": "textures/entity/brew" },
+			"geometry": { "default": "geometry.item_sprite" },
+			"render_controllers": ["controller.render.item_sprite"],
+			"animations": { "flying": "animation.actor.billboard" },
+			"scripts": { "animate": ["flying"] }
+		}
+	}
+}

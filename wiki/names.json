@@ -164,8 +164,5 @@
 		"lightning": "闪电",
 		"entity_explosion": "爆炸"
 	},
-	"mobs": {
-		"slime": "史莱姆",
-		"phantom": "幻翼"
-	}
+	"mobs": {}
 }
