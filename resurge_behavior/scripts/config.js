@@ -299,7 +299,11 @@ export default {
     "storm_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8],
     "storm": { "ticks": 50, "pull_range": 9, "pull": 0.09, "radius": 3.5, "lift": 1.1 }
   },
-  "watcher": { "range": 28, "step": 4, "heal": 1, "forgive": 32 }, // 守夜人：看多远，离开灯多远，夜里每秒恢复多少生命，天亮后你离他多远才消气
+  "watcher": { // 守夜人
+    "range": 28, "step": 4, "heal": 1, // 看多远，离开灯多远，夜里每秒恢复多少生命
+    "pause_ticks": 24, "talk_ticks": 50, // 你跟他说话，他看着你多久才开口，一共看多久
+    "stare_ticks": 30, "leash": 32, "forgive": 32 // 翻脸以后先看你多久，追到离灯多远为止，天亮后你离他多远才消气
+  },
   "golem": { // 铁傀儡
     "sweep": { "range": 3, "damage": 8, "knock": 1, "lift": 0.4 }, // 打中一只怪物时，这么近的其他怪物也挨一下
     "rise_health": 75, // 散架后修到这么多生命就重新站起来
@@ -311,7 +315,7 @@ export default {
     "chance": [0, 0.1, 0.2, 0.3, 0.5, 1], // 每 1.5 秒醒来的概率，0 为叫不醒
     "crowd": [0, 2, 3, 5, 8, 12], // 周围已经有这么多亡灵时先不醒
     "noise": 12, // 开箱子的动静传多远，听见的全会醒
-    "warn_ticks": 36, // 坟土抖动多久后爬出来
+    "warn_ticks": 36, "rise_ticks": 30, "stare_ticks": 20, // 坟土抖动多久，爬出来要多久，站定以后看着吵醒他的人多久
     "stones": [ // 碑上的字写着里面是谁
       { "text": "铁匠。盔甲是他自己打的。", "mobs": [{ "type": "minecraft:zombie", "gear": { "slot.weapon.mainhand": "iron_sword", "slot.armor.head": "iron_helmet", "slot.armor.chest": "iron_chestplate" } }] },
       { "text": "弓手。箭袋随他下葬。", "mobs": [{ "type": "minecraft:skeleton", "gear": { "slot.armor.head": "leather_helmet" } }] },
@@ -321,7 +325,7 @@ export default {
       { "text": "兄弟俩，生前就爱打架。", "mobs": [{ "type": "minecraft:zombie", "gear": { "slot.weapon.mainhand": "stone_sword" } }, { "type": "minecraft:zombie", "gear": { "slot.weapon.mainhand": "wooden_axe" } }] },
       { "text": "渔夫。三天后才捞上来。", "mobs": [{ "type": "minecraft:drowned" }] },
       { "text": "披着尸皮混进尸群，偏偏赶上满月。", "mobs": [{ "type": "resurge:zombie_raged", "gear": { "slot.armor.chest": "resurge:zombie_leather_chestplate" } }] },
-      { "text": "空的，留给下一位。", "mobs": [], "loot": "blocks/empty_grave" }
+      { "text": "{name}\n死过 {deaths} 次。", "mobs": [] } // 看碑的人自己。里面是空的
     ]
   },
   "raged_skeleton": {
@@ -335,6 +339,7 @@ export default {
   "death_drop": 0.5, // 死亡时掉落背包里的比例
   "respawn": [["resistance", 10, 4], ["strength", 10, 0], ["absorption", 30, 1], ["night_vision", 30, 1]], // 复活后的保护：效果、秒、等级（0 为 1 级）
   "latch": { "seconds": 5, "health": 10 }, // 门闩：受到致命一击后有多久去杀一只怪物，杀到了恢复到多少生命
+  "almanac": { "range": 16 }, // 月历：离这么近又看见了，就算见过
   "items": {
     "red_core": { "seconds": 16, "after_seconds": 10 }, // 狂暴多久，之后虚弱多久
     "blue_core": { "seconds": 16 },
