@@ -750,8 +750,10 @@ def captain_table(c):
 
 
 def captain_places(key):
-    """Which events and encounters may bring a captain."""
-    out = [f'[[{e["name"]}]]' for e in config()['moon']['events'].values() if key in e.get('leaders', [])]
+    """Which events and encounters may bring a captain. A raid that comes out of the water has a captain of its own."""
+    sea = key == config()['raid']['sea_captain']
+    raids = [*config()['moon']['events'].values(), {'name': '守灵', **config()['vigil']}]
+    out = [f'[[{e["name"]}]]' + '（从水中来袭时）' * sea for e in raids if e.get('leaders') and (sea or key in e['leaders'])]
     out += [f'[[遭遇#{k["name"]}|{k["name"]}]]' for k in config()['encounters']['kinds'].values() if k.get('captain') == key]
     return out
 
