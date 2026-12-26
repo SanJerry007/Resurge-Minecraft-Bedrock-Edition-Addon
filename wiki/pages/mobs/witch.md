@@ -4,6 +4,7 @@ category: 实体, 敌对生物
 alias: Witch, 药瓶#药瓶
 also: brew
 brief: 会投掷药水并治疗亡灵生物的敌对生物
+almanac: 先听见冒泡的声音。她躲在后面，给受伤的怪物扔药，先放倒她。倒下时她会散成一群蝙蝠，只有掉灰的那只是真的。
 ---
 {{vanilla page}}
 

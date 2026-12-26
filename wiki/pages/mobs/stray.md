@@ -3,6 +3,7 @@ title: 流浪者
 category: 实体, 敌对生物, 亡灵生物
 alias: Stray
 brief: 死后释放寒气的骷髅变种
+almanac: 地上有霜，是它站过。它也凑齐了一起放箭，中箭的人走不快。倒下时会炸开一圈霜，打完退开几步。
 ---
 {{vanilla page}}
 

@@ -3,6 +3,7 @@ title: 史莱姆
 category: 实体, 敌对生物
 alias: Slime, 史莱姆王#史莱姆王, Slime King#史莱姆王
 brief: 会分裂与合并的跳跃移动的敌对生物
+almanac: 听见黏在一起的声音，就是碎块在合。碎块不清掉，它们会合回去，越合越大。从小的打起，一块也别留。
 ---
 {{vanilla page}}
 

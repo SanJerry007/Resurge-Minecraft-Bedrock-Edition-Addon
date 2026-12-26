@@ -276,8 +276,8 @@ def graves():
     rows = []
     for stone in config()['grave']['stones']:
         who = [mob_link(m['type'].split(':')[1]) + ('（幼年）' if m.get('event', '').endswith('baby') else '') + aside('、'.join(item_name(i) for i in m['gear'].values()) if 'gear' in m else '') for m in stone['mobs']]
-        goods = '' if who else '、'.join(item_link(n) + num(c) + '个' for n, _, _, c, *_ in loot_rows(f'loot_tables/{stone["loot"]}.json'))
-        rows.append([stone['text'], '<br>'.join(f'{who.count(x)}只{x}' for x in dict.fromkeys(who)) or f'没有生物，掉落{goods}'])
+        text = stone['text'].replace('{name}', '〈玩家名称〉').replace('{deaths}', '〈死亡次数〉').replace('\n', '<br>')
+        rows.append([text, '<br>'.join(f'{who.count(x)}只{x}' for x in dict.fromkeys(who)) or '没有生物，也没有陪葬品'])
     return table(['碑文', '坟墓中的生物'], rows)
 
 

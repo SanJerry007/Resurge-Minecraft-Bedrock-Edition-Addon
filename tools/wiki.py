@@ -26,7 +26,7 @@ import markup
 import pack
 import pictures
 import templates
-from pack import PACK, ROOT, VANILLA, WIKI, Broken, num, pct
+from pack import PACK, ROOT, VANILLA, WIKI, Broken, num
 
 REPO = 'https://github.com/SanJerry007/Resurge-Minecraft-Bedrock-Edition-Addon'
 BRANCH = os.environ.get('GITHUB_REF_NAME', 'main')  # GitHub names the branch it builds the site from
@@ -204,66 +204,13 @@ EGGS = {'evocation_illager': 'evoker', 'zombie_villager_v2': 'zombie_villager'} 
 OWN_ICONS = {'night_watcher': 'night_watcher_bow_standby'}  # they have no egg
 
 
-def almanac_pages(book, boxes):
-    """What the wiki says in the header of a page (almanac: or brief:), with the numbers worth knowing in the middle of a game."""
-    textures = {**pack.read_res('textures/item_texture.json')['texture_data'], **pack.read_res('textures/terrain_texture.json')['texture_data']}
+def almanac_pages(book):
+    """The almanac: line in the header of every creature that has one, under the id of the creature."""
+    textures = pack.read_res('textures/item_texture.json')['texture_data']
 
-    def text(page, more=''):
-        writer = begin(book, page)
-        return almanac.text(writer.block(page.meta.get('almanac') or page.brief + '。') + more)
-
-    def drops(path):
-        return '、'.join(f'{pack.item_name(n, d)}{num(c[0])}{f"–{num(c[1])}" if c[1] > c[0] else ""}（{pct(p)}{"，" + "".join(who) if who else ""}）' for n, d, p, c, who in pack.loot_rows(path))
-
-    def mob(page):
-        name, rows = page.id, []
-        if (PACK / f'entities/{name}.json').exists():
-            e = pack.entity(name)
-            rows = [(k, v) for k, v in pack.stats(e).items() if v and k in ('生命值', '减伤', '免疫', '近战伤害', '远程攻击')]
-            path = pack.base(e).get('minecraft:loot', {}).get('table')
-            if path and (PACK / path).exists():
-                rows.append(('掉落', drops(path)))
-        egg = name.removesuffix('_raged')
-        icon = textures[OWN_ICONS[name]]['textures'] if name in OWN_ICONS else f'{ICON}spawn_eggs/spawn_egg_{EGGS.get(egg, egg)}'
-        return node(page.title, text(page, pack.table(['', ''], rows)), icon, name)
-
-    def item(page):
-        out = []
-        for ident in (f'resurge:{i}' for i in page.ids):
-            d = pack.items()[ident]
-            body = pack.table(['', ''], [r for r in pack.item_rows(ident) if r[0] != '用途'])
-            for r in pack.recipes():
-                if r['result'] == ident:
-                    grid = '<br>'.join(' | '.join(pack.item_name(i) if i else '空' for i in line) for line in r['grid'])
-                    body += f'<h3>{r["kind"]}，得到{num(r["count"])}个</h3><p>{grid}</p>'
-            key = d['c'].get('minecraft:icon') or d['c']['minecraft:material_instances']['*']['texture']
-            out.append(node(d['name'], text(page, body), textures[key]['textures']))
-        return out
-
-    def place(page):
-        chests = ''.join(f'<h3>{"木桶" if i else "箱子"}</h3><p>{drops(f"loot_tables/chests/{c}.json")}</p>' for i, c in enumerate(markup.listed(page.meta.get('chests', ''))))
-        return node(page.title, text(page, chests), ident=page.id)
-
-    def groups(name, draw):
-        """The groups of a navigation box, nested ones side by side."""
-        flat = {}
-        for k, v in boxes[name]['groups'].items():
-            flat.update(v if isinstance(v, dict) else {k: v})
-        for k, titles in flat.items():
-            found = [draw(p) for p in (book.find(t) for t in titles) if p.kind == name]
-            if found:
-                yield node(k, '', pages=[x for f in found for x in (f if isinstance(f, list) else [f])])
-    rules = [p for p in book.pages.values() if p.kind in ('events', 'mechanics') and 'almanac' in p.meta]
-    return [
-        node('怪物', '', ICON + 'spawn_eggs/spawn_egg_zombie', pages=[*groups('mobs', mob)]),
-        node('物品', '', ICON + 'moon_debris', pages=[*groups('items', item), *groups('blocks', item)]),
-        node('地点', '', ICON + 'map_filled', pages=[place(p) for p in book.pages.values() if p.kind == 'structures']),
-        node('规则', '', ICON + 'book_writable', pages=[node(p.title, text(p), ident=p.id) for p in rules]),
-    ]
-
-
-def node(title, text, icon=None, ident=None, pages=None):
-    return {'title': title, 'text': text, 'icon': icon, 'id': ident, 'pages': pages}
+    def icon(name):
+        return textures[OWN_ICONS[name]]['textures'] if name in OWN_ICONS else f'{ICON}spawn_eggs/spawn_egg_{EGGS.get(name, name)}'
+    return {p.id: {'title': p.title, 'icon': icon(p.id), 'text': almanac.text(begin(book, p).block(p.meta['almanac']))} for p in book.pages.values() if p.kind == 'mobs' and 'almanac' in p.meta}
 
 
 # ---------- everything together ----------
@@ -336,7 +283,7 @@ def build(out, wanted):
     index = [{'t': p.title, 'u': f'{p.slug}.html', 'k': ' '.join([*[n for n in p.names if n != p.title], *p.ids]), 'd': p.brief, 'i': picture_address(p)} for p in articles if p.slug != 'index']
     (out / 'search-index.js').write_text('window.WIKI_INDEX=[\n' + ',\n'.join(json.dumps({k: v for k, v in e.items() if v}, ensure_ascii=False) for e in index) + '\n]\n', encoding='utf-8', newline='\n')
     if not wanted:
-        almanac.write(PACK / 'scripts/almanac_pages.js', almanac_pages(book, boxes))
+        almanac.write(PACK / 'scripts/almanac_pages.js', almanac_pages(book))
         pictures.remember()
     print(f'{len(order)} pages, {len(pictures.sizes)} pictures -> {out}')
 

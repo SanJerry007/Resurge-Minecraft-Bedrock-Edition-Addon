@@ -3,6 +3,7 @@ title: 幻翼
 category: 实体, 敌对生物, 亡灵生物
 alias: Phantom
 brief: 会空投僵尸并俯冲攻击的飞行敌对生物
+almanac: 先看见影子从头顶过去。它会往下扔小僵尸，站到屋檐下就扔不着。倒下时它直直砸下来，从正下面走开。
 ---
 {{vanilla page}}
 

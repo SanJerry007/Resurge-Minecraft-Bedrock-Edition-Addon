@@ -3,6 +3,7 @@ title: 僵尸村民
 category: 实体, 敌对生物, 亡灵生物
 alias: Zombie Villager, 怪人村民, 幼年僵尸村民
 brief: 攻击伤害随机变化的亡灵敌对生物
+almanac: 它头顶有一点忽明忽暗的光，光越亮，下一拳越重。等光暗下去再靠近。它还治得好，用虚弱药水和金苹果。
 ---
 {{vanilla page}}
 

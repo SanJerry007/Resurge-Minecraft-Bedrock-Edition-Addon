@@ -4,6 +4,7 @@ category: 实体, 敌对生物, 节肢生物
 alias: Spider, 小蜘蛛#小蜘蛛, Spiderling, 蜘蛛骑士#蜘蛛骑士, Spider Jockey, 蛛丝球#吐网, Web Ball
 also: spiderling, web_ball
 brief: 会吐网、合围并在死后生出小蜘蛛的节肢生物
+almanac: 有网的地方就有它。你一跑，它就在你脚前结网，站住了打。倒下时会炸出一窝小的，留点力气。
 ---
 {{vanilla page}}
 

@@ -3,6 +3,7 @@ title: 劫掠兽
 category: 实体, 敌对生物
 alias: Ravager
 brief: 会冲锋并撞穿墙壁的大型敌对生物
+almanac: 它先刨地，再沿一条直线冲过来，薄墙一撞就穿。让到旁边，它撞上厚墙会晕一会儿。倒下前它还会再冲一次。
 ---
 {{vanilla page}}
 

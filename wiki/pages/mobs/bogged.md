@@ -3,6 +3,7 @@ title: 沼骸
 category: 实体, 敌对生物, 亡灵生物
 alias: Bogged
 brief: 死后散播毒素的骷髅变种
+almanac: 地上有菌丝，是它站过。它也凑齐了一起放箭，中箭的人会中毒。倒下时会炸开一圈孢子，打完退开几步。
 ---
 {{vanilla page}}
 

@@ -3,6 +3,7 @@ title: 守卫者
 category: 实体, 敌对生物
 alias: Guardian, 电网#电网
 brief: 会拉起电网并在濒死时放电的水生敌对生物
+almanac: 两只之间有电光，是它们拉起的电网，别从中间穿过去。把它们引开，一只一只打。倒下时会放一次电，先离开水。
 ---
 {{vanilla page}}
 

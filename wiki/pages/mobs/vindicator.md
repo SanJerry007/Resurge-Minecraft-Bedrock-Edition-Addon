@@ -3,6 +3,7 @@ title: 卫道士
 category: 实体, 敌对生物, 灾厄村民
 alias: Vindicator
 brief: 使用斧攻击并劈开木质方块的灾厄村民
+almanac: 门上有斧痕，地上有木屑。木墙木门他都劈得开，石头劈不开。倒下后他会再疯几秒，血自己会流光，躲过去就行。
 ---
 {{vanilla page}}
 

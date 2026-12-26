@@ -3,6 +3,7 @@ title: 苦力怕
 category: 实体, 敌对生物
 alias: Creeper, 闪电苦力怕#闪电苦力怕, Charged Creeper
 brief: 会在玩家背后接近并炸开墙壁的敌对生物
+almanac: 草一下子长高的地方，它走过。它躲在高草里，从外面看不见，绕开走，或者把草割掉。倒下时它会自己点着引线，再补一下，来不及就跑。
 ---
 {{vanilla page}}
 

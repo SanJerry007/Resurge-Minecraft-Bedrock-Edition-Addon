@@ -3,6 +3,7 @@ title: 铁傀儡
 category: 实体, 友好生物
 alias: Iron Golem, 散架#散架
 brief: 守护村庄、被怪物击倒后可以修复的友好生物
+almanac: 它一拳扫倒一片，别挤在它跟前。它倒下只是散了架，喂它铁锭，它会再站起来。
 ---
 {{vanilla page}}
 

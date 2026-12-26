@@ -3,6 +3,7 @@ title: 末影人
 category: 实体, 中立生物
 alias: Enderman
 brief: 会搬走墙壁并瞬移到玩家背后的中立生物
+almanac: 火把灭了一路，是它走过去了，过一会儿自己会亮。倒下的那个是影子，它在你身后，马上回头。
 ---
 {{vanilla page}}
 

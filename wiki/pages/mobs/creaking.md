@@ -3,6 +3,7 @@ title: 嘎枝
 category: 实体, 敌对生物
 alias: Creaking
 brief: 由嘎枝之心生成的敌对生物
+almanac: 看着它，它就不动，打它没有用。找到长着心的那棵树，把心挖掉。旁边的树里会再长出一颗，也要挖掉。
 ---
 {{vanilla page}}
 

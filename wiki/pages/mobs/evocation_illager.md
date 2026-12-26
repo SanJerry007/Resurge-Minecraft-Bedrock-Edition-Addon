@@ -3,6 +3,7 @@ title: 唤魔者
 category: 实体, 敌对生物, 灾厄村民
 alias: Evoker
 brief: 召唤尖牙与恼鬼并唤回同伴的灾厄村民
+almanac: 倒下的同伴又站起来，是他在叫，先找到他。他身上带着一个不死图腾，要放倒两次。
 ---
 {{vanilla page}}
 

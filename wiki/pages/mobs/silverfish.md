@@ -3,6 +3,7 @@ title: 蠹虫
 category: 实体, 敌对生物, 节肢生物
 alias: Silverfish
 brief: 能够钻过石墙的小型节肢生物
+almanac: 墙里有抓挠声，往下掉灰，它就要从那儿钻出来。石头挡不住它，木板可以。打倒了它会钻回石头，过一会儿再出来，把那块石头挖掉。
 ---
 {{vanilla page}}
 

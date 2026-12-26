@@ -3,6 +3,7 @@ title: 旋风人
 category: 实体, 敌对生物
 alias: Breeze
 brief: 会发射风弹并掀起狂风的敌对生物
+almanac: 箭会被它弹开，走近了打。倒下时它变成一阵旋风，退开几步，等风停。
 ---
 {{vanilla page}}
 

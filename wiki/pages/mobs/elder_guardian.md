@@ -3,6 +3,7 @@ title: 远古守卫者
 category: 实体, 敌对生物
 alias: Elder Guardian, 漩涡#漩涡, 吞噬#吞噬
 brief: 会掀起漩涡并吞噬守卫者的水生敌对生物
+almanac: 水里起了漩涡，它要把人卷过去，卷到跟前就放电。躲到柱子后面就卷不动。
 ---
 {{vanilla page}}
 

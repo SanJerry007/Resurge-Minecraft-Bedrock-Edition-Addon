@@ -3,6 +3,7 @@ title: 焦骷髅
 category: 实体, 敌对生物, 亡灵生物
 alias: Parched, 焦骸
 brief: 濒死时化为沙尘转移的骷髅变种
+almanac: 地上有一层浮沙，是它站过。它也凑齐了一起放箭，中箭的人没有力气。倒下时会炸开一圈沙尘，打完退开几步。
 ---
 {{vanilla page}}
 

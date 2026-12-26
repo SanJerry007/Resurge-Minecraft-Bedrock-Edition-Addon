@@ -3,6 +3,7 @@ title: 洞穴蜘蛛
 category: 实体, 敌对生物, 节肢生物
 alias: Cave Spider
 brief: 体型较小、攻击附带中毒效果的蜘蛛
+almanac: 个头小，一格高的缝也钻得过来，先把缝堵上。咬到就中毒。你一跑，它也在你脚前结网，倒下时一样会炸出一窝小的。
 ---
 {{vanilla page}}
 
