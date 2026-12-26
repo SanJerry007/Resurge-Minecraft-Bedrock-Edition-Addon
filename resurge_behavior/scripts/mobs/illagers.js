@@ -33,8 +33,9 @@ function takeCover(mob, target, own) {
     const [dx, dz] = facing(old, target.location);
     findPath({ dim, from: feet, to: shift(old, -dx, 0, -dz), near: 0 }).then((path) => {
       if (!path?.complete || !alive(mob)) return;
-      drive(mob).follow(path.steps);
-      system.runTimeout(() => drive(mob).release(), P.reload_ticks);
+      const walker = drive(mob);
+      walker.follow(path.steps);
+      during(mob, P.reload_ticks, () => { if (walker.done && target.isValid) mob.lookAt(target.getHeadLocation()); }, () => walker.release());
     });
     return;
   }
@@ -51,10 +52,15 @@ function takeCover(mob, target, own) {
 }
 
 leadShots([PILLAGER], CONFIG.archer);
-mind([PILLAGER], (mob, { target, gap, own }) => {
-  if (own.shot === own.hid || gap < 3 || mob.getComponent('minecraft:riding')) return; // shot 是最近一次放箭的时间
-  own.hid = own.shot;
-  takeCover(mob, target, own);
+mind([PILLAGER], (mob, { target, gap, own }) => { own.foe = gap < 3 || mob.getComponent('minecraft:riding') ? undefined : target; });
+// 箭一出手就去躲。一次射出好几支的弩，只算一回
+world.afterEvents.entitySpawn.subscribe(({ entity: shot }) => {
+  const mob = shot.isValid && shot.typeId === 'minecraft:arrow' ? shot.getComponent('minecraft:projectile').owner : undefined;
+  if (mob?.typeId !== PILLAGER) return;
+  const own = memoryOf(mob), now = system.currentTick;
+  if (!own.foe?.isValid || own.hid === now) return;
+  own.hid = now;
+  takeCover(mob, own.foe, own);
 });
 
 // ---- 卫道士 ----
