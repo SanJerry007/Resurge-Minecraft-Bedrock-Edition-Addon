@@ -413,7 +413,7 @@
 			"minecraft:underwater_movement": {
 				"value": 0.16
 			},
-			"minecraft:navigation.fly": {
+			"minecraft:navigation.walk": {
 				"is_amphibious": true,
 				"avoid_sun": true,
 				"avoid_water": true,
@@ -424,11 +424,10 @@
 				"max_turn": 60.0
 			},
 			"minecraft:preferred_path": {
-				"max_fall_blocks": 256
+				"max_fall_blocks": 20
 			},
 			"minecraft:jump.static": {},
 			"minecraft:can_climb": {},
-			"minecraft:can_fly": {},
 			"minecraft:floats_in_liquid": {},
 			"minecraft:nameable": {},
 			"minecraft:despawn": {

@@ -2,6 +2,7 @@
 import { ItemStack, system, world } from '@minecraft/server';
 import CONFIG from './config.js';
 import { turn } from './core/body.js';
+import { climb, isSoft, under } from './core/climb.js';
 import { TONE, motes } from './core/fx.js';
 import { darkSpots, groundAt } from './core/ground.js';
 import { alive, beforeHurt, fell, healthOf } from './core/health.js';
@@ -13,6 +14,7 @@ import { above, around, cell, center, distance, shift } from './core/space.js';
 
 const { raid: R, captains: CAPTAINS } = CONFIG;
 const FLYING = ['minecraft:phantom'];
+const RISES = /zombie|husk|frostbite|skeleton|stray|bogged|parched/; // 从土里爬出来的
 const SEA = 'minecraft:drowned'; // 从水里来的都是溺尸
 const CAPTAIN = 'resurge:captain';
 const RETINUE = 3; // 一个方向至少来几只。再挤，头领也会到
@@ -103,7 +105,7 @@ function captain(dim, who, at, { mobs, leaders }) {
   return mount;
 }
 
-// 正被人看着的地方，怪物得从土里扬着灰钻出来，不能凭空出现
+// 亡灵从土里爬出来，站到地上再赶路。别的怪物和硬的地面，只在正被人看着的时候扬一阵灰
 function emerge(dim, at) {
   const head = above(at, 1);
   if (!playersIn(dim, { location: at, maxDistance: 48 }).some((p) => isWatching(p, head) && !blockBetween(dim, p.getHeadLocation(), head))) return;
@@ -116,21 +118,22 @@ function arrive(target, cast, spots, leaders, troop) {
   const dim = target.dimension, mobs = [], fliers = [];
   for (const spot of spots) {
     if (distance(spot, target.location) < R.distance[0] / 2) continue; // 你自己走过去了
-    const at = center(spot), who = leaders.pop();
-    if (!spot.sea) emerge(dim, at);
-    if (who) {
-      mobs.push(captain(dim, who, at, troop));
+    const at = center(spot), who = leaders.pop(), type = who?.type ?? pick(cast);
+    if (!who && FLYING.includes(type)) {
+      fliers.push(dim.spawnEntity(type, above(at, 20)));
       continue;
     }
-    const type = pick(cast), flying = FLYING.includes(type);
-    if (flying) fliers.push(dim.spawnEntity(type, above(at, 20)));
-    else mobs.push(dim.spawnEntity(spot.sea ? SEA : localKind(dim, type, spot), at));
+    const rises = !spot.sea && RISES.test(type) && isSoft(dim, shift(spot, 0, -1, 0)), from = rises ? under(at) : at;
+    const mob = who ? captain(dim, who, from, troop) : dim.spawnEntity(spot.sea ? SEA : localKind(dim, type, spot), from);
+    mobs.push(mob);
+    if (rises) climb(mob, at, () => (target.isValid ? target.getHeadLocation() : undefined));
+    else if (!spot.sea) emerge(dim, at);
   }
   for (const mob of [...mobs, ...fliers]) mob.addTag(WAVE);
   troop.mobs.push(...mobs, ...fliers);
   // 僵尸族自己会组队赶路，骷髅的射程够远，水里的自己会游
   const walkers = mobs.filter((m) => !(m.typeId in CONFIG.mobs) && m.typeId !== 'minecraft:skeleton' && !m.isInWater);
-  if (walkers.length) march(walkers, target);
+  if (walkers.length) system.runTimeout(() => march(walkers.filter(alive), target), CONFIG.climb.rise_ticks[1]);
 }
 
 // 四周都够不着地面，比如住在天上：来的只有会飞的

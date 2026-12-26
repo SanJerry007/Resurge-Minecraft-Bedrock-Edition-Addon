@@ -3,19 +3,19 @@
 import { BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from './config.js';
 import { kindAt } from './core/blocks.js';
+import { climb, isSoft, under } from './core/climb.js';
 import { TONE, motes } from './core/fx.js';
 import { say } from './core/hud.js';
-import { during, lying } from './core/mind.js';
+import { during } from './core/mind.js';
 import { isNight, moonLevel } from './core/moon.js';
 import { playersIn } from './core/senses.js';
-import { above, between, center, shift } from './core/space.js';
+import { between, center, shift } from './core/space.js';
 import { hold } from './core/walker.js';
 import { localKind } from './raid.js';
 
-const G = CONFIG.grave, SOFT = CONFIG.tiers.normal.max_hardness;
+const G = CONFIG.grave;
 const STONE = 'resurge:gravestone', ASLEEP = 'resurge:asleep', SOIL = 'minecraft:coarse_dirt';
 const FRONT = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] };
-const HEIGHT = 1.95; // 一个人高，从这么深的地方升上来
 const waking = new Set(); // 正在醒的坟
 
 // 碑前两格是坟土
@@ -25,27 +25,10 @@ const soilOf = (at, stone) => {
 };
 // 同一个地方埋的总是同一位
 const whoIn = ({ x, y, z }) => G.stones[((Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) >>> 0) % G.stones.length];
-const isSoft = (dim, c) => { const kind = kindAt(dim, c); return kind.open || kind.dig?.hardness <= SOFT; };
 
 function inscription({ text }, reader) {
   const board = world.scoreboard.getObjective('death_count'), deaths = reader.scoreboardIdentity && board?.getScore(reader.scoreboardIdentity);
   return text.replace('{name}', reader.name).replace('{deaths}', `${deaths ?? 0}`);
-}
-
-// 从土里一点点升上来，脸朝着吵醒他的人。还没出来的时候打不着他，他也打不着人
-function climb(mob, to, by) {
-  const eyes = () => (by?.isValid ? by.getHeadLocation() : undefined);
-  lying.add(mob.id);
-  during(mob, G.rise_ticks, (n) => {
-    mob.teleport(above(to, HEIGHT * (n / G.rise_ticks - 1)), { facingLocation: eyes() });
-    if (n % 5 === 0) motes(mob.dimension, above(to, 0.3), TONE.dust, 4, 0.5);
-  }, () => {
-    lying.delete(mob.id);
-    during(mob, G.stare_ticks, () => {
-      hold(mob, 4);
-      if (by?.isValid) mob.lookAt(by.getHeadLocation());
-    });
-  });
 }
 
 function rise(dim, soil, mobs, by) {
@@ -55,9 +38,13 @@ function rise(dim, soil, mobs, by) {
   const spots = soil.map((c) => center(c, kindAt(dim, c).open ? 0 : 1)); // 土没了就站在坑里
   mobs.forEach(({ type, event, gear = {} }, i) => {
     const to = between(spots[0], spots.at(-1), mobs.length > 1 ? i / (mobs.length - 1) : 0.5);
-    const mob = dim.spawnEntity(localKind(dim, type, to), above(to, -HEIGHT), event ? { spawnEvent: event } : undefined);
+    const mob = dim.spawnEntity(localKind(dim, type, to), under(to), event ? { spawnEvent: event } : undefined);
     for (const [slot, item] of Object.entries(gear)) mob.runCommand(`replaceitem entity @s ${slot} 0 ${item}`);
-    climb(mob, to, by);
+    const eyes = () => (by?.isValid ? by.getHeadLocation() : undefined);
+    climb(mob, to, eyes, () => during(mob, G.stare_ticks, () => { // 站定了先看着吵醒他的人
+      hold(mob, 4);
+      if (eyes()) mob.lookAt(eyes());
+    }));
   });
   dim.runCommand(`loot spawn ${spots[0].x} ${spots[0].y + 1} ${spots[0].z} loot "blocks/grave"`);
 }

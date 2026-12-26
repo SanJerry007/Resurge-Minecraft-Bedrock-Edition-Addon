@@ -349,12 +349,13 @@ export default {
     "fight_seconds": 10, // 被怪物打过之后这么久，闪电和火造成的伤害也算怪物的
     "mend": { "range": 16, "per_second": 2 } // 白天这么近有村民时，每秒修好多少
   },
+  "climb": { "rise_ticks": [26, 42] }, // 亡灵从土里爬出来，最快和最慢要多久
   "grave": { // 墓地里的坟，每座只醒一次
     "range": 7, "light": 7, // 夜里走到这么近，坟上又没有灯照着，就可能醒
     "chance": [0, 0.1, 0.2, 0.3, 0.5, 1], // 每 1.5 秒醒来的概率，0 为叫不醒
     "crowd": [0, 2, 3, 5, 8, 12], // 周围已经有这么多亡灵时先不醒
     "noise": 12, // 开箱子的动静传多远，听见的全会醒
-    "warn_ticks": 36, "rise_ticks": 30, "stare_ticks": 20, // 坟土抖动多久，爬出来要多久，站定以后看着吵醒他的人多久
+    "warn_ticks": 36, "stare_ticks": 20, // 坟土抖动多久；爬出来站定以后，看着吵醒他的人多久
     "stones": [ // 碑上的字写着里面是谁
       { "text": "铁匠。盔甲是他自己打的。", "mobs": [{ "type": "minecraft:zombie", "gear": { "slot.weapon.mainhand": "iron_sword", "slot.armor.head": "iron_helmet", "slot.armor.chest": "iron_chestplate" } }] },
       { "text": "弓手。箭袋随他下葬。", "mobs": [{ "type": "minecraft:skeleton", "gear": { "slot.armor.head": "leather_helmet" } }] },
