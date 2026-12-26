@@ -112,7 +112,7 @@ export class Walker {
 
   stand() {
     push(this.mob, 0, 0);
-    const at = this.mob.isOnGround && this.watch?.();
+    const at = this.watch?.();
     if (at) face(this.mob, at);
   }
 }
