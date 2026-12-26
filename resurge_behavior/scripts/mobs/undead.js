@@ -6,7 +6,7 @@ import { digBlock } from '../core/dig.js';
 import { alive, beforeHurt, healthOf } from '../core/health.js';
 import { isFullMoonNight, moonLevel } from '../core/moon.js';
 import { leaveSoul, secondLife, spend } from '../core/second_life.js';
-import { blockBetween, playersIn } from '../core/senses.js';
+import { blockBetween, everywhere, playersIn } from '../core/senses.js';
 import { isSealed } from './frostbite.js';
 
 const { rebirth: REBIRTH, raged_skeleton: RAGED, tiers: TIERS } = CONFIG;
@@ -33,7 +33,6 @@ function schedule(mob, event, still) {
     if (alive(mob) && still()) mob.triggerEvent(event);
   }, 1 + Math.floor(Math.random() * CONFIG.moon_rage_seconds * 20));
 }
-const everywhere = (type) => ['overworld', 'nether', 'the_end'].flatMap((id) => world.getDimension(id).getEntities({ type }));
 const variant = (mob) => mob.getComponent('minecraft:variant')?.value ?? 0; // 1 为因满月而狂暴
 const mark = (mob) => mob.getComponent('minecraft:mark_variant')?.value ?? 0; // 1 为死门、逝者不休或充能
 

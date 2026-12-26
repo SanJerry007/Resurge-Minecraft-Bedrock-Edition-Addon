@@ -1015,21 +1015,6 @@
 											"test": "is_family",
 											"subject": "other",
 											"value": "player"
-										},
-										{
-											"all_of": [
-												{
-													"test": "is_family",
-													"subject": "other",
-													"value": "human"
-												},
-												{
-													"test": "is_family",
-													"subject": "other",
-													"operator": "!=",
-													"value": "witch"
-												}
-											]
 										}
 									]
 								},
@@ -1049,6 +1034,31 @@
 						},
 						"max_dist": 32,
 						"must_see": false
+					},
+					{
+						"filters": {
+							"all_of": [
+								{
+									"test": "is_family",
+									"subject": "other",
+									"value": "human"
+								},
+								{
+									"test": "is_family",
+									"subject": "other",
+									"operator": "!=",
+									"value": "witch"
+								},
+								{
+									"test": "has_tag",
+									"subject": "self",
+									"operator": "!=",
+									"value": "resurge_wave"
+								}
+							]
+						},
+						"max_dist": 8,
+						"must_see": true
 					},
 					{
 						"filters": {

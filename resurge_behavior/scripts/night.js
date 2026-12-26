@@ -5,7 +5,7 @@ import { darkSpots, groundAt } from './core/ground.js';
 import { beforeHurt, healthOf } from './core/health.js';
 import { march } from './core/march.js';
 import { PHASES, awakeOn, moonLevel, phaseOn } from './core/moon.js';
-import { playersIn } from './core/senses.js';
+import { WAVE, playersIn } from './core/senses.js';
 import { above, around, center, distance } from './core/space.js';
 import { isFighting } from './mobs/moonitar.js';
 import { infest } from './mobs/silverfish.js';
@@ -76,6 +76,7 @@ function captain(dim, who, at) {
   }
   for (const [slot, item] of Object.entries(who.gear ?? {})) lead.runCommand(`replaceitem entity @s ${slot} 0 ${item}`);
   lead.addTag(CAPTAIN);
+  lead.addTag(WAVE);
   return mount;
 }
 
@@ -94,6 +95,7 @@ function arrive(star, target, spots, captains) {
     if (flying) dim.spawnEntity(type, above(at, 20));
     else mobs.push(dim.spawnEntity(spot.sea ? SEA : localKind(dim, type, spot), at));
   }
+  for (const mob of mobs) mob.addTag(WAVE);
   // 僵尸族自己会组队赶路，骷髅的射程够远，水里的自己会游
   const walkers = mobs.filter((m) => !(m.typeId in CONFIG.mobs) && m.typeId !== 'minecraft:skeleton' && !m.isInWater);
   if (walkers.length) march(walkers, target);

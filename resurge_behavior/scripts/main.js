@@ -28,3 +28,4 @@ import './mobs/creaking.js';
 import './mobs/breeze.js';
 import './mobs/moonitar.js';
 import './mobs/night_watcher.js';
+import './mobs/iron_golem.js';

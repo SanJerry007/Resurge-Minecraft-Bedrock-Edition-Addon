@@ -793,21 +793,6 @@
 											"value": "friend"
 										},
 										{
-											"all_of": [
-												{
-													"test": "is_family",
-													"subject": "other",
-													"value": "human"
-												},
-												{
-													"test": "is_family",
-													"subject": "other",
-													"operator": "!=",
-													"value": "witch"
-												}
-											]
-										},
-										{
 											"test": "is_family",
 											"subject": "other",
 											"value": "darkness"
@@ -824,6 +809,31 @@
 						},
 						"max_dist": 40,
 						"must_see": false
+					},
+					{
+						"filters": {
+							"all_of": [
+								{
+									"test": "is_family",
+									"subject": "other",
+									"value": "human"
+								},
+								{
+									"test": "is_family",
+									"subject": "other",
+									"operator": "!=",
+									"value": "witch"
+								},
+								{
+									"test": "has_tag",
+									"subject": "self",
+									"operator": "!=",
+									"value": "resurge_wave"
+								}
+							]
+						},
+						"max_dist": 8,
+						"must_see": true
 					},
 					{
 						"filters": {

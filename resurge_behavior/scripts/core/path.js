@@ -94,7 +94,7 @@ function explorer({ dim, from, to, near = 1, beside = false, maxHardness = -1, d
     if (!inside(x, y, z) || (beside && x === to.x && z === to.z && Math.abs(y - to.y) <= 1)) return;
     const used = node.used + (place ? 1 : 0);
     if (place) cost += placeSeconds + (used > blocks ? CONFIG.dig.seconds_per_hardness : 0); // 方块不够时算上去挖的时间
-    const g = node.g + cost + (extraCost?.(x, y, z, !!place || !!dig?.length) ?? 0), i = index(x, y, z), old = seen.get(i);
+    const g = node.g + cost + (extraCost?.(x, y, z, !!place || !!dig?.length, at) ?? 0), i = index(x, y, z), old = seen.get(i);
     if (old && old.g <= g) return;
     const next = { x, y, z, g, f: g + guess(x, y, z), used, parent: node, dig, place, pillar };
     seen.set(i, next);

@@ -24,7 +24,10 @@ const PLAYABLE = { type: 'minecraft:player', excludeGameModes: ['Creative', 'Spe
 export const playersIn = (dim, options = {}) => dim.getEntities({ ...PLAYABLE, ...options });
 // 混在尸群里的玩家，僵尸认不出来：尸臭骗得过所有僵尸，尸皮套装骗不过狂暴的。实体 JSON 的索敌规则也认这两个标签
 export const SCENT = 'resurge_scent', DISGUISE = 'resurge_disguise';
+export const WAVE = 'resurge_wave'; // 夜里来袭的僵尸冲着玩家来，不理村民。索敌规则也认这个标签
 export const fooled = (mob, player) => (player.hasTag(SCENT) || (player.hasTag(DISGUISE) && !mob.matches({ families: ['raged'] }))) && mob.matches({ families: ['zombie'] });
+// 三个维度里所有这种生物
+export const everywhere = (type) => ['overworld', 'nether', 'the_end'].flatMap((id) => world.getDimension(id).getEntities({ type }));
 export const nearestPlayer = (mob, range) => playersIn(mob.dimension, { location: mob.location, maxDistance: range, closest: 1 })[0];
 
 // 两点之间第一个挡住视线的方块，没有则返回 undefined

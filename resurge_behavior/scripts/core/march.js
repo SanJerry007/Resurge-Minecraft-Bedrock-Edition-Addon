@@ -1,6 +1,5 @@
 // 行军：一群怪物沿同一条路走向目标，走近了就交还给原版 AI。
 import { system } from '@minecraft/server';
-import { kindAt } from './blocks.js';
 import { alive } from './health.js';
 import { marching } from './mind.js';
 import { findPath } from './path.js';
@@ -38,7 +37,7 @@ function plan(column, now) {
   column.due = now + REPLAN;
   // 队里有身子宽的，就走宽敞的地方：身边每有一面墙，当作多走两步
   const extraCost = column.units.some((unit) => unit.half > 0.5)
-    ? (x, y, z) => SIDES.reduce((cost, [dx, dz]) => cost + (kindAt(dim, { x: x + dx, y: y + 1, z: z + dz }).open ? 0 : 0.5), 0) : undefined;
+    ? (x, y, z, _, at) => SIDES.reduce((cost, [dx, dz]) => cost + (at(x + dx, y + 1, z + dz).open ? 0 : 0.5), 0) : undefined;
   findPath({ dim, from: standing(dim, lead.location), to: cell(column.target.location), near: 3, extraCost }).then((path) => {
     if (path) for (const unit of column.units) if (alive(unit.mob)) unit.follow(path.steps);
   });

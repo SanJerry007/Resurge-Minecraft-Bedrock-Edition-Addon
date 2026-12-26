@@ -37,17 +37,11 @@ function equip(s, level) {
   s.able = s.free && s.bagSize > 0;
 }
 
-// 和实体 JSON 里的索敌规则一致：玩家、人类生物、友善生物，女巫除外
-function targetsIn(dim) {
-  return [
-    ...playersIn(dim),
-    ...dim.getEntities({ families: ['human'], excludeTypes: ['minecraft:witch'] }),
-    ...dim.getEntities({ families: ['friend'] }),
-  ].map((e) => ({
-    id: e.id, entity: e, pos: e.location, speed: speedOf(e),
-    hunted: e.typeId === 'minecraft:player' && (e.getDynamicProperty('resurge:hunted_until') ?? 0) > Date.now(), // 用过祭石
-  }));
-}
+// 小队只追玩家和友善生物。撞见村民会咬，那是实体 JSON 里的索敌规则，不值得为他们拆墙
+const targetsIn = (dim) => [...playersIn(dim), ...dim.getEntities({ families: ['friend'] })].map((e) => ({
+  id: e.id, entity: e, pos: e.location, speed: speedOf(e),
+  hunted: e.typeId === 'minecraft:player' && (e.getDynamicProperty('resurge:hunted_until') ?? 0) > Date.now(), // 用过祭石
+}));
 
 system.runInterval(() => {
   const now = system.currentTick, moon = moonLevel(), types = Object.keys(MOBS);
