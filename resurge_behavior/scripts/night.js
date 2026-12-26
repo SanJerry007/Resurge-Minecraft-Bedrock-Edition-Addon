@@ -52,15 +52,20 @@ function endure(p) {
   const today = world.getDay(), [day, times] = stood(p);
   p.setDynamicProperty(STOOD, `${today} ${day === today ? times + 1 : 1}`);
 }
-// 床在附近就放在床边，不然放在身后。要在同一间屋子里，又正好没有人在看。这一次不行，过一秒换个地方再试
+// 床在附近就放在床边，不然放在身后。要在同一间屋子里，又正好没有人在看。先试正后方，不行就往两边挪；都不行，过一秒再试
+const TRIES = 8;
 function nook(p) {
   const { dimension: dim, location: at } = p, home = p.getSpawnPoint(), { x, z } = p.getViewDirection();
   const bed = home?.dimension.id === dim.id && distance(home, at) < BLOOD.bed_range && [...dim.getBlocks(new BlockVolume(shift(home, -2, -1, -2), shift(home, 2, 1, 2)), { includeTypes: [BED] }, true).getBlockLocationIterator()][0];
-  const c = cell(bed ? around(center(bed), Math.random() * Math.PI * 2, 1.3) : around(at, Math.atan2(-z, -x) + Math.random() - 0.5, within(BLOOD.behind)));
-  const feet = footing(dim, c.x, c.y, c.z, { reach: 2 });
-  if (!feet || dim.getBlock(feet).typeId === BED) return undefined;
-  const spot = center(feet, 0.3), seen = dim.getPlayers({ location: spot, maxDistance: 48 }).some((q) => distance(q.location, spot) < 2.5 || isWatching(q, spot, 0.3));
-  return seen || blockBetween(dim, bed ? center(bed, 1) : p.getHeadLocation(), spot) ? undefined : spot;
+  const eye = bed ? center(bed, 1) : p.getHeadLocation();
+  for (let i = 0; i < TRIES; i++) {
+    const c = cell(bed ? around(center(bed), Math.random() * Math.PI * 2, 1.3) : around(at, Math.atan2(-z, -x) + (Math.random() - 0.5) * (1 + i / 3), within(BLOOD.behind)));
+    const feet = footing(dim, c.x, c.y, c.z);
+    if (!feet || dim.getBlock(feet).typeId === BED) continue;
+    const spot = center(feet, 0.3), seen = dim.getPlayers({ location: spot, maxDistance: 48 }).some((q) => distance(q.location, spot) < 2.5 || isWatching(q, spot, 0.3));
+    if (!seen && !blockBetween(dim, eye, spot)) return spot;
+  }
+  return undefined;
 }
 function repay(p) {
   const [day, times] = stood(p);

@@ -41,6 +41,7 @@ function enlist(mob, level) {
   s.pos = mob.location;
   // 逝者不休有自己的缓慢效果，不去指挥它
   const slow = mob.getEffect('slowness'), mount = mountOf(mob)?.typeId;
+  s.throws = mob.getComponent('minecraft:skin_id')?.value === 1; // 手里有三叉戟，见 entities/drowned_raged.json
   s.free = !(slow && slow.amplifier < 9) && !mob.isInWater && !mount; // 骑兵自成一队
   s.lunges = LANCERS.has(mob.typeId) && !/horse|camel/.test(mount ?? '');
   s.bagSize = s.tier.bag_size[level];

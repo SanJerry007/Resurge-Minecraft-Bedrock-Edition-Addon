@@ -1,9 +1,11 @@
 // 行军：一群怪物沿同一条路走向目标，走近了就交还给原版 AI。
 import { system } from '@minecraft/server';
+import { kindAt } from './blocks.js';
+import { steer, take } from './body.js';
 import { alive } from './health.js';
-import { marching } from './mind.js';
+import { during, marching } from './mind.js';
 import { findPath } from './path.js';
-import { SIDES, cell, center, distance } from './space.js';
+import { SIDES, cell, center, distance, flat, shift } from './space.js';
 import { drive, standing } from './walker.js';
 
 const REPLAN = 100;
@@ -68,3 +70,19 @@ system.runInterval(() => {
     else if (now >= column.due) plan(column, now);
   }
 }, 10);
+
+// 水里没有路线：接下来 ticks 刻脸朝着目标直着游，前面被挡住就往上绕。离目标 until 格以内，或者上了岸，就停下
+const STROKE = 0.16, DRIFT = 0.08; // 每刻往前游几格，往上往下最多几格
+export function swim(mob, target, { until, ticks }) {
+  during(mob, ticks, () => {
+    if (!target.isValid || !mob.isInWater || distance(mob.location, target.location) < until) return false;
+    const p = mob.location, t = target.location, far = flat(p, t) || 1, x = (t.x - p.x) / far, z = (t.z - p.z) / far, v = mob.getVelocity();
+    const wet = (dx, dy, dz) => kindAt(mob.dimension, cell(shift(p, dx, dy, dz))).liquid;
+    let rise = wet(x * 1.5, 0.3, z * 1.5) ? Math.max(-DRIFT, Math.min(DRIFT, (t.y - 1 - p.y) * 0.1)) : DRIFT;
+    if (rise > 0 && !wet(0, 1.5, 0)) rise = 0; // 已经在水面下了
+    take(mob, 4);
+    const pace = STROKE * steer(mob, x, z);
+    mob.applyImpulse({ x: x * pace - v.x, y: rise - v.y, z: z * pace - v.z });
+    return true;
+  });
+}

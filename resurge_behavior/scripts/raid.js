@@ -5,7 +5,7 @@ import { climb, isSoft, under } from './core/climb.js';
 import { TONE, motes } from './core/fx.js';
 import { darkSpots, groundAt } from './core/ground.js';
 import { alive, beforeHurt, fell, healthOf } from './core/health.js';
-import { march } from './core/march.js';
+import { march, swim } from './core/march.js';
 import { lying, marching, memoryOf } from './core/mind.js';
 import { isNight } from './core/moon.js';
 import { FINAL, spend } from './core/second_life.js';
@@ -19,6 +19,7 @@ const SEA = 'minecraft:drowned'; // 从水里来的都是溺尸
 const CAPTAIN = 'resurge:captain';
 const RETINUE = 3; // 一个方向至少来几只。再挤，头领也会到
 const PAUSE = 10; // 头领倒下之后，静多久，剩下的才一起倒下
+const CHECK = 40; // 隔多久看一次有没有走散的
 const troops = new Set(); // 带着头领来的每一队：{ mobs: 全部成员, leaders: 还站着的头领的 id, coming: 还有几路没到 }
 export const beaten = (troop) => !troop.coming && !troop.mobs.some(alive);
 const listeners = [];
@@ -158,18 +159,22 @@ function arrive(target, { cast, spots, leaders, troop, angle, light }) {
   }, CONFIG.climb.rise_ticks[1]);
 }
 
-// 走散的，用自己平常的步子接着往这边走。原版的怪物追丢了人就走开，走到四十多格外会被游戏收走
+// 走散的，用自己平常的步子接着往这边走，水里的游过来。原版的怪物追丢了人就走开，走到四十多格外会被游戏收走
 system.runInterval(() => {
   const now = system.currentTick;
   for (const { mobs } of troops) for (const mob of mobs) {
-    if (!alive(mob) || marching.has(mob.id) || lying.has(mob.id) || mob.isInWater || FLYING.includes(mob.typeId) || mob.getComponent('minecraft:riding')) continue;
+    if (!alive(mob) || marching.has(mob.id) || lying.has(mob.id) || FLYING.includes(mob.typeId) || mob.getComponent('minecraft:riding')) continue;
     const own = memoryOf(mob), [target] = playersIn(mob.dimension, { location: mob.location, maxDistance: 64, closest: 1 });
+    if (mob.isInWater) {
+      if (target && distance(mob.location, target.location) > R.stray) swim(mob, target, { until: R.stray - 6, ticks: CHECK });
+      continue;
+    }
     const squad = mob.typeId in CONFIG.mobs, far = squad ? CONFIG.squad.range : R.stray; // 僵尸族离得够近，自己会组队
     if (!target || now < own.sought || distance(mob.location, target.location) < far) continue;
     own.sought = now + 200;
     march([mob], target, { pace: 0, until: squad ? far - 1 : undefined });
   }
-}, 40);
+}, CHECK);
 
 // 夜里叫来的，还在路上天就亮了，便不来了；改成和平难度也一样。返回的函数回答：它们还来不来
 export function summon() {

@@ -7,7 +7,6 @@ import { TONE, motes } from './core/fx.js';
 import { footing } from './core/ground.js';
 import { beforeHurt, fell, healthOf } from './core/health.js';
 import { during } from './core/mind.js';
-import { playersIn } from './core/senses.js';
 import { cell, center } from './core/space.js';
 import { dress, lookOf, watchers } from './visitor.js';
 
@@ -66,7 +65,7 @@ system.runInterval(() => {
     if (up.get(id)?.isValid || system.currentTick < (due.get(id) ?? 0)) continue;
     const dim = world.getDimension(it.dim), at = center(it.at);
     if (!dim.isChunkLoaded(at)) continue;
-    if (watchers(dim, at).length && !playersIn(dim, { location: at, maxDistance: R.near }).length) continue; // 远远看着的时候不出来
+    if (watchers(dim, at).length && !dim.getPlayers({ location: at, maxDistance: R.near, excludeGameModes: ['Spectator'] }).length) continue; // 远远看着的时候不出来，还停在死亡界面上的人算在近处
     rise(id, it, dim, at);
   }
 }, 20);

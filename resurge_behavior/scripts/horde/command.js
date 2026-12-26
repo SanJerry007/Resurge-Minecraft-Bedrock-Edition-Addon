@@ -60,8 +60,8 @@ export function assignSquads(dim, members, target, level) {
 const mates = (q) => [...squads.values()].filter((o) => o.target.id === q.target.id);
 export const rivalsOf = (q) => mates(q).filter((o) => o !== q && o.slot !== q.slot);
 const recent = (tick) => system.currentTick - (tick ?? -MISS) < MISS;
-// 正在打，或者刚到跟前，或者隔着一点距离被打了：先放开它自己打
-const fighting = (s) => recent(s.blow) || (recent(s.close) && (s.dist < HIT || (s.sees && (s.dist < TOUCH || recent(s.hurt)))));
+// 正在打，或者站在远处看得见目标、扔得着，或者刚到跟前，或者隔着一点距离被打了：先放开它自己打
+const fighting = (s) => recent(s.blow) || (s.throws && s.sees && s.dist > CLOSE) || (recent(s.close) && (s.dist < HIT || (s.sees && (s.dist < TOUCH || recent(s.hurt)))));
 const helpless = (s) => s.dist <= CLOSE && !recent(s.blow) && !recent(s.close); // 就在跟前，却怎么也打不着
 const hitting = (q) => mates(q).flatMap((o) => o.members.filter(fighting));
 
@@ -157,7 +157,7 @@ export function command(q, now) {
     s.dist = distance(s.pos, target.pos);
     s.feet = footing(dim, s.pos, target.pos);
     s.close = s.dist <= CLOSE && Math.abs(target.pos.y - s.feet.y) < REACH ? Math.max(s.close ?? now, q.spotAt) : undefined; // 从什么时候起就在跟前
-    s.sees = (s.dist < SIGHT || s.icy) && canSee(s.mob, target.entity);
+    s.sees = (s.dist < SIGHT || s.icy || s.throws) && canSee(s.mob, target.entity);
   }
   const nearest = (list) => list.reduce((a, s) => (a && a.dist <= s.dist ? a : s), undefined);
   if (nearest(members).dist < SIGHT) {

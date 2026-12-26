@@ -127,37 +127,21 @@
 				}
 			},
 			"resurge:normal_mode_controller": {
+				"minecraft:skin_id": {
+					"value": 0 //手里没有三叉戟
+				},
 				"minecraft:behavior.melee_box_attack": {
 					"priority": 3,
 					"can_spread_on_fire": true,
 					"speed_multiplier": 1.0,
 					"track_target": true,
 					"require_complete_path": false
-				},
-				"minecraft:environment_sensor": {
-					"triggers": [
-						{
-							"filters": {
-								"test": "has_equipment",
-								"subject": "self",
-								"domain": "hand",
-								"value": "trident"
-							},
-							"event": "resurge:upgrade_trident"
-						},
-						{
-							"filters": {
-								"test": "has_equipment",
-								"subject": "self",
-								"domain": "hand",
-								"value": "resurge:thunder_trident"
-							},
-							"event": "resurge:has_thunder_trident"
-						}
-					]
 				}
 			},
 			"resurge:trident_mode_controller": {
+				"minecraft:skin_id": {
+					"value": 1 //手里有三叉戟
+				},
 				"minecraft:target_nearby_sensor": {
 					"inside_range": 4.0,
 					"outside_range": 5.0,
@@ -169,30 +153,6 @@
 						"event": "resurge:trident_ranged",
 						"target": "self"
 					}
-				},
-				"minecraft:environment_sensor": {
-					"triggers": [
-						//此处仍添加升级三叉戟的选项，以应对特殊情况(如使用命令替换手中物品为普通三叉戟)
-						{
-							"filters": {
-								"test": "has_equipment",
-								"subject": "self",
-								"domain": "hand",
-								"value": "trident"
-							},
-							"event": "resurge:upgrade_trident"
-						},
-						{
-							"filters": {
-								"test": "has_equipment",
-								"subject": "self",
-								"domain": "hand",
-								"operator": "!=",
-								"value": "resurge:thunder_trident"
-							},
-							"event": "resurge:lost_thunder_trident"
-						}
-					]
 				}
 			},
 			"resurge:trident_melee_mode": {
@@ -934,25 +894,52 @@
 					}
 				]
 			},
-			"minecraft:environment_sensor": {
+			"minecraft:environment_sensor": { // 不放进组件组里：组一替换，别的条件就失效了
 				"triggers": [
 					{
+						"event": "resurge:upgrade_trident",
 						"filters": {
 							"test": "has_equipment",
 							"subject": "self",
 							"domain": "hand",
 							"value": "trident"
-						},
-						"event": "resurge:upgrade_trident"
+						}
 					},
 					{
+						"event": "resurge:has_thunder_trident",
 						"filters": {
-							"test": "has_equipment",
-							"subject": "self",
-							"domain": "hand",
-							"value": "resurge:thunder_trident"
-						},
-						"event": "resurge:has_thunder_trident"
+							"all_of": [
+								{
+									"test": "is_skin_id",
+									"operator": "!=",
+									"value": 1
+								},
+								{
+									"test": "has_equipment",
+									"subject": "self",
+									"domain": "hand",
+									"value": "resurge:thunder_trident"
+								}
+							]
+						}
+					},
+					{
+						"event": "resurge:lost_thunder_trident",
+						"filters": {
+							"all_of": [
+								{
+									"test": "is_skin_id",
+									"value": 1
+								},
+								{
+									"test": "has_equipment",
+									"subject": "self",
+									"domain": "hand",
+									"operator": "!=",
+									"value": "resurge:thunder_trident"
+								}
+							]
+						}
 					}
 				]
 			},

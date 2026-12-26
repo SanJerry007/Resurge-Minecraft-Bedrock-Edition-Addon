@@ -1,5 +1,6 @@
 // 感知：谁在场、往哪跑、看不看得见。稳定版 API 读不到生物的攻击目标，索敌都在这里做。
 import { system, world } from '@minecraft/server';
+import { alive } from './health.js';
 import { direction, distance } from './space.js';
 
 const STILL = { x: 0, z: 0 };
@@ -19,8 +20,11 @@ world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => trails.delete(
 // 玩家的速度一直记着，随时能拿来预判
 system.runInterval(() => { for (const p of world.getAllPlayers()) speedOf(p); }, 5);
 
-// 能被怪物当作目标的玩家。getEntities 不给位置时会把别的维度的玩家也算进来，getPlayers 不会
-export const playersIn = (dim, options = {}) => dim.getPlayers({ excludeGameModes: ['Creative', 'Spectator'], ...options });
+// 能被怪物当作目标的玩家。停在死亡界面上的人还在原地，不能算。getEntities 不给位置时会把别的维度的玩家也算进来，getPlayers 不会
+export function playersIn(dim, { closest, ...where } = {}) {
+  const found = dim.getPlayers({ excludeGameModes: ['Creative', 'Spectator'], ...where }).filter(alive);
+  return closest ? found.sort((a, b) => distance(a.location, where.location) - distance(b.location, where.location)).slice(0, closest) : found;
+}
 // 混在尸群里的玩家，僵尸认不出来：尸臭骗得过所有僵尸，尸皮套装骗不过狂暴的。实体 JSON 的索敌规则也认这两个标签
 export const SCENT = 'resurge_scent', DISGUISE = 'resurge_disguise';
 export const WAVE = 'resurge_wave'; // 夜里来袭的僵尸冲着玩家来，不理村民。索敌规则也认这个标签

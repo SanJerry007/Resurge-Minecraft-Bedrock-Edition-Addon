@@ -33,7 +33,7 @@ export function during(mob, ticks, step, end) {
 system.runInterval(() => {
   const now = system.currentTick, near = new Map(); // 生物 id -> { mob, target, gap }
   for (const target of world.getAllPlayers()) {
-    if (['Creative', 'Spectator'].includes(target.getGameMode())) continue;
+    if (!alive(target) || ['Creative', 'Spectator'].includes(target.getGameMode())) continue;
     for (const mob of target.dimension.getEntities({ families: ['monster'], location: target.location, maxDistance: RANGE })) {
       if (!minds.has(mob.typeId) || marching.has(mob.id) || lying.has(mob.id) || fooled(mob, target)) continue;
       const gap = distance(mob.location, target.location), old = near.get(mob.id);
