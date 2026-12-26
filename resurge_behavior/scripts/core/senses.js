@@ -19,9 +19,8 @@ world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => trails.delete(
 // 玩家的速度一直记着，随时能拿来预判
 system.runInterval(() => { for (const p of world.getAllPlayers()) speedOf(p); }, 5);
 
-// 能被怪物当作目标的玩家
-const PLAYABLE = { type: 'minecraft:player', excludeGameModes: ['Creative', 'Spectator'] };
-export const playersIn = (dim, options = {}) => dim.getEntities({ ...PLAYABLE, ...options });
+// 能被怪物当作目标的玩家。getEntities 不给位置时会把别的维度的玩家也算进来，getPlayers 不会
+export const playersIn = (dim, options = {}) => dim.getPlayers({ excludeGameModes: ['Creative', 'Spectator'], ...options });
 // 混在尸群里的玩家，僵尸认不出来：尸臭骗得过所有僵尸，尸皮套装骗不过狂暴的。实体 JSON 的索敌规则也认这两个标签
 export const SCENT = 'resurge_scent', DISGUISE = 'resurge_disguise';
 export const WAVE = 'resurge_wave'; // 夜里来袭的僵尸冲着玩家来，不理村民。索敌规则也认这个标签
