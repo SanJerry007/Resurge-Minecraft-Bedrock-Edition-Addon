@@ -77,6 +77,9 @@
 		},
 		"moon_scepter": {
 			"textures": "textures/items/weapon/moon_scepter"
+		},
+		"almanac": {
+			"textures": "textures/items/almanac"
 		}
 	}
 }

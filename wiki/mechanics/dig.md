@@ -15,7 +15,7 @@
 
 每只僵尸出生时自带一些方块，背包满了就不再收集。背包上限为 0 时，既不挖也不搭。
 
-{{moontable 僵尸和尸壳自带=config:tiers/normal/start_blocks | 僵尸和尸壳背包=config:tiers/normal/bag_size | 狂暴形态自带=config:tiers/raged/start_blocks | 狂暴形态背包=config:tiers/raged/bag_size}}
+{{moontable 普通形态自带=config:tiers/normal/start_blocks | 普通形态背包=config:tiers/normal/bag_size | 狂暴形态自带=config:tiers/raged/start_blocks | 狂暴形态背包=config:tiers/raged/bag_size}}
 
 狂暴骷髅不带背包，充能时会挖开 {{config:raged_skeleton/dig_reach}} 格内挡住视线的方块。
 

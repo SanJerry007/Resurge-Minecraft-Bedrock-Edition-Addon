@@ -6,8 +6,9 @@ import { leadShots } from '../core/aim.js';
 import { center, distance, shift } from '../core/blocks.js';
 import { COLOR, sparkle } from '../core/fx.js';
 import { footing } from '../core/ground.js';
+import { beforeHurt } from '../core/hurt.js';
 import { memoryOf } from '../core/mind.js';
-import { isNight, moonAwake } from '../core/moon.js';
+import { awakeOn, isNight } from '../core/moon.js';
 import { blockBetween } from '../core/senses.js';
 import { consume, mainhand } from '../items.js';
 import { tonight } from '../night.js';
@@ -99,7 +100,7 @@ function taken({ block, brokenBlockPermutation: was, entitySource: by }) {
 
 system.beforeEvents.startup.subscribe(({ blockComponentRegistry: registry }) => registry.registerCustomComponent(LAMP, { onTick: watch, onPlayerInteract: light, onBreak: taken }));
 
-world.beforeEvents.entityHurt.subscribe((event) => {
+beforeHurt((event) => {
   const { hurtEntity: mob, damageSource } = event;
   if (mob.typeId !== TYPE) return;
   const player = damageSource.damagingEntity?.typeId === 'minecraft:player';
@@ -119,7 +120,7 @@ world.beforeEvents.entityHurt.subscribe((event) => {
 const said = new Set(); // 听过前半句的玩家 id
 world.afterEvents.playerInteractWithEntity.subscribe(({ player: p, target: mob }) => {
   if (mob.typeId !== TYPE || mob.hasTag(ANGRY)) return;
-  const star = tonight(), more = said.delete(p.id) && star.last && moonAwake();
+  const star = tonight(), more = said.delete(p.id) && star.last && awakeOn(world.getDay());
   if (!more) said.add(p.id);
   p.sendMessage(`§7守夜人：§r${more ? `后半夜当心${star.last.mobs.map((who) => who.name).join('和')}。${star.last.hint}` : `今晚是${star.name}。${star.hint}`}`);
   p.playSound('mob.skeleton.say', { pitch: 0.6, volume: 0.6 });

@@ -108,6 +108,7 @@ function requestPlan(q, lead, crew, work, level, now) {
   q.planning = true;
   findPath({
     dim: q.dim, from: lead.feet, to: goal, alone: crew.length < 2, extraCost: routeCost(q, goal),
+    icy: q.members.some((s) => s.mob.matches({ families: ['frostbite'] })), // 它会把水面冻住
     ...(work && {
       maxHardness: strong.tier.max_hardness, digSpeed: strong.tier.dig_speed * hands,
       placeSeconds: strong.tier.place_seconds, blocks: able.reduce((n, s) => n + bagCount(s.bag), 0),

@@ -6,6 +6,7 @@ import { aim, shoot } from '../core/aim.js';
 import { center, distance, shift } from '../core/blocks.js';
 import { COLOR, ring, sparkle } from '../core/fx.js';
 import { spotAround } from '../core/ground.js';
+import { beforeHurt } from '../core/hurt.js';
 import { isNight, moonLevel } from '../core/moon.js';
 import { FINAL, severed } from '../core/second_life.js';
 import { direction, flat, playersIn, speedOf } from '../core/senses.js';
@@ -335,7 +336,7 @@ system.runInterval(() => {
   }
 }, 1);
 
-world.beforeEvents.entityHurt.subscribe((event) => {
+beforeHurt((event) => {
   const { hurtEntity: mob, damageSource } = event, f = fights.get(mob.id), now = system.currentTick;
   if (!f || FINAL.includes(damageSource.cause)) return;
   if (now < f.safe || f.anchors.some((a) => a.isValid)) {

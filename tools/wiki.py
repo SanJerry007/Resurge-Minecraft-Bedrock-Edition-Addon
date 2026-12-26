@@ -1,4 +1,4 @@
-"""Generate the wiki into site/ from the pack itself.
+"""Generate the wiki into site/, and the pages of the in-game almanac, from the pack itself.
 
     python tools/wiki.py
 
@@ -16,6 +16,7 @@ from pathlib import Path
 from markdown_it import MarkdownIt
 from PIL import Image
 
+import almanac
 import jsonc
 import structures
 import vanilla
@@ -662,39 +663,45 @@ def note(short):
     return prose(path, None) if path.exists() else ''
 
 
+def item_rows(ident):
+    c, rows = items()[ident]['c'], []
+    food = c.get('minecraft:food')
+    if food:
+        rows.append(['食用', f'饱食度 +{num(food["nutrition"])}，饱和度系数 {num(food["saturation_modifier"])}'])
+        rows.append(['效果', '<br>'.join(effect(e, a, s) + ('' if p == 1 else f'，{pct(p)} 概率') for p, e, s, a in food_effects()[ident])])
+    if 'minecraft:geometry' in c:
+        rows.append(['挖掘时间', num(c['minecraft:destructible_by_mining']['seconds_to_destroy']) + ' 秒'])
+        rows.append(['爆炸抗性', num(c['minecraft:destructible_by_explosion']['explosion_resistance'])])
+        if 'minecraft:light_emission' in c:
+            rows.append(['亮度', num(c['minecraft:light_emission'])])
+    if 'minecraft:damage' in c:
+        rows.append(['近战伤害', '+' + num(c['minecraft:damage'])])
+    if 'minecraft:projectile' in c:
+        rows.append(['投掷伤害', projectile(c['minecraft:projectile']['projectile_entity'])])
+    if 'minecraft:durability' in c:
+        rows.append(['耐久', num(c['minecraft:durability']['max_durability'])])
+    repair = []
+    for r in c.get('minecraft:repairable', {}).get('repair_items', []):
+        amount = '耐久 +' + num(r['repair_amount']) if isinstance(r['repair_amount'], (int, float)) else '两件耐久相加'
+        repair.append('、'.join(item_link(i) for i in r['items']) + '：' + amount)
+    if repair:
+        rows.append(['修理', '<br>'.join(repair)])
+    used = ['<a href="#recipes">合成</a>' for r in recipes() if ident in r['uses']]
+    rows.append(['获得方式', '<br>'.join(sources(ident)) or '目前无法在生存模式中获得'])
+    if used:
+        rows.append(['用途', '、'.join(dict.fromkeys(used))])
+    return rows
+
+
 def items_page():
     out = []
-    for ident, it in items().items():
-        c, short = it['c'], ident.split(':')[1]
-        rows = []
-        food = c.get('minecraft:food')
-        if food:
-            rows.append(['食用', f'饱食度 +{num(food["nutrition"])}，饱和度系数 {num(food["saturation_modifier"])}'])
-            rows.append(['效果', '<br>'.join(effect(e, a, s) + ('' if p == 1 else f'，{pct(p)} 概率') for p, e, s, a in food_effects()[ident])])
-        if 'minecraft:geometry' in c:
-            rows.append(['挖掘时间', num(c['minecraft:destructible_by_mining']['seconds_to_destroy']) + ' 秒'])
-            rows.append(['爆炸抗性', num(c['minecraft:destructible_by_explosion']['explosion_resistance'])])
-            if 'minecraft:light_emission' in c:
-                rows.append(['亮度', num(c['minecraft:light_emission'])])
-        if 'minecraft:damage' in c:
-            rows.append(['近战伤害', '+' + num(c['minecraft:damage'])])
-        if 'minecraft:projectile' in c:
-            rows.append(['投掷伤害', projectile(c['minecraft:projectile']['projectile_entity'])])
-        if 'minecraft:durability' in c:
-            rows.append(['耐久', num(c['minecraft:durability']['max_durability'])])
-        repair = []
-        for r in c.get('minecraft:repairable', {}).get('repair_items', []):
-            amount = '耐久 +' + num(r['repair_amount']) if isinstance(r['repair_amount'], (int, float)) else '两件耐久相加'
-            repair.append('、'.join(item_link(i) for i in r['items']) + '：' + amount)
-        if repair:
-            rows.append(['修理', '<br>'.join(repair)])
-        used = ['<a href="#recipes">合成</a>' for r in recipes() if ident in r['uses']]
-        rows.append(['获得方式', '<br>'.join(sources(ident)) or '目前无法在生存模式中获得'])
-        if used:
-            rows.append(['用途', '、'.join(dict.fromkeys(used))])
-        body = ''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a, b in rows)
-        out.append(f'<article class="thing" id="item-{short}"><img src="img/{short}.png" alt=""><div><h2>{esc(it["name"])}</h2>'
-                   f'{note(short)}<div class="scroll"><table class="plain">{body}</table></div></div></article>')
+    for title, group in INDEX['items'].items():
+        out.append(f'<h2>{title}</h2>')
+        for short in group:
+            ident = f'resurge:{short}'
+            body = ''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a, b in item_rows(ident))
+            out.append(f'<article class="thing" id="item-{short}"><img src="img/{short}.png" alt=""><div><h3>{esc(items()[ident]["name"])}</h3>'
+                       f'{note(short)}<div class="scroll"><table class="plain">{body}</table></div></div></article>')
     return ''.join(out)
 
 
@@ -765,7 +772,7 @@ def digtable(names):
     for n in names:
         if n not in of:
             raise Broken(f'digtimes: no block {n} in hardness.js')
-    return table(['方块', '僵尸、尸壳', '狂暴形态', '狂暴形态猎杀中'], [[NAMES['blocks'][n], *dig_cells(of[n])] for n in names], 'stack')
+    return table(['方块', '普通形态', '狂暴形态', '狂暴形态猎杀中'], [[NAMES['blocks'][n], *dig_cells(of[n])] for n in names], 'stack')
 
 
 def hardness_page():
@@ -776,14 +783,15 @@ def hardness_page():
         rows.append([title, *dig_cells(h), f'<details{" open" if len(names) < 13 else ""}><summary>{len(names)} 种</summary><div class="ids">{ids}</div></details>'])
     return ('<p>挖掘时间只由方块硬度决定，计算方法见<a href="#dig">挖掘与背包</a>。</p>'
             '<p><input id="block-search" type="search" placeholder="输入方块 ID，例如 cobblestone" aria-label="筛选方块" autocomplete="off"></p>'
-            + table(['硬度', '僵尸、尸壳', '狂暴形态', '狂暴形态猎杀中', '方块'], rows, 'stack blocks'))
+            + table(['硬度', '普通形态', '狂暴形态', '狂暴形态猎杀中', '方块'], rows, 'stack blocks'))
 
 
 def fill(text, mob=None):
     def one(m):
         head, _, rest = m[1].strip().partition(' ')
         if head == 'include':
-            return fill((WIKI / f'skills/{rest}.md').read_text(encoding='utf-8'), mob)
+            name, _, tier = rest.partition(' ')  # 0 for the calm form, 1 for the raged one
+            return fill((WIKI / f'skills/{name}.md').read_text(encoding='utf-8').replace('%TIER%', tier), mob)
         if head == 'moontable':
             return moontable(rest, mob)
         if head == 'nights':
@@ -865,16 +873,20 @@ def changelog():
 
 # ---------- images ----------
 
+@cached
+def atlas():
+    return {**read_res('textures/item_texture.json')['texture_data'], **read_res('textures/terrain_texture.json')['texture_data']}
+
+
 def images():
     out = SITE / 'img'
     out.mkdir()
-    atlas = {**read_res('textures/item_texture.json')['texture_data'], **read_res('textures/terrain_texture.json')['texture_data']}
     for ident, it in items().items():
         key, short = it['c'].get('minecraft:icon') or it['c']['minecraft:material_instances']['*']['texture'], ident.split(':')[1]
         if (RES / f'models/blocks/{short}.geo.json').exists():
             portrait(short, 'blocks').save(out / f'{short}.png')
         else:
-            shutil.copy(RES / (atlas[key]['textures'] + '.png'), out / f'{short}.png')
+            shutil.copy(RES / (atlas()[key]['textures'] + '.png'), out / f'{short}.png')
     for name in INDEX['calm_form']:
         client = read_res(f'entity/{name}.entity.json')['minecraft:client_entity']['description']
         sprite(Image.open(RES / (client['textures']['default'] + '.tga')).convert('RGBA'), 'skeleton' in name).save(out / f'{name}.png')
@@ -925,6 +937,56 @@ def sprite(skin, thin):
     if skin.height == 64:  # only the drowned model has a second layer
         put(40, 8, 8, 8, (4, 0))
     return body
+
+
+# ---------- the almanac in the game ----------
+
+ICON = 'textures/items/'
+EGGS = {'evocation_illager': 'evoker', 'villager_v2': 'villager', 'zombie_villager_v2': 'zombie_villager'}
+OWN_ICONS = {'moonitar': 'moon_scepter', 'night_watcher': 'night_watcher_bow_standby'}  # they have no egg
+
+
+def almanac_pages():
+    """The same prose as the wiki, cut down to what is worth reading in the middle of a game."""
+    def node(title, html_, icon=None, ident=None, pages=None):
+        return {'title': title, 'text': almanac.text(html_), 'icon': icon, 'id': ident, 'pages': pages}
+
+    def drops(table_path):
+        return '、'.join(f'{item_name(n, d)} {num(c)}（{pct(p)}{"，" + who if who else ""}）' for n, d, p, c, _, _, who in loot_rows(table_path))
+
+    def mob(name, title):
+        note, rows = WIKI / f'mobs/{name}.md', []
+        intro, sep, skills = (prose(note, name) if note.exists() else '').partition('<h3>')
+        if (PACK / f'entities/{name}.json').exists():
+            rows = [(k, v) for k, v in stats(entity(name)).items() if v and k in ('生命值', '减伤', '免疫', '近战伤害', '远程攻击')]
+            path = base(entity(name)).get('minecraft:loot', {}).get('table')
+            if path and (PACK / path).exists():
+                rows.append(('掉落', drops(path)))
+        short = INDEX['calm_form'].get(name, name)
+        icon = atlas()[OWN_ICONS[name]]['textures'] if name in OWN_ICONS else f'{ICON}spawn_eggs/spawn_egg_{EGGS.get(short, short)}'
+        return node(title, intro + table(['', ''], rows) + sep + skills, icon, name)
+
+    def item(short):
+        ident = f'resurge:{short}'
+        body = note(short) + table(['', ''], [r for r in item_rows(ident) if r[0] != '用途'])
+        for r in recipes():
+            if r['result'] == ident:
+                grid = '<br>'.join(' | '.join(item_name(i) if i else '空' for i in line) for line in r['grid'])
+                body += f'<h3>{r["kind"]}，得到 {num(r["count"])} 个</h3><p>{grid}</p>'
+        c = items()[ident]['c']
+        key = c.get('minecraft:icon') or c['minecraft:material_instances']['*']['texture']
+        return node(items()[ident]['name'], body, atlas()[key]['textures'])
+
+    def place(name, it):
+        chests = ''.join(f'<h3>{"木桶" if i else "箱子"}</h3><p>{drops(f"loot_tables/chests/{c}.json")}</p>' for i, c in enumerate(it['chests']))
+        return node(it['name'], prose(WIKI / f'places/{name}.md') + chests, ident=name)
+
+    return [
+        node('怪物', '', ICON + 'spawn_eggs/spawn_egg_zombie', pages=[node(g, '', pages=[mob(k, v) for k, v in m.items()]) for g, m in INDEX['mobs'].items()]),
+        node('物品', '', ICON + 'moon_debris', pages=[node(g, '', pages=[item(k) for k in m]) for g, m in INDEX['items'].items()]),
+        node('地点', '', ICON + 'map_filled', pages=[place(k, v) for k, v in INDEX['places'].items()]),
+        node('规则', '', ICON + 'book_writable', pages=[node(v, prose(WIKI / f'mechanics/{k}.md'), ident=k) for k, v in INDEX['mechanics'].items()]),
+    ]
 
 
 # ---------- pages ----------
@@ -993,6 +1055,8 @@ def build():
     missing = (files - set(MOBS) - set(INDEX['no_page'])) | (set(MOBS) - files - notes) | (notes - set(MOBS))
     if missing:
         raise Broken(f'wiki/index.json does not match the entities and wiki/mobs: {", ".join(sorted(missing))}')
+    if sorted(f'resurge:{k}' for g in INDEX['items'].values() for k in g) != sorted(items()):
+        raise Broken('wiki/index.json does not list every item exactly once')
     SITE.mkdir(exist_ok=True)  # kept, because a preview server may be running in it
     shutil.rmtree(SITE / 'img', ignore_errors=True)
     images()
@@ -1018,6 +1082,7 @@ def build():
     (SITE / 'index.html').write_text(page, encoding='utf-8', newline='\n')
     for f in ('style.css', 'app.js'):
         shutil.copy(WIKI / 'theme' / f, SITE / f)
+    almanac.write(PACK / 'scripts/almanac_pages.js', almanac_pages(), {k: MOBS.get(k) or NAMES['mobs'][k] for k in dict.fromkeys(m.split(':')[1] for star in config()['night']['stars'] for m, _ in star.get('mobs', []))})
     print(f'{len(pages)} pages -> {SITE / "index.html"}')
 
 

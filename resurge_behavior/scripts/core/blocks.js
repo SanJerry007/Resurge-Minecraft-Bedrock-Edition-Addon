@@ -11,7 +11,7 @@ const TURNS_INTO = {
   'minecraft:mycelium': 'minecraft:dirt',
   'minecraft:podzol': 'minecraft:dirt',
 };
-const WALL = { open: false, floor: true, liquid: false, dig: undefined };
+const WALL = { open: false, floor: true, liquid: false, water: false, dig: undefined };
 const kinds = new Map();
 
 // 挖掘只看硬度。硬度为负（不可破坏）、表里没有的方块和容器挖不动。
@@ -26,7 +26,7 @@ function digInfo(block) {
   };
 }
 
-// 未加载或超出高度的位置当作挖不动的墙
+// open 能穿过，floor 能站，liquid 是水或岩浆，water 是水。未加载或超出高度的位置当作挖不动的墙
 export function kindAt(dim, pos) {
   let block;
   try { block = dim.getBlock(pos); } catch { /* 超出世界高度 */ }
@@ -34,7 +34,7 @@ export function kindAt(dim, pos) {
   let kind = kinds.get(block.typeId);
   if (!kind) {
     const liquid = block.isLiquid, open = !liquid && (block.isAir || !block.isLiquidBlocking('Water'));
-    kind = { open, liquid, floor: !open && !liquid, dig: open || liquid ? undefined : digInfo(block) };
+    kind = { open, liquid, water: liquid && block.typeId.endsWith('water'), floor: !open && !liquid, dig: open || liquid ? undefined : digInfo(block) };
     kinds.set(block.typeId, kind);
   }
   return kind;

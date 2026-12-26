@@ -92,7 +92,7 @@ export class Walker {
     const v = mob.getVelocity(), top = (mob.getComponent('minecraft:movement')?.defaultValue ?? 0.3) * 0.6 * this.boost, speed = Math.min(top, d);
     let x = d > 0.1 ? (aim.x - pos.x) / d * speed : 0, z = d > 0.1 ? (aim.z - pos.z) / d * speed : 0, y = 0;
     const front = cell({ x: pos.x + Math.sign(x) * 0.6 * Math.min(1, Math.abs(x) * 8), y: step.y, z: pos.z + Math.sign(z) * 0.6 * Math.min(1, Math.abs(z) * 8) });
-    if (step.y <= pos.y + 0.1 && kindAt(mob.dimension, shift(front, 0, -1, 0)).open && step.y > pos.y - 0.5) { x = 0; z = 0; } // 前面还没有地面
+    if (step.y <= pos.y + 0.1 && !kindAt(mob.dimension, shift(front, 0, -1, 0)).floor && step.y > pos.y - 0.5) { x = 0; z = 0; } // 前面还没有地面，等人搭好或冻住
     if (step.y > pos.y + 0.4 && mob.isOnGround && d < 1.5) y = 0.46;
     mob.applyImpulse({ x: x - v.x, y, z: z - v.z });
   }

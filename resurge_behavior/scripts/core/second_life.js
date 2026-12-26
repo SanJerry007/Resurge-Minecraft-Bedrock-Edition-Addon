@@ -4,6 +4,7 @@
 // 撑过第二条命的玩家可能得到一缕残魂；死在断生之刃下的生物没有第二条命。
 import { ItemStack, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
+import { beforeHurt } from './hurt.js';
 import { moonLevel } from './moon.js';
 import { nearestPlayer } from './senses.js';
 
@@ -27,10 +28,9 @@ export function leaveSoul(mob) {
 export const severed = ({ cause, damagingEntity: by }) => cause === 'entityAttack' && by?.typeId === 'minecraft:player'
   && by.getComponent('minecraft:equippable').getEquipment('Mainhand')?.typeId === 'resurge:severing_blade';
 
-world.beforeEvents.entityHurt.subscribe((event) => {
+beforeHurt((event) => {
   const { hurtEntity: mob, damageSource } = event, spec = lives.get(mob.typeId);
   if (event.cancel || !spec || spent.has(mob.id)) return;
-  // 事件触发时，血量已经是扣除之后的数
   if (mob.getComponent('minecraft:health').currentValue > 0 || FINAL.includes(damageSource.cause)) return;
   if (spec.allow && !spec.allow(mob, damageSource)) return;
   spent.add(mob.id);

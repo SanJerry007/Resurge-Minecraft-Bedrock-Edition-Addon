@@ -1,0 +1,27 @@
+{
+	"format_version": "1.20.10",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "resurge:almanac"
+		},
+		"tags": ["crafting_table"],
+		"pattern": ["D", "B"],
+		"key": {
+			"D": {
+				"item": "resurge:moon_debris"
+			},
+			"B": {
+				"item": "minecraft:book"
+			}
+		},
+		"unlock": [
+			{
+				"item": "resurge:moon_debris"
+			}
+		],
+		"result": {
+			"item": "resurge:almanac",
+			"count": 1
+		}
+	}
+}

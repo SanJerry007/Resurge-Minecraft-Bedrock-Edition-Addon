@@ -4,8 +4,10 @@ export default {
   "mobs": {
     "minecraft:zombie": "normal",
     "minecraft:husk": "normal",
+    "minecraft:frostbite": "normal",
     "resurge:zombie_raged": "raged",
     "resurge:husk_raged": "raged",
+    "resurge:frostbite_raged": "raged",
     "resurge:drowned_raged": "raged"
   },
   "tiers": {
@@ -51,6 +53,7 @@ export default {
     "places_per_second": 10,
     "placed_max": 400,
     "placed_seconds": 60, // 搭的方块多久后碎裂
+    "ice_max": 400, // 全服同时冻住的水面
     "path_nodes": 2400 // 一次寻路最多展开的格子
   },
   "night": { // 夜晚的时间用游戏时间表示，13000 入夜，23000 天亮
@@ -102,6 +105,14 @@ export default {
       { "event": "resurge:dice_mid", "share": 0.3, "color": "gold" },
       { "event": "resurge:dice_high", "share": 0.5, "color": "blood" }
     ]
+  },
+  "frostbite": { // 两个数的依次是普通、狂暴形态
+    "path_radius": [2, 3], // 冻住多少格内的水面
+    "ice_seconds": 20, // 冻住的水面多久后化开
+    "ball_seconds": [3, 5], // 冰球打中后霜冻多久
+    "seal_seconds": 3, // 把自己封在冰里多久
+    "shatter_radius": 4, // 破冰时冻住多少格内的玩家
+    "shatter_seconds": 5
   },
   "creeper": {
     "last_fuse_chance": [0, 0.1, 0.2, 0.35, 0.5], // 致命一击后引爆自己的概率

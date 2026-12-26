@@ -9,4 +9,4 @@
 
 ### 主动攻击
 
-{{targets zombie husk drowned zombie_raged husk_raged drowned_raged skeleton skeleton_raged pillager evocation_illager vindicator}}
+{{targets zombie husk frostbite drowned zombie_raged husk_raged frostbite_raged drowned_raged skeleton skeleton_raged pillager evocation_illager vindicator}}

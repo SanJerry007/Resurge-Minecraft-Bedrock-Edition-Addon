@@ -3,17 +3,20 @@ import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
 import { digBlock } from '../core/dig.js';
+import { beforeHurt } from '../core/hurt.js';
 import { isFullMoonNight, moonLevel } from '../core/moon.js';
 import { leaveSoul, secondLife, spend } from '../core/second_life.js';
 import { blockBetween, playersIn } from '../core/senses.js';
+import { isSealed } from './frostbite.js';
 
 const { rebirth: REBIRTH, raged_skeleton: RAGED, tiers: TIERS } = CONFIG;
-const CALM = ['minecraft:zombie', 'minecraft:husk', 'minecraft:drowned', 'minecraft:skeleton'];
-const RAGING = ['resurge:zombie_raged', 'resurge:husk_raged', 'resurge:drowned_raged', 'resurge:skeleton_raged'];
+const CALM = ['minecraft:zombie', 'minecraft:husk', 'minecraft:frostbite', 'minecraft:drowned', 'minecraft:skeleton'];
+const RAGING = ['resurge:zombie_raged', 'resurge:husk_raged', 'resurge:frostbite_raged', 'resurge:drowned_raged', 'resurge:skeleton_raged'];
+const OWN_WAY = ['minecraft:frostbite']; // 有自己的第二条命
 const WEAPONS = ['entityAttack', 'projectile', 'magic', 'sonicBoom'];
 
 // ---- 死而复生：大多直接狂暴，其余进入逝者不休（僵尸族）或死门（骷髅） ----
-for (const type of CALM) {
+for (const type of CALM.filter((t) => !OWN_WAY.includes(t))) {
   secondLife(type, {
     chance: REBIRTH.chance,
     begin: (mob) => mob.triggerEvent(Math.random() < REBIRTH.rage_share ? 'resurge:rage' : 'resurge:undying'),
@@ -39,7 +42,7 @@ system.runInterval(() => {
     for (const type of CALM) for (const mob of everywhere(type)) {
       if (!waiting.has(mob.id) && !mark(mob) && !mob.getComponent('minecraft:riding') && !mob.hasTag('resurge:captain')) { // 变身会从马上掉下来，骑兵不变
         mob.triggerEvent('resurge:moon_touched');
-        schedule(mob, 'resurge:moon_rage', isFullMoonNight);
+        schedule(mob, 'resurge:moon_rage', () => isFullMoonNight() && !mark(mob) && !isSealed(mob));
       }
     }
   } else {
@@ -58,7 +61,7 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: mob }) => {
 
 // ---- 狂暴骷髅：能量屏障完全挡下伤害，没挡下时可能用闪电反击 ----
 const powered = new Map(); // 生物 id -> { mob, until }
-world.beforeEvents.entityHurt.subscribe((event) => {
+beforeHurt((event) => {
   const { hurtEntity: mob, damageSource } = event;
   if (mob.typeId !== 'resurge:skeleton_raged' || !WEAPONS.includes(damageSource.cause)) return;
   const fatal = mob.getComponent('minecraft:health').currentValue <= 0;

@@ -4,6 +4,7 @@ import CONFIG from './config.js';
 import { cell } from './core/blocks.js';
 import { COLOR, ring, sparkle } from './core/fx.js';
 import { spotAround } from './core/ground.js';
+import { beforeHurt } from './core/hurt.js';
 import { placeBlock } from './core/place.js';
 import { FINAL } from './core/second_life.js';
 import { direction } from './core/senses.js';
@@ -59,7 +60,7 @@ const CHARMS = {
   },
 };
 
-world.beforeEvents.entityHurt.subscribe((event) => {
+beforeHurt((event) => {
   const { hurtEntity: p, damageSource } = event;
   if (event.cancel || p.typeId !== 'minecraft:player' || FINAL.includes(damageSource.cause)) return;
   if (doors.has(p.id) || saving.has(p.id)) { event.cancel = true; return; }

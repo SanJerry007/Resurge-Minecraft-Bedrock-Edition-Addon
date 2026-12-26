@@ -3,8 +3,9 @@ import { ItemStack, system, world } from '@minecraft/server';
 import CONFIG from './config.js';
 import { distance } from './core/blocks.js';
 import { darkSpots, groundAt } from './core/ground.js';
+import { beforeHurt } from './core/hurt.js';
 import { march } from './core/march.js';
-import { PHASES, moonAwake, moonLevel } from './core/moon.js';
+import { PHASES, awakeOn, moonLevel, phaseOn } from './core/moon.js';
 import { playersIn } from './core/senses.js';
 import { isFighting } from './mobs/moonitar.js';
 import { infest } from './mobs/silverfish.js';
@@ -15,7 +16,7 @@ const SEA = 'minecraft:drowned'; // 从水里来的都是溺尸
 const NEAR = 48; // 这个距离内的玩家算作一伙，合并成一次来袭
 // 同一种怪物在不同群系换成当地的样子
 const LOCAL = {
-  'minecraft:zombie': { desert: 'minecraft:husk' },
+  'minecraft:zombie': { frozen: 'minecraft:frostbite', desert: 'minecraft:husk' },
   'minecraft:skeleton': { frozen: 'minecraft:stray', swamp: 'minecraft:bogged', desert: 'minecraft:parched' },
 };
 
@@ -147,8 +148,9 @@ function dawn(star, level) {
   }
 }
 
-// 今晚的主角
-export const tonight = () => (world.getDay() ? N.stars[world.getMoonPhase()] : N.first_night);
+// 哪一天夜里的主角
+export const starOn = (day) => (day ? N.stars[phaseOn(day)] : N.first_night);
+export const tonight = () => starOn(world.getDay());
 
 system.runInterval(() => {
   const time = world.getTimeOfDay(), day = world.getDay(), phase = world.getMoonPhase(), star = tonight(), level = moonLevel();
@@ -164,7 +166,7 @@ system.runInterval(() => {
   }
   if (star.mobs && night.wave < N.waves.length && time >= N.waves[night.wave]) {
     night.wave++;
-    attack(star, level, night.wave === N.waves.length && moonAwake()); // 月亮没醒透，头领就不来
+    attack(star, level, night.wave === N.waves.length && awakeOn(day)); // 月亮没醒透，头领就不来
   }
   if (!night.dawn && time >= N.dawn_time) {
     night.dawn = true;
@@ -173,8 +175,8 @@ system.runInterval(() => {
 }, 20);
 
 // 头领挨到致命一击就算打赢了，哪怕它还有第二条命
-world.beforeEvents.entityHurt.subscribe(({ hurtEntity: mob }) => {
-  if (!mob.isValid || !mob.hasTag(CAPTAIN) || mob.getComponent('minecraft:health').currentValue > 0) return;
+beforeHurt(({ hurtEntity: mob }) => {
+  if (!mob.hasTag(CAPTAIN) || mob.getComponent('minecraft:health').currentValue > 0) return;
   const { dimension, location } = mob;
   system.run(() => {
     if (mob.isValid && !mob.removeTag(CAPTAIN)) return; // 同一刻挨了两下，只算一次

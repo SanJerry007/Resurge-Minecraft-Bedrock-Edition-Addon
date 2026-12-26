@@ -1,0 +1,18 @@
+{
+	"format_version": "1.21.90",
+	"minecraft:item": {
+		"description": {
+			"identifier": "resurge:almanac",
+			"menu_category": {
+				"category": "equipment"
+			}
+		},
+		"components": {
+			"minecraft:icon": "almanac",
+			"minecraft:display_name": {
+				"value": "§b月历§r\n§7打开看看今晚会来什么§r"
+			},
+			"minecraft:max_stack_size": 1
+		}
+	}
+}

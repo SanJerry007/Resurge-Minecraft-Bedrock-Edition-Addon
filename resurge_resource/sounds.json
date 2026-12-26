@@ -54,6 +54,21 @@
 					}
 				}
 			},
+			"resurge:frostbite_raged": {
+				"volume": 1.0,
+				"pitch": [0.55, 0.75],
+				"events": {
+					"ambient": "mob.frostbite.ambient",
+					"hurt": "mob.frostbite.hurt",
+					"death": "mob.frostbite.death",
+					"shoot": "mob.frostbite.shoot",
+					"step": {
+						"volume": 0.45,
+						"pitch": 1.0,
+						"sound": "mob.frostbite.step"
+					}
+				}
+			},
 			"resurge:drowned_raged": {
 				"volume": 1.0,
 				"pitch": [0.8, 1.2],

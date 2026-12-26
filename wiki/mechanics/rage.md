@@ -1,4 +1,4 @@
-僵尸、尸壳、溺尸和骷髅都有平静与狂暴两种形态。
+僵尸、尸壳、极寒之噬、溺尸和骷髅都有平静与狂暴两种形态。
 
 ### 怎样会狂暴
 
@@ -11,7 +11,7 @@
 
 {{moontable 触发概率=rebirth}}
 
-僵尸族触发后，{{pct config:rebirth/rage_share}} 的概率狂暴，{{pct_rest config:rebirth/rage_share}} 的概率进入逝者不休。骷髅对应的是死门。
+僵尸族触发后，{{pct config:rebirth/rage_share}} 的概率狂暴，{{pct_rest config:rebirth/rage_share}} 的概率进入逝者不休。骷髅对应的是死门。极寒之噬会先[冰封](#frostbite)，没人砸开才狂暴。
 
 ### 逝者不休
 

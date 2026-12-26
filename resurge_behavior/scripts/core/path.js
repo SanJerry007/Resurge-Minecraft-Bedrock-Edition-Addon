@@ -42,7 +42,7 @@ class Heap {
 }
 
 // 返回一个函数：每调用一次往前找 SLICE 格，找完才返回结果
-function explorer({ dim, from, to, near = 1, maxHardness = -1, digSpeed = 1, placeSeconds, blocks = 0, alone = true, extraCost, only }) {
+function explorer({ dim, from, to, near = 1, maxHardness = -1, digSpeed = 1, placeSeconds, blocks = 0, alone = true, icy = false, extraCost, only }) {
   const cache = new Map();
   const half = SPAN / 2;
   const index = (x, y, z) => ((x - from.x + half) * SPAN + (y - from.y + half)) * SPAN + (z - from.z + half);
@@ -98,7 +98,7 @@ function explorer({ dim, from, to, near = 1, maxHardness = -1, digSpeed = 1, pla
       const nx = x + dx, nz = z + dz, level = clear([[nx, y, nz], [nx, y + 1, nz]]);
       if (level) {
         const below = at(nx, y - 1, nz);
-        if (below.floor) visit(node, nx, y, nz, WALK + level.cost, level.dig);
+        if (below.floor || (icy && below.water)) visit(node, nx, y, nz, WALK + level.cost, level.dig); // 队里有极寒之噬，水面走得过去
         else {
           if (placeSeconds) visit(node, nx, y, nz, WALK + level.cost, level.dig, { x: nx, y: y - 1, z: nz });
           for (let d = 1; d <= MAX_FALL && at(nx, y - d, nz).open; d++) {

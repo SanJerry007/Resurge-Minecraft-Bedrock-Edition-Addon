@@ -5,6 +5,7 @@ import { distance, kindAt, shift } from '../core/blocks.js';
 import { leadShots } from '../core/aim.js';
 import { breach, endBreach } from '../core/breach.js';
 import { COLOR, ring, sparkle } from '../core/fx.js';
+import { beforeHurt } from '../core/hurt.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { findPath } from '../core/path.js';
 import { placeBlock } from '../core/place.js';
@@ -120,7 +121,7 @@ secondLife(EVOKER, {
 });
 
 // ---- 恼鬼：替唤魔者挡箭，唤魔者一死就散 ----
-world.beforeEvents.entityHurt.subscribe((event) => {
+beforeHurt((event) => {
   const { hurtEntity: mob, damageSource, damage } = event;
   if (event.cancel || mob.typeId !== EVOKER || damageSource.cause !== 'projectile') return;
   const guard = mob.dimension.getEntities({ type: VEX, location: mob.location, maxDistance: E.guard_range, closest: 1 })[0];

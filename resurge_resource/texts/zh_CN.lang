@@ -1,6 +1,7 @@
 
 entity.resurge:zombie_raged.name=§c狂暴僵尸§r
 entity.resurge:husk_raged.name=§c狂暴尸壳§r
+entity.resurge:frostbite_raged.name=§c狂暴极寒之噬§r
 entity.resurge:drowned_raged.name=§c狂暴溺尸§r
 entity.resurge:skeleton_raged.name=§c狂暴骷髅§r
 entity.resurge:skeleton_raged<>.name=§c狂暴骷髅§r
@@ -17,6 +18,7 @@ entity.resurge:moon_bolt.name=月光箭
 
 item.spawn_egg.entity.resurge:zombie_raged.name=生成§c狂暴僵尸§r
 item.spawn_egg.entity.resurge:husk_raged.name=生成§c狂暴尸壳§r
+item.spawn_egg.entity.resurge:frostbite_raged.name=生成§c狂暴极寒之噬§r
 item.spawn_egg.entity.resurge:drowned_raged.name=生成§c狂暴溺尸§r
 item.spawn_egg.entity.resurge:skeleton_raged.name=生成§c狂暴骷髅§r
 item.spawn_egg.entity.resurge:spiderling.name=生成小蜘蛛
