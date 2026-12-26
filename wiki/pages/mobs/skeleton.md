@@ -145,7 +145,7 @@ almanac: 地上插着箭，是它们刚来过。凑齐几只，它们会一起�
 
 {{thumb|stage:skeleton_deaths_door|玩家攻击处于死门状态的骷髅，自身也受到伤害|side=left}}
 
-**死门（Death's Door）**是骷髅起身后的一种状态。处于死门状态的骷髅拥有{{hp|@:component_groups/resurge:death_door_property/minecraft:health/value}}[[mcw:生命值|生命值]]，不断颤抖并落下灰色的粒子。它每{{@:component_groups/resurge:death_door_property/minecraft:damage_over_time/time_between_hurt}}秒失去{{hp|@:component_groups/resurge:death_door_property/minecraft:damage_over_time/damage_per_hurt}}生命值，在没有受到其他伤害的情况下，约12秒后死亡。
+**死门（Death's Door）**是骷髅起身后的一种状态。处于死门状态的骷髅拥有{{hp|@:component_groups/resurge:death_door_property/minecraft:health/value}}[[mcw:生命值|生命值]]，不断颤抖并落下灰色的粒子，生命值越低，落下的粒子越多。它每{{@:component_groups/resurge:death_door_property/minecraft:damage_over_time/time_between_hurt}}秒失去{{hp|@:component_groups/resurge:death_door_property/minecraft:damage_over_time/damage_per_hurt}}生命值，在没有受到其他伤害的情况下，约12秒后死亡，并散落出一团灰色的粒子。
 
 处于死门状态的骷髅与平时有以下差别：
 
@@ -168,7 +168,7 @@ almanac: 地上插着箭，是它们刚来过。凑齐几只，它们会一起�
 
 骷髅会主动攻击{{@:components/minecraft:behavior.nearest_attackable_target/entity_types/0/max_dist}}格内的玩家、[[铁傀儡]]、[[雪傀儡]]和[[守夜人]]，且不需要看见目标。对于同样距离内的[[悦灵]]、[[蜜蜂]]、[[海龟]]和[[狼]]，骷髅只有在看见时才会攻击。骷髅可以在{{@:components/minecraft:follow_range/value}}格内追踪目标。
 
-持弓的骷髅每{{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.ranged_attack/attack_interval}}秒射出一支[[箭]]，在普通难度下每支箭造成{{hp|5|10}}伤害。箭在射出{{arrow_mob:components/minecraft:timer/time}}秒后消失，在此之前留在被射中的方块上。玩家、铁傀儡、雪傀儡、守夜人、狼或[[监守者]]靠近至{{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.avoid_mob_type/max_dist}}格以内时，持弓的骷髅会后退，直到双方相距{{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.avoid_mob_type/max_flee}}格。
+持弓的骷髅每{{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.ranged_attack/attack_interval}}秒射出一支[[箭]]，在普通难度下每支箭造成{{hp|5|10}}伤害。箭在射出{{arrow_mob:components/minecraft:timer/time}}秒后消失，在此之前留在被射中的方块上。玩家、铁傀儡、雪傀儡、守夜人、狼或[[监守者]]靠近至{{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.avoid_mob_type/max_dist}}格以内时，持弓的骷髅会后退，直到双方相距{{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.avoid_mob_type/max_flee}}格，随后停在原地，转身面向目标。
 
 看不见玩家的骷髅在同一位置停留{{convert|config:linger/after_ticks}}后，会站在原地，朝向{{config:linger/range/0}}至{{config:linger/range/1}}格内的玩家，最长持续{{config:linger/seconds}}秒。骷髅看见玩家、玩家离开原位超过{{config:linger/slip}}格，或骷髅受到伤害时，骷髅恢复行动。
 
@@ -199,7 +199,7 @@ almanac: 地上插着箭，是它们刚来过。凑齐几只，它们会一起�
 
 ## 音效
 
-{{Sound table|空闲时随机播放=mob.skeleton.say 1.0 0.8–1.2|受伤=mob.skeleton.hurt 0.7 0.8–1.2|死亡=mob.skeleton.death 1.0 0.8–1.2|移动=mob.skeleton.step 1.0 1.0|射箭=random.bow 1.0 1.0|准备齐射=crossbow.loading.start 3.0 0.5|齐射=random.bow 2.0 0.8|倒地=mob.skeleton.death 1.0 1.0|起身=mob.skeleton.say 1.0 0.6|处于死门状态=hit.bone_block 0.8 0.6|攻击者受到死门的伤害=dig.bone_block 1.5 0.6}}
+{{Sound table|空闲时随机播放=mob.skeleton.say 1.0 0.8–1.2|受伤=mob.skeleton.hurt 0.7 0.8–1.2|死亡=mob.skeleton.death 1.0 0.8–1.2|移动=mob.skeleton.step 1.0 1.0|射箭=random.bow 1.0 1.0|准备齐射=crossbow.loading.start 3.0 0.5|齐射=random.bow 2.0 0.8|倒地=mob.skeleton.death 1.0 1.0|起身=mob.skeleton.say 1.0 0.6|处于死门状态=hit.bone_block 0.8 0.5–0.8|在死门状态下死亡=dig.bone_block 2.0 0.5|攻击者受到死门的伤害=dig.bone_block 1.5 0.6}}
 
 ## 数据值
 

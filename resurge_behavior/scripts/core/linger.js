@@ -2,6 +2,7 @@
 // 你走开几步、走到它跟前，或者打它一下，它就接着做自己的事。
 import { system } from '@minecraft/server';
 import CONFIG from '../config.js';
+import { alive } from './health.js';
 import { during, memoryOf } from './mind.js';
 import { distance } from './space.js';
 
@@ -15,7 +16,7 @@ export function linger(mob, target, idle, look) {
   if (now - own.rest.since < AFTER || distance(at, from) > FAR || distance(at, from) < NEAR) return;
   own.lingering = true;
   during(mob, SECONDS * 20, () => {
-    if (!target.isValid || own.hurt > now || !idle() || distance(target.location, from) > SLIP || distance(target.location, mob.location) < NEAR) return false;
+    if (!alive(target) || own.hurt > now || !idle() || distance(target.location, from) > SLIP || distance(target.location, mob.location) < NEAR) return false;
     look();
   }, () => {
     own.lingering = false;

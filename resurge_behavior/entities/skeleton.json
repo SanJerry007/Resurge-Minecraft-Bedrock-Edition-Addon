@@ -8,6 +8,14 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:still": { // 停下手里的事，不走、不转、也不放箭
+				"minecraft:behavior.timer_flag_1": {
+					"priority": 0,
+					"cooldown_range": { "min": 0, "max": 0 },
+					"duration_range": { "min": 60, "max": 60 },
+					"control_flags": ["move", "look", "jump"]
+				}
+			},
 			"resurge:calling": {
 				"minecraft:angry": {
 					"duration": -1,
@@ -84,7 +92,7 @@
 					"value": 0 //标识普通状态
 				},
 				"minecraft:behavior.melee_box_attack": {
-					"priority": 1,
+					"priority": 2,
 					"track_target": true,
 					"speed_multiplier": 1.0
 				},
@@ -125,7 +133,7 @@
 					"value": 0 //标识普通状态
 				},
 				"minecraft:behavior.avoid_mob_type": {
-					"priority": 0,
+					"priority": 1,
 					"entity_types": [
 						{
 							"filters": {
@@ -167,7 +175,7 @@
 					"ignore_visibility": false
 				},
 				"minecraft:behavior.ranged_attack": {
-					"priority": 1,
+					"priority": 2,
 					"attack_interval": {
 						"min": 0.8,
 						"max": 2.4
@@ -229,7 +237,7 @@
 			},
 			"resurge:death_door_melee_mode": {
 				"minecraft:behavior.melee_box_attack": {
-					"priority": 1,
+					"priority": 2,
 					"track_target": true,
 					"speed_multiplier": 1.0,
 					"cooldown_time": 0.5
@@ -252,7 +260,7 @@
 			},
 			"resurge:death_door_ranged_mode": {
 				"minecraft:behavior.avoid_mob_type": {
-					"priority": 0,
+					"priority": 1,
 					"entity_types": [
 						{
 							"filters": {
@@ -294,7 +302,7 @@
 					"ignore_visibility": false
 				},
 				"minecraft:behavior.ranged_attack": {
-					"priority": 1,
+					"priority": 2,
 					"attack_interval": {
 						"min": 0.4,
 						"max": 1.2
@@ -858,6 +866,8 @@
 			}
 		},
 		"events": {
+			"resurge:still": { "add": { "component_groups": ["resurge:still"] } },
+			"resurge:stir": { "remove": { "component_groups": ["resurge:still"] } },
 			"resurge:call": {
 				"add": {
 					"component_groups": ["resurge:calling"]

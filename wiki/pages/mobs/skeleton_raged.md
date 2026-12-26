@@ -98,7 +98,7 @@ brief: 会周期性充能并反击攻击者的亡灵弓箭手
 
 狂暴骷髅会主动攻击{{@:components/minecraft:behavior.nearest_attackable_target/entity_types/0/max_dist}}格内的玩家、[[铁傀儡]]、[[雪傀儡]]、[[守夜人]]和[[监守者]]，且不需要看见目标。对于同样距离内的[[悦灵]]、[[蜜蜂]]、[[海龟]]和[[狼]]，狂暴骷髅只有在看见时才会攻击。狂暴骷髅可以在{{@:components/minecraft:follow_range/value}}格内追踪目标。
 
-持弓的狂暴骷髅每{{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.ranged_attack/attack_interval}}秒射出一支[[箭]]，在普通难度下每支箭造成{{hp|8|14}}伤害。箭的速度为骷髅的1.5倍，在射出{{arrow_mob:components/minecraft:timer/time}}秒后消失。攻击目标、玩家、铁傀儡、雪傀儡、守夜人、监守者或狼靠近至{{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.avoid_mob_type/max_dist}}格以内时，持弓的狂暴骷髅会后退，直到双方相距{{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.avoid_mob_type/max_flee}}格。
+持弓的狂暴骷髅每{{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.ranged_attack/attack_interval}}秒射出一支[[箭]]，在普通难度下每支箭造成{{hp|8|14}}伤害。箭的速度为骷髅的1.5倍，在射出{{arrow_mob:components/minecraft:timer/time}}秒后消失。攻击目标、玩家、铁傀儡、雪傀儡、守夜人、监守者或狼靠近至{{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.avoid_mob_type/max_dist}}格以内时，持弓的狂暴骷髅会后退，直到双方相距{{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.avoid_mob_type/max_flee}}格，随后停在原地，转身面向目标。
 
 狂暴骷髅向玩家射击时会预判玩家的移动。预判的程度和箭的散布由月亮等级决定，数值与[[骷髅#预判与散布|骷髅]]相同。
 
@@ -129,7 +129,7 @@ brief: 会周期性充能并反击攻击者的亡灵弓箭手
 
 ## 音效
 
-{{Sound table|空闲时随机播放=mob.skeleton_raged.say 1.0 0.8–1.2|受伤=mob.skeleton_raged.hurt 0.7 1.0|死亡=mob.skeleton_raged.death 1.0 0.8–1.2|移动=mob.skeleton.step 1.0 1.0|射箭=random.bow 1.0 1.0|准备齐射=crossbow.loading.start 3.0 0.5|齐射=random.bow 2.0 0.8|充能=block.blastfurnace.fire_crackle 2.0 1.5|充能结束=random.fizz 2.0 0.7|反击攻击者=conduit.attack 1.0 1.5}}
+{{Sound table|空闲时随机播放=mob.skeleton_raged.say 1.0 0.8–1.2|受伤=mob.skeleton_raged.hurt 0.7 1.0|死亡=mob.skeleton_raged.death 1.0 0.8–1.2|移动=mob.skeleton.step 1.0 1.0|射箭=random.bow 1.0 1.0|准备齐射=crossbow.loading.start 3.0 0.5|齐射=random.bow 2.0 0.8|充能=block.blastfurnace.fire_crackle 2.0 1.3–1.7|充能结束=random.fizz 2.0 0.7|反击攻击者=conduit.attack 1.0 1.5}}
 
 ## 数据值
 
