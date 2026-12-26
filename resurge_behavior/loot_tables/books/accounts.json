@@ -1,0 +1,31 @@
+{
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "item",
+					"name": "minecraft:written_book",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_book_contents",
+							"author": "货郎",
+							"title": "账",
+							"pages": [
+								"正午收摊。天黑了。",
+								"路上捡到凉的火星七粒。掌柜说别往家里带。"
+							]
+						},
+						{
+							"function": "set_lore",
+							"lore": [
+								"§r"
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

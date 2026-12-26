@@ -108,17 +108,11 @@
 			]
 		},
 		{
-			"conditions": [
-				{
-					"condition": "random_chance",
-					"chance": 0.75
-				}
-			],
 			"rolls": 1,
 			"entries": [
 				{
 					"type": "loot_table",
-					"name": "loot_tables/chests/diary.json",
+					"name": "loot_tables/books/lying_down.json",
 					"weight": 1
 				}
 			]

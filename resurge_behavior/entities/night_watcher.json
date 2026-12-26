@@ -17,7 +17,6 @@
 				"minecraft:knockback_resistance": {
 					"value": 1.0
 				},
-				"minecraft:persistent": {},
 				"minecraft:shooter": {
 					"def": "minecraft:arrow",
 					"sound": "bow"
@@ -56,6 +55,17 @@
 					]
 				}
 			},
+			"resurge:walking": {
+				"minecraft:type_family": {
+					"family": ["night_watcher", "friend", "mob"]
+				},
+				"minecraft:movement": {
+					"value": 0.18
+				},
+				"minecraft:knockback_resistance": {
+					"value": 1.0
+				}
+			},
 			"resurge:betrayed": {
 				"minecraft:type_family": {
 					"family": [
@@ -71,9 +81,6 @@
 				},
 				"minecraft:knockback_resistance": {
 					"value": 0.3
-				},
-				"minecraft:despawn": {
-					"despawn_from_distance": {}
 				},
 				"minecraft:shooter": {
 					"def": "resurge:arrow_mob<resurge:skeleton_raged_arrow>",
@@ -117,6 +124,7 @@
 				"height": 1.9
 			},
 			"minecraft:nameable": {},
+			"minecraft:persistent": {},
 			"minecraft:interact": {
 				"interactions": [
 					{
@@ -198,9 +206,17 @@
 					"component_groups": ["resurge:on_duty"]
 				}
 			},
-			"resurge:betrayed": {
+			"resurge:walk": {
 				"remove": {
 					"component_groups": ["resurge:on_duty"]
+				},
+				"add": {
+					"component_groups": ["resurge:walking"]
+				}
+			},
+			"resurge:betrayed": {
+				"remove": {
+					"component_groups": ["resurge:on_duty", "resurge:walking"]
 				},
 				"add": {
 					"component_groups": ["resurge:betrayed"]
@@ -208,7 +224,7 @@
 			},
 			"resurge:on_duty": {
 				"remove": {
-					"component_groups": ["resurge:betrayed"]
+					"component_groups": ["resurge:betrayed", "resurge:walking"]
 				},
 				"add": {
 					"component_groups": ["resurge:on_duty"]

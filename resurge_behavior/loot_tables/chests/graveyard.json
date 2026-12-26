@@ -109,7 +109,23 @@
 			"entries": [
 				{
 					"type": "loot_table",
-					"name": "loot_tables/chests/digger_notes.json",
+					"name": "loot_tables/books/digger_notes.json",
+					"weight": 1
+				}
+			]
+		},
+		{
+			"conditions": [
+				{
+					"condition": "random_chance",
+					"chance": 0.5
+				}
+			],
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "loot_table",
+					"name": "loot_tables/books/scattered.json",
 					"weight": 1
 				}
 			]

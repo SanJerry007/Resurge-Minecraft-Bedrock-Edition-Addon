@@ -1,0 +1,31 @@
+{
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "item",
+					"name": "minecraft:written_book",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_book_contents",
+							"author": "无名",
+							"title": "值夜簿",
+							"pages": [
+								"第四夜。钟响了三下。我们村没有钟。",
+								"第五夜。没有响。大家都说听见了。"
+							]
+						},
+						{
+							"function": "set_lore",
+							"lore": [
+								"§r"
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

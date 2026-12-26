@@ -8,7 +8,7 @@
 			}
 		},
 		"components": {
-			"minecraft:display_name": "月石砖",
+			"minecraft:display_name": "月石砖\n§7铺成九块，中间那块是空心的。§r",
 			"minecraft:geometry": "minecraft:geometry.full_block",
 			"minecraft:material_instances": {
 				"*": {

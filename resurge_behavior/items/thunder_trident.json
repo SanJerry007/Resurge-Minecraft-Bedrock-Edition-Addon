@@ -20,7 +20,7 @@
 			"minecraft:damage": 6,
 			"minecraft:enchantable": {
 				"value": 10,
-				"slot": "melee_spear"
+				"slot": "sword"
 			},
 			"minecraft:throwable": {
 				"do_swing_animation": true,
