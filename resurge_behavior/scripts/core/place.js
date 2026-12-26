@@ -14,6 +14,10 @@ function before({ typeId, permutation }) {
   return Object.values(states).some(Boolean) ? [typeId, states] : [typeId];
 }
 
+// 一条世界属性最多存 32767 个字符，所以名字里的 minecraft: 存成一个字符
+const pack = (rows) => JSON.stringify(rows).replaceAll('minecraft:', '~');
+const unpack = (text) => JSON.parse(text.replaceAll('~', 'minecraft:'));
+
 // 一本账：哪些格子到期要换回原样。每片地方分开记，各有上限；存在世界里，重启后接着算。ending 是换回去之前要做的事
 class Ledger {
   constructor(name, most, ending) {
@@ -23,7 +27,7 @@ class Ledger {
     this.areas = new Map(); // 地方 -> [x, y, z, 方块, 到期的秒数, 原来的方块, 原来的状态][]
     this.dirty = new Set();
     world.afterEvents.worldLoad.subscribe(() => {
-      for (const key of world.getDynamicPropertyIds()) if (key.startsWith(`${name} `)) this.areas.set(key.slice(name.length + 1), JSON.parse(world.getDynamicProperty(key)));
+      for (const key of world.getDynamicPropertyIds()) if (key.startsWith(`${name} `)) this.areas.set(key.slice(name.length + 1), unpack(world.getDynamicProperty(key)));
     });
     system.runInterval(() => this.settle(), 20);
   }
@@ -49,7 +53,7 @@ class Ledger {
     for (const area of this.dirty) {
       const rows = this.areas.get(area);
       if (!rows.length) this.areas.delete(area);
-      world.setDynamicProperty(`${this.name} ${area}`, rows.length ? JSON.stringify(rows) : undefined);
+      world.setDynamicProperty(`${this.name} ${area}`, rows.length ? pack(rows) : undefined);
     }
     this.dirty.clear();
   }
