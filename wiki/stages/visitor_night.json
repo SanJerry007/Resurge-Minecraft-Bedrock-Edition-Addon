@@ -1,0 +1,8 @@
+{
+  "floors": [],
+  "mobs": [
+    ["player:iron_armor+iron_sword", 4.44, 1, 10.38, 22],
+    ["figure:iron_armor+iron_sword", 7.98, 1, 1.76, 202]
+  ],
+  "night": "现身"
+}

@@ -1,0 +1,6 @@
+{
+  "structure": "moon_altar",
+  "mobs": [
+    ["player:ritual_stone", 8.8, 1, 6, 187]
+  ]
+}

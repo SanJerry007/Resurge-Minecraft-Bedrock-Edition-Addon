@@ -1,0 +1,13 @@
+{
+  "blocks": {"p": "oak_planks", "l": "oak_log", "d": ["spruce_door", {"minecraft:cardinal_direction": "east", "upper_block_bit": false}], "D": ["spruce_door", {"minecraft:cardinal_direction": "east", "upper_block_bit": true}], "f": "spruce_planks", "t": ["torch", {"torch_facing_direction": "north"}]},
+  "floors": [
+    ["fffff", "fffff", "fffff", "fffff"],
+    ["lpppl", "p....", "p....", "ldp.."],
+    ["lpppl", "p.t..", "p....", "lDp.."]
+  ],
+  "mobs": [
+    ["player", 3.4, 1, 2.2, "south"],
+    ["figure", 1.6, 1, 8.4, "north"]
+  ],
+  "night": "现身"
+}

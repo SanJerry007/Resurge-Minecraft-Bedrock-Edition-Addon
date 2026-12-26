@@ -1,0 +1,9 @@
+{
+  "floors": [],
+  "mobs": [
+    ["player:iron_armor+iron_sword", 4.23, 1, 9.04, 30]
+  ],
+  "items": [["resurge:tooth", 6.64, 1, 4.94]],
+  "motes": [["ash", 6.64, 2, 4.94, 0.45, 16]],
+  "night": "现身"
+}

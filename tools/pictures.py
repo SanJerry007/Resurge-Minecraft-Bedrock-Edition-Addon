@@ -51,6 +51,8 @@ STATES = {  # what a mob looks like in a state of ours: arguments of render.mob_
     'baby': dict(queries={'is_baby': 1}),
     'charged': dict(queries={'is_powered': 1}),
     'attacking': dict(variables={'attack_state': 1}),
+    'still': dict(play=('animation.resurge.back_turned',)),
+    'lying': dict(play=('animation.resurge.vigil_lie',)),
 }
 ARMOUR = ('leggings', 'boots', 'chestplate', 'helmet')
 VIEWS = {'': -45, 'back': 135, 'left': 45, 'right': -135}
@@ -304,6 +306,7 @@ def stage(name):
 
     floors  from the lowest up; each a list of rows from north to south with a letter for every block from west to east
     blocks  letter -> "stone" or ["oak_stairs", {"weirdo_direction": 0}]
+    structure  "graveyard": a whole structure of the pack, its corner at 0 0 0, instead of the floors or together with them
     mobs    [["zombie:baby", x, y, z, "south"]]: where its feet are, counted in blocks from 0 0 0, and where it looks, a side or degrees
     items   [["resurge:cold_ember", x, y, z]]: lying or falling items
     motes   [["dust", x, y, z, how far they spread, count]]: colours of core/fx.js; rings [[x, y, z, radius]]: where something is about to land
@@ -314,8 +317,8 @@ def stage(name):
     if not path.exists():
         raise Broken(f'stage:{name}: no file wiki/stages/{name}.json')
     s = json.loads(path.read_text(encoding='utf-8'))
-    placed = []
-    for y, floor in enumerate(s['floors']):
+    placed = list(cells(s['structure'])) if 'structure' in s else []
+    for y, floor in enumerate(s.get('floors', [])):
         for z, row in enumerate(floor):
             for x, letter in enumerate(row):
                 if letter not in ' .':

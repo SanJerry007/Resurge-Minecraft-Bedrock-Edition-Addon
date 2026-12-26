@@ -1,0 +1,11 @@
+{
+  "structure": "moon_altar",
+  "mobs": [
+    ["player:iron_sword", 8.5, 2, 8.5, "east"],
+    ["skeleton_horse:rider", 18.4, 1, 9.4, 275],
+    ["skeleton", 15.4, 1, 13.4, 305],
+    ["zombie", 13.2, 1, 5, 233],
+    ["zombie", 15.6, 1, 6.4, 254],
+    ["zombie", 17.8, 1, 5.2, 250]
+  ]
+}

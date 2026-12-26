@@ -1,0 +1,7 @@
+{
+  "structure": "moon_altar",
+  "mobs": [
+    ["player:lying", 8.5, 2, 8.5, -90]
+  ],
+  "pitch": 55
+}

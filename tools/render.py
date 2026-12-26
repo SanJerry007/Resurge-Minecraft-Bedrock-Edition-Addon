@@ -997,7 +997,7 @@ def attachable(ident):
 
 
 def held(ident, model, bones, molang):
-    """Layers of an item in the right hand: its attachable, or its sprite placed like a tool."""
+    """Layers of an item in the hand of the bone rightitem: its attachable, or its sprite placed like a tool."""
     desc = attachable(ident)
     if desc:
         shape, tex = geometry(desc['geometry']['default']), texture(desc['textures']['default'])
@@ -1017,7 +1017,8 @@ def held(ident, model, bones, molang):
         return [Layer(rows, prepare([tex], KINDS['entity_alphatest'])[0], (None, None) if flat else shape['size'])]
     tex = texture(icon_texture(ident))
     # Java's "handheld" pose: the arm's space with y down, then the item's own turn and size
-    m = bones.get('rightitem', bones['rightarm']) @ slide(*model['bones']['rightarm']['pivot']) @ np.diag([1, -1, 1, 1]) @ spin(x=-90, y=180) @ slide(1, 2, -10)
+    arm = model['bones'].get('rightitem', {}).get('parent', 'rightarm').lower()
+    m = bones.get('rightitem', bones['rightarm']) @ slide(*model['bones'][arm]['pivot']) @ np.diag([1, -1, 1, 1]) @ spin(x=-90, y=180) @ slide(-1 if arm == 'leftarm' else 1, 2, -10)
     m = m @ slide(0, 4, 0.5) @ spin(y=-90, z=55) @ matrix(scale=(0.85, 0.85, 0.85)) @ slide(-8, -8, -8)
     m = m @ np.array([[1, 0, 0, 0], [0, -1, 0, 16], [0, 0, -1, 8.5], [0, 0, 0, 1]], float)
     return [Layer([turned(sprite(tex), m)], prepare([tex], KINDS['entity_alphatest'])[0])]
@@ -1173,7 +1174,7 @@ BACK = {'north': 'south', 'south': 'north', 'west': 'east', 'east': 'west', 'up'
 AROUND = ('south', 'west', 'north', 'east')  # clockwise from above; also the direction of beds
 FACING = ('down', 'up', 'north', 'south', 'west', 'east')  # facing_direction
 CLIMB = ('east', 'west', 'south', 'north')  # weirdo_direction of stairs: the side they climb towards
-SOLID = re.compile(r'^(?!.*(air|stairs|slab|wall|fence|bars|(?<!sea_)lantern|lamp|candle|rod|door|carpet|layer|plate|chest|bed|web|button|ladder|gravestone|ice|water|glass|slime|honey_block|leaves|fire|portal|kelp|grass_plant|vein|clump)$)')
+SOLID = re.compile(r'^(?!.*(air|stairs|slab|wall|fence|bars|(?<!sea_)lantern|lamp|candle|rod|torch|door|carpet|layer|plate|chest|bed|web|button|ladder|gravestone|ice|water|glass|slime|honey_block|leaves|fire|portal|kelp|grass_plant|vein|clump)$)')
 CLEAR = re.compile(r'^(ice|frosted_ice|(flowing_)?water|slime|honey_block|portal|(\w+_)?(stained|tinted)_glass)$')  # one sees through these
 WATER = '#44aff5'  # most biomes
 LEAVES = {'spruce_leaves': '#619961', 'birch_leaves': '#80a755', **dict.fromkeys(('oak_leaves', 'jungle_leaves', 'acacia_leaves', 'dark_oak_leaves'), '#77ab2f')}
