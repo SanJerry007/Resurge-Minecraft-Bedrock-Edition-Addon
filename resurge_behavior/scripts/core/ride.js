@@ -2,7 +2,7 @@
 // 所以坐骑只拿路线当方向：朝路线上直着走得到的最远一处拐过去，脸一直朝着走的方向。路线翻过栅栏的地方，它跳过去。
 import { HIGH, bend, facing, halt, lane, pace, swing, yawTo } from './charge.js';
 import { beforeHurt } from './health.js';
-import { lying } from './mind.js';
+import { lying, memoryOf } from './mind.js';
 import { mountOf } from './senses.js';
 import { SIDES, center, distance, flat, shift } from './space.js';
 import { drive } from './walker.js';
@@ -19,6 +19,9 @@ beforeHurt((event) => {
   if (mount?.matches({ families: ['mob'] }) || riders.some((r) => r.typeId !== 'minecraft:player')) event.cancel = true;
 });
 
+// 停在那里不动的坐骑：正在刨地，或者骑手正垂着头
+export const posted = (mount) => memoryOf(mount).charging || mount.getComponent('minecraft:rideable').getRiders().some(({ id }) => lying.has(id));
+
 // 同伴就在前面时，这一刻能迈多大的步子：隔开一个身子就随便走，快贴上了就停。不然两匹会叠成一匹。half 是半个身子的宽度
 export function room(mob, dir, half) {
   const p = mob.location, gap = half * 4;
@@ -26,7 +29,9 @@ export function room(mob, dir, half) {
   for (const other of mob.dimension.getEntities({ type: mob.typeId, location: p, maxDistance: gap })) {
     if (other.id === mob.id || !other.getComponent('minecraft:rideable')?.getRiders().length) continue;
     const to = facing(other.getRotation().y), x = other.location.x - p.x, z = other.location.z - p.z, lead = x * (dir.x + to.x) + z * (dir.z + to.z);
-    if (dir.x * to.x + dir.z * to.z < 0 || !(Math.abs(lead) > 0.01 ? lead > 0 : other.id < mob.id)) continue; // 迎面来的错身过去。并排的只让一匹先走
+    if (posted(other)) {
+      if (x * dir.x + z * dir.z < 0 || Math.abs(x * dir.z - z * dir.x) > half * 2.4) continue; // 停着的只有挡在正前方才算
+    } else if (dir.x * to.x + dir.z * to.z < 0 || !(Math.abs(lead) > 0.01 ? lead > 0 : other.id < mob.id)) continue; // 迎面来的错身过去。并排的只让一匹先走
     near = Math.min(near, Math.hypot(x, z));
   }
   return Math.max(0, near / gap * 2 - 1);
