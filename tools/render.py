@@ -858,7 +858,7 @@ def mob_layers(ident, queries=(), variables=(), play=None, also=(), pose=(), hid
     desc = load(fetch(older))['minecraft:client_entity']['description'] if older else client(ident)
     properties = dict(queries).get('property', {})
     molang = Molang({**{f'query.{k}': v for k, v in dict(queries).items()}, 'query.property': lambda name: properties.get(name, 0.0),
-                     **{f'variable.{k}': v for k, v in dict(variables).items()}, 'context.hand_sign': 1.0})  # items are in the right hand
+                     **{f'variable.{k}': v for k, v in dict(variables).items()}, 'context.hand_sign': 1.0, 'context.item_slot': 'main_hand'})  # items are in the right hand
     scripts = desc.get('scripts', {})
     molang('\n'.join(scripts.get('initialize', []) + scripts.get('pre_animation', [])))
     molang.names.update({f'variable.{k}': v for k, v in dict(variables).items()})
@@ -1324,7 +1324,7 @@ def shape(short, states, near):
         if side in ('top', 'unknown'):
             return [stick]
         dx, _, dz = STEP[side]
-        rows = turned(np.array(list(stick.values()), float), matrix((dz * -22.5, 0, dx * 22.5), (8, 0, 8)))
+        rows = turned(np.array(list(stick.values()), float), matrix((dz * 22.5, 0, dx * -22.5), (8, 0, 8)))
         rows[:, :3] += (dx * 5.5, 3.5, dz * 5.5)
         return [dict(zip(stick, map(tuple, rows)))]
     if short in CROPS:

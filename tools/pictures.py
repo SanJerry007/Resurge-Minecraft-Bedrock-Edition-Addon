@@ -54,6 +54,7 @@ STATES = {  # what a mob looks like in a state of ours: arguments of render.mob_
     'attacking': dict(variables={'attack_state': 1}),
     'still': dict(play=('animation.resurge.back_turned',)),
     'lying': dict(play=('animation.resurge.vigil_lie',)),
+    'blocking': dict(also=('animation.player.shield_block_main_hand',)),
 }
 # how a body lies before its second life: the shapes in animations/body and animations/pose, zombie for everyone who is not listed
 SHAPES = {**dict.fromkeys(('drowned', 'vindicator', 'evocation_illager'), 'drowned'), **dict.fromkeys(('spider', 'cave_spider'), 'spider'), **dict.fromkeys(('creeper', 'witch'), 'creeper'),
@@ -67,7 +68,7 @@ def full_id(name):
 
 
 def mob_layers(name):
-    """What to draw for zombie, zombie:baby, zombie:fallen, zombie:swing@0.2 or zombie:iron_armor+iron_sword: states, moves, whole suits of armour and what it holds."""
+    """What to draw for zombie, zombie:baby, zombie:fallen, zombie:swing@0.2 or zombie:iron_armor+iron_sword: states, moves, suits and pieces of armour and what it holds."""
     name, _, states = name.partition(':')
     ident = full_id(name)
     if states in render.VARIANTS.get(ident, {}):
@@ -87,6 +88,8 @@ def mob_layers(name):
         elif part.endswith('_armor'):
             kind = {'iron': 'iron', 'zombie_leather': 'resurge:zombie_leather'}.get(part[:-6], part[:-6])
             how['wear'] = tuple(f'{kind if ":" in kind else "minecraft:" + kind}_{x}' for x in ARMOUR)
+        elif part.endswith(ARMOUR):
+            how['wear'] = (*how.get('wear', ()), render.full(part))
         else:
             how['hold'] = render.full(part)
     return render.mob_layers(ident, **how)
@@ -302,14 +305,12 @@ def colours():
     return {k: [float(x) for x in v.split(',')] for k, v in re.findall(r'(\w+): \[([\d., ]+)\]', text.split('TONE = {')[1].split('}')[0])}
 
 
-MARK = .82, .82, .8  # the dots of a warning ring, as in particles/mark.json
-
-
 def specks(points, colour, sizes, view):
-    """The particles of core/fx.js at some places, turned to the viewer. sizes are halves of their sides in pixels of a block."""
+    """The particles of core/fx.js at some places, turned to the viewer: dust of a colour, or the dots of a warning ring. sizes are halves of their sides in pixels of a block."""
     right, up, ahead = view
-    rows = [[*(p - right * h + up * h), *(right * 2 * h), *(up * -2 * h), *-ahead, 4 * (i % 4), 0, 4, 4] for i, (p, h) in enumerate(zip(points, sizes))]
-    return render.Layer([np.array(rows, float)], render.texture('textures/particle/resurge_mote') * np.array([*colour, 1], np.float32), (16, 4), flat=True)
+    look = render.texture('textures/particle/resurge_mote') * np.array([*colour, 1], np.float32) if colour else render.texture('textures/particle/resurge_mark')
+    rows = [[*(p - right * h + up * h), *(right * 2 * h), *(up * -2 * h), *-ahead, 4 * i % look.shape[1], 0, 4, 4] for i, (p, h) in enumerate(zip(points, sizes))]
+    return render.Layer([np.array(rows, float)], look, look.shape[1::-1], flat=True)
 
 
 def stage(name):
@@ -356,7 +357,7 @@ def stage(name):
         layers.append(specks([at(x, y, z) + rng.uniform(-16, 16, 3) * spread for _ in range(count)], colours()[tone], rng.uniform(.9, 1.6, count), view))
     for x, y, z, radius in s.get('rings', []):
         n = int(np.ceil(radius * 5))
-        layers.append(specks([at(x + radius * np.cos(i / n * 2 * np.pi), y + .15, z + radius * np.sin(i / n * 2 * np.pi)) for i in range(n)], MARK, [1.5] * n, view))
+        layers.append(specks([at(x + radius * np.cos(i / n * 2 * np.pi), y + .15, z + radius * np.sin(i / n * 2 * np.pi)) for i in range(n)], None, [1.5] * n, view))
     box = (500, 250) if 'night' in s else (640, 480)
     front = render.draw(layers, box, yaw=yaw, pitch=pitch, light=render.mob_light if s.get('mobs') else render.block_light)
     if 'night' not in s:
