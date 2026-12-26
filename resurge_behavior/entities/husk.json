@@ -1356,59 +1356,6 @@
 					"component_groups": ["resurge:off_sand"]
 				}
 			},
-			"resurge:random_rage": {
-				"randomize": [
-					{
-						"weight": 75
-					},
-					{
-						"weight": 25,
-						"sequence": [
-							{
-								"filters": {
-									"test": "has_component",
-									"operator": "!=",
-									"value": "minecraft:is_baby"
-								},
-								"add": {
-									"component_groups": ["resurge:adult_rage"]
-								}
-							},
-							{
-								"filters": {
-									"test": "has_component",
-									"value": "minecraft:is_baby"
-								},
-								"sequence": [
-									{
-										"filters": {
-											"test": "has_component",
-											"operator": "!=",
-											"value": "minecraft:behavior.find_mount"
-										},
-										"add": {
-											"component_groups": [
-												"resurge:baby_rage"
-											]
-										}
-									},
-									{
-										"filters": {
-											"test": "has_component",
-											"value": "minecraft:behavior.find_mount"
-										},
-										"add": {
-											"component_groups": [
-												"resurge:baby_jockey_rage"
-											]
-										}
-									}
-								]
-							}
-						]
-					}
-				]
-			},
 			"resurge:rage": {
 				"sequence": [
 					{
