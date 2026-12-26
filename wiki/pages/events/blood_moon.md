@@ -61,11 +61,13 @@ icon: moon:血月
 | {{EntityLink|僵尸}}、{{EntityLink|骷髅}}及其变种，包括骑乘僵尸马和骷髅马的头领 | 距离玩家{{config:raid/distance}}格的地面 | 从地下爬出，历时{{ticks config:climb/rise_ticks/0}}至{{ticks config:climb/rise_ticks/1}}秒 |
 | {{EntityLink|幻翼}} | 距离玩家{{config:raid/distance}}格的地面上方20格 | 直接出现 |
 | {{EntityLink|溺尸}}，从水中来袭时 | 距离玩家{{config:raid/distance}}格、深度不少于2格的水中 | 直接出现 |
-| 其他怪物 | 距离玩家{{config:raid/hide/0}}至{{config:raid/hide/2}}格、没有被玩家看见的地面 | 直接出现，随后走向玩家 |
+| 其他怪物 | 来袭的方向上，距离玩家{{config:raid/hide/0}}至{{config:raid/farthest}}格、没有被玩家看见的地面 | 直接出现，随后走向玩家 |
 
-这些位置的[[mcw:亮度|亮度]]均不超过7。脚下的方块[[mcw:硬度|硬度]]超过{{config:tiers/normal/max_hardness}}时，例如[[石头]]和[[mcw:木板|木板]]，僵尸和骷髅以“其他怪物”的方式出现。附近没有不被玩家看见的地面时，“其他怪物”在距离玩家{{config:raid/distance}}格处出现。
+这些位置的[[mcw:亮度|亮度]]均不超过7。脚下的方块[[mcw:硬度|硬度]]超过{{config:tiers/normal/max_hardness}}时，例如[[石头]]和[[mcw:木板|木板]]，僵尸和骷髅以“其他怪物”的方式出现。来袭的方向上没有不被玩家看见的地面时，“其他怪物”在该方向的远处出现。
 
 正在爬出地面的怪物不会受到伤害，也不会移动和攻击。此后，从地下爬出的和直接出现的来袭者各成一队，每队沿同一条路线以相同的速度走向玩家，在距离玩家14格以内时散开。僵尸族以[[蜂群小队]]的方式行进，[[幻翼]]和水中的怪物自行接近玩家。
+
+来袭者射出的箭和三叉戟在碰到其他来袭者前消失，来袭者不会因此受伤或互相攻击。[[苦力怕]]的爆炸仍会伤害附近的来袭者。
 
 ### 来袭者
 
@@ -77,7 +79,7 @@ icon: moon:血月
 
 | 生物群系 | 僵尸 | 骷髅 |
 |---|---|---|
-| 积雪和寒冷的生物群系 | {{EntityLink|极寒之噬}} | {{EntityLink|流浪者}} |
+| 积雪的生物群系 | {{EntityLink|极寒之噬}} | {{EntityLink|流浪者}} |
 | [[沙漠]] | {{EntityLink|尸壳}} | {{EntityLink|焦骷髅}} |
 | [[沼泽]]、[[红树林沼泽]] | {{EntityLink|僵尸}} | {{EntityLink|沼骸}} |
 
@@ -131,7 +133,7 @@ icon: moon:血月
 
 ### 睡眠
 
-从{{time|config:moon/dusk}}起，直至当天结束，玩家无法在[[床]]上睡眠，但仍可以设置[[mcw:出生点|重生点]]。
+从{{time|config:moon/dusk}}起，直至{{time|config:moon/dawn}}，玩家无法在[[床]]上睡眠，但仍可以设置[[mcw:出生点|重生点]]。
 
 ### 掉落物
 

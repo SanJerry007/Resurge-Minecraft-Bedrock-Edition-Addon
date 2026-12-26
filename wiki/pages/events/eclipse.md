@@ -64,7 +64,7 @@ icon: moon:日蚀
 
 ### 睡眠
 
-从{{time|config:moon/dusk}}起，玩家无法在[[床]]上睡眠，但仍可以设置[[mcw:出生点|重生点]]。
+从{{time|config:moon/dusk}}起，直至{{time|config:moon/dawn}}，玩家无法在[[床]]上睡眠，但仍可以设置[[mcw:出生点|重生点]]。
 
 ## 音效
 

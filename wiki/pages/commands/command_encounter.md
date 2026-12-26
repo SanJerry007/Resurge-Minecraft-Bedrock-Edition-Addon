@@ -13,7 +13,7 @@ icon: block:minecraft:command_block
 
 <dl><dd>`resurge:encounter <kind: resurge:kind>`<dl><dd>以执行者所在的一组玩家为目标，触发种类为`kind`的遭遇。</dd></dl></dd></dl>
 
-执行者必须为处于[[mcw:主世界|主世界]]的[[mcw:生存模式|生存模式]]或[[mcw:冒险模式|冒险模式]]玩家。相距{{config:raid/party}}格以内的玩家视为一组，遭遇围绕组内的一名玩家发生，该玩家不一定是执行者。
+执行者必须为处于[[mcw:主世界|主世界]]的[[mcw:生存模式|生存模式]]或[[mcw:冒险模式|冒险模式]]玩家。相距{{config:raid/party}}格以内的玩家视为一组，遭遇围绕执行者发生。
 
 ## 参数
 
@@ -45,7 +45,8 @@ icon: block:minecraft:command_block
 | 执行失败，难度为和平 | “和平难度下没有怪物，也没有月亮活动” |
 | 执行失败，其他原因 | “要由主世界里的生存玩家使用” |
 | 执行成功，遭遇开始 | “有动静了” |
-| 执行成功，遭遇无法开始 | “附近没有它们能站的地方” |
+| 执行成功，灭灯无法开始 | “要在地下{{config:encounters/depth}}格以下，身边至少点着{{config:encounters/kinds/dark/lights}}支火把” |
+| 执行成功，其他遭遇无法开始 | “附近没有它们能站的地方” |
 
 执行成功时的提示只向执行者显示。
 

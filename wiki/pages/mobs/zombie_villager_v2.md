@@ -23,7 +23,7 @@ almanac: 它头顶有一点忽明忽暗的光，光越亮，下一拳越重。�
 
 | 生物群系 | 代替僵尸的概率 |
 |---|---|
-| [[冰洞]]和硫黄洞穴 | 9% |
+| [[冰封洞穴]]和硫黄洞穴 | 9% |
 | 其他可以生成僵尸的生物群系 | 5% |
 
 [[mcw:难度#和平|和平难度]]下不会生成僵尸村民。自然生成的僵尸村民中，{{weight @:events/minecraft:entity_spawned/sequence/0/randomize 0}}为成年，{{weight @:events/minecraft:entity_spawned/sequence/0/randomize 1}}为幼年，{{weight @:events/minecraft:entity_spawned/sequence/0/randomize 2}}为会寻找坐骑的幼年。

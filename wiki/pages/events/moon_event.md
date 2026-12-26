@@ -82,7 +82,7 @@ also: moon_veil
 
 ### 睡眠
 
-血月和日蚀期间，玩家从{{time|config:moon/dusk}}起无法在[[床]]上睡眠，但仍可以设置[[mcw:出生点|重生点]]。
+血月和日蚀期间，从{{time|config:moon/dusk}}起，直至{{time|config:moon/dawn}}，玩家无法在[[床]]上睡眠，但仍可以设置[[mcw:出生点|重生点]]。
 
 ## 数据值
 
