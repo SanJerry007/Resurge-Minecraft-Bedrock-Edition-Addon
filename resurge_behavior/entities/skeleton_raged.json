@@ -21,29 +21,6 @@
 					"value": 1
 				}
 			},
-			"resurge:normal_mode_controller": {
-				"minecraft:mark_variant": {
-					"value": 0 //标识普通状态
-				},
-				"minecraft:environment_sensor": {
-					"triggers": [
-						{
-							"filters": {
-								"test": "has_ranged_weapon",
-								"value": false
-							},
-							"event": "resurge:normal_melee_mode"
-						},
-						{
-							"filters": {
-								"test": "has_ranged_weapon",
-								"value": true
-							},
-							"event": "resurge:normal_ranged_mode"
-						}
-					]
-				}
-			},
 			"resurge:normal_melee_mode": {
 				"minecraft:behavior.melee_box_attack": {
 					"priority": 1,
@@ -138,134 +115,8 @@
 					]
 				}
 			},
-			"resurge:power_mode_controller": {
-				"minecraft:is_charged": {},
-				"minecraft:mark_variant": {
-					"value": 1 //标识充能状态
-				},
-				"minecraft:environment_sensor": {
-					"triggers": [
-						{
-							"filters": {
-								"test": "has_ranged_weapon",
-								"value": false
-							},
-							"event": "resurge:power_melee_mode"
-						},
-						{
-							"filters": {
-								"test": "has_ranged_weapon",
-								"value": true
-							},
-							"event": "resurge:power_ranged_mode"
-						}
-					]
-				},
-				"minecraft:timer": {
-					"looping": false,
-					"time": {
-						"min": 16.0,
-						"max": 16.0
-					},
-					"time_down_event": {
-						"event": "resurge:lost_power"
-					}
-				}
-			},
-			"resurge:power_melee_mode": {
-				"minecraft:behavior.melee_box_attack": {
-					"priority": 1,
-					"track_target": true,
-					"speed_multiplier": 1.0,
-					"cooldown_time": 0.5
-				},
-				"minecraft:attack": {
-					"damage": 7
-				},
-				"minecraft:environment_sensor": {
-					"triggers": [
-						{
-							"filters": {
-								"test": "has_ranged_weapon",
-								"value": true
-							},
-							"event": "resurge:power_ranged_mode"
-						}
-					]
-				}
-			},
-			"resurge:power_ranged_mode": {
-				"minecraft:behavior.avoid_mob_type": {
-					"priority": 0,
-					"entity_types": [
-						{
-							"filters": {
-								"any_of": [
-									{
-										"test": "is_target",
-										"subject": "other",
-										"value": true
-									},
-									{
-										"test": "is_family",
-										"subject": "other",
-										"value": "player"
-									},
-									{
-										"test": "is_family",
-										"subject": "other",
-										"value": "friend"
-									},
-									{
-										"test": "is_family",
-										"subject": "other",
-										"value": "darkness"
-									},
-									{
-										"test": "is_family",
-										"subject": "other",
-										"value": "wolf"
-									}
-								]
-							},
-							"max_dist": 6
-						}
-					],
-					"avoid_target_xz": 16,
-					"avoid_target_y": 8,
-					"max_dist": 8,
-					"max_flee": 2,
-					"ignore_visibility": false
-				},
-				"minecraft:behavior.ranged_attack": {
-					"priority": 1,
-					"attack_interval": {
-						"min": 0.4,
-						"max": 1.2
-					},
-					"attack_range": {
-						"min": 0,
-						"max": 40.0
-					},
-					"speed_multiplier": 1.0,
-					"x_max_rotation": 60.0,
-					"y_max_head_rotation": 60.0
-				},
-				"minecraft:shooter": {
-					"def": "resurge:arrow_mob<resurge:skeleton_raged_arrow>",
-					"sound": "bow"
-				},
-				"minecraft:environment_sensor": {
-					"triggers": [
-						{
-							"filters": {
-								"test": "has_ranged_weapon",
-								"value": false
-							},
-							"event": "resurge:power_melee_mode"
-						}
-					]
-				}
+			"resurge:charged": {
+				"minecraft:is_charged": {}
 			},
 			"resurge:calm": {
 				"minecraft:transformation": {
@@ -633,35 +484,6 @@
 				"value": 60,
 				"max": 60
 			},
-			"minecraft:behavior.summon_entity": {
-				"priority": 0,
-				"summon_choices": [
-					{
-						"min_activation_range": 0.0,
-						"max_activation_range": 12.0,
-						"cooldown_time": 60.0,
-						"weight": 1,
-						"cast_duration": 1.6,
-						"do_casting": true,
-						"particle_color": "#FF1CBBFF",
-						"start_sound_event": "cast.spell",
-						"sequence": [
-							{
-								"shape": "circle",
-								"target": "self",
-								"base_delay": 1.0,
-								"delay_per_summon": 0.2,
-								"summon_cap": 6,
-								"summon_cap_radius": 10.0,
-								"entity_type": "minecraft:silverfish",
-								"num_entities_spawned": 3,
-								"entity_lifespan": 120,
-								"size": 1.0
-							}
-						]
-					}
-				]
-			},
 			"minecraft:behavior.hurt_by_target": {
 				"priority": 2,
 				"entity_types": [
@@ -831,8 +653,7 @@
 								"test": "is_family",
 								"subject": "other",
 								"value": "lightning"
-							},
-							"event": "resurge:has_power"
+							}
 						},
 						"deals_damage": "no"
 					}
@@ -857,44 +678,13 @@
 				}
 			},
 			"resurge:has_power": {
-				"sequence": [
-					{
-						"filters": {
-							"test": "has_component",
-							"operator": "!=",
-							"value": "minecraft:timer"
-						},
-						"add": {
-							"component_groups": [
-								"resurge:power_mode_controller"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"resurge:normal_mode_controller",
-								"resurge:normal_melee_mode",
-								"resurge:normal_ranged_mode"
-							]
-						},
-						"queue_command": {
-							"command": [
-								"effect @s absorption 16 3 false",
-								"effect @s resistance 16 0 false"
-							]
-						}
-					}
-				]
+				"add": {
+					"component_groups": ["resurge:charged"]
+				}
 			},
 			"resurge:lost_power": {
-				"add": {
-					"component_groups": ["resurge:normal_mode_controller"]
-				},
 				"remove": {
-					"component_groups": [
-						"resurge:power_mode_controller",
-						"resurge:power_melee_mode",
-						"resurge:power_ranged_mode"
-					]
+					"component_groups": ["resurge:charged"]
 				}
 			},
 			"resurge:normal_melee_mode": {
@@ -911,22 +701,6 @@
 				},
 				"remove": {
 					"component_groups": ["resurge:normal_melee_mode"]
-				}
-			},
-			"resurge:power_melee_mode": {
-				"add": {
-					"component_groups": ["resurge:power_melee_mode"]
-				},
-				"remove": {
-					"component_groups": ["resurge:power_ranged_mode"]
-				}
-			},
-			"resurge:power_ranged_mode": {
-				"add": {
-					"component_groups": ["resurge:power_ranged_mode"]
-				},
-				"remove": {
-					"component_groups": ["resurge:power_melee_mode"]
 				}
 			},
 			"resurge:calm": {

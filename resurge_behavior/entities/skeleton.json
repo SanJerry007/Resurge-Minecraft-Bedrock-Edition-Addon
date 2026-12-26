@@ -217,6 +217,11 @@
 				"minecraft:mark_variant": {
 					"value": 1 //标识死门状态
 				},
+				"minecraft:is_shaking": {},
+				"minecraft:health": {
+					"value": 15,
+					"max": 15
+				},
 				"minecraft:damage_over_time": {
 					"damage_per_hurt": 1,
 					"time_between_hurt": 0.8
@@ -684,35 +689,6 @@
 				"value": 48,
 				"max": 48
 			},
-			"minecraft:behavior.summon_entity": {
-				"priority": 0,
-				"summon_choices": [
-					{
-						"min_activation_range": 0.0,
-						"max_activation_range": 12.0,
-						"cooldown_time": 90.0,
-						"weight": 1,
-						"cast_duration": 1.6,
-						"do_casting": true,
-						"particle_color": "#FFE9E9E9",
-						"start_sound_event": "cast.spell",
-						"sequence": [
-							{
-								"shape": "circle",
-								"target": "self",
-								"base_delay": 1.0,
-								"delay_per_summon": 0.2,
-								"summon_cap": 6,
-								"summon_cap_radius": 10.0,
-								"entity_type": "minecraft:silverfish",
-								"num_entities_spawned": 3,
-								"entity_lifespan": 120,
-								"size": 1.0
-							}
-						]
-					}
-				]
-			},
 			"minecraft:behavior.hurt_by_target": {
 				"priority": 2,
 				"entity_types": [
@@ -962,19 +938,6 @@
 					]
 				}
 			},
-			"resurge:random_rage": {
-				"randomize": [
-					{
-						"weight": 75
-					},
-					{
-						"weight": 25,
-						"add": {
-							"component_groups": ["resurge:rage"]
-						}
-					}
-				]
-			},
 			"resurge:rage": {
 				"add": {
 					"component_groups": ["resurge:rage"]
@@ -987,6 +950,16 @@
 			},
 			"resurge:undying": {
 				"sequence": [
+					{
+						"remove": {
+							"component_groups": [
+								"in_powder_snow",
+								"got_out_of_powder_snow_environment_sensor",
+								"resurge:normal_melee_mode",
+								"resurge:normal_ranged_mode"
+							]
+						}
+					},
 					{
 						"filters": {
 							"any_of": [
@@ -1024,20 +997,6 @@
 							"component_groups": [
 								"resurge:death_door_property",
 								"resurge:death_door_ranged_mode"
-							]
-						}
-					},
-					{
-						"remove": {
-							"component_groups": [
-								"in_powder_snow",
-								"got_out_of_powder_snow_environment_sensor"
-							]
-						},
-						"queue_command": {
-							"command": [
-								"effect @s resistance 600 3 false",
-								"effect @s speed 600 1 false"
 							]
 						}
 					}

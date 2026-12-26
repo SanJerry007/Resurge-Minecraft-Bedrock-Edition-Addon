@@ -1,118 +1,128 @@
-// 射手：骷髅、流浪者、沼骸、焦骷髅。箭会预判走位；人多时一起拉弓齐射，把你能躲的方向也封住。
+// 射手：骷髅、狂暴骷髅、流浪者、沼骸、焦骷髅。看得见你的凑够了数，就互相等着：弓弦一齐响，再一起放箭。
+// 骷髅的死门，流浪者、沼骸、焦骷髅倒下以后炸开的那一圈，也在这里。
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { aim, leadShots, shoot } from '../core/aim.js';
 import { TONE, motes, ring } from '../core/fx.js';
-import { groundAt } from '../core/ground.js';
-import { alive, restore } from '../core/health.js';
-import { during, memoryOf, mind } from '../core/mind.js';
+import { beforeHurt } from '../core/health.js';
+import { during, lying, marching, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { secondLife } from '../core/second_life.js';
-import { canSee, isWatching, playersIn } from '../core/senses.js';
-import { above, around, cell, center, direction } from '../core/space.js';
+import { canSee, playersIn } from '../core/senses.js';
+import { above } from '../core/space.js';
 import { hold } from '../core/walker.js';
 
-const A = CONFIG.archer, { volley: VOLLEY, last: LAST } = A;
-const ARROWS = { // 各自射什么：[弹射物, 生成事件, 速度]
-  'minecraft:skeleton': ['resurge:arrow_mob', 'resurge:skeleton_arrow', 2],
-  'resurge:skeleton_raged': ['resurge:arrow_mob', 'resurge:skeleton_raged_arrow', 3],
-  'minecraft:stray': ['minecraft:arrow', undefined, 1.6],
-  'minecraft:bogged': ['minecraft:arrow', undefined, 1.6],
-  'minecraft:parched': ['minecraft:arrow', undefined, 1.6],
-  'resurge:night_watcher': ['resurge:arrow_mob', 'resurge:skeleton_raged_arrow', 3], // 只在他翻脸以后
-};
-const TYPES = Object.keys(ARROWS);
-const ASIDE = [0, 1.7, -1.7, 3.2, -3.2, 0.8, -0.8]; // 齐射时每支箭往旁边偏多少格
+const A = CONFIG.archer, { volley: VOLLEY, burst: BURST } = A;
+const OWN = ['minecraft:skeleton', 'resurge:skeleton_raged']; // 实体文件是自己写的
+const TYPES = [...OWN, 'minecraft:stray', 'minecraft:bogged', 'minecraft:parched'];
+export const BLOWS = ['entityAttack', 'projectile', 'maceSmash', 'magic', 'sonicBoom']; // 有人动手打的。火、摔落和爆炸不算
+const kin = (mob) => mob.typeId.split(':')[1];
 const nextVolley = new Map(); // 玩家 id -> 下一次齐射的时间
-const armed = (mob) => system.currentTick < (memoryOf(mob).shot ?? 0) + 200; // 读不到怪物手里的东西，最近射过箭就算有弓
 
-leadShots(TYPES.filter((type) => type !== 'resurge:night_watcher'), A); // 守夜人打的是别人，由他自己登记
+leadShots(TYPES, A);
+
+const armed = (mob) => mob.runCommand('testfor @s[hasitem={item=bow,location=slot.weapon.mainhand}]').successCount > 0; // 接口读不到怪物手里的东西，指令可以
+const dying = (mob) => mob.getComponent('minecraft:mark_variant')?.value === 1; // 在死门里
+// 切一下近战，弓就得从头拉起：接下来的半秒多，它不会自己放箭
+const slacken = (mob) => mob.triggerEvent(OWN.includes(mob.typeId) ? 'resurge:normal_melee_mode' : 'minecraft:melee_mode');
 
 // ---- 齐射 ----
-function volley(group, target) {
-  const dim = target.dimension;
-  for (const mob of group) {
-    hold(mob, VOLLEY.warn_ticks);
-    memoryOf(mob).volley = true;
-    dim.playSound('crossbow.loading.start', mob.location, { pitch: 0.6, volume: 1.5 });
-    during(mob, VOLLEY.warn_ticks, (n) => {
-      if (n % 5 !== 0) return;
-      motes(dim, above(mob.getHeadLocation(), 0.8), TONE.frost, 2, 0.2);
-    });
-  }
-  system.runTimeout(() => {
-    group.forEach((mob, i) => {
-      if (!alive(mob)) return;
-      const [type, spawnEvent, speed] = ARROWS[mob.typeId];
-      if (target.isValid) {
-        shoot(mob, type, aim(mob.getHeadLocation(), target, { speed, gravity: A.gravity, lead: A.lead[moonLevel()], aside: ASIDE[i % ASIDE.length] }), spawnEvent);
-        dim.playSound('random.bow', mob.location);
-      }
-      system.run(() => { if (mob.isValid) memoryOf(mob).volley = false; });
-    });
-  }, VOLLEY.warn_ticks);
-}
-
-mind(TYPES, (mob, { target, gap, own, now }) => {
-  if (own.last) return;
-  const level = moonLevel();
-  // 贴脸时往后跳开
-  if (gap < A.retreat.distance && now >= (own.retreat ?? 0) && Math.random() < A.retreat.chance[level]) {
-    own.retreat = now + A.retreat.cooldown_seconds * 20;
-    const d = direction(target.location, mob.location);
-    mob.applyImpulse({ x: d.x * 0.8, y: 0.3, z: d.z * 0.8 });
-    return;
-  }
-  if (level < VOLLEY.level || now < (nextVolley.get(target.id) ?? 0) || own.volley) return;
-  const group = mob.dimension.getEntities({ families: ['skeleton'], location: target.location, maxDistance: VOLLEY.range })
-    .filter((e) => TYPES.includes(e.typeId) && armed(e) && canSee(e, target));
-  if (group.length < VOLLEY.size) return;
-  nextVolley.set(target.id, now + VOLLEY.every_seconds[level] * 20);
-  volley(group.slice(0, VOLLEY.max), target);
+// 一轮箭几乎同时到，受伤后那半秒的无敌会吃掉后面几支，所以由先打中的那支一起算：射手越多越疼
+const flying = new Map(); // 箭 id -> { round 这一轮 { size, hit }, tip 箭上带的效果 }
+beforeHurt((event) => {
+  const foe = event.hurtEntity, shot = flying.get(event.damageSource.damagingProjectile?.id);
+  if (!shot) return;
+  if (!shot.round.hit) event.damage += VOLLEY.weight * (shot.round.size - 1);
+  shot.round.hit = true;
+  if (shot.tip) system.run(() => { if (foe.isValid) foe.addEffect(shot.tip[0], shot.tip[1] * 20, { showParticles: false }); });
 });
+world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => flying.delete(removedEntityId));
 
-// ---- 闪避：你一松弓弦，被瞄准的那只就横移 ----
-function dodge({ source: player, itemStack }) {
-  if (!/bow$/.test(itemStack?.typeId ?? '')) return;
-  for (const mob of player.dimension.getEntities({ families: ['skeleton'], location: player.location, maxDistance: 40 })) {
-    const own = memoryOf(mob), now = system.currentTick;
-    if (!TYPES.includes(mob.typeId) || now < (own.dodge ?? 0) || !isWatching(player, mob.getHeadLocation(), 0.99) || Math.random() >= A.dodge_chance[moonLevel()]) continue;
-    own.dodge = now + 60;
-    const d = direction(player.location, mob.location), side = Math.random() < 0.5 ? 1 : -1;
-    mob.applyImpulse({ x: -d.z * side * 0.7, y: 0.1, z: d.x * side * 0.7 });
-  }
-}
-world.afterEvents.itemReleaseUse.subscribe(dodge);
-world.afterEvents.itemUse.subscribe(dodge);
-
-// ---- 三种变体的第二条命：先蓄力再爆开，退出圈外就没事 ----
-function burst(mob, color, sound, effect) {
-  const dim = mob.dimension;
-  memoryOf(mob).last = true;
-  hold(mob, LAST.warn_ticks);
-  dim.playSound(sound, mob.location, { pitch: 0.7, volume: 1.5 });
-  during(mob, LAST.warn_ticks, (n) => {
-    if (n % 8 === 0) ring(dim, mob.location, LAST.radius);
-  }, () => {
-    const at = mob.location;
-    motes(dim, above(at, 1), color, 40, LAST.radius * 0.7);
-    for (const p of playersIn(dim, { location: at, maxDistance: LAST.radius })) effect(p, mob);
-    if (mob.isValid && mob.typeId !== 'minecraft:parched') mob.kill();
+function volley(group, target) {
+  const dim = target.dimension, round = { size: group.length };
+  group.forEach((mob, i) => {
+    hold(mob, VOLLEY.draw_ticks);
+    mob.playAnimation('animation.resurge.draw');
+    dim.playSound('crossbow.loading.start', mob.location, { pitch: 0.5, volume: 3 });
+    during(mob, VOLLEY.draw_ticks, (n) => {
+      if (!target.isValid) return false;
+      if (n % 12 === 1) slacken(mob);
+      if (n % 6 === 0) motes(dim, above(mob.getHeadLocation(), -0.3), TONE.ash, 1, 0.4); // 绷紧的弦上落下来的灰
+      mob.lookAt(target.getHeadLocation());
+    }, () => {
+      if (!target.isValid) return;
+      const kind = kin(mob), aside = VOLLEY.fan * Math.ceil(i / 2) * (i % 2 ? 1 : -1);
+      const velocity = aim(mob.getHeadLocation(), target, { speed: VOLLEY.speed[kind], gravity: A.gravity, lead: A.lead[moonLevel()], aside });
+      const shot = shoot(mob, 'resurge:arrow_mob', velocity, OWN.includes(mob.typeId) ? `resurge:${kind}_arrow` : 'resurge:light_arrow');
+      flying.set(shot.id, { round, tip: VOLLEY.tips[kind] });
+      dim.playSound('random.bow', mob.location, { pitch: 0.8, volume: 2 });
+    });
   });
 }
-secondLife('minecraft:stray', { chance: LAST.chance, begin: (mob) => burst(mob, TONE.frost, 'random.glass', (p) => {
-  p.addEffect('slowness', 100, { amplifier: 3 });
-  p.applyDamage(LAST.frost_damage, { cause: 'freezing' });
-}) });
-secondLife('minecraft:bogged', { chance: LAST.chance, begin: (mob) => burst(mob, TONE.mold, 'mob.slime.squish', (p) => p.addEffect('poison', 160, { amplifier: 1 })) });
-secondLife('minecraft:parched', { chance: LAST.chance, begin: (mob, killer) => {
-  restore(mob, 0.5);
-  burst(mob, TONE.dust, 'dig.sand', (p) => p.addEffect('blindness', 60, {}));
-  // 化成沙尘，在另一头重新聚起来
-  system.runTimeout(() => {
-    if (!alive(mob)) return;
-    memoryOf(mob).last = false;
-    const from = (killer?.isValid ? killer : mob).location, away = cell(around(from, Math.random() * Math.PI * 2, 9)), feet = groundAt(mob.dimension, away.x, away.z);
-    if (feet && Math.abs(feet.y - from.y) < 8) mob.teleport(center(feet));
-  }, LAST.warn_ticks + 1);
-} });
+
+export function gather(mob, { target, now }) {
+  const level = moonLevel();
+  if (level < VOLLEY.level || now < (nextVolley.get(target.id) ?? 0)) return;
+  const group = mob.dimension.getEntities({ families: ['skeleton'], location: target.location, maxDistance: VOLLEY.range })
+    .filter((e) => TYPES.includes(e.typeId) && !lying.has(e.id) && !marching.has(e.id) && !dying(e) && canSee(e, target) && armed(e));
+  const enough = group.length >= VOLLEY.size;
+  nextVolley.set(target.id, now + (enough ? VOLLEY.every_seconds[level] * 20 : 1)); // 人不够时，这一轮里别的射手不用再数
+  if (enough) volley(group.slice(0, VOLLEY.max), target);
+}
+
+const DUST = { 'minecraft:stray': TONE.frost, 'minecraft:bogged': TONE.mold, 'minecraft:parched': TONE.dust }; // 走到哪掉到哪
+mind(TYPES.filter((type) => type !== 'resurge:skeleton_raged'), (mob, context) => {
+  if (dying(mob)) return crumble(mob);
+  if (DUST[mob.typeId]) motes(mob.dimension, above(mob.location, 1), DUST[mob.typeId], 1, 0.4);
+  gather(mob, context);
+});
+
+// 倒在地上的不放箭
+system.runInterval(() => {
+  for (const id of lying) {
+    const mob = world.getEntity(id);
+    if (mob && TYPES.includes(mob.typeId)) slacken(mob);
+  }
+}, 5);
+
+// ---- 死门：它抖得快要散了，不用打，过十来秒自己就散架。谁打它，谁也跟着疼 ----
+function crumble(mob) {
+  motes(mob.dimension, above(mob.location, 1), TONE.ash, 3, 0.4);
+  mob.dimension.playSound('hit.bone_block', mob.location, { pitch: 0.6, volume: 0.8 });
+}
+world.afterEvents.entityHurt.subscribe(({ hurtEntity: mob, damageSource: { cause, damagingEntity: foe } }) => {
+  if (!BLOWS.includes(cause) || !foe?.isValid || !mob.isValid || !dying(mob)) return;
+  foe.applyDamage(CONFIG.death_door_reflect, { cause: 'magic', damagingEntity: mob });
+  motes(foe.dimension, above(foe.location, 1.2), TONE.ash, 6, 0.4);
+  foe.dimension.playSound('dig.bone_block', foe.location, { pitch: 0.6, volume: 1.5 });
+}, { entityTypes: ['minecraft:skeleton'] });
+
+// ---- 流浪者、沼骸、焦骷髅的第二条命：倒下，静一会儿，炸开一圈。退到圈外就没事 ----
+const LAST = {
+  'minecraft:stray': { sounds: ['block.frosted_ice.break', 'random.glass'], strike(p) {
+    p.addEffect('slowness', BURST.frost_seconds * 20, { amplifier: 3, showParticles: false });
+    p.applyDamage(BURST.frost_damage, { cause: 'freezing' });
+  } },
+  'minecraft:bogged': { sounds: ['break.spore_blossom', 'mob.slime.squish'], strike(p) { p.addEffect('poison', BURST.spore_seconds * 20, { showParticles: false }); } },
+  'minecraft:parched': { sounds: ['block.sand.ambient', 'dig.sand'], strike(p) { p.addEffect('blindness', BURST.sand_seconds * 20, { showParticles: false }); } },
+};
+function burst(mob, killer) {
+  const dim = mob.dimension, at = mob.location, facing = mob.getRotation(), { sounds, strike } = LAST[mob.typeId];
+  lying.add(mob.id); // 炸开之前一直躺着
+  during(mob, BURST.warn_ticks, (n) => {
+    hold(mob, 4);
+    mob.setRotation(facing);
+    if (n % 8 !== 1) return;
+    ring(dim, at, BURST.radius);
+    dim.playSound(sounds[0], at, { pitch: 0.4 + n / BURST.warn_ticks * 0.4, volume: 1.5 });
+  }, () => {
+    dim.playSound(sounds[1], at, { pitch: 0.6, volume: 2 });
+    motes(dim, above(at, 1), DUST[mob.typeId], 60, BURST.radius * 0.8);
+    for (const p of playersIn(dim, { location: at, maxDistance: BURST.radius })) strike(p);
+    lying.delete(mob.id);
+    mob.applyDamage(1000, { cause: 'entityAttack', damagingEntity: killer?.isValid ? killer : undefined });
+  });
+}
+for (const type of Object.keys(LAST)) {
+  secondLife(type, { chance: BURST.chance, fall: type === 'minecraft:parched' ? 'parched' : 'zombie', voice: [`mob.${type.split(':')[1]}.death`], last: true, begin: burst });
+}

@@ -161,7 +161,7 @@ export default {
   },
   "hunt": { "chance_per_second": [0.01, 0.015, 0.02, 0.025, 0.03, 0.05], "seconds": 8 },
   "moon_rage_seconds": 30, // 满月和血月开始后，普通亡灵在这么久之内陆续狂暴；天亮后同样陆续平静
-  "death_door_reflect": 1, // 死门状态的骷髅受到攻击时，反伤给攻击者的真实伤害
+  "death_door_reflect": 2, // 死门状态的骷髅每挨一下，打它的人也掉这么多血，盔甲挡不住
   "dice": { // 僵尸村民提前掷好下一击的轻重，头顶的光就是点数
     "range": 20, // 离你多近时看得见光
     "faces": [ // share 是掷到的机会，伤害范围写在实体文件的同名组件组里
@@ -193,8 +193,14 @@ export default {
     "shatter_seconds": 5
   },
   "creeper": {
-    "last_fuse_chance": [0, 0.1, 0.2, 0.35, 0.5, 0.7], // 致命一击后引爆自己的概率
-    "patience_seconds": [4, 4, 4, 4, 4, 0], // 被盯着时最多忍多久
+    "last_fuse_chance": [0, 0.1, 0.2, 0.35, 0.5, 0.7], // 倒下以后又点着引线的概率
+    "grass": {
+      "cells": [0, 4, 6, 8, 10, 12], // 一只身边最多长出几格高草
+      "stay_seconds": 180, // 它走了或者死了，草还留多久
+      "max": 300 // 全世界同时最多长出几格
+    },
+    "lurk_distance": 6, // 藏在草里时，你离它这么近才出来
+    "reveal_seconds": 5, // 挨了打或点过引线，这么久以内藏不住
     "breach_distance": 6, // 隔着墙离你这么近，就炸墙
     "breach_hardness": 10, // 硬度超过它的墙炸不开，不去白费力气
     "breach_seconds": 4, // 同一只每隔多久重新找一次路
@@ -202,13 +208,12 @@ export default {
   },
   "spider": {
     "web": {
-      "range": [5, 18], "speed": 1.3, "warn_ticks": 14, // 吐网前嘶叫的时间，20 刻为 1 秒
-      "lead": [0, 0.25, 0.5, 0.75, 1, 1], // 预判的准度，1 为完全预判
-      "cooldown_seconds": 8, "gap_seconds": 4, // 同一只的间隔；同一位玩家两次被瞄准的间隔
-      "idle_chance": 0.05, // 你没有逃跑时，每半秒也有这个概率吐网
-      "stay_seconds": 6, "slow_seconds": 2
+      "range": [5, 18], "warn_ticks": 20, // 嘶叫以后过多久吐出来，20 刻为 1 秒
+      "speed": 1.4, "ahead": 1, // 网飞得多快；落在你脚前几格
+      "radius": 1.5, "stay_seconds": 6,
+      "cooldown_seconds": [20, 16, 12, 10, 8, 6], // 同一只隔多久再吐
+      "gap_seconds": 4 // 同一位玩家两次被瞄准的间隔
     },
-    "pack": { "level": 2, "size": 3, "ring": 6, "wait_seconds": 4, "rest_seconds": 5 }, // 从弦月起，至少几只，围多大一圈
     "burst_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8],
     "spiderlings": [1, 1, 2, 3, 4, 5]
   },
@@ -216,10 +221,18 @@ export default {
     "gravity": 0.05,
     "lead": [0, 0.25, 0.5, 0.75, 1, 1], // 预判的准度，1 为完全预判
     "spread": [0.5, 0.35, 0.25, 0.15, 0.1, 0.05], // 箭的散布，越大越歪
-    "volley": { "level": 2, "size": 3, "max": 7, "range": 32, "every_seconds": [8, 8, 8, 8, 8, 5], "warn_ticks": 24 }, // 从弦月起，至少几只，最多几只一起
-    "retreat": { "distance": 4.5, "chance": [0, 0.3, 0.5, 0.7, 0.9, 1], "cooldown_seconds": 5 },
-    "dodge_chance": [0, 0.2, 0.35, 0.5, 0.7, 0.85],
-    "last": { "chance": [0, 0.1, 0.2, 0.3, 0.4, 0.6], "warn_ticks": 30, "radius": 4, "frost_damage": 4 } // 流浪者、沼骸、焦骷髅的第二条命
+    "volley": { // 从弦月起，至少 size 只看得见你才一起拉弓，最多 max 只
+      "level": 2, "size": 3, "max": 7, "range": 32, "every_seconds": [8, 8, 8, 8, 8, 5],
+      "draw_ticks": 30, // 弓弦响到放箭，20 刻为 1 秒
+      "fan": 0.6, // 相邻两支箭错开几格
+      "weight": 1.5, // 一起放箭的每多一只，打中你的那一下就多这么多伤害
+      "speed": { "skeleton": 2, "skeleton_raged": 3, "stray": 1.6, "bogged": 1.6, "parched": 1.6 }, // 箭速，格每刻
+      "tips": { "stray": ["slowness", 30], "bogged": ["poison", 5], "parched": ["weakness", 11] } // 箭上带的效果和秒数，和它们平时射的一样
+    },
+    "burst": { // 流浪者、沼骸、焦骷髅的第二条命
+      "chance": [0, 0.1, 0.2, 0.3, 0.4, 0.6], "warn_ticks": 30, "radius": 4,
+      "frost_damage": 4, "frost_seconds": 5, "spore_seconds": 8, "sand_seconds": 4
+    }
   },
   "enderman": {
     "steal": { "hardness": 5, "reach": 6, "warn_ticks": 30, "every_seconds": 7, "level": 2 }, // 平时月亮亮到这个等级，才会帮围攻的僵尸偷墙
@@ -242,9 +255,14 @@ export default {
     }
   },
   "phantom": {
-    "cargo_chance": [0, 0, 0.3, 0.6, 0.8, 1], "drop_range": 8, // 带着小僵尸的概率，水平方向离你多近才投
-    "knock": 1.4,
-    "dive_chance": [0, 0.1, 0.2, 0.3, 0.4, 0.6], "dive_ticks": 28, "blast": 4
+    "cargo": { // 往下扔小僵尸
+      "chance": [0, 0, 0.3, 0.6, 0.8, 1], "range": 10, "height": 8, // 水平方向离你多近、至少比你高多少才扔
+      "warn_ticks": 24, "radius": 1.5, "damage": 4 // 抓着它飞到圈的正上方要多久；圈多大；砸中的伤害
+    },
+    "crash": { // 第二条命
+      "chance": [0, 0.1, 0.2, 0.3, 0.4, 0.6], "range": 32, "height": 12, // 离它多近才会被瞄上；至少升到这么高再砸下来
+      "rise_ticks": 16, "fall_ticks": 16, "radius": 3, "damage": 8
+    }
   },
   "illager": {
     "pillager": { "cover_seconds": 12, "return_distance": 4, "reload_ticks": 28 }, // 木板多久后消失；离旧木板多近就跑回去躲
@@ -325,12 +343,10 @@ export default {
     ]
   },
   "raged_skeleton": {
-    "barrier_chance": [0.015625, 0.0208, 0.0278, 0.037, 0.0476, 0.0625], // 完全挡下一次伤害，并进入充能
-    "barrier_chance_fatal": 0.2,
-    "thunder_chance": 0.1, // 用闪电反击
-    "thunder_chance_powered": 0.2,
-    "powered_seconds": 16,
-    "dig_reach": 4 // 充能时挖开这个距离内挡住视线的方块
+    "charge_seconds": [2, 2.5, 3, 3.5, 4, 5], // 亮着：挡下所有攻击，还电回去
+    "rest_seconds": 4, // 灭着：这时才打得动
+    "warn_ticks": 20, // 亮起来之前先噼啪响多久
+    "shock": 2 // 电回去的伤害
   },
   "death_drop": 0.5, // 死亡时掉落背包里的比例
   "respawn": [["resistance", 10, 4], ["strength", 10, 0], ["absorption", 30, 1], ["night_vision", 30, 1]], // 复活后的保护：效果、秒、等级（0 为 1 级）

@@ -32,12 +32,12 @@
 					"liquid_inertia": 0.6,
 					"uncertainty_base": 12,
 					"uncertainty_multiplier": 3,
-					"should_bounce": true,
+					"should_bounce": "if_no_damage_dealt",
 					"anchor": 1,
 					"offset": [0, 0, 0]
 				}
 			},
-			"resurge:water_power_arrow": {
+			"resurge:strong_arrow": {
 				"minecraft:projectile": {
 					"on_hit": {
 						"impact_damage": {
@@ -53,41 +53,33 @@
 					"hit_sound": "bow.hit",
 					"power": 3.0,
 					"gravity": 0.05,
-					"liquid_inertia": 0.99,
+					"liquid_inertia": 0.6,
 					"uncertainty_base": 8,
 					"uncertainty_multiplier": 2,
-					"should_bounce": true,
+					"should_bounce": "if_no_damage_dealt",
 					"anchor": 1,
 					"offset": [0, 0, 0]
 				}
 			},
-			"resurge:water_power_levitation_arrow": {
+			"resurge:light_arrow": {
 				"minecraft:projectile": {
 					"on_hit": {
 						"impact_damage": {
-							"damage": [2, 8],
+							"damage": [0, 2],
 							"knockback": true,
 							"semi_random_diff_damage": false,
-							"destroy_on_hit": true
+							"destroy_on_hit": true,
+							"power_multiplier": 2.0
 						},
 						"stick_in_ground": {
 							"shake_time": 0.35
-						},
-						"mob_effect": {
-							"effect": "levitation",
-							"durationeasy": 200,
-							"durationnormal": 200,
-							"durationhard": 200,
-							"amplifier": 0
 						}
 					},
 					"hit_sound": "bow.hit",
-					"power": 3.0,
+					"power": 1.6,
 					"gravity": 0.05,
-					"liquid_inertia": 0.99,
-					"uncertainty_base": 8,
-					"uncertainty_multiplier": 2,
-					"should_bounce": true,
+					"liquid_inertia": 0.6,
+					"should_bounce": "if_no_damage_dealt",
 					"anchor": 1,
 					"offset": [0, 0, 0]
 				}
@@ -96,7 +88,7 @@
 		"components": {
 			"minecraft:timer": {
 				"looping": false,
-				"time": 12,
+				"time": 30,
 				"time_down_event": {
 					"event": "resurge:vanish"
 				}
@@ -155,22 +147,14 @@
 				}
 			},
 			"resurge:skeleton_raged_arrow": {
-				"randomize": [
-					{
-						"weight": 90,
-						"add": {
-							"component_groups": ["resurge:water_power_arrow"]
-						}
-					},
-					{
-						"weight": 10,
-						"add": {
-							"component_groups": [
-								"resurge:water_power_levitation_arrow"
-							]
-						}
-					}
-				]
+				"add": {
+					"component_groups": ["resurge:strong_arrow"]
+				}
+			},
+			"resurge:light_arrow": {
+				"add": {
+					"component_groups": ["resurge:light_arrow"]
+				}
 			}
 		}
 	}
