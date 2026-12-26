@@ -1,72 +1,58 @@
-// 旋风人：点再多火把也没用，一阵风全吹灭。被打散时化成一阵旋风，把靠近的人卷上天。
-import { ItemStack, BlockVolume, world } from '@minecraft/server';
+// 旋风人：原版的打法一点没变。倒下时可能化成一阵旋风，把旁边的都吸过去卷到半空，转几秒就散。
+// 吸得比走路慢，走得开；往里再打中一下，它当场就散。
+import { world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { TONE, motes, ring } from '../core/fx.js';
-import { during, mind } from '../core/mind.js';
-import { moonLevel } from '../core/moon.js';
+import { TONE, motes } from '../core/fx.js';
+import { healthOf } from '../core/health.js';
+import { during } from '../core/mind.js';
 import { secondLife } from '../core/second_life.js';
 import { canSee, playersIn } from '../core/senses.js';
-import { around, cell, center, direction, distance, shift } from '../core/space.js';
+import { above, around, direction, flat } from '../core/space.js';
+import { hold } from '../core/walker.js';
 
-const { gust: GUST, storm: STORM, storm_chance: CHANCE } = CONFIG.breeze;
-const TYPE = 'minecraft:breeze';
-const TORCHES = ['torch', 'soul_torch', 'copper_torch', 'colored_torch_red', 'colored_torch_green', 'colored_torch_blue', 'colored_torch_purple'].map((n) => `minecraft:${n}`);
+const { storm: STORM, storm_chance: CHANCE } = CONFIG.breeze;
+const storms = new Set(); // 已经化成旋风的生物 id
 
-// 绕着 at 转上去的一股风
-function spiral(dim, at, n, radius) {
-  for (let i = 0; i < 3; i++) {
-    motes(dim, around(at, n * 0.5 + i * 2.1, radius, (n * 0.12 + i * 0.8) % 2.6), TONE.ash, 1, 0.05);
+// 卷起来的灰：越往上圈越大
+function whirl(dim, at, n, size) {
+  for (let arm = 0; arm < 3; arm++) {
+    const up = (n * 0.05 + arm / 3) % 1;
+    motes(dim, around(at, n * 0.45 + arm * 2.1, (0.6 + up * 1.6) * size, up * STORM.height * size), TONE.ash, 1, 0.1);
+  }
+}
+function suck(mob, at) {
+  const dim = mob.dimension, near = { location: at, maxDistance: STORM.range };
+  for (const one of [...playersIn(dim, near), ...dim.getEntities({ ...near, families: ['mob'] })]) {
+    if (one.id === mob.id || !canSee(mob, one)) continue;
+    const d = direction(one.location, at), k = STORM.pull * (one.isOnGround ? 1 : 0.2); // 在空中没有地面拉着，力气要小
+    one.applyImpulse({ x: (d.x - d.z * 0.5) * k, y: 0, z: (d.z + d.x * 0.5) * k });
+    if (flat(one.location, at) < STORM.radius && one.location.y < at.y + STORM.height) one.addEffect('levitation', 6, { amplifier: STORM.lift, showParticles: false });
   }
 }
 
-function blowOut(dim, at) {
-  if (!world.gameRules.mobGriefing) return;
-  const r = GUST.radius, c = cell(at), torches = dim.getBlocks(new BlockVolume(shift(c, -r, -4, -r), shift(c, r, 5, r)), { includeTypes: TORCHES }, true);
-  for (const at2 of torches.getBlockLocationIterator()) {
-    if (distance(at2, c) > r) continue;
-    const block = dim.getBlock(at2), type = block.typeId;
-    block.setType('minecraft:air');
-    dim.spawnItem(new ItemStack(type, 1), center(at2));
-  }
-}
-
-mind([TYPE], (mob, { gap, own, now }) => {
-  if (gap > GUST.radius || now < (own.gust ?? 0)) return;
-  own.gust = now + GUST.every_seconds[moonLevel()] * 20;
-  const dim = mob.dimension;
-  dim.playSound('mob.breeze.charge', mob.location, { pitch: 0.7, volume: 2 });
-  during(mob, GUST.warn_ticks, (n) => spiral(dim, mob.location, n, 1.2), () => {
-    const at = mob.location;
-    dim.playSound('mob.breeze.whirl', at, { volume: 3 });
-    ring(dim, at, GUST.radius * 0.5);
-    ring(dim, at, GUST.radius);
-    for (const p of playersIn(dim, { location: at, maxDistance: GUST.radius })) {
-      if (!canSee(mob, p)) continue; // 站在墙后吹不到
-      const d = direction(at, p.location);
-      p.applyKnockback({ x: d.x * GUST.power, z: d.z * GUST.power }, GUST.lift);
-    }
-    blowOut(dim, at);
-  });
-});
-
-secondLife(TYPE, {
+secondLife('minecraft:breeze', {
   chance: CHANCE,
   begin(mob) {
-    const dim = mob.dimension, at = mob.location;
-    dim.playSound('mob.breeze.inhale', at, { pitch: 0.6, volume: 3 });
-    during(mob, STORM.ticks, (n) => {
-      mob.teleport(at);
-      for (const r of [1, 2, STORM.radius]) spiral(dim, at, n + r * 7, r);
-      if (n % 10 === 0) ring(dim, at, STORM.radius);
-      if (n % 2) return;
-      for (const p of playersIn(dim, { location: at, maxDistance: STORM.pull_range })) {
-        const d = direction(p.location, at);
-        if (canSee(mob, p)) p.applyImpulse({ x: d.x * STORM.pull, y: 0, z: d.z * STORM.pull });
-      }
+    const dim = mob.dimension;
+    let at; // 落地以后钉在离地一点点的地方，踩着地它会跳走
+    storms.add(mob.id);
+    healthOf(mob).setCurrentValue(1);
+    mob.playAnimation('animation.resurge.whirlwind');
+    dim.playSound('mob.breeze.inhale', mob.location, { pitch: 0.5, volume: 3 });
+    during(mob, STORM.warn_ticks + STORM.ticks, (n) => {
+      hold(mob, 4);
+      if (at) mob.teleport(at); else if (mob.isOnGround) at = above(mob.location, 0.1);
+      if (n % 16 === 1) dim.playSound('mob.breeze.whirl', mob.location, { pitch: 0.6, volume: 3 });
+      whirl(dim, mob.location, n, Math.min(1, n / STORM.warn_ticks));
+      if (n > STORM.warn_ticks) suck(mob, mob.location);
     }, () => {
-      for (const p of playersIn(dim, { location: at, maxDistance: STORM.radius })) p.applyKnockback({ x: 0, z: 0 }, STORM.lift);
-      dim.playSound('wind_charge.burst', at, { volume: 3 });
+      dim.playSound('wind_charge.burst', mob.location, { pitch: 0.6, volume: 2 });
       mob.kill();
     });
   },
 });
+// 化成旋风以后不再吐风弹
+world.afterEvents.entitySpawn.subscribe(({ entity }) => {
+  if (entity.isValid && entity.typeId === 'minecraft:breeze_wind_charge_projectile' && storms.has(entity.getComponent('minecraft:projectile').owner?.id)) entity.remove();
+});
+world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => storms.delete(removedEntityId));

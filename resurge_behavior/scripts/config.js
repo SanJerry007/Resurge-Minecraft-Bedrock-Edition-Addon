@@ -275,20 +275,27 @@ export default {
     }
   },
   "drowned": {
-    "every_seconds": [16, 12, 10, 8, 6, 4], // 同一位玩家两次被抓或被掀船的间隔
-    "grab": { "range": 2.5, "warn_ticks": 16, "seconds": 3, "pull": -0.07 },
-    "capsize": { "range": 3.5, "warn_ticks": 30, "still_speed": 0.12 }, // 船比这更快就顶不到
+    "every_seconds": [20, 16, 14, 12, 10, 8], // 同一位玩家两次被抓或被掀船的间隔
+    "reach": 3, "swim": 0.16, // 离船底或者你的脚下多近才动手；动手时每刻游几格
+    "capsize": {
+      "still_speed": 0.1, "knocks": 3, "knock_ticks": 14, // 船比这更快就敲不着；敲几下，隔多久一下
+      "slip": 1.5, "up": 0.35, "aside": 0.25 // 敲的时候船挪开这么远就算躲过了；掀翻时往上和往旁边的力气
+    },
+    "grab": { "warn_ticks": 24, "hold": 1.2, "seconds": 3, "pull": -0.05 }, // 冒泡多久以后抓住脚；那时离得比 hold 还远就抓空了；往下拽多久
     "trident": { "gravity": 0.1, "lead": [0, 0.25, 0.5, 0.75, 1, 1], "spread": [0.5, 0.35, 0.25, 0.15, 0.1, 0.05] }
   },
   "guardian": {
-    "net": { "length": 8, "width": 1.2, "damage": [1, 1, 2, 2, 3, 4] }, // 相距多近会拉起电网，离线多近会被电，每半秒的伤害
+    "net": {
+      "range": 16, "length": 8, "warn_ticks": 24, // 你在这么近时两只才拉网，它们相距多近拉得起来，火花亮多久以后才电人
+      "width": 1.2, "damage": [1, 1, 2, 2, 3, 4] // 离线多近会被电，每 0.6 秒的伤害
+    },
     "shock_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8],
-    "shock": { "warn_ticks": 30, "radius": 5, "damage": 5 }
+    "shock": { "warn_ticks": 40, "radius": 4, "damage": 5 } // 不动以后多久放电，电多远
   },
   "elder_guardian": {
-    "range": 16, "every_seconds": [24, 21, 18, 15, 12, 9], "warn_ticks": 30, "pull_ticks": 50, "pull": 0.3,
-    "shock": { "warn_ticks": 16, "radius": 5, "damage": 7 }, // 漩涡结束时放电
-    "devour_range": 20, "devour_heal": 0.15, "devour_chance": [0.2, 0.4, 0.6, 0.8, 1, 1] // 每吞一只守卫者恢复的生命比例
+    "range": 14, "every_seconds": [26, 23, 20, 17, 14, 12],
+    "warn_ticks": 30, "pull_ticks": 70, "pull": 0.04, // 漩涡转多久以后开始吸，吸多久，每刻的力气
+    "shock": { "warn_ticks": 24, "radius": 5, "damage": 7 } // 吸完以后放电
   },
   "silverfish": {
     "range": 12, "hardness": 3.5, "depth": 5, // 离你多近开始钻墙，钻得动多硬的石头，最厚几格
@@ -297,13 +304,16 @@ export default {
     "dive_ticks": 70, "dive_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8]
   },
   "creaking": {
-    "range": 8, "reroot_ticks": 80, // 从多远以内挑新家，多久长好
+    "range": 8, "height": 3, "reroot_ticks": 100, // 新的心长在多近的原木里，最多高出几格，多久长好
     "reroot_chance": [0, 0.25, 0.5, 0.75, 1, 1]
   },
-  "breeze": {
-    "gust": { "radius": 9, "every_seconds": [14, 12, 10, 8, 7, 5], "warn_ticks": 26, "power": 1.6, "lift": 0.5 },
+  "breeze": { // 倒下以后化成的旋风
     "storm_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8],
-    "storm": { "ticks": 50, "pull_range": 9, "pull": 0.09, "radius": 3.5, "lift": 1.1 }
+    "storm": {
+      "warn_ticks": 24, "ticks": 70, // 先光转多久，再吸多久。加起来和 animations/second_life 里的动作一样长
+      "range": 9, "pull": 0.04, // 吸多远，每刻的力气
+      "radius": 2, "height": 5, "lift": 5 // 离中间这么近会被卷起来，最高卷多高，漂浮效果的等级
+    }
   },
   "watcher": { "range": 28, "step": 4, "heal": 1, "forgive": 32 }, // 守夜人：看多远，离开灯多远，夜里每秒恢复多少生命，天亮后你离他多远才消气
   "golem": { // 铁傀儡

@@ -22,36 +22,6 @@
 				}
 			},
 			"resurge:start_husk_transformation": {
-				"minecraft:environment_sensor": {
-					"triggers": [
-						{
-							"filters": {
-								"test": "in_lava",
-								"subject": "self",
-								"value": false
-							},
-							"event": "resurge:stop_transforming"
-						},
-						{
-							"filters": {
-								"test": "has_equipment",
-								"subject": "self",
-								"domain": "hand",
-								"value": "resurge:thunder_trident"
-							},
-							"event": "resurge:degrade_trident"
-						},
-						{
-							"filters": {
-								"test": "has_equipment",
-								"subject": "self",
-								"domain": "hand",
-								"value": "trident"
-							},
-							"event": "resurge:has_trident"
-						}
-					]
-				},
 				"minecraft:timer": {
 					"looping": false,
 					"time": {
@@ -190,37 +160,21 @@
 				}
 			},
 			"resurge:normal_mode_controller": {
+				"minecraft:skin_id": {
+					"value": 0 //手里没有三叉戟
+				},
 				"minecraft:behavior.melee_box_attack": {
 					"priority": 3,
 					"can_spread_on_fire": true,
 					"speed_multiplier": 1.0,
 					"track_target": true,
 					"require_complete_path": false
-				},
-				"minecraft:environment_sensor": {
-					"triggers": [
-						{
-							"filters": {
-								"test": "has_equipment",
-								"subject": "self",
-								"domain": "hand",
-								"value": "resurge:thunder_trident"
-							},
-							"event": "resurge:degrade_trident"
-						},
-						{
-							"filters": {
-								"test": "has_equipment",
-								"subject": "self",
-								"domain": "hand",
-								"value": "trident"
-							},
-							"event": "resurge:has_trident"
-						}
-					]
 				}
 			},
 			"resurge:trident_mode_controller": {
+				"minecraft:skin_id": {
+					"value": 1 //手里有三叉戟
+				},
 				"minecraft:target_nearby_sensor": {
 					"inside_range": 4.0,
 					"outside_range": 5.0,
@@ -232,30 +186,6 @@
 						"event": "resurge:trident_ranged",
 						"target": "self"
 					}
-				},
-				"minecraft:environment_sensor": {
-					"triggers": [
-						//此处仍添加降级三叉戟的选项，以应对特殊情况(如使用命令替换手中物品为雷霆三叉戟)
-						{
-							"filters": {
-								"test": "has_equipment",
-								"subject": "self",
-								"domain": "hand",
-								"value": "resurge:thunder_trident"
-							},
-							"event": "resurge:degrade_trident"
-						},
-						{
-							"filters": {
-								"test": "has_equipment",
-								"subject": "self",
-								"domain": "hand",
-								"operator": "!=",
-								"value": "trident"
-							},
-							"event": "resurge:lost_trident"
-						}
-					]
 				}
 			},
 			"resurge:trident_melee_mode": {
@@ -353,10 +283,9 @@
 							"min_activation_range": 0.0,
 							"max_activation_range": 32.0,
 							"cooldown_time": 0.0,
-							"cast_duration": 0.2,
+							"cast_duration": 0.8,
 							"look_at_target": true,
 							"weight": 233,
-							"particle_color": "#FFFF0000",
 							"start_sound_event": "ambient",
 							"filters": {
 								"all_of": [
@@ -370,13 +299,19 @@
 										"subject": "other",
 										"operator": "!=",
 										"value": "raged"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "zombie_villager"
 									}
 								]
 							},
 							"sequence": [
 								{
-									"event": "resurge:random_rage",
-									"sound_event": "ambient"
+									"base_delay": 0.7,
+									"event": "resurge:rage"
 								}
 							]
 						}
@@ -442,95 +377,7 @@
 					}
 				}
 			},
-			"minecraft:look_to_start_transformations": {
-				"minecraft:environment_sensor": {
-					"triggers": [
-						{
-							"event": "minecraft:start_transforming_into_zombie",
-							"filters": {
-								"all_of": [
-									{
-										"test": "in_block",
-										"value": "minecraft:powder_snow"
-									},
-									{
-										"test": "has_equipment_tag",
-										"domain": "armor",
-										"operator": "not",
-										"value": "minecraft:leather_tier"
-									}
-								]
-							}
-						},
-						{
-							"filters": {
-								"test": "in_lava",
-								"subject": "self",
-								"value": true
-							},
-							"event": "resurge:start_transforming"
-						},
-						{
-							"filters": {
-								"test": "has_equipment",
-								"subject": "self",
-								"domain": "hand",
-								"value": "resurge:thunder_trident"
-							},
-							"event": "resurge:degrade_trident"
-						},
-						{
-							"filters": {
-								"test": "has_equipment",
-								"subject": "self",
-								"domain": "hand",
-								"value": "trident"
-							},
-							"event": "resurge:has_trident"
-						}
-					]
-				}
-			},
 			"minecraft:start_zombie_transformation": {
-				"minecraft:environment_sensor": {
-					"triggers": [
-						{
-							"event": "minecraft:stop_transforming",
-							"filters": {
-								"any_of": [
-									{
-										"test": "in_block",
-										"operator": "not",
-										"value": "minecraft:powder_snow"
-									},
-									{
-										"test": "has_equipment_tag",
-										"domain": "armor",
-										"value": "minecraft:leather_tier"
-									}
-								]
-							}
-						},
-						{
-							"filters": {
-								"test": "has_equipment",
-								"subject": "self",
-								"domain": "hand",
-								"value": "resurge:thunder_trident"
-							},
-							"event": "resurge:degrade_trident"
-						},
-						{
-							"filters": {
-								"test": "has_equipment",
-								"subject": "self",
-								"domain": "hand",
-								"value": "trident"
-							},
-							"event": "resurge:has_trident"
-						}
-					]
-				},
 				"minecraft:timer": {
 					"looping": false,
 					"time": {
@@ -592,11 +439,7 @@
 				"height": 1.9
 			},
 			"minecraft:break_blocks": {
-				"breakable_blocks": [
-					"web",
-					"sweet_berry_bush",
-					"powder_snow"
-				]
+				"breakable_blocks": ["web", "sweet_berry_bush", "powder_snow"]
 			},
 			"minecraft:loot": {
 				"table": "loot_tables/entities/drowned.json"
@@ -652,12 +495,6 @@
 			},
 			"minecraft:shareables": {
 				"items": [
-					{
-						"item": "resurge:thunder_trident",
-						"want_amount": 1,
-						"surplus_amount": 1,
-						"priority": 0
-					},
 					{
 						"item": "minecraft:trident",
 						"want_amount": 1,
@@ -948,6 +785,9 @@
 				"can_pickup_any_item": true,
 				"excluded_items": [
 					{
+						"name": "resurge:thunder_trident"
+					},
+					{
 						"name": "minecraft:glow_ink_sac"
 					},
 					{
@@ -1129,12 +969,22 @@
 				]
 			},
 			"minecraft:physics": {},
-			"minecraft:environment_sensor": {
+			"minecraft:environment_sensor": { // 不放进组件组里：组一替换，别的条件就失效了
 				"triggers": [
 					{
 						"event": "minecraft:start_transforming_into_zombie",
 						"filters": {
 							"all_of": [
+								{
+									"test": "has_component",
+									"operator": "!=",
+									"value": "minecraft:timer"
+								},
+								{
+									"test": "has_component",
+									"operator": "!=",
+									"value": "minecraft:transformation"
+								},
 								{
 									"test": "in_block",
 									"value": "minecraft:powder_snow"
@@ -1149,30 +999,101 @@
 						}
 					},
 					{
+						"event": "resurge:start_transforming",
 						"filters": {
-							"test": "in_lava",
-							"subject": "self",
-							"value": true
-						},
-						"event": "resurge:start_transforming"
+							"all_of": [
+								{
+									"test": "has_component",
+									"operator": "!=",
+									"value": "minecraft:timer"
+								},
+								{
+									"test": "has_component",
+									"operator": "!=",
+									"value": "minecraft:transformation"
+								},
+								{
+									"test": "in_lava",
+									"subject": "self",
+									"value": true
+								}
+							]
+						}
 					},
 					{
+						"event": "resurge:stop_transforming",
+						"filters": {
+							"all_of": [
+								{
+									"test": "has_component",
+									"value": "minecraft:timer"
+								},
+								{
+									"test": "in_lava",
+									"subject": "self",
+									"value": false
+								},
+								{
+									"any_of": [
+										{
+											"test": "in_block",
+											"operator": "not",
+											"value": "minecraft:powder_snow"
+										},
+										{
+											"test": "has_equipment_tag",
+											"domain": "armor",
+											"value": "minecraft:leather_tier"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"event": "resurge:degrade_trident",
 						"filters": {
 							"test": "has_equipment",
 							"subject": "self",
 							"domain": "hand",
 							"value": "resurge:thunder_trident"
-						},
-						"event": "resurge:degrade_trident"
+						}
 					},
 					{
+						"event": "resurge:has_trident",
 						"filters": {
-							"test": "has_equipment",
-							"subject": "self",
-							"domain": "hand",
-							"value": "trident"
-						},
-						"event": "resurge:has_trident"
+							"all_of": [
+								{
+									"test": "is_skin_id",
+									"operator": "!=",
+									"value": 1
+								},
+								{
+									"test": "has_equipment",
+									"subject": "self",
+									"domain": "hand",
+									"value": "trident"
+								}
+							]
+						}
+					},
+					{
+						"event": "resurge:lost_trident",
+						"filters": {
+							"all_of": [
+								{
+									"test": "is_skin_id",
+									"value": 1
+								},
+								{
+									"test": "has_equipment",
+									"subject": "self",
+									"domain": "hand",
+									"operator": "!=",
+									"value": "trident"
+								}
+							]
+						}
 					}
 				]
 			},
@@ -1275,34 +1196,16 @@
 				}
 			},
 			"resurge:start_transforming": {
-				"sequence": [
-					{
-						"filters": {
-							"test": "has_component",
-							"operator": "!=",
-							"value": "minecraft:timer"
-						},
-						"add": {
-							"component_groups": [
-								"resurge:start_husk_transformation"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"minecraft:look_to_start_transformations"
-							]
-						}
-					}
-				]
+				"add": {
+					"component_groups": ["resurge:start_husk_transformation"]
+				}
 			},
 			"resurge:stop_transforming": {
-				"add": {
-					"component_groups": [
-						"minecraft:look_to_start_transformations"
-					]
-				},
 				"remove": {
-					"component_groups": ["resurge:start_husk_transformation"]
+					"component_groups": [
+						"resurge:start_husk_transformation",
+						"minecraft:start_zombie_transformation"
+					]
 				}
 			},
 			"resurge:convert_to_husk": {
@@ -1420,10 +1323,7 @@
 			"resurge:degrade_trident": {
 				"queue_command": {
 					"command": [
-						"replaceitem entity @s slot.weapon.mainhand 0 destroy trident 1 0",
-						"particle minecraft:cauldron_explosion_emitter ~~1~",
-						"particle minecraft:cauldron_explosion_emitter ~~1~",
-						"particle minecraft:cauldron_explosion_emitter ~~1~"
+						"replaceitem entity @s slot.weapon.mainhand 0 destroy trident 1 0"
 					]
 				}
 			},
@@ -1536,59 +1436,6 @@
 						"remove": {
 							"component_groups": ["resurge:dry_movement_baby"]
 						}
-					}
-				]
-			},
-			"resurge:random_rage": {
-				"randomize": [
-					{
-						"weight": 75
-					},
-					{
-						"weight": 25,
-						"sequence": [
-							{
-								"filters": {
-									"test": "has_component",
-									"operator": "!=",
-									"value": "minecraft:is_baby"
-								},
-								"add": {
-									"component_groups": ["resurge:adult_rage"]
-								}
-							},
-							{
-								"filters": {
-									"test": "has_component",
-									"value": "minecraft:is_baby"
-								},
-								"sequence": [
-									{
-										"filters": {
-											"test": "has_component",
-											"operator": "!=",
-											"value": "minecraft:behavior.find_mount"
-										},
-										"add": {
-											"component_groups": [
-												"resurge:baby_rage"
-											]
-										}
-									},
-									{
-										"filters": {
-											"test": "has_component",
-											"value": "minecraft:behavior.find_mount"
-										},
-										"add": {
-											"component_groups": [
-												"resurge:baby_jockey_rage"
-											]
-										}
-									}
-								]
-							}
-						]
 					}
 				]
 			},
@@ -1715,33 +1562,7 @@
 				"trigger": "resurge:as_baby_trident"
 			},
 			"minecraft:start_transforming_into_zombie": {
-				"sequence": [
-					{
-						"filters": {
-							"test": "has_component",
-							"operator": "!=",
-							"value": "minecraft:timer"
-						},
-						"add": {
-							"component_groups": [
-								"minecraft:start_zombie_transformation"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"minecraft:look_to_start_transformations"
-							]
-						}
-					}
-				]
-			},
-			"minecraft:stop_transforming": {
 				"add": {
-					"component_groups": [
-						"minecraft:look_to_start_transformations"
-					]
-				},
-				"remove": {
 					"component_groups": [
 						"minecraft:start_zombie_transformation"
 					]
@@ -1788,9 +1609,9 @@
 				},
 				"queue_command": {
 					"command": [
-						"effect @s resistance 600 3 false",
-						"effect @s weakness 600 1 false",
-						"effect @s slowness 600 1 false"
+						"effect @s resistance 600 3 true",
+						"effect @s weakness 600 1 true",
+						"effect @s slowness 600 1 true"
 					]
 				}
 			},

@@ -1,64 +1,101 @@
-// 溺尸：水里的事归它管。把停着的船顶翻，抓住你的脚往下拖，三叉戟会预判。
-import { system } from '@minecraft/server';
+// 溺尸：水里的事归它管。船停着，它就在底下敲，敲三下就把船掀翻；人在水里，它从下面抓住脚往下拽。
+// 一直划着，它就敲不着；打它一下，它就松手。三叉戟会预判。
+import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { leadShots } from '../core/aim.js';
-import { during, mind } from '../core/mind.js';
+import { act } from '../core/body.js';
+import { kindAt } from '../core/blocks.js';
+import { beforeHurt } from '../core/health.js';
+import { during, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { speedOf } from '../core/senses.js';
-import { distance, flat } from '../core/space.js';
+import { above, cell, distance, flat, shift } from '../core/space.js';
+import { bubbles, sparks } from '../core/sparks.js';
 
-const { grab: GRAB, capsize: CAPSIZE, every_seconds: EVERY, trident: TRIDENT } = CONFIG.drowned;
+const { every_seconds: EVERY, reach: REACH, swim: SWIM, capsize: CAPSIZE, grab: GRAB, trident: TRIDENT } = CONFIG.drowned;
 const TYPES = ['minecraft:drowned', 'resurge:drowned_raged'];
+const HIT = 5; // 挥手以后第几刻敲到船底
 const spared = new Map(); // 玩家 id -> 到什么时候为止不会再被抓或掀船
 
 leadShots(TYPES, TRIDENT);
-
-function bubbles(dim, at) {
-  for (let i = 0; i < 5; i++) dim.spawnParticle('minecraft:basic_bubble_particle', { x: at.x + Math.random() - 0.5, y: at.y + Math.random() * 0.8 - 0.4, z: at.z + Math.random() - 0.5 });
-}
-
-// 顶船：船底先咚咚响，来得及划走
-function capsize(mob, boat) {
-  const dim = mob.dimension;
-  during(mob, CAPSIZE.warn_ticks, (n) => {
-    if (!boat.isValid) return false;
-    if (n % 3 === 0) bubbles(dim, boat.location);
-    if (n % 10 === 1) dim.playSound('hit.wood', boat.location, { pitch: 0.6, volume: 2 });
-    return true;
-  }, () => {
-    if (!boat.isValid || flat(mob.location, boat.location) > CAPSIZE.range) return;
-    boat.getComponent('minecraft:rideable').ejectRiders();
-    boat.applyImpulse({ x: Math.random() - 0.5, y: 0.5, z: Math.random() - 0.5 });
-    dim.playSound('entity.generic.splash', boat.location, { volume: 2 });
+// 狂暴溺尸手里的是雷霆三叉戟，扎中哪里，哪里就噼啪一响
+for (const hit of [world.afterEvents.projectileHitEntity, world.afterEvents.projectileHitBlock]) {
+  hit.subscribe(({ source, projectile, dimension: dim, location }) => {
+    if (source?.typeId !== TYPES[1] || !projectile.isValid || !projectile.addTag('resurge_spent')) return; // 弹到地上不再响第二次
+    sparks(dim, location, 20, 0.7);
+    dim.playSound('ambient.weather.lightning.impact', location, { pitch: 1.4 });
   });
 }
 
-// 拖人：打中它就会松手
-function grab(mob, target, own) {
+// 它在 at 底下的位置：伸手刚好够到，稍微偏向它来的那一边，抬头才有方向
+function under(mob, at) {
+  const p = mob.location, d = flat(p, at) || 1, out = Math.min(d, 0.6) / d;
+  return shift(at, (p.x - at.x) * out, -2, (p.z - at.z) * out);
+}
+// 朝 at 游，同时压住原版 AI 自己的游动
+function swim(mob, at) {
+  const p = mob.location, v = mob.getVelocity(), d = distance(p, at) || 1, k = Math.min(SWIM, d) / d;
+  mob.addEffect('slowness', 4, { amplifier: 9, showParticles: false });
+  mob.applyImpulse({ x: (at.x - p.x) * k - v.x, y: (at.y - p.y) * k - v.y, z: (at.z - p.z) * k - v.z });
+}
+
+// 手上正忙着的时候不咬人
+beforeHurt((event) => {
+  const { cause, damagingEntity: by } = event.damageSource;
+  if (cause === 'entityAttack' && by && memoryOf(by).handsFull) event.cancel = true;
+});
+// 接下来 ticks 刻里每刻执行 step，挨了打或者 step 返回 false 就停手
+function hands(mob, ticks, step) {
+  const own = memoryOf(mob), since = system.currentTick;
+  own.handsFull = true;
+  during(mob, ticks, (n) => !(own.hurt > since) && step(n), () => { own.handsFull = false; });
+}
+
+function capsize(mob, boat) {
+  const dim = mob.dimension, from = boat.location, { knocks, knock_ticks: gap, slip, up, aside } = CAPSIZE;
+  hands(mob, knocks * gap, (n) => {
+    if (!boat.isValid || distance(boat.location, from) > slip) return false;
+    const hull = boat.location, beat = n % gap;
+    swim(mob, under(mob, hull));
+    if (beat === 1) act(mob, hull, 'swing', gap);
+    if (beat === HIT) {
+      dim.playSound('hit.wood', hull, { pitch: 0.6, volume: 2 });
+      boat.applyDamage(1, { cause: 'entityAttack', damagingEntity: mob }); // 船身晃一下
+      bubbles(dim, above(hull, -0.5), 16, 1.3); // 从船两边冒上来
+    }
+    if (n < knocks * gap) return true;
+    const angle = Math.random() * Math.PI * 2;
+    boat.getComponent('minecraft:rideable').ejectRiders();
+    boat.setRotation({ x: 0, y: boat.getRotation().y + 180 });
+    boat.applyImpulse({ x: Math.cos(angle) * aside, y: up, z: Math.sin(angle) * aside });
+    dim.playSound('random.splash', hull, { pitch: 0.7, volume: 2 });
+    bubbles(dim, above(hull, -0.5), 40, 1.3);
+    return false;
+  });
+}
+
+function grab(mob, target) {
   const dim = mob.dimension;
   dim.playSound('mob.drowned.say_water', target.location, { pitch: 0.6, volume: 2 });
-  during(mob, GRAB.warn_ticks, (n) => {
-    if (target.isValid && n % 3 === 0) bubbles(dim, target.location);
-    return target.isValid && target.isInWater;
-  }, () => {
-    const since = system.currentTick;
-    during(mob, GRAB.seconds * 20, (n) => {
-      if (!target.isValid || !target.isInWater || own.hurt > since || distance(mob.location, target.location) > GRAB.range + 1.5) return false;
-      target.applyKnockback({ x: 0, z: 0 }, GRAB.pull);
-      if (n % 5 === 0) bubbles(dim, target.location);
-      return true;
-    });
+  hands(mob, GRAB.warn_ticks + GRAB.seconds * 20, (n) => {
+    if (!target.isValid || !target.isInWater) return false;
+    const feet = target.location, below = under(mob, feet);
+    if (n > GRAB.warn_ticks && distance(mob.location, below) > GRAB.hold) return false; // 没追上，或者被你挣开了
+    swim(mob, below);
+    if (n % 8 === 1) act(mob, feet);
+    if (n % 3 === 0) bubbles(dim, feet, 5, 0.6);
+    if (n > GRAB.warn_ticks) target.applyKnockback({ x: 0, z: 0 }, GRAB.pull);
+    return true;
   });
 }
 
-mind(TYPES, (mob, { target, gap, own, now }) => {
-  if (!mob.isInWater || now < (spared.get(target.id) ?? 0)) return;
-  const boat = target.getComponent('minecraft:riding')?.entityRidingOn;
-  if (boat?.typeId.includes('boat')) {
-    const v = speedOf(target);
-    if (flat(mob.location, boat.location) > CAPSIZE.range || Math.hypot(v.x, v.z) > CAPSIZE.still_speed) return;
-    capsize(mob, boat);
-  } else if (!boat && target.isInWater && gap <= GRAB.range) grab(mob, target, own);
+const deep = (e) => [1, 2].every((h) => !kindAt(e.dimension, cell(above(e.location, -h))).floor); // 底下两格都没有东西挡着，它钻得进去
+mind(TYPES, (mob, { target, own, now }) => {
+  if (own.handsFull || !mob.isInWater || mob.getComponent('minecraft:riding') || now < (spared.get(target.id) ?? 0)) return;
+  const boat = target.getComponent('minecraft:riding')?.entityRidingOn, { x, z } = speedOf(target), at = (boat ?? target).location;
+  if (distance(mob.location, under(mob, at)) > REACH || !deep(boat ?? target)) return;
+  if (boat?.typeId.includes('boat') && Math.hypot(x, z) < CAPSIZE.still_speed) capsize(mob, boat);
+  else if (!boat && target.isInWater) grab(mob, target);
   else return;
-  spared.set(target.id, now + EVERY[moonLevel()] * 20);
+  for (const p of boat?.getComponent('minecraft:rideable').getRiders() ?? [target]) spared.set(p.id, now + EVERY[moonLevel()] * 20);
 });

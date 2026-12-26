@@ -193,7 +193,7 @@
 			},
 			"resurge:trident_ranged_mode": {
 				"minecraft:shooter": {
-					"def": "minecraft:thrown_trident<resurge:destroy_mode>",
+					"def": "minecraft:thrown_trident",
 					"sound": "item.trident.throw"
 				},
 				"minecraft:behavior.ranged_attack": {
@@ -769,6 +769,12 @@
 									"subject": "other",
 									"operator": "!=",
 									"value": "raged"
+								},
+								{
+									"test": "is_family",
+									"subject": "other",
+									"operator": "!=",
+									"value": "breeze"
 								}
 							]
 						}
@@ -1097,8 +1103,7 @@
 			"resurge:upgrade_trident": {
 				"queue_command": {
 					"command": [
-						"replaceitem entity @s slot.weapon.mainhand 0 destroy resurge:thunder_trident 1 0",
-						"summon lightning_bolt ~~~"
+						"replaceitem entity @s slot.weapon.mainhand 0 destroy resurge:thunder_trident 1 0"
 					]
 				}
 			},
@@ -1339,28 +1344,6 @@
 				"sequence": [
 					{
 						"filters": {
-							"test": "has_component",
-							"operator": "!=",
-							"value": "minecraft:timer"
-						},
-						"add": {
-							"component_groups": [
-								"resurge:hunt_mark",
-								"resurge:hunt_timer"
-							]
-						},
-						"remove": {
-							"component_groups": ["resurge:normal_mark"]
-						},
-						"queue_command": {
-							"command": [
-								"effect @s absorption 8 3 false",
-								"effect @s resistance 8 0 false"
-							]
-						}
-					},
-					{
-						"filters": {
 							"all_of": [
 								{
 									"test": "in_water_or_rain",
@@ -1408,6 +1391,28 @@
 								"resurge:dry_normal_knockback",
 								"resurge:dry_hunt_knockback",
 								"resurge:wet_normal_knockback"
+							]
+						}
+					},
+					{
+						"filters": {
+							"test": "has_component",
+							"operator": "!=",
+							"value": "minecraft:timer"
+						},
+						"add": {
+							"component_groups": [
+								"resurge:hunt_mark",
+								"resurge:hunt_timer"
+							]
+						},
+						"remove": {
+							"component_groups": ["resurge:normal_mark"]
+						},
+						"queue_command": {
+							"command": [
+								"effect @s absorption 8 3 true",
+								"effect @s resistance 8 0 true"
 							]
 						}
 					}
