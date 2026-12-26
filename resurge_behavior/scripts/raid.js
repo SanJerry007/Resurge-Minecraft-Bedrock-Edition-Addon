@@ -7,6 +7,7 @@ import { darkSpots, groundAt } from './core/ground.js';
 import { alive, beforeHurt, fell, healthOf } from './core/health.js';
 import { march } from './core/march.js';
 import { lying, marching, memoryOf } from './core/mind.js';
+import { isNight } from './core/moon.js';
 import { FINAL, spend } from './core/second_life.js';
 import { WAVE, blockBetween, isWatching, playersIn } from './core/senses.js';
 import { above, around, cell, center, distance, shift } from './core/space.js';
@@ -170,6 +171,12 @@ system.runInterval(() => {
   }
 }, 40);
 
+// 夜里叫来的，还在路上天就亮了，便不来了；改成和平难度也一样。返回的函数回答：它们还来不来
+export function summon() {
+  const night = isNight();
+  return () => world.getDifficulty() !== 'Peaceful' && (!night || isNight());
+}
+
 // 四周都够不着地面，比如住在天上：来的只有会飞的
 function fromAbove(lead, angle, count) {
   const middle = around(lead.location, angle, R.distance[0], -10);
@@ -183,7 +190,7 @@ export function raid(party, { cast, size, sides = 1, leader, angle, light, sea, 
   const near = dim.getEntities({ families: ['monster'], location: lead.location, maxDistance: 64 }).length, all = dim.getEntities({ families: ['monster'] }).length;
   const count = Math.max(leader ? RETINUE : 0, Math.min(Math.round(size * crowd), R.mob_cap - near, Math.ceil((R.world_cap - all) * share)));
   if (count <= 0) return undefined;
-  const troop = { mobs: [], leaders: new Set(), coming: 0 };
+  const troop = { mobs: [], leaders: new Set(), coming: 0 }, due = summon();
   for (const old of troops) if (beaten(old)) troops.delete(old);
   troops.add(troop);
   const ways = Math.min(sides, Math.ceil(count / RETINUE)), each = Math.ceil(count / ways), taken = [];
@@ -202,7 +209,8 @@ export function raid(party, { cast, size, sides = 1, leader, angle, light, sea, 
     troop.coming++;
     system.runTimeout(() => {
       troop.coming--;
-      if (lead.isValid) arrive(party.filter((p) => p.isValid)[i % party.length] ?? lead, { cast: kinds, spots, leaders, troop, angle: way.angle, light });
+      const here = party.filter((p) => p.isValid && p.dimension.id === dim.id);
+      if (here.length && due()) arrive(here[i % here.length], { cast: kinds, spots, leaders, troop, angle: way.angle, light });
     }, R.warn_seconds * 20 + i * 15);
   }
   return troop;

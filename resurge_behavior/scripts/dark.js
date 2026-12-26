@@ -56,7 +56,7 @@ function stand(lead, out) {
   };
   const run = system.runInterval(() => {
     const players = playersIn(dim, { location: middle, maxDistance: D.range * 2 });
-    if (!players.length || system.currentTick > until) return leave();
+    if (!players.length || system.currentTick > until || world.getDifficulty() === 'Peaceful') return leave();
     for (const c of burning(dim, cell(middle), D.range, D.height)) { // 这时候点起来的也会灭
       snuff(dim, c);
       out.push(c);

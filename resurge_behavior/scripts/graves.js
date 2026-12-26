@@ -17,6 +17,7 @@ const G = CONFIG.grave;
 const STONE = 'resurge:gravestone', ASLEEP = 'resurge:asleep', SOIL = 'minecraft:coarse_dirt';
 const FRONT = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] };
 const waking = new Set(); // 正在醒的坟
+const deaf = () => !moonLevel() || world.getDifficulty() === 'Peaceful'; // 新月叫不醒，和平难度也叫不醒
 
 // 碑前两格是坟土
 const soilOf = (at, stone) => {
@@ -71,16 +72,16 @@ function wake(dim, at, stone, by) {
 }
 
 function listen({ block: { permutation: stone, dimension: dim, location: at } }) {
-  if (!stone.getState(ASLEEP) || !isNight() || Math.random() >= G.chance[moonLevel()]) return;
+  if (!stone.getState(ASLEEP) || !isNight() || deaf() || Math.random() >= G.chance[moonLevel()]) return;
   const [by] = playersIn(dim, { location: at, maxDistance: G.range, closest: 1 });
   if (!by || dim.getLightLevel(shift(soilOf(at, stone)[0], 0, 1, 0)) > G.light) return;
   if (dim.getEntities({ families: ['undead'], location: at, maxDistance: 24 }).length < G.crowd[moonLevel()]) wake(dim, at, stone, by);
 }
 
-// 动了墓碑或者坟土，里面的马上醒。新月叫不醒，只留下陪葬品
+// 动了墓碑或者坟土，里面的马上醒。叫不醒的时候，只留下陪葬品
 function disturb(dim, at, stone, by) {
   if (!stone.getState(ASLEEP) || !whoIn(at).mobs.length) return;
-  if (moonLevel()) return wake(dim, at, stone, by);
+  if (!deaf()) return wake(dim, at, stone, by);
   const block = dim.getBlock(at), out = loose(dim, soilOf(at, stone));
   if (!out.length) return;
   if (block?.typeId === STONE) block.setPermutation(stone.withState(ASLEEP, false));
@@ -104,7 +105,7 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, p
 
 // 开箱子的动静，附近的坟全听得见
 world.afterEvents.playerInteractWithBlock.subscribe(({ block, isFirstEvent, player }) => {
-  if (!isFirstEvent || !moonLevel() || !block.isValid || !block.getComponent('minecraft:inventory')) return;
+  if (!isFirstEvent || deaf() || !block.isValid || !block.getComponent('minecraft:inventory')) return;
   const { dimension: dim, location: at } = block, near = new BlockVolume(shift(at, -G.noise, -4, -G.noise), shift(at, G.noise, 4, G.noise));
   for (const c of dim.getBlocks(near, { includeTypes: [STONE] }, true).getBlockLocationIterator()) {
     const stone = dim.getBlock(c)?.permutation;

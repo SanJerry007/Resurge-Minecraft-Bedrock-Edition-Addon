@@ -4,16 +4,17 @@ import { BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from './config.js';
 import { kindAt } from './core/blocks.js';
 import { TONE, motes } from './core/fx.js';
+import { alive } from './core/health.js';
 import { eventOn, moonLevel } from './core/moon.js';
 import { placeBlock } from './core/place.js';
 import { playersIn } from './core/senses.js';
 import { SIDES, around, cell, center, shift } from './core/space.js';
 import { darken, ready } from './dark.js';
-import { depthOf, parties, raid, scout, tagsAt } from './raid.js';
+import { depthOf, parties, raid, scout, summon, tagsAt } from './raid.js';
 
 const E = CONFIG.encounters, KINDS = E.kinds, WARN = E.warn_seconds * 20;
 const MET = 'resurge:met'; // 玩家上一次遭遇是第几天
-const running = new Set(); // { id, party, angle, from, due, until }
+const running = new Set(); // { id, party, angle, from, due, until, on: 还来不来 }，作罢了就从这里拿掉
 
 const nearby = (p, min, max) => around(p.location, Math.random() * Math.PI * 2, min + Math.random() * (max - min));
 
@@ -55,19 +56,20 @@ const SIGNS = {
   },
 };
 
-// 从一个方向来的一队。四周没有它们站的地方，就什么也不返回
+// 从一个方向来的一队。四周没有它们站的地方，就什么也不返回。被盯上的人死了、走了、去了别的维度，就作罢
 function gather(id, party) {
   const { place, light, mobs: cast, captain: leader } = KINDS[id], [lead] = party, size = E.size[moonLevel()], sea = place === 'sea';
-  const { angle, spots } = scout(lead, size, { light, sea }), due = system.currentTick + WARN;
+  const { angle, spots } = scout(lead, size, { light, sea }), due = system.currentTick + WARN, wanted = summon();
   if (!spots.length) return undefined;
+  const it = { angle, due, until: due + E.fade_seconds * 20, on: () => wanted() && alive(lead) && lead.dimension.id === 'minecraft:overworld' };
+  const still = () => running.has(it) && it.on();
   for (let n = 0; n * E.sign_ticks < WARN; n++) {
-    system.runTimeout(() => { if (lead.isValid) SIGNS[id](lead, around(lead.location, angle, 14, 1), n); }, 1 + n * E.sign_ticks);
+    system.runTimeout(() => { if (still()) SIGNS[id](lead, around(lead.location, angle, 14, 1), n); }, 1 + n * E.sign_ticks);
   }
   system.runTimeout(() => {
-    const here = party.filter((p) => p.isValid && p.dimension.id === 'minecraft:overworld');
-    if (here.length) raid(here, { cast, size, leader, angle, light, sea });
+    if (still()) raid(party.filter((p) => p.isValid && p.dimension.id === lead.dimension.id), { cast, size, leader, angle, light, sea });
   }, WARN - CONFIG.raid.warn_seconds * 20);
-  return { angle, due, until: due + E.fade_seconds * 20 };
+  return it;
 }
 
 // ---- 谁会来 ----
@@ -86,7 +88,7 @@ function possible(p) {
 export function encounter(id, party) {
   const it = id === 'dark' ? darken(party[0]) : gather(id, party);
   if (!it) return false;
-  running.add({ id, party, from: system.currentTick, ...it });
+  running.add(Object.assign(it, { id, party, from: system.currentTick }));
   for (const p of party) p.setDynamicProperty(MET, world.getDay());
   return true;
 }
@@ -98,7 +100,7 @@ export function near(p) {
 
 system.runInterval(() => {
   const now = system.currentTick, day = world.getDay();
-  for (const it of running) if (now > it.until) running.delete(it);
+  for (const it of running) if (now > it.until || it.on && !it.on()) running.delete(it);
   if (now % (E.check_seconds * 20) >= 20 || day < E.first_day || world.getDifficulty() === 'Peaceful' || !world.gameRules.doMobSpawning) return;
   const event = CONFIG.moon.events[eventOn(day)];
   if (event && world.getTimeOfDay() > (event.noon ?? E.event_clear)) return; // 有月亮活动的那一夜，别的都让路

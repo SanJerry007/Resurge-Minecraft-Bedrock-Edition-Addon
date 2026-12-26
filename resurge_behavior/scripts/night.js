@@ -126,11 +126,12 @@ system.runInterval(() => {
     night.gazed = true;
     gaze(event.gaze);
   }
-  if (night.raids.length && time >= night.raids[0]) {
-    night.raids.shift();
-    if (world.gameRules.doMobSpawning) {
+  const coming = night.raids.filter((t) => t > time);
+  if (coming.length < night.raids.length) { // 时间被调快、错过了几次，也只来一次
+    night.raids = coming;
+    if (isNight() && world.gameRules.doMobSpawning) {
       for (const p of parties().flat()) endure(p);
-      attack(event, !night.raids.length);
+      attack(event, !coming.length);
     }
   }
   if (isNight() && event.gifts) bless(event);

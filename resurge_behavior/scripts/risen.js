@@ -59,7 +59,7 @@ function rise(id, { look, health }, dim, at) {
 }
 system.runInterval(() => {
   for (const [id, it] of Object.entries(all())) {
-    if (world.getAbsoluteTime() >= it.until) {
+    if (world.getAbsoluteTime() >= it.until || world.getDifficulty() === 'Peaceful') {
       lay(id);
       continue;
     }
