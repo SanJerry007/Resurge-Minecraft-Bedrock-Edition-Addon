@@ -1,0 +1,31 @@
+{
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "item",
+					"name": "minecraft:written_book",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_book_contents",
+							"author": "守夜人",
+							"title": "给下一班",
+							"pages": [
+								"灯别让它灭。灭了也别急着点，先数一数屋里几个人。",
+								"外面那个你要是认识，就一直看着他，走过去。别回头叫人。"
+							]
+						},
+						{
+							"function": "set_lore",
+							"lore": [
+								"§r"
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,59 @@
+{
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "loot_table",
+					"name": "loot_tables/books/night_ledger.json",
+					"weight": 1
+				},
+				{
+					"type": "loot_table",
+					"name": "loot_tables/books/next_shift.json",
+					"weight": 1
+				},
+				{
+					"type": "loot_table",
+					"name": "loot_tables/books/yard.json",
+					"weight": 1
+				},
+				{
+					"type": "loot_table",
+					"name": "loot_tables/books/accounts.json",
+					"weight": 1
+				},
+				{
+					"type": "loot_table",
+					"name": "loot_tables/books/letter_home.json",
+					"weight": 1
+				},
+				{
+					"type": "loot_table",
+					"name": "loot_tables/books/carpenter.json",
+					"weight": 1
+				},
+				{
+					"type": "loot_table",
+					"name": "loot_tables/books/measure.json",
+					"weight": 1
+				},
+				{
+					"type": "loot_table",
+					"name": "loot_tables/books/knife.json",
+					"weight": 1
+				},
+				{
+					"type": "loot_table",
+					"name": "loot_tables/books/sand.json",
+					"weight": 1
+				},
+				{
+					"type": "loot_table",
+					"name": "loot_tables/books/mine.json",
+					"weight": 1
+				}
+			]
+		}
+	]
+}

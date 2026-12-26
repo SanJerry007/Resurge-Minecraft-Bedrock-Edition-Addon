@@ -1,0 +1,25 @@
+{
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "item",
+					"name": "minecraft:written_book",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_book_contents",
+							"author": "掘墓人",
+							"title": "掘墓笔记",
+							"pages": [
+								"埋的时候头朝东。早上去看，全朝西。",
+								"铁匠那座绕着走。压块石板，它就只在底下敲。"
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

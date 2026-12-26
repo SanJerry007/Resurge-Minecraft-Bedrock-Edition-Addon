@@ -1,0 +1,31 @@
+{
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "item",
+					"name": "minecraft:written_book",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_book_contents",
+							"author": "测量员",
+							"title": "量尺",
+							"pages": [
+								"这个数我量了十一年，每到新月都是零。",
+								"机器没坏。换过三台了。"
+							]
+						},
+						{
+							"function": "set_lore",
+							"lore": [
+								"§r"
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

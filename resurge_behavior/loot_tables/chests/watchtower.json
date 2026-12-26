@@ -98,7 +98,7 @@
 			"entries": [
 				{
 					"type": "loot_table",
-					"name": "loot_tables/chests/diary.json",
+					"name": "loot_tables/books/scattered.json",
 					"weight": 1
 				}
 			]

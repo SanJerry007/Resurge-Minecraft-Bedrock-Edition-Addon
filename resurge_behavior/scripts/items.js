@@ -9,7 +9,7 @@ const TRIDENT = 'resurge:thunder_trident';
 const BOW = 'resurge:night_watcher_bow';
 export const mainhand = (e) => e.getComponent('minecraft:equippable')?.getEquipment('Mainhand');
 const effects = (e, list, seconds) => {
-  for (const [name, amplifier] of list) e.addEffect(name, seconds * 20, { amplifier });
+  for (const [name, amplifier] of list) e.addEffect(name, seconds * 20, { amplifier, showParticles: false });
 };
 
 // ---- 食物 ----
@@ -22,7 +22,7 @@ const FOOD = { // 物品: [概率, 效果, 秒, 等级(0 为 1 级)]
 };
 world.afterEvents.itemCompleteUse.subscribe(({ source, itemStack }) => {
   for (const [chance, effect, seconds, amplifier] of FOOD[itemStack.typeId] ?? []) {
-    if (Math.random() < chance) source.addEffect(effect, seconds * 20, { amplifier });
+    if (Math.random() < chance) source.addEffect(effect, seconds * 20, { amplifier, showParticles: false });
   }
   if (itemStack.typeId === 'resurge:zombie_brain') {
     const [min, max] = I.zombie_brain.experience;
@@ -58,7 +58,7 @@ const USE = {
   'resurge:zombie_leather': smear,
   'resurge:moon_gift'(p) {
     p.runCommand('loot spawn ~~1~ loot "specials/moon_gift"');
-    p.dimension.playSound('random.levelup', p.location);
+    p.dimension.playSound('random.chestopen', p.location, { pitch: 0.7 });
   },
 };
 
@@ -81,6 +81,23 @@ world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
     cooldown.startCooldown(source);
   }
   consume(source);
+});
+
+// ---- 书：箱子里没人翻过的那本，换成打开箱子的人还没见过的。没翻过的，战利品表在灰字里留了一行空白 ----
+const UNREAD = '§r', SEEN = 'resurge:books';
+function unseen(p) {
+  const loot = world.getLootTableManager(), all = loot.getLootTable('books/scattered').pools[0].entries.map(({ path }) => path.slice('loot_tables/'.length, -'.json'.length));
+  let seen = p.getDynamicProperty(SEEN)?.split(' ') ?? [], left = all.filter((id) => !seen.includes(id));
+  if (!left.length) [seen, left] = [[], all]; // 都见过了，从头再来
+  const id = left[Math.floor(Math.random() * left.length)], [book] = loot.generateLootFromTable(loot.getLootTable(id));
+  p.setDynamicProperty(SEEN, [...seen, id].join(' '));
+  book.setLore();
+  return book;
+}
+world.afterEvents.blockContainerOpened.subscribe(({ block, openSource: { entity: p } }) => {
+  const box = block.getComponent('minecraft:inventory')?.container;
+  if (p?.typeId !== 'minecraft:player') return;
+  for (let i = 0; i < (box?.size ?? 0); i++) if (box.getItem(i)?.getLore()[0] === UNREAD) box.setItem(i, unseen(p));
 });
 
 // ---- 守夜人：夜晚射出的箭对亡灵有额外伤害，手持时能看清黑夜 ----
@@ -106,7 +123,7 @@ world.afterEvents.projectileHitEntity.subscribe((event) => {
     const bonus = I.night_watcher.bonus_damage[moonLevel()];
     // 等受击无敌过去再结算，不然会被箭本身的伤害抵掉
     system.runTimeout(() => { if (target.isValid) target.applyDamage(bonus, { cause: 'magic', damagingEntity: source?.isValid ? source : undefined }); }, 10);
-    target.addEffect('slowness', I.night_watcher.slow_seconds * 20, { amplifier: 1 });
+    target.addEffect('slowness', I.night_watcher.slow_seconds * 20, { amplifier: 1, showParticles: false });
   }
   recall(projectile, source);
 });
