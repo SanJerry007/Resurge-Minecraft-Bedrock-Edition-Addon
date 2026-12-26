@@ -98,7 +98,21 @@ export default {
     "alone_seconds": 60 // 祭坛旁边没人这么久，就作罢
   },
   "risen": { "after_seconds": 6, "range": 24 }, // 守过灵的人死后，那里多久站起来一个他，走开多远就回头
-  "odd": { "hours": 3, "again_hours": 20, "max": 3, "settle_minutes": 10 }, // 没有来由的小事：平均玩多久才有一件，同一件至少隔多久，最多几次；刚进世界多久之内没有
+  "odd": { // 没有来由的小事，不伤人，只有一个人看得见
+    "hours": 3, "again_hours": 20, "max": 3, // 平均玩多久轮到一件，同一件至少隔多久，每件最多几次
+    "settle_minutes": 10, "calm_seconds": 60, // 刚进世界多久之内、打斗和受伤以后多久之内没有
+    "alone": 48, "monsters": 16, // 这么近有别的玩家、有怪物时没有
+    "patience_minutes": 20, // 轮到以后先定下一件，等合适的时候。等这么久还没有就换一件
+    "kinds": {
+      "steps": { "walk_seconds": 4, "stop_ticks": 8, "depth": 8, "count": 2, "behind": 3.6, "stride": 1.67 }, // 走多久再停下才有，几刻不动算停下，白天要在地下多深；身后还有几步，从多远开始，一步多长
+      "dig": { "depth": 16, "blocks": 8, "beside": [5, 7], "after_seconds": 1.8, "max_seconds": 90 }, // 多深，先挖几块；在旁边几格；最后一下以后他再挖多久
+      "knock": { "within": 12, "inside_seconds": 20, "count": 3, "every_ticks": 8, "again_seconds": 2, "sound": ["dig.wood", 0.9, 0.6] }, // 离门多近，关着门待了多久；敲几下，隔多久再敲一遍，[声音, 音高, 音量]
+      "stare": { "time": [1000, 11000], "villagers": 3, "within": 24, "seconds": 8 }, // 眼前有几位村民，多近，看多久
+      "bed": { "from_ticks": 58, "to_ticks": 96, "height": 2.2 }, // 睡满 100 刻天就亮，从哪一刻看到哪一刻；从多高的地方往下看
+      "figure": { "max": 1, "distance": [50, 60], "rise": 2, "seen_seconds": 2, "near": 40, "last": 24, "blink_seconds": [0.1, 0.1, 0.3], "wait_seconds": 40 }, // 站多远，至少高出多少；看满多久、走到多近就趁你没看着时不见；一直盯着走到多近，就在你眨眼时不见，合上、闭着、睁开各多久（加起来不能少于半秒）；没人看见时站多久
+      "detector": { "held_seconds": 5, "fit_seconds": 0.4, "point_seconds": 5, "wall": 8 } // 拿了多久；抖多久，指着墙多久，墙在几格以内
+    }
+  },
   "second_life": { "still_ticks": 25, "rise_ticks": 9 }, // 倒下以后躺多久，起来用多久。和 animations/body 里的动作一样长
   "debris_chance": [0.03, 0.05, 0.08, 0.12, 0.16, 0.2], // 夜里被玩家杀死的怪物掉落月亮碎片的机会
   "raid": { // 一队怪物从同一个方向赶来
@@ -126,17 +140,19 @@ export default {
     "nautilus_rider": [{ "name": "鹦鹉螺骑士", "type": "minecraft:zombie_nautilus", "count": 2, "rider": "minecraft:drowned" }]
   },
   "detector": { // 月相检测仪
-    "from": 6000, // 有月亮活动的日子，表盘从什么时候起变色；在这之前越抖越密
-    "cells": 5, // 动作栏上的波有几格
-    // row 是 font/glyph_F7.png 的第几行，speed 是波每刻走几列，16 列一圈；hz 是显示的读数。写五个数的依次对应新月到满月
-    // beats 是一圈里走到第几列响一声：[列, 声音, 音高, 音量]
-    "signs": {
-      "calm": { "row": 0, "color": "§7", "hz": ["0.4", "0.8", "1.2", "1.6", "2.0"], "speed": [0.25, 0.3, 0.35, 0.4, 0.5], "beats": [[4, "note.hat", 0.7, 0.2]] },
-      "blood": { "row": 1, "color": "§c", "hz": ["6.6"], "speed": [1], "beats": [[1, "mob.warden.heartbeat", 1.2, 0.7], [1, "note.hat", 0.5, 0.35], [6, "note.hat", 0.45, 0.25]] },
-      "eclipse": { "row": 2, "color": "§7", "hz": ["3.2"], "speed": [0.9], "beats": [[4, "note.hat", 0.7, 0.2]] },
-      "visitor": { "row": 3, "color": "§f", "hz": ["0.0"], "speed": [0.25], "beats": [] }
-    },
-    "noise": { "row": 4, "beats": [[0, "power.on.sculk_sensor", 1.3, 0.6]] } // 遭遇的杂波：从第几行起是三种强弱，表盘刚变样时响的一声
+    "from": 6000, // 血月和日蚀那天，表盘从什么时候起变样
+    "cells": 5, // 动作栏上的波有几格，两格是一道波
+    // hz 是显示的读数，speed 是每秒走过几道波。写五个数的依次对应新月到满月，新月是一条直线，也没有声音
+    // beats 是一道波里的几声响：[走到波的哪里, 声音, 音高, 音量]。改了 speed 要重新运行 tools/moon_detector.py，拿在手里的那个也照着动
+    "calm": { "hz": [0, 0.5, 1, 1.5, 2], "speed": [0, 0.25, 0.4, 0.55, 0.75], "beats": [[0.25, "note.hat", 0.7, 0.2]] },
+    "eclipse": { "hz": 9.9, "speed": 2.5 }, // 从早上起越走越快，到 from 时走到这里，天亮才停
+    "blood": { "hz": 6.6, "speed": 1.25, "beats": [[0.06, "mob.warden.heartbeat", 1.2, 0.7], [0.06, "note.hat", 0.5, 0.35], [0.38, "note.hat", 0.45, 0.25]] },
+    "tremble": 2, // 血月那天早上，波每秒抖几下，从 0 涨到这么多
+    "noise": { // 杂波，指着遭遇来的方向。写两个数的是最弱到最强
+      "call": ["power.on.sculk_sensor", 1.3, 0.6], // 遭遇开始时在包里响的一声：[声音, 音高, 音量]
+      "click": "note.hat", "pitch": [1.2, 2], "volume": [0.2, 0.7], "per_second": [1, 7], // 咔嗒声，正对着它时最密
+      "aside": 0.3 // 它在正侧面和背后时，咔嗒声少到几成
+    }
   },
   "encounters": { // 遭遇：一种怪物在一伙玩家身边集结。来的是谁，看他们在哪、什么时候
     "first_day": 3, // 新世界的前几天不会有
