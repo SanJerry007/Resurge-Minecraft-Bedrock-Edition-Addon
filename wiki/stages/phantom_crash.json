@@ -4,6 +4,6 @@
     ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"],
     [".........", ".s.......", ".........", ".........", ".........", ".........", ".........", ".......s.", "........."]
   ],
-  "mobs": [["phantom:plunge@2", 3.8, 6.4, 3.8, "south"], ["player", 7.6, 1, 5.4, 110]],
+  "mobs": [["phantom:plunge@1.4", 3.8, 6.4, 3.8, "south"], ["player", 7.6, 1, 5.4, 110]],
   "rings": [[3.8, 1, 3.8, 3]]
 }
