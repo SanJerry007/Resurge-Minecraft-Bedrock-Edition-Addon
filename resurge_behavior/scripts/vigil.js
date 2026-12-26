@@ -68,7 +68,7 @@ function present({ dim, at, keeper }) {
 }
 // 祭坛周围这么近的怪物，rule 说是的当场倒下
 function sweep({ dim, at }, range, rule) {
-  const mobs = dim.getEntities({ families: ['monster'], location: at, maxDistance: range }).filter(rule);
+  const mobs = ['monster', 'figure'].flatMap((kind) => dim.getEntities({ families: [kind], location: at, maxDistance: range })).filter(rule);
   if (mobs.length) fell(mobs);
 }
 keepOut((mob) => [...vigils.values()].some(({ dim, at }) => mob.dimension.id === dim.id && distance(mob.location, at) < V.area));
@@ -181,7 +181,7 @@ function tend(v) {
     if (p.getDynamicProperty(MET) !== day) p.setDynamicProperty(MET, day); // 守灵的时候没有遭遇
   }
   hum(v, party);
-  if (!v.pitch) sweep(v, V.clear, (mob) => !mob.nameTag); // 起了名字的是有人养着的
+  if (!v.pitch) sweep(v, V.clear, (mob) => !mob.nameTag || mob.typeId === 'resurge:figure'); // 起了名字的是有人养着的。死后站起来的那个人也有名字，他不算
   return true;
 }
 system.runInterval(() => {
