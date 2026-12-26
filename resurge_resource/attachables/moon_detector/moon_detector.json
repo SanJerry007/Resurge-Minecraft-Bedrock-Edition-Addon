@@ -21,7 +21,7 @@
 				"first_off": "animation.moon_detector.first_off",
 				"third_main": "animation.moon_detector.third_main",
 				"third_off": "animation.moon_detector.third_off",
-				"wave": "animation.moon_detector.calm"
+				"wave": "animation.moon_detector.calm4"
 			},
 			"scripts": {
 				"animate": [

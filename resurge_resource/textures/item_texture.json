@@ -196,6 +196,9 @@
 		},
 		"moon_detector_noise_7": {
 			"textures": "textures/items/moon_detector/moon_detector_noise_7"
+		},
+		"moon_detector_dark": {
+			"textures": "textures/items/moon_detector/moon_detector_dark"
 		}
 	}
 }

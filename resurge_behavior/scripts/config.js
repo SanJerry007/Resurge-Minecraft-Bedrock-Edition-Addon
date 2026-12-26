@@ -126,17 +126,19 @@ export default {
     "nautilus_rider": [{ "name": "鹦鹉螺骑士", "type": "minecraft:zombie_nautilus", "count": 2, "rider": "minecraft:drowned" }]
   },
   "detector": { // 月相检测仪
-    "from": 6000, // 有月亮活动的日子，表盘从什么时候起变色；在这之前越抖越密
-    "cells": 5, // 动作栏上的波有几格
-    // row 是 font/glyph_F7.png 的第几行，speed 是波每刻走几列，16 列一圈；hz 是显示的读数。写五个数的依次对应新月到满月
-    // beats 是一圈里走到第几列响一声：[列, 声音, 音高, 音量]
-    "signs": {
-      "calm": { "row": 0, "color": "§7", "hz": ["0.4", "0.8", "1.2", "1.6", "2.0"], "speed": [0.25, 0.3, 0.35, 0.4, 0.5], "beats": [[4, "note.hat", 0.7, 0.2]] },
-      "blood": { "row": 1, "color": "§c", "hz": ["6.6"], "speed": [1], "beats": [[1, "mob.warden.heartbeat", 1.2, 0.7], [1, "note.hat", 0.5, 0.35], [6, "note.hat", 0.45, 0.25]] },
-      "eclipse": { "row": 2, "color": "§7", "hz": ["3.2"], "speed": [0.9], "beats": [[4, "note.hat", 0.7, 0.2]] },
-      "visitor": { "row": 3, "color": "§f", "hz": ["0.0"], "speed": [0.25], "beats": [] }
-    },
-    "noise": { "row": 4, "beats": [[0, "power.on.sculk_sensor", 1.3, 0.6]] } // 遭遇的杂波：从第几行起是三种强弱，表盘刚变样时响的一声
+    "from": 6000, // 血月和日蚀那天，表盘从什么时候起变样
+    "cells": 5, // 动作栏上的波有几格，两格是一道波
+    // hz 是显示的读数，speed 是每秒走过几道波。写五个数的依次对应新月到满月，新月是一条直线，也没有声音
+    // beats 是一道波里的几声响：[走到波的哪里, 声音, 音高, 音量]。改了 speed 要重新运行 tools/moon_detector.py，拿在手里的那个也照着动
+    "calm": { "hz": [0, 0.5, 1, 1.5, 2], "speed": [0, 0.25, 0.4, 0.55, 0.75], "beats": [[0.25, "note.hat", 0.7, 0.2]] },
+    "eclipse": { "hz": 9.9, "speed": 2.5 }, // 从早上起越走越快，到 from 时走到这里，天亮才停
+    "blood": { "hz": 6.6, "speed": 1.25, "beats": [[0.06, "mob.warden.heartbeat", 1.2, 0.7], [0.06, "note.hat", 0.5, 0.35], [0.38, "note.hat", 0.45, 0.25]] },
+    "tremble": 2, // 血月那天早上，波每秒抖几下，从 0 涨到这么多
+    "noise": { // 杂波，指着遭遇来的方向。写两个数的是最弱到最强
+      "call": ["power.on.sculk_sensor", 1.3, 0.6], // 遭遇开始时在包里响的一声：[声音, 音高, 音量]
+      "click": "note.hat", "pitch": [1.2, 2], "volume": [0.2, 0.7], "per_second": [1, 7], // 咔嗒声，正对着它时最密
+      "aside": 0.3 // 它在正侧面和背后时，咔嗒声少到几成
+    }
   },
   "encounters": { // 遭遇：一种怪物在一伙玩家身边集结。来的是谁，看他们在哪、什么时候
     "first_day": 3, // 新世界的前几天不会有

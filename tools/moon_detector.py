@@ -1,10 +1,11 @@
-"""Draw the moon detector (月相检测仪) and write its files into both packs. Run it after changing something here.
+"""Draw the moon detector (月相检测仪) and write its files into both packs. Run it after changing something here, or the speed of
+a wave in scripts/config.js.
 
     python tools/moon_detector.py
 
 An item cannot change its picture while the game runs, so every face of the dial is an item of its own: eight moon phases,
-each calm, in the colour of an event, or covered in static. scripts/detector.js swaps them. Only the calm full moon,
-resurge:moon_detector, can be crafted and shows up in the creative menu.
+each as usual, red, with a black bite, ash-white or covered in static, and one dark face for the other dimensions.
+scripts/detector.js swaps them. Only the usual full moon, resurge:moon_detector, can be crafted and shows up in the creative menu.
 Needs: pip install numpy pillow
 """
 import json
@@ -16,12 +17,14 @@ import numpy as np
 from PIL import Image
 
 import jsonc
+import pack
 
 ROOT = Path(__file__).resolve().parent.parent
 PACK, RES = ROOT / 'resurge_behavior', ROOT / 'resurge_resource'
 NAME = 'moon_detector'
 SIGNS = ['calm', 'blood', 'eclipse', 'visitor', 'noise']
 FACES = [(phase, sign, '_'.join([NAME, *([sign] if sign != 'calm' else []), *([str(phase)] if phase else [])])) for sign in SIGNS for phase in range(8)]
+FACES.append((None, 'dark', f'{NAME}_dark'))
 
 
 # ---------- the picture, 16 by 16 ----------
@@ -31,117 +34,126 @@ def colour(text, alpha=255):
     return *(int(text[i:i + 2], 16) for i in (0, 2, 4)), alpha
 
 
-RIM = [colour(c) for c in ('6b3a0e', 'b26411', 'e3a51a', 'fad64a', 'fff3a6')]  # dark outline to highlight
-TONES = {sign: [colour(c) for c in tones.split()] for sign, tones in {  # lit, shade, crater, dark side, dial, edge of the dial, lamp
-    'calm': 'fbf8e6 e9e1c8 bfb497 3d3370 191430 2c2452 c9d4ff',
-    'blood': 'ff5a4a e0322b a3161f 4a0f1c 22060d 3d0b16 ff3b30',
-    'eclipse': 'd8fffb 6fe9e4 2f9fae 0f4756 04202a 0a3340 4ff2ea',
-    'visitor': 'fff6b8 ffd84a d99a18 5c3d08 2a1b03 443009 ffd23f',
-    'noise': 'fbf8e6 e9e1c8 bfb497 3d3370 191430 2c2452 ffffff',
+BLACK = colour('050508')
+RIM = [colour(c) for c in ('4a2c0e', 'a8701c', 'd9a02c', 'f3cd55', 'fff0a8')]  # outline, then dark to bright
+USUAL = 'f6f1de ddd3b8 b9ae92 343064 131024 c9d4ff'
+TONES = {sign: [colour(c) for c in tones.split()] for sign, tones in {  # lit, shade, crater, dark side, dial, wave
+    'calm': USUAL,
+    'blood': 'f2574a c9332a 8f1a1b 4c121d 1d060c ff4a3c',
+    'eclipse': USUAL,
+    'visitor': 'ffffff eef1ef c9d0cd 6f7876 b3bab7 434a49',
+    'noise': USUAL,
+    'dark': '000000 000000 000000 100e1c 0b0a14 3a3750',
 }.items()}
-# The square moon of the sky in the order of getMoonPhase: L lit, S shade, C crater, . dark side, o rim of the new moon
+# The square moon of the sky in the order of getMoonPhase: L lit, S shade, C crater, . dark side, o edge of the new moon
 MOONS = [
-    ['LLLLLS', 'LLCLLL', 'LLLLSC', 'LCLLLL', 'LLLLLS', 'SLLSCS'],
-    ['LLLS..', 'LLCLS.', 'LLLLS.', 'LCLLS.', 'LLLLS.', 'SLLS..'],
-    ['LLS...', 'LLC...', 'LLS...', 'LCS...', 'LLS...', 'SLS...'],
-    ['LLS...', 'LS....', 'L.....', 'L.....', 'LS....', 'SLS...'],
-    ['oooooo', 'o....o', 'o....o', 'o....o', 'o....o', 'oooooo'],
+    ['LLLLLLLS', 'LLCLLLLS', 'LCCLLLLS', 'LLLLLCLS', 'LLLLLLLS', 'LCLLLCCS', 'LLLLLLSS', 'SSLLSSSC'],
+    ['LLLLLS..', 'LLCLLLS.', 'LCCLLLS.', 'LLLLLLS.', 'LLLLLLS.', 'LCLLLLS.', 'LLLLLLS.', 'SSLLSS..'],
+    ['LLLS....', 'LLCS....', 'LCCS....', 'LLLS....', 'LLLS....', 'LCLS....', 'LLLS....', 'SSLS....'],
+    ['LLLS....', 'LLS.....', 'LS......', 'LS......', 'LS......', 'LS......', 'LLS.....', 'SLSS....'],
+    ['oooooooo', *['o......o'] * 6, 'oooooooo'],
 ]
 MOONS += [[row[::-1] for row in MOONS[8 - phase]] for phase in (5, 6, 7)]
-STRIPS = {'calm': '........', 'blood': '.##..##.', 'eclipse': '.##..+..', 'visitor': '#.#.#.#.', 'noise': '#.##+.#+'}  # the wave under the moon
-LAMP = (7, 1)  # this pixel always has the colour of the sign; the lamp and the bars of the held model take it from here
+MOON = 4, 3, 8, 8  # where it is: x, y, width, height
+LAMP = 7, 1  # this pixel always has the colour of the wave; the lamp and the bars of the held model take it from here
+BITE = 13.2, 5, 5.2  # the middle and radius of the piece that is missing in an eclipse
 
 
 def between(a, b):
     return tuple((x + y) // 2 for x, y in zip(a, b))
 
 
+def far(x, y):
+    """How far a pixel is from the middle: the dial ends at 6, the rim at 7, the outline at 8."""
+    return math.hypot(x - 7.5, y - 7.5)
+
+
 def icon(phase, sign):
     im = Image.new('RGBA', (16, 16))
     px = im.load()
-    lit, shade, crater, dark, dial, edge, lamp = TONES[sign]
+    lit, shade, crater, dark, dial, wave = TONES[sign]
     for y in range(16):
         for x in range(16):
-            dx, dy = x - 7.5, y - 7.5
-            d = math.hypot(dx, dy)
-            light = -(dx + dy) / d / math.sqrt(2)  # it comes from the top left
-            if d <= 5.2:
-                px[x, y] = edge if d > 4.4 else dial
-            elif d <= 6.1:  # the inner edge is lit the other way
-                px[x, y] = RIM[1] if light > 0 else RIM[3]
-            elif d <= 7:
-                px[x, y] = RIM[4] if light > 0.8 else RIM[3] if light > 0.1 else RIM[2] if light > -0.6 else RIM[1]
-            elif d <= 7.95:
-                px[x, y] = RIM[0] if light < 0.55 else RIM[1]
+            light = (15 - x - y) / 11  # it comes from the top left
+            if far(x, y) < 6:
+                px[x, y] = dial
+            elif far(x, y) < 7:
+                px[x, y] = RIM[4] if light > 0.75 else RIM[3] if light > 0.2 else RIM[2] if light > -0.5 else RIM[1]
+            elif far(x, y) < 8:
+                px[x, y] = RIM[0]
+    left, top, wide, high = MOON
     tones = {'L': lit, 'S': shade, 'C': crater, '.': dark, 'o': between(dark, shade)}
-    for row, line in enumerate(MOONS[phase]):
-        for column, k in enumerate(line):
-            px[5 + column, 4 + row] = tones[k]
+    for y, x in np.ndindex(high, wide):
+        px[left + x, top + y] = tones[MOONS[phase][y][x]] if phase is not None else dial
+    for x in range(4, 12):  # the line the waves stand on
+        px[x, 12] = between(dial, between(dial, wave))
     if sign == 'noise':
         rng = random.Random(phase)
-        for _ in range(9):
-            x, y = rng.randint(4, 11), rng.randint(4, 10)
-            px[x, y] = rng.choice([lamp, colour('8b88a8')])
-    for column, k in enumerate(STRIPS[sign]):
-        if k != '.' and px[4 + column, 11][3]:
-            px[4 + column, 11] = lamp if k == '#' else between(lamp, dial)
-    if sign == 'calm':
-        for column in range(1, 7):
-            px[4 + column, 11] = dark
-    px[LAMP] = px[LAMP[0] + 1, LAMP[1]] = colour('8f86c9') if sign == 'calm' else lamp
+        for _ in range(16):
+            px[rng.randint(3, 12), rng.randint(4, 12)] = rng.choice([wave, colour('8b88a8'), dial])
+    if sign == 'eclipse':
+        x0, y0, radius = BITE
+        for y, x in np.ndindex(16, 16):
+            if far(x, y) < 7 and math.hypot(x - x0, y - y0) < radius:
+                px[x, y] = BLACK
+    px[LAMP] = px[LAMP[0] + 1, LAMP[1]] = wave
     return im
 
 
-# ---------- the wave on the action bar: font/glyph_F7.png, 16 by 16 characters of 16 pixels ----------
-# Rows 0 to 3 are the waves of the calm moon and the three events, 4 to 6 static, weak to strong. One wave is 32 pixels long,
-# and column c starts 2c pixels into it. Rows 8 and 9 hold the dials.
+# ---------- the waves on the action bar: font/glyph_F7.png, 16 by 16 characters of 16 pixels ----------
+# A wave is 32 pixels long and 32 characters show it, each one pixel further, so it takes two rows. The fuller the moon, the
+# higher it is: rows 0 to 7 from crescent to full moon, 8 and 9 of the blood moon. 10 to 12 are static from weak to strong,
+# 13 and 14 the dials of calm, blood, eclipse and visitor, 15 the flat line and the dark dial.
 
-WAVE = 32
+LONG = 32
 
 
 def bump(x, at, half, high):
-    distance = min(abs(x - at), WAVE - abs(x - at))
+    distance = min(abs(x - at), LONG - abs(x - at))
     return high * max(0, 1 - distance / half)
 
 
-WAVES = {
-    'calm': lambda x: 2 * math.sin(math.radians(x * 360 / WAVE)),
-    'blood': lambda x: bump(x, 2, 2.2, 6) - bump(x, 5, 1.6, 3) + bump(x, 11, 2, 4) - bump(x, 13.5, 1.5, 2),
-    'eclipse': lambda x: math.sin(math.radians(x * 90)) * (bump(x, 5, 7, 6) + bump(x, 21, 6, 2.4)),
-    'visitor': lambda x: bump(x % 8 + 8, 9, 2.5, 6) - 0.5,
-}
+def heartbeat(x):
+    return bump(x, 2, 2.2, 6) - bump(x, 5, 1.6, 3) + bump(x, 11, 2, 4) - bump(x, 13.5, 1.5, 2)
 
 
-def cell(sign, column, static=0):
-    """One character. It is opaque from edge to edge, or the game would cut it to its contents."""
-    _, _, _, dark, dial, _, lamp = TONES[sign]
+WAVES = [lambda x, high=high: high * math.sin(math.radians(x * 360 / LONG)) for high in (1.3, 2.5, 3.8, 5.2)] + [heartbeat]
+
+
+def cell(sign, heights):
+    """One character with a line through 17 heights. It is opaque from edge to edge, or the game would cut it to its contents."""
+    _, _, _, dark, dial, wave = TONES[sign]
     im = Image.new('RGBA', (16, 16))
     px = im.load()
+    for y, x in np.ndindex(14, 16):
+        px[x, 1 + y] = *(dark if y in (0, 13) else dial)[:3], 190
+    ys = [min(13, max(2, math.floor(8 - h))) for h in heights]
     for x in range(16):
-        for y in range(1, 15):
-            px[x, y] = *(dark if y in (1, 14) else dial)[:3], 190
-    if static:
-        rng = random.Random(f'noise{static}{column}')
-        heights = [0, *(rng.choice([-1, 1]) * rng.uniform(0.3, 1) * static * 2 for _ in range(15)), 0]
-    else:
-        heights = [WAVES[sign]((2 * column + x) % WAVE) for x in range(17)]
-    for x in range(16):
-        a, b = sorted((round(7.5 - heights[x]), round(7.5 - heights[x + 1])))
-        for y in range(max(2, a), min(13, b) + 1):
-            px[x, y] = lamp
+        for y in range(min(ys[x], ys[x + 1]), max(ys[x], ys[x + 1]) + 1):
+            if y != ys[x + 1] or ys[x] == ys[x + 1]:  # the next pixel begins there
+                px[x, y] = wave
     return im
+
+
+def static(strength, seed):
+    rng = random.Random(f'noise{strength}{seed}')
+    return cell('noise', [0, *(rng.choice([-1, 1]) * rng.uniform(0.3, 1) * strength * 2 for _ in range(15)), 0])
 
 
 def glyphs():
     sheet = Image.new('RGBA', (256, 256))
+    put_at = lambda im, row, column: sheet.paste(im, (column % 16 * 16, (row + column // 16) * 16))
+    for i, wave in enumerate(WAVES):
+        for column in range(LONG):
+            put_at(cell('calm' if i < 4 else 'blood', [wave((column + x) % LONG) for x in range(17)]), 2 * i, column)
     for column in range(16):
-        for row, sign in enumerate(WAVES):
-            sheet.paste(cell(sign, column), (column * 16, row * 16))
-        for static in (1, 2, 3):
-            sheet.paste(cell('noise', column, static), (column * 16, (3 + static) * 16))
-    for i, sign in enumerate(WAVES):
+        for strength in (1, 2, 3):
+            put_at(static(strength, column), 9 + strength, column)
+    for i, sign in enumerate(('calm', 'blood', 'eclipse', 'visitor')):
         for phase in range(8):
-            sheet.paste(icon(phase, sign), ((i % 2 * 8 + phase) * 16, (8 + i // 2) * 16))
+            put_at(icon(phase, sign), 13, 8 * i + phase)
+    put_at(cell('calm', [0] * 17), 15, 0)
+    put_at(icon(None, 'dark'), 15, 1)
     return sheet
 
 
@@ -159,26 +171,30 @@ def solid(px, py, w, h, near, far, front, edge, back=None):
     return {'origin': [px * UNIT - 4, (16 - py - h) * UNIT, near], 'size': [w * UNIT, h * UNIT, round(far - near, 3)], 'uv': uv}
 
 
-def geometry():
-    alpha, rows = icon(0, 'calm').getchannel('A').load(), []
+def slabs(radius):
+    """The pixels closer to the middle than radius as few boxes: [x, y, width, height]."""
+    out = []
     for y in range(16):
-        xs = [x for x in range(16) if alpha[x, y]]
-        run = (min(xs), len(xs))
-        if rows and rows[-1][0] == run:
-            rows[-1][2] += 1
-        else:
-            rows.append([run, y, 1])
-    lamp = [*LAMP, 1, 1]
-    dial = [{**solid(x, y, w, h, -0.8, -0.8, [x, y, w, h], lamp), 'uv': {'north': {'uv': [x, y], 'uv_size': [w, h]}}} for x, y, w, h in ((3, 5, 10, 6), (4, 4, 8, 1), (4, 11, 8, 1), (5, 3, 6, 1), (5, 12, 6, 1))]
+        xs = [x for x in range(16) if far(x, y) < radius]
+        if xs and out and out[-1][::2] == [xs[0], len(xs)]:
+            out[-1][3] += 1
+        elif xs:
+            out.append([xs[0], y, len(xs), 1])
+    return out
+
+
+def geometry():
+    lamp, moon = [*LAMP, 1, 1], list(MOON)
+    dial = [{**solid(*r, -0.8, -0.8, r, lamp), 'uv': {'north': {'uv': r[:2], 'uv_size': r[2:]}}} for r in slabs(6)]
     bones = [
-        {'name': 'case', 'pivot': [0, 4, 0], 'binding': 'q.item_slot_to_bone_name(c.item_slot)', 'cubes': [solid(x, y, w, h, -0.75, 0.75, [x, y, w, h], [0, 7, 1, 1], [2, 7, 1, 1]) for (x, w), y, h in rows]},
+        {'name': 'case', 'pivot': [0, 4, 0], 'binding': 'q.item_slot_to_bone_name(c.item_slot)', 'cubes': [solid(*r, -0.75, 0.75, r, [0, 7, 1, 1], [1, 7, 1, 1]) for r in slabs(8)]},
         {'name': 'dial', 'parent': 'case', 'pivot': [0, 4, 0], 'cubes': dial},
-        {'name': 'moon', 'parent': 'dial', 'pivot': [0, 4, 0], 'cubes': [solid(5, 4, 6, 6, -1.3, -0.8, [5, 4, 6, 6], [5, 9, 1, 1])]},
+        {'name': 'moon', 'parent': 'dial', 'pivot': [0, 4, 0], 'cubes': [solid(*moon, -1.2, -0.8, moon, [moon[0], moon[1] + moon[3] - 1, 1, 1])]},
         {'name': 'lamp', 'parent': 'dial', 'pivot': [0, 7.25, -0.75], 'cubes': [solid(*LAMP, 2, 1, -1.05, -0.75, [*LAMP, 2, 1], lamp)]},
     ]
     for i in range(8):
         x = (4 + i) * UNIT - 3.93
-        bones.append({'name': f'bar{i}', 'parent': 'dial', 'pivot': [round(x + 0.18, 3), 2, -1], 'cubes': [{'origin': [round(x, 3), 2, -1.05], 'size': [0.36, 1, 0.1], 'uv': {'north': {'uv': [*LAMP], 'uv_size': [1, 1]}}}]})
+        bones.append({'name': f'bar{i}', 'parent': 'dial', 'pivot': [round(x + 0.18, 3), 1.5, -1], 'cubes': [{'origin': [round(x, 3), 1.5, -1.05], 'size': [0.36, 1, 0.1], 'uv': {'north': {'uv': [*LAMP], 'uv_size': [1, 1]}}}]})
     return {'format_version': '1.16.0', 'minecraft:geometry': [{
         'description': {'identifier': f'geometry.{NAME}', 'texture_width': 16, 'texture_height': 16, 'visible_bounds_width': 3, 'visible_bounds_height': 3, 'visible_bounds_offset': [0, 0.5, 0]},
         'bones': bones,
@@ -245,28 +261,29 @@ def pose(hand):
 # ---------- how the bars move ----------
 
 
-def spike(time, period, at, sharp, high):
-    return f'{high} * math.max(0, 1 - math.abs(math.mod({time}, {period}) - {at}) * {sharp})'
+def spike(at, sharp, high, time):
+    return f'{high} * math.max(0, 1 - math.abs(math.mod({time}, 1) - {at}) * {sharp})'
 
 
 def height(sign, i):
-    """Molang for bar i. Bar 7 shows the newest reading, and the others follow it."""
-    time = lambda lag: f'q.life_time + {round(20 - (7 - i) * lag, 2)}'
-    if sign == 'calm':
-        return f'0.45 + 0.2 * math.sin(q.life_time * 200 + {i * 45})'
+    """Molang for bar i, between 0 and 1. The newest reading is at bar 7, and two waves stand on the dial. A number means the
+    usual wave of that moon, from 0 to 4."""
+    told = pack.config()['detector']
+    if sign == 'dark' or sign == 0:
+        return '0.12'
+    if sign == 'noise':
+        return f'0.2 + 0.4 * math.abs(math.sin(q.life_time * {611 + i * 97})) + 0.4 * math.abs(math.sin(q.life_time * {1733 - i * 59}))'
     if sign == 'blood':
-        return f'0.12 + {spike(time(0.05), 0.8, 0.08, 14, 0.88)} + {spike(time(0.05), 0.8, 0.32, 14, 0.55)}'
-    if sign == 'eclipse':
-        return f'0.12 + {spike(time(0.1), 1.6, 0.2, 6, 0.88)} + {spike(time(0.1), 1.6, 0.9, 6, 0.35)}'
-    if sign == 'visitor':
-        return f'0.12 + {spike(time(0.05), 0.25, 0.06, 18, 0.88)}'
-    return f'0.2 + 0.4 * math.abs(math.sin(q.life_time * {611 + i * 97})) + 0.4 * math.abs(math.sin(q.life_time * {1733 - i * 59}))'
+        time = f'q.life_time * {told["blood"]["speed"]} + {round(8 + i / 8, 3)}'
+        return f'0.12 + {spike(0.12, 11, 0.88, time)} + {spike(0.4, 11, 0.55, time)}'
+    speed, high = (told['eclipse']['speed'], 0.45) if sign == 'eclipse' else (told['calm']['speed'][sign], 0.12 + 0.08 * sign)
+    return f'0.55 + {round(high, 2)} * math.sin(q.life_time * {round(speed * 360, 1)} + {i * 90})'
 
 
 def animations():
     out = {hand: {'case': pose(hand)} for hand in HANDS}
-    for sign in SIGNS:
-        out[sign] = {**{f'bar{i}': {'scale': [1, height(sign, i), 1]} for i in range(8)}, 'lamp': {'scale': f'0.7 + 0.5 * ({height(sign, 7)})'}}
+    for name, sign in [('blood', 'blood'), ('eclipse', 'eclipse'), ('noise', 'noise'), *((f'calm{level}', level) for level in range(5))]:
+        out[name] = {**{f'bar{i}': {'scale': [1, height(sign, i), 1]} for i in range(8)}, 'lamp': {'scale': f'0.7 + 0.5 * ({height(sign, 7)})'}}
     return {'format_version': '1.10.0', 'animations': {f'animation.{NAME}.{k}': {'loop': True, 'bones': bones} for k, bones in out.items()}}
 
 
@@ -287,10 +304,11 @@ def item(phase, sign, name):
 def attachable(phase, sign, name):
     hands = {'first_main': "c.is_first_person && c.item_slot == 'main_hand'", 'first_off': "c.is_first_person && c.item_slot != 'main_hand'",
              'third_main': "!c.is_first_person && c.item_slot == 'main_hand'", 'third_off': "!c.is_first_person && c.item_slot != 'main_hand'"}
+    wave = sign if sign in ('blood', 'eclipse', 'noise') else f'calm{0 if phase is None else abs(4 - phase)}'
     return {'format_version': '1.10.0', 'minecraft:attachable': {'description': {
         'identifier': f'resurge:{name}', 'materials': {'default': 'entity_alphatest'}, 'textures': {'default': f'textures/items/{NAME}/{name}'}, 'geometry': {'default': f'geometry.{NAME}'},
         'render_controllers': [f'controller.render.{NAME}.case', f'controller.render.{NAME}.glow'],
-        'animations': {**{h: f'animation.{NAME}.{h}' for h in hands}, 'wave': f'animation.{NAME}.{sign}'},
+        'animations': {**{h: f'animation.{NAME}.{h}' for h in hands}, 'wave': f'animation.{NAME}.{wave}'},
         'scripts': {'animate': [*({h: when} for h, when in hands.items()), 'wave']},
     }}}
 
@@ -322,7 +340,8 @@ if __name__ == '__main__':
     put(RES / f'render_controllers/{NAME}.render_controllers.json', render_controllers())
     put(RES / 'font/glyph_F7.png', glyphs())
     atlas = RES / 'textures/item_texture.json'
-    data = jsonc.load(atlas).data
-    kept = {k: v for k, v in data['texture_data'].items() if not k.startswith(NAME)}
-    put(atlas, {**data, 'texture_data': {**kept, **{name: {'textures': f'textures/items/{NAME}/{name}'} for _, _, name in FACES}}})
+    data, entries = jsonc.load(atlas).data, {}
+    for key, entry in data['texture_data'].items():
+        entries |= {name: {'textures': f'textures/items/{NAME}/{name}'} for _, _, name in FACES} if key == NAME else {} if key.startswith(NAME) else {key: entry}
+    put(atlas, {**data, 'texture_data': entries})
     print(f'{len(FACES)} faces')
