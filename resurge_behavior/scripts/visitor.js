@@ -390,7 +390,7 @@ system.runInterval(() => {
     else if (!watched(mob.dimension, mob.location)) for (const p of mob.dimension.getPlayers({ location: mob.location, closest: 1 })) face(mob, p.location);
   }
   if (eventNow() !== 'visitor' || !world.gameRules.doMobSpawning) {
-    for (const v of visits) end(v);
+    for (const v of visits) if (v.mob?.isValid && watched(v.mob.dimension, v.mob.location)) watch(v); else end(v); // 天亮了还看着他，他就还在
     return;
   }
   if (now % 20 < 5) gather();
