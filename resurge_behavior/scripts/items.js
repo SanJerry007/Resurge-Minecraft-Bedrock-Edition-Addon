@@ -106,7 +106,6 @@ world.afterEvents.entitySpawn.subscribe(({ entity }) => {
   if (!entity.isValid || entity.typeId !== 'minecraft:arrow') return;
   const owner = entity.getComponent('minecraft:projectile')?.owner;
   if (owner?.typeId !== 'resurge:night_watcher' && (owner?.typeId !== 'minecraft:player' || mainhand(owner)?.typeId !== BOW)) return;
-  entity.triggerEvent('resurge:player_night_watcher_bow_arrow');
   if (isNight()) nightArrows.add(entity.id);
 });
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => nightArrows.delete(removedEntityId));

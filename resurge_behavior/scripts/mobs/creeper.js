@@ -8,7 +8,8 @@ import { during, lying, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { findPath } from '../core/path.js';
 import { secondLife } from '../core/second_life.js';
-import { SIDES, between, cell, center, direction, distance, same, shift } from '../core/space.js';
+import { blockBetween } from '../core/senses.js';
+import { SIDES, between, cell, center, distance, same, shift } from '../core/space.js';
 import { arrived, drive, flee, hold, standing } from '../core/walker.js';
 
 const C = CONFIG.creeper, { grass: GRASS } = C;
@@ -16,11 +17,7 @@ const TYPE = 'minecraft:creeper';
 const TALL = 'minecraft:tall_grass', SHORT = 'minecraft:short_grass', AIR = 'minecraft:air';
 const COVER = [TALL, 'minecraft:large_fern']; // 高得能藏住它的草，野生的也算
 const one = (list) => list[Math.floor(Math.random() * list.length)];
-// 它和你之间的墙。草叶挡不住它的视线
-function wallTo(mob, target) {
-  const from = mob.getHeadLocation(), to = target.getHeadLocation();
-  return mob.dimension.getBlockFromRay(from, direction(from, to), { maxDistance: distance(from, to), includePassableBlocks: false })?.block;
-}
+const wallTo = (mob, target) => blockBetween(mob.dimension, mob.getHeadLocation(), target.getHeadLocation());
 
 // ---- 长草。它带出来的草都记着账，到时候缩回原样，重启后接着算 ----
 const BOOK = 'resurge:grass';

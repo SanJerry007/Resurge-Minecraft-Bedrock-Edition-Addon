@@ -29,11 +29,11 @@ export const fooled = (mob, player) => (player.hasTag(SCENT) || (player.hasTag(D
 export const everywhere = (type) => ['overworld', 'nether', 'the_end'].flatMap((id) => world.getDimension(id).getEntities({ type }));
 export const nearestPlayer = (mob, range) => playersIn(mob.dimension, { location: mob.location, maxDistance: range, closest: 1 })[0];
 
-// 两点之间第一个挡住视线的方块，没有则返回 undefined
+// 两点之间第一个挡住视线的方块，没有则返回 undefined。草和花挡不住
 export function blockBetween(dim, from, to, reach = Infinity) {
   const d = distance(from, to);
   if (d < 0.5) return undefined;
-  return dim.getBlockFromRay(from, direction(from, to), { maxDistance: Math.min(d, reach) })?.block;
+  return dim.getBlockFromRay(from, direction(from, to), { maxDistance: Math.min(d, reach), includePassableBlocks: false })?.block;
 }
 export const canSee = (mob, target) => !blockBetween(mob.dimension, mob.getHeadLocation(), target.getHeadLocation());
 
