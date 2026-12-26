@@ -277,6 +277,7 @@ export default {
       { "text": "名字被人刮掉了。", "mobs": [{ "type": "resurge:zombie_raged" }] },
       { "text": "兄弟俩，生前就爱打架。", "mobs": [{ "type": "minecraft:zombie", "gear": { "slot.weapon.mainhand": "stone_sword" } }, { "type": "minecraft:zombie", "gear": { "slot.weapon.mainhand": "wooden_axe" } }] },
       { "text": "渔夫。三天后才捞上来。", "mobs": [{ "type": "minecraft:drowned" }] },
+      { "text": "披着尸皮混进尸群，偏偏赶上满月。", "mobs": [{ "type": "resurge:zombie_raged", "gear": { "slot.armor.chest": "resurge:zombie_leather_chestplate" } }] },
       { "text": "空的，留给下一位。", "mobs": [], "loot": "blocks/empty_grave" }
     ]
   },
@@ -305,6 +306,7 @@ export default {
     "lightning_core": { "range": 48, "bolts": 3 },
     "moon_silk": { "seconds": 20 },
     "zombie_leather": { "seconds": 60 },
+    "zombie_suit": { "exposed_seconds": 20 }, // 尸皮套装：动手之后多久，僵尸才又认不出你
     "zombie_brain": { "experience": [30, 60] },
     "night_watcher": { "bonus_damage": [2, 4, 6, 8, 10], "slow_seconds": 3 }, // 随月相变化
     "thunder_trident": { "return_seconds": 1 },

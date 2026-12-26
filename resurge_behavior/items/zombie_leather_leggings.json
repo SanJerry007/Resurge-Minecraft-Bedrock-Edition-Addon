@@ -1,0 +1,42 @@
+{
+	"format_version": "1.21.90",
+	"minecraft:item": {
+		"description": {
+			"identifier": "resurge:zombie_leather_leggings",
+			"menu_category": {
+				"category": "equipment",
+				"group": "minecraft:itemGroup.name.leggings"
+			}
+		},
+		"components": {
+			"minecraft:icon": "zombie_leather_leggings",
+			"minecraft:display_name": {
+				"value": "尸皮护腿\n§7穿齐四件，没狂暴的僵尸会把你当同类§r"
+			},
+			"minecraft:max_stack_size": 1,
+			"minecraft:wearable": {
+				"slot": "slot.armor.legs",
+				"protection": 2
+			},
+			"minecraft:durability": {
+				"max_durability": 225
+			},
+			"minecraft:enchantable": {
+				"slot": "armor_legs",
+				"value": 15
+			},
+			"minecraft:repairable": {
+				"repair_items": [
+					{
+						"items": ["resurge:zombie_leather"],
+						"repair_amount": 56
+					},
+					{
+						"items": ["resurge:zombie_leather_leggings"],
+						"repair_amount": "query.remaining_durability"
+					}
+				]
+			}
+		}
+	}
+}

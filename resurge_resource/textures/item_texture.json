@@ -73,6 +73,18 @@
 		},
 		"almanac": {
 			"textures": "textures/items/almanac"
+		},
+		"zombie_leather_helmet": {
+			"textures": "textures/items/zombie_leather_helmet"
+		},
+		"zombie_leather_chestplate": {
+			"textures": "textures/items/zombie_leather_chestplate"
+		},
+		"zombie_leather_leggings": {
+			"textures": "textures/items/zombie_leather_leggings"
+		},
+		"zombie_leather_boots": {
+			"textures": "textures/items/zombie_leather_boots"
 		}
 	}
 }

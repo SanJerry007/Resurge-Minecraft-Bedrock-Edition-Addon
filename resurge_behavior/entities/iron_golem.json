@@ -368,6 +368,22 @@
 				"entity_types": [
 					{
 						"filters": {
+							"all_of": [
+								{
+									"test": "is_family",
+									"subject": "other",
+									"value": "player"
+								},
+								{
+									"test": "has_tag",
+									"subject": "other",
+									"value": "resurge_disguise"
+								}
+							]
+						}
+					},
+					{
+						"filters": {
 							"AND": [
 								{
 									"test": "is_family",

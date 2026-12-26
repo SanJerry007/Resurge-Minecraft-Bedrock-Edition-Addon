@@ -1015,6 +1015,12 @@
 									"subject": "other",
 									"operator": "!=",
 									"value": "resurge_scent"
+								},
+								{
+									"test": "has_tag",
+									"subject": "other",
+									"operator": "!=",
+									"value": "resurge_disguise"
 								}
 							]
 						},

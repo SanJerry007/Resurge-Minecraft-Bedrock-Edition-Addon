@@ -134,6 +134,9 @@
 		"wither": "凋零",
 		"nausea": "反胃"
 	},
+	"tags": {
+		"resurge_disguise": "穿齐尸皮的"
+	},
 	"families": {
 		"enderman": "末影人",
 		"creaking": "嘎枝",

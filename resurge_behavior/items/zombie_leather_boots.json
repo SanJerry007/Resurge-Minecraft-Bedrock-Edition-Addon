@@ -1,0 +1,42 @@
+{
+	"format_version": "1.21.90",
+	"minecraft:item": {
+		"description": {
+			"identifier": "resurge:zombie_leather_boots",
+			"menu_category": {
+				"category": "equipment",
+				"group": "minecraft:itemGroup.name.boots"
+			}
+		},
+		"components": {
+			"minecraft:icon": "zombie_leather_boots",
+			"minecraft:display_name": {
+				"value": "尸皮靴子\n§7穿齐四件，没狂暴的僵尸会把你当同类§r"
+			},
+			"minecraft:max_stack_size": 1,
+			"minecraft:wearable": {
+				"slot": "slot.armor.feet",
+				"protection": 1
+			},
+			"minecraft:durability": {
+				"max_durability": 195
+			},
+			"minecraft:enchantable": {
+				"slot": "armor_feet",
+				"value": 15
+			},
+			"minecraft:repairable": {
+				"repair_items": [
+					{
+						"items": ["resurge:zombie_leather"],
+						"repair_amount": 48
+					},
+					{
+						"items": ["resurge:zombie_leather_boots"],
+						"repair_amount": "query.remaining_durability"
+					}
+				]
+			}
+		}
+	}
+}

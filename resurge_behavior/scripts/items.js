@@ -3,9 +3,9 @@ import { system, world } from '@minecraft/server';
 import CONFIG from './config.js';
 import { PHASES, isNight, moonLevel } from './core/moon.js';
 import { offer } from './mobs/moonitar.js';
+import { smear } from './scent.js';
 
 const I = CONFIG.items;
-const SCENT = 'resurge_scent'; // 实体 JSON 的索敌规则也用这个标签
 const TRIDENT = 'resurge:thunder_trident';
 const BOW = 'resurge:night_watcher_bow';
 export const mainhand = (e) => e.getComponent('minecraft:equippable')?.getEquipment('Mainhand');
@@ -56,12 +56,7 @@ const USE = {
     effects(p, [['slow_falling', 0], ['jump_boost', 2], ['speed', 0]], I.moon_silk.seconds);
     p.dimension.playSound('mob.phantom.swoop', p.location);
   },
-  'resurge:zombie_leather'(p) {
-    p.addTag(SCENT);
-    p.setDynamicProperty('resurge:scent_until', Date.now() + I.zombie_leather.seconds * 1000);
-    p.onScreenDisplay.setActionBar('§2你闻起来像它们的同类');
-    p.dimension.playSound('mob.slime.squish', p.location);
-  },
+  'resurge:zombie_leather': smear,
   'resurge:moon_debris'(p) {
     const phase = world.getMoonPhase(), days = (8 - phase) % 8;
     p.onScreenDisplay.setActionBar(`${PHASES[phase]}，${days ? `${days} 天后满月` : '今晚满月'}`);
@@ -122,17 +117,6 @@ world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
   consume(source);
 });
 
-// ---- 尸臭：僵尸会忽略你，直到时间到，或者你先动手 ----
-const washOff = (p) => {
-  p.removeTag(SCENT);
-  p.setDynamicProperty('resurge:scent_until', undefined);
-  p.onScreenDisplay.setActionBar('§7尸臭散去了');
-};
-world.afterEvents.entityHurt.subscribe(({ hurtEntity, damageSource }) => {
-  const by = damageSource.damagingEntity;
-  if (by?.typeId === 'minecraft:player' && by.hasTag(SCENT) && hurtEntity.matches({ families: ['zombie'] })) washOff(by);
-});
-
 // ---- 守夜人：夜晚射出的箭对亡灵有额外伤害，手持时能看清黑夜 ----
 const nightArrows = new Set();
 world.afterEvents.entitySpawn.subscribe(({ entity }) => {
@@ -188,7 +172,6 @@ system.runInterval(() => {
 }, 4);
 system.runInterval(() => {
   for (const p of world.getAllPlayers()) {
-    if (p.hasTag(SCENT) && Date.now() > (p.getDynamicProperty('resurge:scent_until') ?? 0)) washOff(p);
     if (isNight() && mainhand(p)?.typeId === BOW) p.addEffect('night_vision', 260, { showParticles: false });
   }
 }, 40);

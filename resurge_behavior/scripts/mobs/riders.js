@@ -8,7 +8,7 @@ import { charge } from '../core/charge.js';
 import { alive } from '../core/health.js';
 import { march } from '../core/march.js';
 import { marching, memoryOf } from '../core/mind.js';
-import { nearestPlayer } from '../core/senses.js';
+import { fooled, playersIn } from '../core/senses.js';
 import { cell, flat, shift } from '../core/space.js';
 import { hold } from '../core/walker.js';
 
@@ -34,7 +34,7 @@ function lance(horse, rider, target) {
 system.runInterval(() => {
   const now = system.currentTick;
   for (const type of [LANCER, ARCHER]) for (const horse of world.getDimension('overworld').getEntities({ type })) {
-    const own = memoryOf(horse), rider = riderOf(horse), target = rider && nearestPlayer(horse, 48);
+    const own = memoryOf(horse), rider = riderOf(horse), target = rider && playersIn(horse.dimension, { location: horse.location, maxDistance: 48, closest: 8 }).find((p) => !fooled(rider, p));
     if (!target || marching.has(horse.id) || own.charging) { riding.delete(horse.id); continue; }
     const gap = flat(horse.location, target.location), [near, far] = CHARGE.distance;
     if (gap > CIRCLE.lost) { // 跟丢了就重新找路过去

@@ -98,6 +98,7 @@
 	"items": {
 		"月之物品": ["almanac", "moon_debris", "moon_rock", "moon_silk", "moon_gift", "ritual_stone", "moon_scepter"],
 		"武器": ["night_watcher_bow", "thunder_trident", "severing_blade"],
+		"尸皮套装": ["zombie_leather_helmet", "zombie_leather_chestplate", "zombie_leather_leggings", "zombie_leather_boots"],
 		"残魂与护符": ["soul", "creeper_charm", "enderman_charm", "spider_charm", "skeleton_charm", "phantom_charm"],
 		"亡灵材料": ["rotten_flesh_plus", "zombie_brain", "zombie_leather", "zombie_body", "skeleton_body", "red_energy_core", "blue_energy_core", "lightning_energy_core"],
 		"方块": ["watch_lamp", "moonstone_bricks", "gravestone"]

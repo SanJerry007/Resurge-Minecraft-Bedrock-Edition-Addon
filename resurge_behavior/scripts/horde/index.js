@@ -8,7 +8,7 @@ import CONFIG from '../config.js';
 import { bagCount, dropBag, openBag } from '../core/bag.js';
 import { alive } from '../core/health.js';
 import { FULL, moonLevel } from '../core/moon.js';
-import { playersIn, speedOf } from '../core/senses.js';
+import { fooled, playersIn, speedOf } from '../core/senses.js';
 import { distance } from '../core/space.js';
 import { Walker } from '../core/walker.js';
 import { assignSquads, command } from './command.js';
@@ -40,11 +40,11 @@ function equip(s, level) {
 // 和实体 JSON 里的索敌规则一致：玩家、人类生物、友善生物，女巫除外
 function targetsIn(dim) {
   return [
-    ...playersIn(dim, { excludeTags: ['resurge_scent'] }),
+    ...playersIn(dim),
     ...dim.getEntities({ families: ['human'], excludeTypes: ['minecraft:witch'] }),
     ...dim.getEntities({ families: ['friend'] }),
   ].map((e) => ({
-    id: e.id, pos: e.location, speed: speedOf(e),
+    id: e.id, entity: e, pos: e.location, speed: speedOf(e),
     hunted: e.typeId === 'minecraft:player' && (e.getDynamicProperty('resurge:hunted_until') ?? 0) > Date.now(), // 用过祭石
   }));
 }
@@ -62,7 +62,7 @@ system.runInterval(() => {
       let best, bestDist = SQUAD.range;
       for (const t of targets) {
         const d = distance(s.pos, t.pos);
-        if (d < bestDist) { best = t; bestDist = d; }
+        if (d < bestDist && !fooled(mob, t.entity)) { best = t; bestDist = d; }
       }
       if (!best) { release(s); s.squad = undefined; continue; }
       let group = groups.get(best.id);

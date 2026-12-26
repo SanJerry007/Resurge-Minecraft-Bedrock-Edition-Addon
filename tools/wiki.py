@@ -382,7 +382,8 @@ def families(f):
     if 'all_of' in f:
         yes = [families(x) for x in f['all_of'] if not negative(x)]
         no = [NAMES['families'][x['value']] for x in f['all_of'] if negative(x) and x['test'] == 'is_family']
-        text = '、'.join(x for x in yes if x) or ('其他所有生物' if no else '')
+        worn = ''.join(NAMES['tags'][x['value']] for x in f['all_of'] if x.get('test') == 'has_tag' and not negative(x))
+        text = worn + '、'.join(x for x in yes if x) or ('其他所有生物' if no else '')
         return text + (f'（{"、".join(no)}除外）' if no else '')
     if f.get('test') == 'is_family':
         name = NAMES['families'].get(f['value'])
@@ -678,6 +679,8 @@ def item_rows(ident):
         rows.append(['近战伤害', '+' + num(c['minecraft:damage'])])
     if 'minecraft:projectile' in c:
         rows.append(['投掷伤害', projectile(c['minecraft:projectile']['projectile_entity'])])
+    if 'minecraft:wearable' in c:
+        rows.append(['护甲值', '+' + num(c['minecraft:wearable']['protection'])])
     if 'minecraft:durability' in c:
         rows.append(['耐久', num(c['minecraft:durability']['max_durability'])])
     repair = []

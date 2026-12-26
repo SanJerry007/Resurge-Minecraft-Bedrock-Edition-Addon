@@ -3,6 +3,7 @@
 //   target 最近的玩家，gap 与它的距离，own 这只怪物自己的记忆（死后自动清掉），own.hurt 是最近一次受伤的时间
 import { system, world } from '@minecraft/server';
 import { alive } from './health.js';
+import { fooled } from './senses.js';
 import { distance } from './space.js';
 
 const EVERY = 10, RANGE = 48;
@@ -33,7 +34,7 @@ system.runInterval(() => {
   for (const target of world.getAllPlayers()) {
     if (['Creative', 'Spectator'].includes(target.getGameMode())) continue;
     for (const mob of target.dimension.getEntities({ families: ['monster'], location: target.location, maxDistance: RANGE })) {
-      if (!minds.has(mob.typeId) || marching.has(mob.id)) continue;
+      if (!minds.has(mob.typeId) || marching.has(mob.id) || fooled(mob, target)) continue;
       const gap = distance(mob.location, target.location), old = near.get(mob.id);
       if (!old || gap < old.gap) near.set(mob.id, { mob, target, gap });
     }
