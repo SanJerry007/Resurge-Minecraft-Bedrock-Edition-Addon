@@ -1206,14 +1206,18 @@ def block_looks(short):
     return block_tables()[0].get({'grass_block': 'grass', 'sea_lantern': 'seaLantern'}.get(short, short), {})
 
 
+DOORS = ['wooden', 'spruce', 'birch', 'jungle', 'acacia', 'dark_oak', 'iron']
+
+
 def side_texture(short, side, states):
     """Texture of one side of a vanilla block that stands the way its states say."""
     looks = block_looks(short)
     keys = looks.get('textures', short)
     if states.get('carried') and isinstance(looks.get('carried_textures'), str):  # leaves in their colour
         keys = looks['carried_textures']
-    if short.endswith('door') and not short.endswith('trapdoor'):
-        return terrain_texture('door_upper' if states.get('upper_block_bit') else 'door_lower', 6)
+    if short.endswith('door') and not short.endswith('trapdoor'):  # the older ones share a list
+        wood = short.removesuffix('_door')
+        return terrain_texture(keys['side' if states.get('upper_block_bit') else 'down'], DOORS.index(wood) if wood in DOORS else 0)
     if isinstance(keys, str):
         return terrain_texture(keys, states.get('pick', states.get('growth', int(bool(states.get('lit')))))) + ('' if states.get('carried') else LEAVES.get(short, GRASS if PLANTS.search(short) else ''))
     if short == 'barrel':
