@@ -6,6 +6,7 @@ import CONFIG from '../config.js';
 
 const { first_day: FIRST, gap: GAP, chance: CHANCE, rise: RISE, dawn: DAWN, events: EVENTS } = CONFIG.moon;
 const FORCED = 'resurge:moon_event'; // 指令指定的那一天："天数 活动"
+const FRESH = 'resurge:fresh'; // 还没有人进来过的新世界
 const ROUND = 40; // 每过这么多天换一袋签
 
 export const FULL = 4; // 满月的亮度等级
@@ -20,6 +21,13 @@ export const isNight = () => {
   const t = world.getTimeOfDay();
   return t >= NIGHTFALL && t < DAWN;
 };
+// 服务器没人的时候，新世界的日子也在走。第一名玩家进来时回到第一天的早晨，头几夜才轮得到人过
+world.afterEvents.worldLoad.subscribe(() => { if (world.getAbsoluteTime() < 100) world.setDynamicProperty(FRESH, true); });
+world.afterEvents.playerSpawn.subscribe(() => {
+  if (!world.getDynamicProperty(FRESH)) return;
+  world.setDynamicProperty(FRESH);
+  world.setAbsoluteTime(0);
+});
 // 从地上看，月亮现在在哪个方向。和客户端画月亮用的是同一个算法
 export function moonward() {
   const f = (world.getTimeOfDay() / 24000 + 0.75) % 1, angle = (4 * f + 1 - Math.cos(Math.PI * f)) * Math.PI / 3;
