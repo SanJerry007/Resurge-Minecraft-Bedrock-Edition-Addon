@@ -63,7 +63,8 @@ td small{font-size:13px;color:var(--soft);margin-left:8px}
 .nights{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
 .nights a{text-align:center}
 .nights b{display:block;font-size:20px}
-.wane canvas{transform:scaleX(-1)}
+.phase{display:block;width:36px;height:36px;margin:0 0 4px}
+.nights .phase{width:72px;height:72px;margin:0 auto 4px}
 .hero{position:relative;margin:-32px calc(-1*max(16px,3vw)) 0 -32px;padding:36px 32px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 32px;align-items:start;overflow:hidden;background:linear-gradient(#0f0a14 0,#2a1531 62%,color-mix(in srgb,#8c2432 calc(var(--lit)*100%),#33203c) 100%)}
 #sky{width:100%;max-width:400px;justify-self:center}
 .title{position:relative}

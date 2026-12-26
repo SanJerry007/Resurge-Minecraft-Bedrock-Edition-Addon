@@ -11,6 +11,7 @@ import json
 import re
 import shutil
 import sys
+from itertools import product
 from pathlib import Path
 
 from markdown_it import MarkdownIt
@@ -208,7 +209,7 @@ def mob_link(name):
 
 
 def phase_icon(phase):
-    return f'<i class="moon{" wane" if 0 < phase < 4 else ""}" data-moon="{abs(4 - phase)}"></i>'
+    return f'<img class="phase" src="img/moon-{phase}.png" alt="">'
 
 
 def nights():
@@ -896,6 +897,23 @@ def images():
             portrait(name, 'entity').save(out / f'{name}.png')
     for ruin in structures.RUINS:
         ruin().picture().save(out / f'{ruin.__name__}.png')
+    for phase in range(8):
+        sky_moon(phase).save(out / f'moon-{phase}.png')
+
+
+def sky_moon(phase):
+    """One moon of the sheet the game draws in the sky. The sky adds it to the night, so black means nothing there."""
+    sheet = Image.open(RES / 'textures/environment/moon_phases.png').convert('RGB')
+    size = sheet.width // 4
+    x, y, rim = phase % 4 * size, phase // 4 * size, size * 7 // 32
+    tile = sheet.crop((x + rim, y + rim, x + size - rim, y + size - rim))
+    out = Image.new('RGBA', tile.size)
+    for at in product(range(tile.width), range(tile.height)):
+        color = tile.getpixel(at)
+        light = max(color)
+        if light:
+            out.putpixel(at, (*(c * 255 // light for c in color), light))
+    return out
 
 
 def portrait(name, kind):

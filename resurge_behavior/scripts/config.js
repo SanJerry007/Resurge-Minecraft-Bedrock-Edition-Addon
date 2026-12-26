@@ -74,7 +74,7 @@ export default {
     "reward_debris": [0, 2, 3, 4, 6], // 撑过整夜得到的月亮碎片
     "gift_level": 4, // 亮到这个等级，撑过整夜再得一份月神恩赐
     "captain_debris": 2, // 每个头领倒下时掉落的月亮碎片
-    "first_night": { "name": "初夜", "color": "§8", "hint": "月亮还没注意到你，趁今晚把房子盖好。", "sound": "ambient.cave" }, // 新世界的第一晚
+    "first_night": { "name": "初夜", "color": "§8", "hint": "月亮红了，但它还没注意到你。趁今晚把房子盖好。", "sound": "ambient.cave" }, // 新世界的第一晚
     "stars": [ // 顺序同月相：满月、亏凸月、下弦月、残月、新月、峨眉月、上弦月、盈凸月。last 是最后一波才出现的头领，倒下时掉落月亮碎片，alone 表示自己会赶路
       { "name": "尸潮", "color": "§4", "hint": "它们会挖墙，也会从背后来。", "sound": "mob.zombie.say", "mobs": [["minecraft:zombie", 8], ["minecraft:skeleton", 2]],
         "last": { "hint": "马蹄声近了，站到墙后面去。", "mobs": [{ "name": "僵尸骑士", "type": "minecraft:zombie_horse", "event": "minecraft:spawn_adult", "count": 2, "rider": "minecraft:zombie", "rider_event": "minecraft:spawn_as_rider", "gear": { "slot.weapon.mainhand": "iron_spear", "slot.armor.head": "iron_helmet" } }] } },
@@ -87,7 +87,7 @@ export default {
       { "name": "静夜", "color": "§8", "hint": "今晚没有东西会来，好好睡一觉。", "sound": "ambient.cave" },
       { "name": "炼药", "color": "§d", "hint": "先找到女巫，别的都不急。", "sound": "mob.witch.ambient", "mobs": [["minecraft:witch", 3], ["minecraft:slime", 4], ["minecraft:zombie", 3]],
         "last": { "hint": "地面在抖，别站在它要落下的地方。", "mobs": [{ "name": "史莱姆王", "type": "minecraft:slime", "event": "resurge:spawn_king", "count": 1, "alone": true }] } },
-      { "name": "行军", "color": "§8", "hint": "听见号角就该上墙了。", "sound": "mob.pillager.idle", "mobs": [["minecraft:pillager", 6], ["minecraft:vindicator", 3]],
+      { "name": "行军", "color": "§6", "hint": "听见号角就该上墙了。", "sound": "mob.pillager.idle", "mobs": [["minecraft:pillager", 6], ["minecraft:vindicator", 3]],
         "last": { "hint": "先除掉举手念咒的那个。", "mobs": [{ "name": "唤魔者", "type": "minecraft:evocation_illager", "count": 1 }, { "name": "劫掠兽", "type": "minecraft:ravager", "count": 1 }] } },
       { "name": "空袭", "color": "§9", "hint": "记得抬头，也别忘了脚下的嘶嘶声。", "sound": "mob.phantom.idle", "mobs": [["minecraft:phantom", 5], ["minecraft:creeper", 5]],
         "last": { "hint": "风会把你推出去，离边缘远一点。", "mobs": [{ "name": "旋风人", "type": "minecraft:breeze", "count": 2 }] } }

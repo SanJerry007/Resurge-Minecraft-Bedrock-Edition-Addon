@@ -8,7 +8,7 @@ All in-game text is in Chinese.
 
 ## What Changes in Survival
 
-- **Eight Kinds of Night.** Dusk shows an omen. Three waves follow, and a horn sounds from the side each wave comes from. A full moon brings a zombie horde, a waxing gibbous brings phantoms and creepers, and a new moon brings nobody. Holding out until dawn pays in moon debris.
+- **Eight Kinds of Night.** Each moon has its own color, so one look at the sky tells you who is coming. Dusk shows an omen. Three waves follow, and a horn sounds from the side each wave comes from. A full moon brings a zombie horde, a waxing gibbous brings phantoms and creepers, and a new moon brings nobody. Holding out until dawn pays in moon debris.
 - **Zombie Squads.** Zombies chasing the same target plan one route together. They dig at a speed set by block hardness, build bridges and stairs from blocks in their own bags, and break in from several sides at once.
 - **Hide-Outs Under Attack.** Creepers breach stone walls, endermen carry bricks away, spiders web players who run, drowned capsize boats, and silverfish crawl out of the stone around deep shelters. Obsidian walls still hold.
 - **Second Lives.** A lethal hit may push a mob into a second life. Each species has its own, and each one can be countered. Beating it can leave a soul, and souls make charms that save you once.

@@ -3,17 +3,18 @@
   const sections = $('main>section'), nav = document.getElementById('nav'), menu = document.getElementById('menu');
   document.documentElement.classList.add('js');
 
-  // a round pixel moon; level 0 to 4 is how much of it is lit
+  // a round pixel moon; level 0 to 4 is how much of it is lit. The full moon is red, as in the sky of the game
   const SPOTS = [[.32, .3, .13], [.62, .24, .08], [.7, .55, .15], [.4, .62, .1], [.24, .52, .06], [.55, .8, .08], [.5, .42, .05]];
+  const LIT = ['#d8c99a', '#e6d9ae', '#f6eecb'], RED = ['#8d1a14', '#b4251b', '#d62a1c'];
   const moon = (canvas, level) => {
-    const n = canvas.width, c = canvas.getContext('2d'), r = n / 2 - 1;
+    const [spots, rim, face] = level === 4 ? RED : LIT, n = canvas.width, c = canvas.getContext('2d'), r = n / 2 - 1;
     c.clearRect(0, 0, n, n);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const dx = x + .5 - n / 2, dy = y + .5 - n / 2;
       if (dx * dx + dy * dy > r * r) continue;
       const half = Math.sqrt(r * r - dy * dy), lit = dx > half * (1 - level / 2);
       const spot = SPOTS.some(([a, b, s]) => Math.hypot(x / n - a, y / n - b) < s), edge = Math.hypot(dx, dy) > r * .86;
-      c.fillStyle = lit ? (spot ? '#d8c99a' : edge ? '#e6d9ae' : '#f6eecb') : (spot ? '#2c2136' : '#35283f');
+      c.fillStyle = lit ? (spot ? spots : edge ? rim : face) : (spot ? '#2c2136' : '#35283f');
       c.fillRect(x, y, 1, 1);
     }
   };
