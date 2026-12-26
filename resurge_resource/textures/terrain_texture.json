@@ -7,6 +7,9 @@
 		"resurge_moonstone_bricks": {
 			"textures": "textures/blocks/moonstone_bricks"
 		},
+		"resurge_altar": {
+			"textures": "textures/blocks/altar"
+		},
 		"resurge_watch_lamp": {
 			"textures": "textures/blocks/watch_lamp"
 		},
