@@ -1,0 +1,18 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.resurge.toss": {
+			"animation_length": 0.6,
+			"bones": {
+				"arms": {
+					"rotation": {
+						"0.00": [0, 0, 0],
+						"0.18": [-70, 0, 0],
+						"0.30": [20, 0, 0],
+						"0.60": [0, 0, 0]
+					}
+				}
+			}
+		}
+	}
+}

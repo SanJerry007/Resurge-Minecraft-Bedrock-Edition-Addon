@@ -92,9 +92,6 @@
 			"minecraft:behavior.float": {
 				"priority": 1
 			},
-			"minecraft:behavior.silverfish_merge_with_stone": {
-				"priority": 5
-			},
 			"minecraft:behavior.nearest_attackable_target": {
 				"priority": 2,
 				"attack_interval": {

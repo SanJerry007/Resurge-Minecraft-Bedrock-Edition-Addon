@@ -1,0 +1,227 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.resurge.rest_zombie": {
+			"loop": true,
+			"animation_length": 4,
+			"override_previous_animation": true,
+			"bones": {
+				"waist": {
+					"rotation": {
+						"0.00": [-90.0, 0, 0]
+					},
+					"position": {
+						"0.00": [0, -10.0, 12.0]
+					}
+				},
+				"body": {
+					"rotation": [0, 0, 0]
+				},
+				"head": {
+					"rotation": [0, 0, 0]
+				},
+				"rightarm": {
+					"rotation": [0, 0, 5]
+				},
+				"leftarm": {
+					"rotation": [0, 0, -5]
+				},
+				"rightleg": {
+					"rotation": [0, 0, 0]
+				},
+				"leftleg": {
+					"rotation": [0, 0, 0]
+				},
+				"leg0": {
+					"rotation": [0, 0, 0]
+				},
+				"leg1": {
+					"rotation": [0, 0, 0]
+				},
+				"arms": {
+					"rotation": [0, 0, 0]
+				}
+			}
+		},
+		"animation.resurge.rise_zombie": {
+			"animation_length": 0.45,
+			"override_previous_animation": true,
+			"bones": {
+				"waist": {
+					"rotation": {
+						"0.00": [-90.0, 0, 0],
+						"0.07": [-75.0, 0, 0],
+						"0.15": [-60.0, 0, 0],
+						"0.22": [-45.0, 0, 0],
+						"0.30": [-30.0, 0, 0],
+						"0.38": [-15.0, 0, 0],
+						"0.45": [0.0, 0, 0]
+					},
+					"position": {
+						"0.00": [0, -10.0, 12.0],
+						"0.07": [0, -6.96, 11.59],
+						"0.15": [0, -4.27, 10.39],
+						"0.22": [0, -2.1, 8.49],
+						"0.30": [0, -0.61, 6.0],
+						"0.38": [0, 0.11, 3.11],
+						"0.45": [0, 0.0, 0.0]
+					}
+				},
+				"body": {
+					"rotation": [0, 0, 0]
+				},
+				"head": {
+					"rotation": [0, 0, 0]
+				},
+				"rightarm": {
+					"rotation": [0, 0, 5]
+				},
+				"leftarm": {
+					"rotation": [0, 0, -5]
+				},
+				"rightleg": {
+					"rotation": [0, 0, 0]
+				},
+				"leftleg": {
+					"rotation": [0, 0, 0]
+				},
+				"leg0": {
+					"rotation": [0, 0, 0]
+				},
+				"leg1": {
+					"rotation": [0, 0, 0]
+				},
+				"arms": {
+					"rotation": [0, 0, 0]
+				}
+			}
+		},
+		"animation.resurge.rest_drowned": {
+			"loop": true,
+			"animation_length": 4,
+			"override_previous_animation": true,
+			"bones": {
+				"body": {
+					"rotation": {
+						"0.00": [-90.0, 0, 0]
+					},
+					"position": {
+						"0.00": [0, -22.0, 24.0]
+					}
+				},
+				"waist": {
+					"rotation": [0, 0, 0]
+				},
+				"head": {
+					"rotation": [0, 0, 0]
+				},
+				"rightarm": {
+					"rotation": [0, 0, 5]
+				},
+				"leftarm": {
+					"rotation": [0, 0, -5]
+				},
+				"rightleg": {
+					"rotation": [0, 0, 0]
+				},
+				"leftleg": {
+					"rotation": [0, 0, 0]
+				},
+				"leg0": {
+					"rotation": [0, 0, 0]
+				},
+				"leg1": {
+					"rotation": [0, 0, 0]
+				},
+				"arms": {
+					"rotation": [0, 0, 0]
+				}
+			}
+		},
+		"animation.resurge.rise_drowned": {
+			"animation_length": 0.45,
+			"override_previous_animation": true,
+			"bones": {
+				"body": {
+					"rotation": {
+						"0.00": [-90.0, 0, 0],
+						"0.07": [-75.0, 0, 0],
+						"0.15": [-60.0, 0, 0],
+						"0.22": [-45.0, 0, 0],
+						"0.30": [-30.0, 0, 0],
+						"0.38": [-15.0, 0, 0],
+						"0.45": [0.0, 0, 0]
+					},
+					"position": {
+						"0.00": [0, -22.0, 24.0],
+						"0.07": [0, -15.86, 23.18],
+						"0.15": [0, -10.27, 20.78],
+						"0.22": [0, -5.62, 16.97],
+						"0.30": [0, -2.22, 12.0],
+						"0.38": [0, -0.3, 6.21],
+						"0.45": [0, 0.0, 0.0]
+					}
+				},
+				"waist": {
+					"rotation": [0, 0, 0]
+				},
+				"head": {
+					"rotation": [0, 0, 0]
+				},
+				"rightarm": {
+					"rotation": [0, 0, 5]
+				},
+				"leftarm": {
+					"rotation": [0, 0, -5]
+				},
+				"rightleg": {
+					"rotation": [0, 0, 0]
+				},
+				"leftleg": {
+					"rotation": [0, 0, 0]
+				},
+				"leg0": {
+					"rotation": [0, 0, 0]
+				},
+				"leg1": {
+					"rotation": [0, 0, 0]
+				},
+				"arms": {
+					"rotation": [0, 0, 0]
+				}
+			}
+		},
+		"animation.resurge.call": {
+			"animation_length": 3.4,
+			"override_previous_animation": true,
+			"bones": {
+				"arms": {
+					"scale": 0
+				},
+				"rightarm": {
+					"scale": 1,
+					"rotation": {
+						"0.00": [-40, 0, 0],
+						"0.35": [-15, 0, 110],
+						"0.50": [0, 0, 135],
+						"3.10": [0, 0, 135],
+						"3.40": [-40, 0, 0]
+					}
+				},
+				"leftarm": {
+					"scale": 1,
+					"rotation": {
+						"0.00": [-40, 0, 0],
+						"0.35": [-15, 0, -110],
+						"0.50": [0, 0, -135],
+						"3.10": [0, 0, -135],
+						"3.40": [-40, 0, 0]
+					}
+				},
+				"head": {
+					"rotation": [0, 0, 0]
+				}
+			}
+		}
+	}
+}

@@ -251,11 +251,11 @@
 					"value": 1
 				}
 			},
-			"resurge:slime_king": {
+			"resurge:slime_huge": {
 				"minecraft:area_attack": {
 					"cause": "entity_attack",
 					"damage_cooldown": 1.0,
-					"damage_per_tick": 2.0,
+					"damage_per_tick": 6.0,
 					"damage_range": 0.15,
 					"entity_filter": {
 						"any_of": [
@@ -278,24 +278,21 @@
 					}
 				},
 				"minecraft:attack": {
-					"damage": 2.0
+					"damage": 6.0
 				},
 				"minecraft:collision_box": {
 					"height": 4.16,
 					"width": 4.16
 				},
 				"minecraft:health": {
-					"max": 80.0,
-					"value": 80.0
+					"max": 64.0,
+					"value": 64.0
 				},
 				"minecraft:movement": {
 					"value": 0.6
 				},
 				"minecraft:variant": {
 					"value": 8.0
-				},
-				"minecraft:knockback_resistance": {
-					"value": 1.0
 				}
 			}
 		},
@@ -354,11 +351,39 @@
 					]
 				}
 			},
-			"resurge:spawn_king": {
+			"resurge:grow_2": {
+				"remove": {
+					"component_groups": [
+						"minecraft:slime_small"
+					]
+				},
 				"add": {
 					"component_groups": [
-						"resurge:slime_king",
-						"minecraft:slime_calm"
+						"minecraft:slime_medium"
+					]
+				}
+			},
+			"resurge:grow_4": {
+				"remove": {
+					"component_groups": [
+						"minecraft:slime_medium"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"minecraft:slime_large"
+					]
+				}
+			},
+			"resurge:grow_8": {
+				"remove": {
+					"component_groups": [
+						"minecraft:slime_large"
+					]
+				},
+				"add": {
+					"component_groups": [
+						"resurge:slime_huge"
 					]
 				}
 			}

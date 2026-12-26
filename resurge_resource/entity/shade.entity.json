@@ -1,0 +1,20 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "resurge:shade",
+			"materials": { "default": "enderman", "invisible": "enderman_invisible" },
+			"textures": { "default": "textures/entity/enderman/enderman" },
+			"geometry": { "default": "geometry.enderman.v1.8" },
+			"animations": {
+				"look": "animation.humanoid.look_at_target.default",
+				"bob": "animation.humanoid.bob",
+				"pose": "animation.enderman.base_pose"
+			},
+			"scripts": {
+				"animate": ["look", "bob", "pose"]
+			},
+			"render_controllers": ["controller.render.enderman"]
+		}
+	}
+}
