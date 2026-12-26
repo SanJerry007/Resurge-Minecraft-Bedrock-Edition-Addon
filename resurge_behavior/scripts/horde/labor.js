@@ -10,7 +10,7 @@ import { arrived, hold, standing } from '../core/walker.js';
 import { rivalsOf } from './command.js';
 import { DIG, SQUAD, THINK, WORK, keyOf, release } from './state.js';
 
-const DEEP = 5; // 比寻路愿意跳的高度更深，就在边缘停下
+const DEEP = 5; // 前面有这么深，就先在边缘停下，等小队决定跳下去、绕路还是铺路
 
 // 附近能挖来当建材的方块，不挖自己脚下和 keep 里的格子
 function findMaterial(dim, feet, maxHardness, keep) {

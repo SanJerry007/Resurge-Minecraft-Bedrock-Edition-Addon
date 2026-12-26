@@ -45,6 +45,8 @@ export default {
     "intercept_seconds": [0, 0, 0.5, 1, 1.5], // 侧翼赶往目标几秒后的位置
     "think_seconds": 0.5,
     "stuck_seconds": 1, // 这么久没有更接近目标，才开始挖和搭
+    "miss_seconds": 3, // 到了跟前却这么久没打中，就当作打不着，另开一个口
+    "drop": 8, // 挖穿屋顶或跳下悬崖，最多落这么深
     "share_range": 8 // 运输在这个距离内把方块交给工兵
   },
   "danger": { "seconds": 60, "radius": 3, "cost": 2 }, // 同伴死过的地方，寻路时绕开

@@ -104,6 +104,11 @@ world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
   if (s) s.hunt = system.currentTick + HUNT.seconds * 20;
 });
 
+world.afterEvents.entityHitEntity.subscribe(({ damagingEntity }) => {
+  const s = ants.get(damagingEntity.id);
+  if (s) s.blow = system.currentTick;
+});
+
 world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
   const s = ants.get(deadEntity.id);
   if (!s) return;

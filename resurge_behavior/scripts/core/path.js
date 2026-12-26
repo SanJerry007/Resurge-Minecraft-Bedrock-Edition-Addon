@@ -5,7 +5,7 @@ import CONFIG from '../config.js';
 import { kindAt } from './blocks.js';
 import { SIDES } from './space.js';
 
-const WALK = 0.25, CLIMB = 0.4, FALL = 0.1, MAX_FALL = 4;
+const WALK = 0.25, CLIMB = 0.4, FALL = 0.1;
 const AHEAD = 4 * WALK, RISE = 2 * CLIMB; // 估算剩余时间，故意往多了估，找得快。往上估得太多会凌空搭桥，不肯先走到墙边
 const LIMIT = CONFIG.limits.path_nodes;
 const SLICE = 40; // 每次展开这么多格就歇一下，不卡服务器
@@ -42,7 +42,8 @@ class Heap {
 }
 
 // 返回一个函数：每调用一次往前找 SLICE 格，找完才返回结果
-function explorer({ dim, from, to, near = 1, maxHardness = -1, digSpeed = 1, placeSeconds, blocks = 0, alone = true, icy = false, extraCost, only }) {
+// near 是离终点几格算到。beside 表示终点站着目标：不能从它身上穿过去，要停在旁边看得见它脸的地方，原版的近战看不见就不出手
+function explorer({ dim, from, to, near = 1, beside = false, maxHardness = -1, digSpeed = 1, placeSeconds, blocks = 0, alone = true, icy = false, fall = 4, extraCost, only }) {
   const cache = new Map();
   const half = SPAN / 2;
   const index = (x, y, z) => ((x - from.x + half) * SPAN + (y - from.y + half)) * SPAN + (z - from.z + half);
@@ -71,13 +72,26 @@ function explorer({ dim, from, to, near = 1, maxHardness = -1, digSpeed = 1, pla
   // 这一格旁边或下面有东西可以贴着放
   const held = (x, y, z, fromX, fromZ) => at(x, y - 1, z).floor || SIDES.some(([dx, dz]) => (x + dx !== fromX || z + dz !== fromZ) && at(x + dx, y, z + dz).floor);
 
+  // 站在旁边高一格时，会被它头顶的方块挡住；低一格时，会被自己头顶的挡住
+  const faces = (x, y, z) => (x !== to.x || z !== to.z) && (y === to.y || (y > to.y ? at(to.x, y + 1, to.z) : at(x, y + 2, z)).open);
+
+  // 从 y 落下去，几格后着地。比 fall 深、或者下面不是实地，返回 0
+  const drop = (x, y, z) => {
+    for (let d = 1; d <= fall; d++) {
+      const under = at(x, y - d - 1, z);
+      if (under.floor) return d;
+      if (!under.open) return 0;
+    }
+    return 0;
+  };
+
   const start = { ...from, g: 0, f: guess(from.x, from.y, from.z), used: 0 };
   const seen = new Map([[index(from.x, from.y, from.z), start]]), open = new Heap();
   open.push(start);
   let best = start, bestLeft = start.f, count = 0, goal;
 
   const visit = (node, x, y, z, cost, dig, place, pillar) => {
-    if (!inside(x, y, z)) return;
+    if (!inside(x, y, z) || (beside && x === to.x && z === to.z && Math.abs(y - to.y) <= 1)) return;
     const used = node.used + (place ? 1 : 0);
     if (place) cost += placeSeconds + (used > blocks ? CONFIG.dig.seconds_per_hardness : 0); // 方块不够时算上去挖的时间
     const g = node.g + cost + (extraCost?.(x, y, z, !!place || !!dig?.length) ?? 0), i = index(x, y, z), old = seen.get(i);
@@ -90,7 +104,7 @@ function explorer({ dim, from, to, near = 1, maxHardness = -1, digSpeed = 1, pla
   const expand = (node) => {
     const { x, y, z } = node;
     if (seen.get(index(x, y, z)) !== node) return; // 已经有更短的走法
-    if (Math.abs(x - to.x) + Math.abs(z - to.z) <= near && Math.abs(y - to.y) <= 1) { goal = node; return; }
+    if (Math.abs(x - to.x) + Math.abs(z - to.z) <= near && Math.abs(y - to.y) <= 1 && (!beside || faces(x, y, z))) { goal = node; return; }
     const left = guess(x, y, z);
     if (left < bestLeft) { best = node; bestLeft = left; }
 
@@ -101,9 +115,8 @@ function explorer({ dim, from, to, near = 1, maxHardness = -1, digSpeed = 1, pla
         if (below.floor || (icy && below.water)) visit(node, nx, y, nz, WALK + level.cost, level.dig); // 队里有极寒之噬，水面走得过去
         else {
           if (placeSeconds) visit(node, nx, y, nz, WALK + level.cost, level.dig, { x: nx, y: y - 1, z: nz });
-          for (let d = 1; d <= MAX_FALL && at(nx, y - d, nz).open; d++) {
-            if (at(nx, y - d - 1, nz).floor) { visit(node, nx, y - d, nz, WALK + FALL * d + level.cost, level.dig); break; }
-          }
+          const d = below.open && drop(nx, y, nz);
+          if (d) visit(node, nx, y - d, nz, WALK + FALL * d + level.cost, level.dig);
         }
       }
       // 上一格：本来就有台阶，或者自己贴着墙搭一级，后面的同伴也能走
@@ -117,8 +130,8 @@ function explorer({ dim, from, to, near = 1, maxHardness = -1, digSpeed = 1, pla
       const head = clear([[x, y + 2, z]]);
       if (head) visit(node, x, y + 1, z, CLIMB + head.cost + (alone ? 0 : 1), head.dig, { x, y, z }, true); // 柱子只有一只上得去
     }
-    const under = to.y < y && clear([[x, y - 1, z]]);
-    if (under && at(x, y - 2, z).floor) visit(node, x, y - 1, z, FALL + under.cost, under.dig);
+    const under = to.y < y && clear([[x, y - 1, z]]), d = under && drop(x, y, z); // 往下挖，挖穿屋顶就跳进去
+    if (d) visit(node, x, y - d, z, FALL * d + under.cost, under.dig);
   };
 
   return () => {
