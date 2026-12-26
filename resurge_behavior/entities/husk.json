@@ -1583,6 +1583,11 @@
 				"add": {
 					"component_groups": ["resurge:moon_touched"]
 				}
+			},
+			"resurge:calm": {
+				"remove": {
+					"component_groups": ["resurge:moon_touched"]
+				}
 			}
 		}
 	}

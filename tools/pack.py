@@ -286,8 +286,8 @@ def graves():
 
 STATES = [
     ('slime_huge', '巨大'), ('slime_large', '大'), ('slime_medium', '中'), ('slime_small', '小'),
-    ('out_biome', '其他群系'), ('in_biome', '沙漠或沙滩'), ('dry', '离水'), ('wet', '水中或雨中'), ('hunt_', '猎杀'),
-    ('on_duty', '守夜'), ('betrayed', '敌对'), ('dice_low', '灰光'), ('dice_mid', '金光'), ('dice_high', '红光'), ('charged', '充能'), ('death_door', '死门'), ('normal', '平时'), ('baby', '幼年'), ('adult', '成年'),
+    ('off_sand', '不在沙上'), ('on_sand', '站在沙上'), ('dry', '离水'), ('wet', '水中或雨中'), ('hunt_', '猎杀'),
+    ('on_duty', '守夜'), ('betrayed', '敌对'), ('dice_low', '一点微光'), ('dice_mid', '几点光'), ('dice_high', '一团亮光'), ('charged', '充能'), ('death_door', '死门'), ('normal', '平时'), ('baby', '幼年'), ('adult', '成年'),
     ('melee', '近战'), ('ranged', '远程'), ('johnny', '名为 Johnny'), ('collapsed', '散架时'),
 ]
 

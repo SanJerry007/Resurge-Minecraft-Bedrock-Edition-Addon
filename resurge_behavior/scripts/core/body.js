@@ -13,7 +13,7 @@ const GESTURES = { swing: { low: 4, length: 8 }, place: { low: 3, length: 4 }, g
 // 其余的只能用缓慢效果压住脚步，头还是会被原版 AI 往回带
 const LENT = new Set([
   'minecraft:zombie', 'minecraft:husk', 'minecraft:frostbite', 'minecraft:zombie_villager_v2',
-  'resurge:zombie_raged', 'resurge:husk_raged', 'resurge:frostbite_raged',
+  'resurge:zombie_raged', 'resurge:husk_raged', 'resurge:frostbite_raged', 'minecraft:vindicator',
 ]);
 const taken = new Map(); // 借来的生物 id -> { mob, until, look }，look 是上一刻让它看的方向
 

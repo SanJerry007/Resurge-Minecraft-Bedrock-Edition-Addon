@@ -5,7 +5,7 @@ import { TONE, motes } from '../core/fx.js';
 import { alive } from '../core/health.js';
 import { during, lying } from '../core/mind.js';
 import { isRageNight } from '../core/moon.js';
-import { secondLife, spend } from '../core/second_life.js';
+import { FINAL, secondLife, spend } from '../core/second_life.js';
 import { everywhere } from '../core/senses.js';
 import { above } from '../core/space.js';
 
@@ -37,7 +37,7 @@ function schedule(mob, event, still) {
   }, 1 + Math.floor(Math.random() * CONFIG.moon_rage_seconds * 20));
 }
 const variant = (mob) => mob.getComponent('minecraft:variant')?.value ?? 0; // 1 为因满月而狂暴
-const mark = (mob) => mob.getComponent('minecraft:mark_variant')?.value ?? 0; // 1 为死门、逝者不休或充能
+const mark = (mob) => mob.getComponent('minecraft:mark_variant')?.value ?? 0; // 1 为死门或逝者不休
 
 system.runInterval(() => {
   if (isRageNight()) {
@@ -49,6 +49,7 @@ system.runInterval(() => {
     }
   } else {
     for (const type of RAGING) for (const mob of everywhere(type)) if (variant(mob) === 1) schedule(mob, 'resurge:calm', () => !isRageNight());
+    for (const type of CALM) for (const mob of everywhere(type)) if (mob.hasComponent('minecraft:is_shaking')) mob.triggerEvent('resurge:calm'); // 到天亮还没轮到它狂暴，就不再发抖
   }
 }, 40);
 
@@ -61,9 +62,9 @@ system.runInterval(() => {
   }
 }, 3);
 
-// 这样的夜里死去的狂暴亡灵，可能留下月亮的馈赠
-world.afterEvents.entityDie.subscribe(({ deadEntity: mob }) => {
-  if (!RAGING.includes(mob.typeId) || !isRageNight()) return;
+// 这样的夜里死去的狂暴亡灵，可能留下月亮的馈赠。叫停的时候一起倒下的不算
+world.afterEvents.entityDie.subscribe(({ deadEntity: mob, damageSource }) => {
+  if (!RAGING.includes(mob.typeId) || !isRageNight() || FINAL.includes(damageSource.cause)) return;
   const { x, y, z } = mob.location;
   mob.dimension.runCommand(`loot spawn ${x} ${y} ${z} loot "specials/moon_loot"`);
 });

@@ -11,6 +11,7 @@ import { alive, beforeHurt } from '../core/health.js';
 import { lying } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { wallsOf } from '../core/posts.js';
+import { FINAL } from '../core/second_life.js';
 import { fooled, playersIn, speedOf } from '../core/senses.js';
 import { center, distance } from '../core/space.js';
 import { Walker } from '../core/walker.js';
@@ -111,10 +112,11 @@ beforeHurt((event) => {
   if (ants.has(event.hurtEntity.id) && ants.has(event.damageSource.damagingEntity?.id)) event.cancel = true;
 });
 
-world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
+world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
   const s = ants.get(deadEntity.id);
   if (!s) return;
   ants.delete(deadEntity.id);
+  if (FINAL.includes(damageSource.cause)) return; // 叫停的时候一起倒下的，什么也不留
   deaths.push({ dim: s.squad?.dim.id, ...s.pos, until: system.currentTick + DANGER.seconds * 20 });
   if (s.squad) dropBag(s.squad.dim, s.pos, s.bag);
 });
