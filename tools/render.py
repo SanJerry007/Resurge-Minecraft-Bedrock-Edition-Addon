@@ -1140,7 +1140,7 @@ def dyed(tex):
     return out
 
 
-TIPPED = {'slowness': 2, 'weakness': 12, 'poison': 13}  # potion -> its arrow in item_texture.json
+TIPPED = {'slowness': 2, 'weakness': 12, 'poison': 13, '42': 16}  # potion, or data value -> its arrow in item_texture.json
 
 
 def item(name, size=320):

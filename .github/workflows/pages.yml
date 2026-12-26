@@ -18,10 +18,12 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # the dates and the list of recent changes come from the log
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - run: pip install markdown-it-py pillow
+      - run: pip install markdown-it-py numpy pillow
       - run: python tools/wiki.py
       - uses: actions/upload-pages-artifact@v5
         with:

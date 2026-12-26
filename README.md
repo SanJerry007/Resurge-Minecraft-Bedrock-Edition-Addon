@@ -71,7 +71,7 @@ These commands need operator rights, or cheats in a single-player world. Phase n
 The Chinese wiki and the pages of the in-game almanac are generated from the pack, so a changed value never has to be copied into a document.
 
 1. Edit the pack JSON or [scripts/config.js](resurge_behavior/scripts/config.js).
-2. Run `pip install markdown-it-py pillow` once, then `python tools/wiki.py`, and open `site/index.html`. The build stops when a page refers to a value that no longer exists.
+2. Run `pip install markdown-it-py numpy pillow` once, then `python tools/wiki.py`, and open `site/index.html`. The build stops when a page refers to a value that no longer exists.
 3. Skill descriptions are in [wiki/](wiki/). Write numbers there as `{{placeholders}}`.
 4. After a push, GitHub Actions rebuilds and deploys the [online wiki](https://sanjerry007.github.io/Resurge-Minecraft-Bedrock-Edition-Addon/).
 
