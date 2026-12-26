@@ -41,7 +41,7 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, d
     const t = Math.min(1, ++n / (C.reroot_ticks * 0.3)); // 先流到新家，再在那里一下一下地跳
     if (t < 1) motes(dim, between(from, to, t), TONE.rust, 2, 0.2);
     if (n % 20 === 1) {
-      dim.playSound('mob.warden.heartbeat', to, { pitch: 0.7, volume: 2 });
+      dim.playSound('block.creaking_heart.ambient', to, { pitch: 0.7, volume: 2 });
       dim.playSound('block.creaking_heart.trail', to, { pitch: 0.7, volume: 2 });
       motes(dim, to, TONE.rust, 14, 0.9);
     }
