@@ -4,7 +4,7 @@ English | [简体中文](README_CN.md)
 
 Resurge is a Minecraft Bedrock survival add-on that ties the danger of each night to the moon. Every moon phase has its own attackers, zombies lay siege to your base as a squad, and many mobs take a lethal hit and get up again in a form of their own.
 
-All in-game text is in Chinese.
+All in-game text is in Chinese. So is the **[Resurge Wiki](https://sanjerry007.github.io/Resurge-Minecraft-Bedrock-Edition-Addon/)**, which covers every mob, item, ruin and rule with values taken from the pack.
 
 ## What Changes in Survival
 
@@ -73,7 +73,10 @@ The Chinese wiki and the pages of the in-game almanac are generated from the pac
 1. Edit the pack JSON or [scripts/config.js](resurge_behavior/scripts/config.js).
 2. Run `pip install markdown-it-py pillow` once, then `python tools/wiki.py`, and open `site/index.html`. The build stops when a page refers to a value that no longer exists.
 3. Skill descriptions are in [wiki/](wiki/). Write numbers there as `{{placeholders}}`.
+4. After a push, GitHub Actions rebuilds and deploys the [online wiki](https://sanjerry007.github.io/Resurge-Minecraft-Bedrock-Edition-Addon/).
 
 To follow a new Minecraft version, run `python tools/vanilla.py diff` to list what Mojang changed since the version in [vanilla.json](vanilla.json), then `python tools/vanilla.py update <tag>` to merge it.
 
 Block hardness comes from [EndstoneMC Bedrock Data](https://github.com/EndstoneMC/bedrock-data) (CC BY 4.0).
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.

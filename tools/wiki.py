@@ -8,6 +8,7 @@ Needs: pip install markdown-it-py pillow
 """
 import html
 import json
+import os
 import re
 import shutil
 import sys
@@ -25,6 +26,7 @@ import vanilla
 ROOT = Path(__file__).resolve().parent.parent
 PACK, RES, WIKI, SITE = ROOT / 'resurge_behavior', ROOT / 'resurge_resource', ROOT / 'wiki', ROOT / 'site'
 REPO = 'https://github.com/SanJerry007/Resurge-Minecraft-Bedrock-Edition-Addon'
+SOURCE = f'{REPO}/blob/{os.environ.get("GITHUB_REF_NAME", "main")}'  # GitHub names the branch it builds the site from
 MOONS = ['新月', '峨眉月<br>残月', '上弦月<br>下弦月', '盈凸月<br>亏凸月', '满月']
 INDEX = json.loads((WIKI / 'index.json').read_text(encoding='utf-8'))
 NAMES = json.loads((WIKI / 'names.json').read_text(encoding='utf-8'))
@@ -597,7 +599,7 @@ def spawning(name):
 
 def developer(name):
     mine, base = entity(name), original(name) or {}
-    out = [f'<p><code>{esc(mine["description"]["identifier"])}</code>　<a href="{REPO}/blob/main/resurge_behavior/entities/{name}.json">源文件</a></p>']
+    out = [f'<p><code>{esc(mine["description"]["identifier"])}</code>　<a href="{SOURCE}/resurge_behavior/entities/{name}.json">源文件</a></p>']
     for part, title in (('components', '组件'), ('component_groups', '组件组'), ('events', '事件')):
         a, b = mine.get(part, {}), base.get(part, {})
         rows = []
@@ -1096,7 +1098,7 @@ def build():
     main = ''.join(f'<section id="{k}" data-title="{v}">{"" if k == "home" else f"<h1>{v}</h1>"}{body}</section>' for k, v, body in pages)
     version = '.'.join(num(x) for x in jsonc.load(PACK / 'manifest.json').data['header']['version'])
     page = (WIKI / 'theme/page.html').read_text(encoding='utf-8')
-    for key, val in {'NAV': nav, 'MAIN': main, 'VERSION': version, 'VANILLA': VANILLA.lstrip('v'), 'REPO': REPO,
+    for key, val in {'NAV': nav, 'MAIN': main, 'VERSION': version, 'VANILLA': VANILLA.lstrip('v'), 'REPO': REPO, 'SOURCE': SOURCE,
                      'DATA': json.dumps(home_data(), ensure_ascii=False)}.items():
         page = page.replace(f'%{key}%', val)
     (SITE / 'index.html').write_text(page, encoding='utf-8', newline='\n')

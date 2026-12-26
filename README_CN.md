@@ -4,6 +4,8 @@
 
 《复生》让基岩版的每个夜晚都跟着月相走。每种月相都有自己的来袭者，僵尸会组队攻打你的房子，很多怪物挨了致命一击，还会换一种样子再站起来。
 
+**[打开复生 wiki](https://sanjerry007.github.io/Resurge-Minecraft-Bedrock-Edition-Addon/)**：所有生物、物品、遗迹和规则，数值都和附加包一致。
+
 ## 生存玩法有什么变化
 
 - **八种夜晚。** 每种月相的月亮颜色都不同，抬头就知道今晚谁会来。黄昏先有预兆，夜里来袭三次，号角从它们来的方向响起。满月来的是僵尸大军，盈凸月是幻翼和苦力怕，新月谁也不来。撑到天亮能拿到月亮碎片。
@@ -71,7 +73,10 @@ wiki 和游戏里月历的内容都由程序从附加包生成，改了数值不
 1. 修改行为包里的 JSON 或 [scripts/config.js](resurge_behavior/scripts/config.js)。
 2. 先运行一次 `pip install markdown-it-py pillow`，再运行 `python tools/wiki.py`，打开 `site/index.html` 查看。如果某个页面引用的数值已经不存在，生成会停下并指出是哪一处。
 3. 技能说明写在 [wiki/](wiki/) 里，数值用 `{{占位符}}` 引用。
+4. 推送之后，GitHub Actions 会重新生成并发布[线上的 wiki](https://sanjerry007.github.io/Resurge-Minecraft-Bedrock-Edition-Addon/)。
 
 跟进游戏新版本时，用 `python tools/vanilla.py diff` 列出原版自 [vanilla.json](vanilla.json) 记录的版本以来改了什么，再用 `python tools/vanilla.py update <标签>` 合并。
 
 方块硬度数据来自 [EndstoneMC Bedrock Data](https://github.com/EndstoneMC/bedrock-data)（CC BY 4.0）。
+
+非 Minecraft 官方产品，未经 Mojang 或 Microsoft 批准，也与它们无关。

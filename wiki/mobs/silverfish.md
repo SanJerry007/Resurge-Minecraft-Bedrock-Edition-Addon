@@ -10,7 +10,7 @@
 
 ### 地底
 
-夜里躲到比地面低 {{config:night/max_depth}} 格以上的地方，来袭的怪物找不到你，来的会换成蠹虫：四周的石头里响起沙沙声，{{ticks config:silverfish/infest_ticks}} 秒后陆续钻出来。每波数量见[夜晚](#mech-night)。
+夜里躲到比地面低 {{config:night/max_depth}} 格以上的地方，来袭的怪物找不到你，来的会换成蠹虫：四周的石头里响起沙沙声，{{ticks config:silverfish/infest_ticks}} 秒后陆续钻出来。每波数量见[夜晚](#night)。
 
 ### 假死
 
