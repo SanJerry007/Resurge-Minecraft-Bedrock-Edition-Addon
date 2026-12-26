@@ -39,6 +39,8 @@ v0.4.0 需要基岩版 1.26.70 或更高版本，不需要打开实验性玩法�
 | `/resurge:encounter 尸潮` | 半分钟后遭遇一群怪物，另外五种也可以选 |
 | `/resurge:raid true` | 像血月那样立刻来袭一次，由头领带队，天黑以后才有用 |
 
+想把主要内容都看一遍，可以照着 wiki 的[快速体验教程](https://sanjerry007.github.io/Resurge-Minecraft-Bedrock-Edition-Addon/tutorial_tour.html)依次使用指令，大约需要 30 分钟。
+
 ## 基岩版生存附加包对比
 
 | 附加包 | 生存玩法有什么变化 |

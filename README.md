@@ -39,6 +39,8 @@ These commands need operator rights, or cheats in a single-player world. Phase n
 | `/resurge:encounter 尸潮` | Starts one of the six encounters after half a minute of signs. |
 | `/resurge:raid true` | Starts an attack like those of a blood moon, led by its captains. It works after dark. |
 
+The wiki has a [quick tour by commands](https://sanjerry007.github.io/Resurge-Minecraft-Bedrock-Edition-Addon/tutorial_tour.html) (in Chinese) that shows the main content in about 30 minutes.
+
 ## Compare Bedrock Survival Add-Ons
 
 | Add-On | What Changes in Survival |
