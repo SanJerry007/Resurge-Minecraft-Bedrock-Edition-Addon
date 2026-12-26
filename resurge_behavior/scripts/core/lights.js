@@ -57,7 +57,7 @@ export function kindle(dim, c) {
   if (typeId === DEAD) block.setPermutation(BlockPermutation.resolve(`minecraft:${permutation.getState(KIND)}`, { [FACING]: permutation.getState(SIDE) }));
   else if (types.includes(typeId) && !burns(block)) block.setPermutation(turned(permutation, true));
   else return;
-  dim.playSound('fire.ignite', c, { volume: 0.3 });
+  dim.playSound('fire.ignite', center(c, 0.7), { volume: 0.3 });
 }
 
 system.runInterval(() => {
