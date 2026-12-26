@@ -207,7 +207,7 @@ id: moon_debris
 
 | 名称 | 图片 |
 |---|---|
-| `mob:zombie_raged` | 生物；可以加状态、盔甲和手持物品，例如`mob:zombie:baby`、`mob:creeper:charged`、`mob:zombie:iron_armor+iron_sword` |
+| `mob:zombie_raged` | 生物；可以加状态、盔甲和手持物品，例如`mob:zombie:baby`、`mob:creeper:charged`、`mob:zombie:iron_armor+iron_sword`。`mob:zombie:fallen`为倒地的样子，`mob:zombie:swing@0.2`为动画`animation.resurge.swing`第0.2秒的样子 |
 | `item:resurge:moon_rock` | 物品 |
 | `block:resurge:gravestone` | 方块 |
 | `structure:graveyard` | 结构；加`:back`、`:left`、`:right`改变方向 |

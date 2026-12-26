@@ -847,10 +847,10 @@ def below(model, name):
     return out
 
 
-def mob_layers(ident, queries=(), variables=(), play=None, pose=(), hide=(), hold=None, wear=(), cap=None, now=0.0, skip=(), older=None, only=None):
+def mob_layers(ident, queries=(), variables=(), play=None, also=(), pose=(), hide=(), hold=None, wear=(), cap=None, now=0.0, skip=(), older=None, only=None):
     """What a client entity draws, layer by layer, in the state given by query values.
 
-    play replaces the animations the entity would run by itself, pose sets bone rotations on top, hide lists bones to
+    play replaces the animations the entity would run by itself, also adds some to them, pose sets bone rotations on top, hide lists bones to
     leave out, skip render controllers to leave out, hold is an item id for the right hand, wear lists pieces of armour,
     cap is a block for the head, older the file of an old vanilla definition to use instead of the current one, only a
     bone to draw with what hangs on it.
@@ -862,7 +862,7 @@ def mob_layers(ident, queries=(), variables=(), play=None, pose=(), hide=(), hol
     scripts = desc.get('scripts', {})
     molang('\n'.join(scripts.get('initialize', []) + scripts.get('pre_animation', [])))
     molang.names.update({f'variable.{k}': v for k, v in dict(variables).items()})
-    plays = playing(desc, molang) if play is None else [(desc['animations'].get(p, p), 1.0) for p in play]
+    plays = (playing(desc, molang) if play is None else [(desc['animations'].get(p, p), 1.0) for p in play]) + [(p, 1.0) for p in also]
     lower = {kind: {k.lower(): v for k, v in desc.get(kind, {}).items()} for kind in ('geometry', 'textures', 'materials')}
     out, body = [], None
     for entry in desc.get('render_controllers', ['']):

@@ -55,6 +55,9 @@ STATES = {  # what a mob looks like in a state of ours: arguments of render.mob_
     'still': dict(play=('animation.resurge.back_turned',)),
     'lying': dict(play=('animation.resurge.vigil_lie',)),
 }
+# how a body lies before its second life: the shapes in animations/body and animations/pose, zombie for everyone who is not listed
+SHAPES = {**dict.fromkeys(('drowned', 'vindicator', 'evocation_illager'), 'drowned'), **dict.fromkeys(('spider', 'cave_spider'), 'spider'), **dict.fromkeys(('creeper', 'witch'), 'creeper'),
+          'parched': 'parched', 'enderman': 'enderman'}
 ARMOUR = ('leggings', 'boots', 'chestplate', 'helmet')
 VIEWS = {'': -45, 'back': 135, 'left': 45, 'right': -135}
 
@@ -64,7 +67,7 @@ def full_id(name):
 
 
 def mob_layers(name):
-    """What to draw for zombie, zombie:baby or zombie:iron_armor+iron_sword: states, whole suits of armour and what it holds."""
+    """What to draw for zombie, zombie:baby, zombie:fallen, zombie:swing@0.2 or zombie:iron_armor+iron_sword: states, moves, whole suits of armour and what it holds."""
     name, _, states = name.partition(':')
     ident = full_id(name)
     if states in render.VARIANTS.get(ident, {}):
@@ -73,6 +76,11 @@ def mob_layers(name):
     for part in filter(None, states.split('+')):
         if part.isdigit():  # the size of a slime
             how['queries'] = {**how.get('queries', {}), 'variant': int(part)}
+        elif part == 'fallen':
+            how.update(also=(f"animation.resurge.lie_{'baby' if 'baby' in states else SHAPES.get(name, 'zombie')}",), now=1.0)
+        elif '@' in part:  # one of our animations at some second
+            move, _, second = part.partition('@')
+            how.update(also=(f'animation.resurge.{move}',), now=float(second))
         elif part in STATES:
             for key, val in STATES[part].items():
                 how[key] = {**how.get(key, {}), **val} if isinstance(val, dict) else val
