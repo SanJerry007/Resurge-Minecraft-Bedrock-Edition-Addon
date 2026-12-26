@@ -307,27 +307,7 @@
 					]
 				}
 			},
-			"minecraft:on_zombie_horse": {
-				"minecraft:behavior.use_kinetic_weapon": {
-					"approach_distance": 12,
-					"reposition_distance": {
-						"min": 8,
-						"max": 9
-					},
-					"reposition_speed_multiplier": 1.4,
-					"cooldown_distance": {
-						"min": 11,
-						"max": 13
-					},
-					"cooldown_speed_multiplier": 1.4,
-					"weapon_reach_multiplier": 0.5,
-					"weapon_min_speed_multiplier": 0.2,
-					"hijack_mount_navigation": true,
-					"speed_multiplier": 1.4,
-					"track_target": true,
-					"priority": 3
-				}
-			},
+			"minecraft:on_zombie_horse": {},
 			"minecraft:not_on_zombie_horse": {
 				"minecraft:behavior.use_kinetic_weapon": {
 					"approach_distance": 10,

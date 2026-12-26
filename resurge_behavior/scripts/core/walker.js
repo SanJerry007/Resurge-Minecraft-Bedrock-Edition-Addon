@@ -2,14 +2,18 @@
 import { system } from '@minecraft/server';
 import { kindAt } from './blocks.js';
 import { engage, face, free, isBusy, steer, take } from './body.js';
+import { HIGH } from './charge.js';
 import { alive } from './health.js';
 import { lying } from './mind.js';
+import { findPath } from './path.js';
 import { cell, center, distance, flat, shift } from './space.js';
 
 const JOIN = 8; // 离路线这么近才跟着走
 const LOOK = 6; // 最多往前看几格，用来拉直路线
 const NEAR = 0.2, LOOSE = 0.34; // 离格子正中这么近就算站定；站定以后被挤开一点，不用转身走回来
 const RUN = 0.28; // 躲开时每刻跑多远
+const HOP = 0.46, LEAP = 0.6; // 跳上一格，跳过一格半高的栅栏和墙
+const AROUND = 400; // 绕过去的路最多找多少格
 
 // 生物站着的格子。半砖上算上面一格，跳起来时算脚下的地面
 export function standing(dim, pos) {
@@ -49,6 +53,7 @@ export class Walker {
     this.settled = undefined; // 已经在该站的地方站定了，就是那个地方
     this.boost = 1; // 步速倍率
     this.half = 0.3; // 半个身子的宽度
+    this.way = undefined; // 和路线中间隔着东西时，绕到路线上去的那一段，自己也是一个 Walker
   }
 
   // 沿 steps 走到第 end 格，再站到 post。从最近的一格加入，离得太远返回 false
@@ -66,6 +71,7 @@ export class Walker {
       }
       this.steps = steps;
       this.at = best;
+      this.join();
     }
     this.end = end;
     this.post = post;
@@ -73,18 +79,35 @@ export class Walker {
     return true;
   }
 
+  // 直着走不到路线上，就找一段路绕过去
+  join() {
+    const { mob, steps, at } = this, dim = mob.dimension, pos = mob.location;
+    this.way = undefined;
+    if (flat(pos, center(steps[at])) < 1.5 || straight(dim, pos, steps[at], this.half)) return;
+    findPath({ dim, from: standing(dim, pos), to: steps[at], near: 0, limit: AROUND }).then((found) => {
+      if (this.steps !== steps || !found?.complete || !mob.isValid) return;
+      this.way = Object.assign(new Walker(mob), { boost: this.boost, half: this.half });
+      this.way.follow(found.steps);
+    });
+  }
+
   // 交还给原版 AI
   release() {
     if (this.steps) free(this.mob);
-    this.steps = this.post = this.watch = this.settled = undefined;
+    this.steps = this.post = this.watch = this.settled = this.way = undefined;
   }
 
-  get done() { return !!this.steps && this.at >= this.end; }
+  get done() { return !!this.steps && !this.way && this.at >= this.end; }
 
   // 每刻调用一次
   tick(now) {
     const { mob, steps } = this, pos = mob.location, dim = mob.dimension;
     if (!steps || lying.has(mob.id)) return;
+    if (this.way) {
+      this.way.tick(now);
+      if (!this.way.steps || arrived(mob.location, steps[this.at])) this.way = undefined;
+      return;
+    }
     take(mob, 10);
     if (isBusy(mob)) return;
     const off = (i) => distance(pos, center(steps[i]));
@@ -107,7 +130,7 @@ export class Walker {
     if (!shaft && step.y <= pos.y + 0.1 && step.y > pos.y - 0.5 && !kindAt(dim, shift(front, 0, -1, 0)).floor) return this.stand(); // 前面还没有地面，等人搭好或冻住
     const up = step.y > pos.y + 0.4 && mob.isOnGround && d < 1.5;
     const pace = d > (mob.isOnGround ? 0.05 : 0.6) ? steer(mob, x, z, this.done ? this.watch?.() : undefined) : 1; // 转过身来才迈开步子。快落到地方了就不再转
-    push(mob, x * pace, z * pace, up && pace ? 0.46 : 0);
+    push(mob, x * pace, z * pace, up && pace ? (HIGH.test(dim.getBlock(shift(step, 0, -1, 0))?.typeId) ? LEAP : HOP) : 0);
   }
 
   stand() {

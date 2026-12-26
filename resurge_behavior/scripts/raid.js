@@ -9,7 +9,7 @@ import { march } from './core/march.js';
 import { lying, marching, memoryOf } from './core/mind.js';
 import { FINAL, spend } from './core/second_life.js';
 import { WAVE, blockBetween, isWatching, playersIn } from './core/senses.js';
-import { above, around, cell, center, distance, flat, shift } from './core/space.js';
+import { above, around, cell, center, distance, shift } from './core/space.js';
 
 const { raid: R, captains: CAPTAINS } = CONFIG;
 const FLYING = ['minecraft:phantom'];
@@ -104,6 +104,7 @@ function captain(dim, who, at, { mobs, leaders }) {
   return mount;
 }
 
+const jitter = () => (Math.random() - 0.5) * 0.6;
 // 爬不了的怪物从哪里走过来：预兆说的方向上，谁都没看着的地方，稍微偏一点也行。整片都有人看着，就从最远处来
 function offstage(target, angle, count, light) {
   const dim = target.dimension, near = playersIn(dim, { location: target.location, maxDistance: 64 });
@@ -115,7 +116,7 @@ function offstage(target, angle, count, light) {
   for (const aside of [0, 0.25, -0.25, 0.5, -0.5]) for (const away of R.hide) {
     const c = cell(around(target.location, angle + aside, away)), feet = groundAt(dim, c.x, c.z);
     if (!feet || (aside && seen(feet))) continue;
-    const spots = darkSpots(dim, feet, 0, 0, count, { light }).filter((spot) => flat(spot, target.location) <= R.farthest), hidden = spots.filter((spot) => !seen(spot));
+    const spots = darkSpots(dim, feet, 0, 0, count, { light }).filter((spot) => distance(spot, target.location) <= R.farthest), hidden = spots.filter((spot) => !seen(spot));
     if (hidden.length * 3 >= count) return hidden; // 几只挤一处还行，全挤在一处不行
     if (hidden.length > best.length) best = hidden;
     if (!aside && spots.length) far = spots;
@@ -136,7 +137,8 @@ function arrive(target, { cast, spots, leaders, troop, angle, light }) {
     }
     const rises = !spot.sea && RISES.test(type) && isSoft(dim, shift(spot, 0, -1, 0));
     if (!rises && !spot.sea) hidden ??= offstage(target, angle, spots.length, light);
-    const at = center(rises || spot.sea || !hidden.length ? spot : hidden[mobs.length % hidden.length]), from = rises ? under(at) : at;
+    const far = !rises && !spot.sea && hidden.length && hidden[mobs.length % hidden.length], at = far ? shift(center(far), jitter(), 0, jitter()) : center(spot); // 几只挤一处的，别叠在一起
+    const from = rises ? under(at, !!who) : at;
     const mob = who ? captain(dim, who, from, troop) : dim.spawnEntity(spot.sea ? SEA : localKind(dim, type, spot), from);
     mobs.push(mob);
     if (!rises) continue;

@@ -44,7 +44,7 @@ class Heap {
 
 // 返回一个函数：每调用一次往前找 SLICE 格，找完才返回结果
 // near 是离终点几格算到。beside 表示终点站着目标：不能从它身上穿过去，要停在旁边看得见它脸的地方，原版的近战看不见就不出手
-function explorer({ dim, from, to, near = 1, beside = false, maxHardness = -1, digSpeed = 1, placeSeconds, blocks = 0, alone = true, icy = false, fall = 4, extraCost, only }) {
+function explorer({ dim, from, to, near = 1, beside = false, maxHardness = -1, digSpeed = 1, placeSeconds, blocks = 0, alone = true, icy = false, fall = 4, extraCost, only, limit = LIMIT }) {
   const cache = new Map();
   const half = SPAN / 2;
   const index = (x, y, z) => ((x - from.x + half) * SPAN + (y - from.y + half)) * SPAN + (z - from.z + half);
@@ -143,8 +143,8 @@ function explorer({ dim, from, to, near = 1, beside = false, maxHardness = -1, d
   };
 
   return () => {
-    for (let i = 0; i < SLICE && !goal && open.items.length && count < LIMIT; i++, count++) expand(open.pop());
-    if (!goal && open.items.length && count < LIMIT) return undefined;
+    for (let i = 0; i < SLICE && !goal && open.items.length && count < limit; i++, count++) expand(open.pop());
+    if (!goal && open.items.length && count < limit) return undefined;
     const end = goal ?? (bestLeft < start.f * 0.8 ? best : undefined), steps = []; // 到不了就先走到最近的地方
     for (let n = end; n; n = n.parent) steps.unshift({ x: n.x, y: n.y, z: n.z, dig: n.dig ?? [], place: n.place, pillar: n.pillar });
     return { steps, complete: !!goal };

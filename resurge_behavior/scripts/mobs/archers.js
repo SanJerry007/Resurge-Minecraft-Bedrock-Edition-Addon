@@ -48,7 +48,7 @@ function volley(group, target) {
       if (!target.isValid || lying.has(mob.id)) return false;
       if (n % 12 === 1) slacken(mob);
       if (n % 6 === 0) motes(dim, above(mob.getHeadLocation(), -0.3), TONE.ash, 1, 0.4); // 绷紧的弦上落下来的灰
-      mob.lookAt(target.getHeadLocation());
+      if (!mob.getComponent('minecraft:riding')) mob.lookAt(target.getHeadLocation()); // 马会跟着骑手转，骑手只转上半身
     }, () => {
       if (!target.isValid || lying.has(mob.id)) return;
       const kind = kin(mob), aside = VOLLEY.fan * Math.ceil(i / 2) * (i % 2 ? 1 : -1);
