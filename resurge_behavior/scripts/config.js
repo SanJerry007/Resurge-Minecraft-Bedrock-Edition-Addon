@@ -286,7 +286,8 @@ export default {
   },
   "guardian": {
     "net": {
-      "range": 16, "length": 8, "warn_ticks": 24, // 你在这么近时两只才拉网，它们相距多近拉得起来，火花亮多久以后才电人
+      "range": 16, "length": 8, "every_seconds": 10, // 你在这么近时两只才拉网，它们相距多近拉得起来，同一只多久拉一次
+      "warn_ticks": 24, "seconds": 5, // 火花亮多久以后才电人，然后电多久
       "width": 1.2, "damage": [1, 1, 2, 2, 3, 4] // 离线多近会被电，每 0.6 秒的伤害
     },
     "shock_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8],

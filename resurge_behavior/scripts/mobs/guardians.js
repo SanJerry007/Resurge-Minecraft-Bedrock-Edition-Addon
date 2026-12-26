@@ -1,9 +1,9 @@
-// 守卫者：两只离得近，中间就拉起一道电网。先是细细的火花，过一会儿才电人；绕开它，或者把它们分开。倒下时眼睛翻向水面，再放一次电。
+// 守卫者：两只离得近，中间就拉起一道电网，亮几秒，歇几秒。先是细细的火花，过一会儿才电人；绕开它，或者打其中一只，网就断了。倒下时眼睛翻向水面，再放一次电。
 // 远古守卫者：掀起漩涡把你卷过去，再放电。躲到墙后，或者使劲往外游。
 import { system } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { alive } from '../core/health.js';
-import { during, lying, mind } from '../core/mind.js';
+import { during, lying, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { secondLife } from '../core/second_life.js';
 import { blockBetween, canSee, playersIn } from '../core/senses.js';
@@ -22,18 +22,26 @@ function hover(mob) {
 
 // ---- 电网 ----
 const NET = G.net;
-const nets = new Set(); // { a, b, n 拉起来多久了, seen 上次旁边有人是什么时候 }
+const nets = new Set(); // { a, b, since 什么时候拉的, n 拉起来多久了, seen 上次旁边有人是什么时候 }
 const netOf = (mob) => [...nets].find(({ a, b }) => a.id === mob.id || b.id === mob.id);
 const fit = (mob) => alive(mob) && mob.isInWater && !lying.has(mob.id);
 
 mind([GUARDIAN], (mob, { gap, now }) => {
-  if (gap > NET.range || !fit(mob)) return;
-  const net = netOf(mob), dim = mob.dimension;
-  if (net) return void (net.seen = now);
-  const mate = dim.getEntities({ type: GUARDIAN, location: mob.location, maxDistance: NET.length, closest: 4 })
-    .find((e) => e.id !== mob.id && fit(e) && !netOf(e) && !blockBetween(dim, middle(mob), middle(e)));
+  if (gap > NET.range) return;
+  const old = netOf(mob), dim = mob.dimension, free = (e) => fit(e) && !netOf(e) && now >= (memoryOf(e).rest ?? 0);
+  if (old) old.seen = now;
+  const mate = free(mob) && dim.getEntities({ type: GUARDIAN, location: mob.location, maxDistance: NET.length, closest: 4 })
+    .find((e) => e.id !== mob.id && free(e) && !blockBetween(dim, middle(mob), middle(e)));
   if (!mate) return;
-  nets.add({ a: mob, b: mate, n: 0, seen: now });
+  const net = { a: mob, b: mate, since: now, n: 0, seen: now };
+  nets.add(net);
+  for (const one of [mob, mate]) {
+    memoryOf(one).rest = now + NET.every_seconds * 20;
+    during(one, NET.warn_ticks + NET.seconds * 20, () => { // 网在的时候两只都停在原地，火花亮在哪里，就电哪里
+      if (!nets.has(net)) return false;
+      hover(one);
+    });
+  }
   dim.playSound('conduit.activate', between(mob.location, mate.location, 0.5), { pitch: 1.4 });
 });
 
@@ -45,8 +53,8 @@ function toLine(p, a, b) {
 const STEP = 4;
 // 每 STEP 刻画一次，断了就返回 false
 function weave(net) {
-  const { a, b, seen } = net, n = net.n += STEP;
-  if (system.currentTick - seen > 20 || !fit(a) || !fit(b)) return false;
+  const { a, b, since, seen } = net, n = net.n += STEP;
+  if (n > NET.warn_ticks + NET.seconds * 20 || system.currentTick - seen > 20 || [a, b].some((e) => !fit(e) || memoryOf(e).hurt > since)) return false;
   const dim = a.dimension, from = middle(a), to = middle(b);
   if (distance(from, to) > NET.length + 1 || (n % 12 === 0 && blockBetween(dim, from, to))) return false;
   if (n <= NET.warn_ticks) { // 先互相看着，火花还细
@@ -63,7 +71,12 @@ function weave(net) {
   return true;
 }
 system.runInterval(() => {
-  for (const net of nets) if (!weave(net)) nets.delete(net);
+  for (const net of nets) {
+    if (weave(net)) continue;
+    nets.delete(net);
+    const left = [net.a, net.b].find(alive);
+    left?.dimension.playSound('conduit.deactivate', left.location, { pitch: 1.4 });
+  }
 }, STEP);
 
 // ---- 放电：电一根一根往外甩，够得到的地方等一下都要挨电，墙挡得住 ----

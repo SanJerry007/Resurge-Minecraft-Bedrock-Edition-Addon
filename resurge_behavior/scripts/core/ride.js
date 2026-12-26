@@ -49,22 +49,28 @@ export function saddle(mob, body, face) {
     }
     if (now % 4 === 0 || now > last + 1) {
       for (let i = walker.at + 1; i <= Math.min(walker.at + 5, end); i++) if (off(i) < off(walker.at)) walker.at = i;
-      const seen = new Map();
-      goal = VIEW.flatMap((n) => ASIDE.map(([x, z]) => shift(steps[Math.min(walker.at + n, end)], x, 0, z))).find((step) => {
-        const to = center(step), far = flat(p, to), way = lane(dim, p, facing(yawTo(p, to)), far, body, seen);
-        return !way.end && (far >= 1.5 || walker.at === end) && Math.abs((way.steps.at(-1) ?? p).y - step.y) < 1; // 还没到头，就不拿脚边的格子当目标
-      });
+      const seen = new Map(), cells = (view) => view.flatMap((n) => ASIDE.map(([x, z]) => center(shift(steps[Math.min(walker.at + n, end)], x, 0, z))));
+      const open = (from, to) => {
+        const far = flat(from, to), way = lane(dim, from, facing(yawTo(from, to)), far, body, seen);
+        return !way.end && (far >= 1.5 || walker.at === end) && Math.abs((way.steps.at(-1) ?? from).y - to.y) < 1; // 还没到头，就不拿脚边的格子当目标
+      };
+      goal = cells(VIEW).find((to) => open(p, to));
+      if (!goal && !steps.slice(walker.at, walker.at + 4).some((s) => s.y > p.y + 0.5)) { // 路是平的，那就是卡在墙角上了。往旁边让两格接得上路线，就先让一让
+        const ahead = center(steps[Math.min(walker.at + 3, end)]), near = cells(VIEW.slice(-2)).filter((to) => flat(p, to) >= 1.5);
+        const beside = SIDES.map(([x, z]) => shift(p, x * 2, 0, z * 2)).sort((a, b) => flat(a, ahead) - flat(b, ahead));
+        goal = beside.find((to) => open(p, to) && near.some((next) => open(to, next)));
+      }
     }
     last = now;
     halt(mob);
-    let step = goal, rise = 0;
+    let to = goal, rise = 0;
     if (!goal) { // 没有一处直着走得到，就顺着路线硬挤过去
       const next = steps.findIndex((s, i) => i >= walker.at && (i === end || flat(p, center(s)) > 1.5));
       if (flat(p, center(steps[next])) > 4) return walker.release(); // 路线离得远，中间又隔着东西：先不跟了，等下一条路线
       for (const s of steps.slice(walker.at, next + 1)) if (s.y > p.y + 0.5) rise = Math.max(rise, HIGH.test(dim.getBlock(shift(s, 0, -1, 0))?.typeId) ? 1.5 : 1);
-      step = steps[next];
+      to = center(steps[next]);
     }
-    const to = center(step), there = flat(p, to) < 1, want = there ? yaw : yawTo(p, to), left = Math.abs(bend(yaw, want));
+    const there = flat(p, to) < 1, want = there ? yaw : yawTo(p, to), left = Math.abs(bend(yaw, want));
     face(yaw = swing(yaw, want, TURN));
     const dir = facing(yaw), top = there ? 0 : mob.getComponent('minecraft:movement').defaultValue * 0.6 * walker.boost * room(mob, dir, body.half); // 和队里别的一样快
     const next = lane(dim, p, dir, body.half + top * 5, body), free = next.end ? next.steps.length / 2 - body.half : Infinity;
