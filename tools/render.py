@@ -1174,7 +1174,10 @@ BACK = {'north': 'south', 'south': 'north', 'west': 'east', 'east': 'west', 'up'
 AROUND = ('south', 'west', 'north', 'east')  # clockwise from above; also the direction of beds
 FACING = ('down', 'up', 'north', 'south', 'west', 'east')  # facing_direction
 CLIMB = ('east', 'west', 'south', 'north')  # weirdo_direction of stairs: the side they climb towards
-SOLID = re.compile(r'^(?!.*(air|stairs|slab|wall|fence|bars|(?<!sea_)lantern|lamp|candle|rod|torch|door|carpet|layer|plate|chest|bed|web|button|ladder|gravestone|ice|water|glass|slime|honey_block|leaves|fire|portal|kelp|grass_plant|vein|clump)$)')
+SOLID = re.compile(r'^(?!.*(air|stairs|slab|wall|fence|bars|(?<!sea_)lantern|lamp|candle|rod|torch|door|carpet|layer|plate|chest|bed|web|button|ladder|gravestone|ice|water|glass|slime|honey_block|leaves|fire|portal|kelp|grass_plant|vein|clump|rail|cactus|path|farmland)$)')
+CROPS = ('wheat', 'carrots', 'potatoes', 'beetroot')
+CROSS = re.compile(r'^(web|reeds|allium|poppy|dandelion|azure_bluet|cornflower|oxeye_daisy|lily_of_the_valley|wither_rose|deadbush|sweet_berry_bush|\w*(short_grass|tall_grass|seagrass|fern|sapling|tulip|_roots|(brown|red)_mushroom))$')
+PLANTS = re.compile(r'^((short|tall)_grass|(large_)?fern)$')  # in the colour of the grass
 CLEAR = re.compile(r'^(ice|frosted_ice|(flowing_)?water|slime|honey_block|portal|(\w+_)?(stained|tinted)_glass)$')  # one sees through these
 WATER = '#44aff5'  # most biomes
 LEAVES = {'spruce_leaves': '#619961', 'birch_leaves': '#80a755', **dict.fromkeys(('oak_leaves', 'jungle_leaves', 'acacia_leaves', 'dark_oak_leaves'), '#77ab2f')}
@@ -1212,7 +1215,7 @@ def side_texture(short, side, states):
     if short.endswith('door') and not short.endswith('trapdoor'):
         return terrain_texture('door_upper' if states.get('upper_block_bit') else 'door_lower', 6)
     if isinstance(keys, str):
-        return terrain_texture(keys, states.get('pick', int(bool(states.get('lit'))))) + ('' if states.get('carried') else LEAVES.get(short, ''))
+        return terrain_texture(keys, states.get('pick', states.get('growth', int(bool(states.get('lit')))))) + ('' if states.get('carried') else LEAVES.get(short, GRASS if PLANTS.search(short) else ''))
     if short == 'barrel':
         front = FACING[states.get('facing_direction', 1)]
         side = {front: 'north', BACK[front]: 'south'}.get(side, 'east')
@@ -1237,7 +1240,7 @@ def block_pixels(path):
     tex = texture(path).copy()
     if tint:
         tex[..., :3] *= np.where(tex[..., 3:] > 0, [int(tint[i:i + 2], 16) / 255 for i in (0, 2, 4)], 1)
-        if 'leaves' not in path:  # theirs has holes, elsewhere it only says where the colour goes
+        if not re.search('leaves|tallgrass|fern|double_plant|short_grass', path):  # theirs has holes, elsewhere it only says where the colour goes
             tex[..., 3] = 0.65 if path.endswith(('water_still_grey', 'water_flow_grey')) else 1
     if 0.3 < tex[..., 3].min() < 1:
         return tex
@@ -1264,10 +1267,15 @@ def around(rect, up=None, down=None):
     return {**dict.fromkeys(('north', 'south', 'west', 'east'), rect), **({'up': up} if up else {}), **({'down': down or up} if down or up else {})}
 
 
+def solid(short):
+    """Whether nothing is to be seen of a side that touches this block."""
+    return SOLID.match(short) and not CROSS.match(short) and short not in CROPS
+
+
 def shape(short, states, near):
     """The boxes of a vanilla block, each {side: face}. near(side) is the neighbour's short name and states."""
     def links(*kin):
-        return [s for s in ('north', 'south', 'west', 'east') if near(s)[0].endswith(kin) or SOLID.match(near(s)[0])]
+        return [s for s in ('north', 'south', 'west', 'east') if near(s)[0].endswith(kin) or solid(near(s)[0])]
 
     def arm(side, thin, low, high):  # from the middle of the block to one side
         lo, hi = [8 - thin, low, 8 - thin], [8 + thin, high, 8 + thin]
@@ -1287,7 +1295,7 @@ def shape(short, states, near):
         return [cuboid((edge, 0, edge), (16 - edge, high, 16 - edge))]
     if short.endswith('wall'):
         sides, above = links('wall', 'bars'), near('up')[0]
-        high = 16 if SOLID.match(above) or above.endswith('wall') else 14
+        high = 16 if solid(above) or above.endswith('wall') else 14
         straight = set(sides) in ({'north', 'south'}, {'west', 'east'})
         post = [] if straight and high == 14 and above == 'air' else [cuboid((4, 0, 4), (12, 16, 12))]
         middle = [cuboid((5, 0, 4), (11, high, 12)) if 'north' in sides else cuboid((4, 0, 5), (12, high, 11))] if not post else []
@@ -1307,7 +1315,21 @@ def shape(short, states, near):
         return wax + [cuboid((x + .5, h, z + 1), (x + 1.5, h + 1, z + 1), around((0, 5, 1, 1))) for x, z, h in spots]
     if short.endswith('lightning_rod'):
         return [cuboid((6, 12, 6), (10, 16, 10), around((0, 0, 4, 4), (0, 0, 4, 4))), cuboid((7, 0, 7), (9, 12, 9), around((0, 4, 2, 12), (0, 4, 2, 2)))]
-    if short == 'web':
+    if short.endswith('torch'):  # on the floor, or leaning on the wall it faces
+        stick, side = cuboid((7, 0, 7), (9, 10, 9), around((7, 6, 2, 10), (7, 6, 2, 2), (7, 14, 2, 2))), states.get('torch_facing_direction', 'top')
+        if side in ('top', 'unknown'):
+            return [stick]
+        dx, _, dz = STEP[side]
+        rows = turned(np.array(list(stick.values()), float), matrix((dz * -22.5, 0, dx * 22.5), (8, 0, 8)))
+        rows[:, :3] += (dx * 5.5, 3.5, dz * 5.5)
+        return [dict(zip(stick, map(tuple, rows)))]
+    if short in CROPS:
+        return [{s: f for s, f in cuboid(lo, hi, around((0, 0, 16, 16))).items()} for n in (4, 12) for lo, hi in (((0, -1, n), (16, 15, n)), ((n, -1, 0), (n, 15, 16)))]
+    if short.endswith(('path', 'farmland')):
+        return [cuboid((0, 0, 0), (16, 15, 16))]
+    if short == 'cactus':
+        return [cuboid((1, 0, 1), (15, 16, 15))]
+    if CROSS.match(short):
         flat = np.array([list(cuboid((0, 0, 8), (16, 16, 8)).values())], float)[0]
         return [dict(zip(('north', 'south'), turned(flat, matrix((0, a, 0), (8, 8, 8))))) for a in (45, -45)]
     if short == 'ladder':  # hangs on the block behind it
@@ -1379,7 +1401,7 @@ def block_faces(name, states=(), near=lambda side: AIR):
         shape_id = parts['minecraft:geometry']
         shape_id = shape_id if isinstance(shape_id, str) else shape_id['identifier']
         if not shape_id.startswith('geometry.'):
-            return [(path, world([f for s, f in cuboid((0, 0, 0), (16, 16, 16)).items() if not SOLID.match(near(s)[0])]))]
+            return [(path, world([f for s, f in cuboid((0, 0, 0), (16, 16, 16)).items() if not solid(near(s)[0])]))]
         turn = parts.get('minecraft:transformation', {}).get('rotation', (0, 0, 0))
         model = geometry(shape_id)
         rows = [turned(faces(c, b.get('mirror', False), b.get('inflate', 0.0)), matrix(b.get('rotation'), b.get('pivot', (0, 0, 0))))
@@ -1400,7 +1422,7 @@ def block_faces(name, states=(), near=lambda side: AIR):
     for part in shape(short, states, near):
         for side, f in part.items():
             edge = {'north': f[2] == 0, 'south': f[2] == 16, 'west': f[0] == 0, 'east': f[0] == 16, 'up': f[1] == 16, 'down': f[1] == 0}[side]
-            if edge and (SOLID.match(near(side)[0]) or CLEAR.match(short) and near(side)[0] == short):
+            if edge and (solid(near(side)[0]) or CLEAR.match(short) and near(side)[0] == short):
                 continue
             if (states.get('pillar_axis'), side) in LYING:
                 f = lying(f)
