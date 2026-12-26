@@ -3,11 +3,13 @@
 // 人往往在很远的地方醒来，那里已经没有加载，所以先记下来，等有人走近了他再起来。
 import { system, world } from '@minecraft/server';
 import CONFIG from './config.js';
+import { kindAt } from './core/blocks.js';
+import { turn } from './core/body.js';
 import { TONE, motes } from './core/fx.js';
 import { footing } from './core/ground.js';
 import { beforeHurt, fell, healthOf } from './core/health.js';
 import { during } from './core/mind.js';
-import { cell, center } from './core/space.js';
+import { around, cell, center, shift } from './core/space.js';
 import { dress, lookOf, watchers } from './visitor.js';
 
 const R = CONFIG.risen;
@@ -48,13 +50,22 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: dead }) => {
   due.set(id, system.currentTick + R.after_seconds * 20);
 }, { entityTypes: ['minecraft:player', FIGURE] });
 
+// 他仰面躺着出来，头在脚后面两格远。挑一个那边也是平地的方向，都不平就随便朝哪边
+function headTo(dim, at) {
+  const first = Math.floor(Math.random() * 8), ways = [...Array(8).keys()].map((i) => (first + i) * Math.PI / 4);
+  return ways.find((way) => [1, 2].every((n) => {
+    const c = cell(around(at, way, n));
+    return kindAt(dim, c).open && kindAt(dim, shift(c, 0, -1, 0)).floor;
+  })) ?? ways[0];
+}
 // 从土里出来，躺一会儿，直挺挺地起身，然后才认人
 function rise(id, { look, health }, dim, at) {
-  const mob = dress(dim.spawnEntity(FIGURE, at, { spawnEvent: 'resurge:rise', initialRotation: Math.random() * 360 - 180 }), look);
+  const mob = dress(dim.spawnEntity(FIGURE, at, { spawnEvent: 'resurge:rise' }), look), way = headTo(dim, at);
+  turn(mob, -Math.cos(way), -Math.sin(way));
   up.set(id, mob);
   healthOf(mob).setCurrentValue(Math.min(healthOf(mob).effectiveMax, health));
-  dim.playSound('dig.gravel', at, { pitch: 0.5 });
-  during(mob, RISING, (n) => { if (n < 24 && n % 4 === 1) motes(dim, at, TONE.dust, 5, 0.9); }, () => mob.triggerEvent('resurge:risen'));
+  dim.playSound(`dig.${kindAt(dim, shift(at, 0, -1, 0)).dig?.sound ?? 'stone'}`, at, { pitch: 0.5 });
+  during(mob, RISING, (n) => { if (n < 24 && n % 4 === 1) motes(dim, around(at, way, 1), TONE.dust, 5, 0.9); }, () => mob.triggerEvent('resurge:risen'));
 }
 system.runInterval(() => {
   for (const [id, it] of Object.entries(all())) {
