@@ -13,6 +13,7 @@ const TURNS_INTO = {
   'minecraft:podzol': 'minecraft:dirt',
 };
 const WALL = { open: false, floor: true, liquid: false, water: false, dig: undefined };
+const DRIFT = { open: true, floor: false, liquid: false, water: false, dig: undefined, drift: true };
 const kinds = new Map();
 
 // 挖掘只看硬度。硬度为负（不可破坏）、表里没有的方块和容器挖不动。
@@ -27,11 +28,12 @@ function digInfo(block) {
   };
 }
 
-// open 能穿过，floor 能站，liquid 是水或岩浆，water 是水。未加载或超出高度的位置当作挖不动的墙
+// open 能穿过，floor 能站，liquid 是水或岩浆，water 是水，drift 是会把脚垫高的厚雪。未加载或超出高度的位置当作挖不动的墙
 export function kindAt(dim, pos) {
   let block;
   try { block = dim.getBlock(pos); } catch { /* 超出世界高度 */ }
   if (!block) return WALL;
+  if (block.typeId === 'minecraft:snow_layer' && block.permutation.getState('height')) return DRIFT;
   let kind = kinds.get(block.typeId);
   if (!kind) {
     const liquid = block.isLiquid, open = !liquid && (block.isAir || !block.isLiquidBlocking('Water'));

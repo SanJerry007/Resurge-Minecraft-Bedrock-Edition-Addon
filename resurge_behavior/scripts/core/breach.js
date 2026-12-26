@@ -16,7 +16,7 @@ function stand(s, dim, steps, next) {
   for (const [id, { seen }] of crew) if (s.seen - seen > 20) crew.delete(id); // 死了，或者不挖了
   const others = [...crew.values()].filter((o) => o !== s), front = steps[Math.max(0, next - 1)], off = ({ pos }) => distance(pos, center(front));
   const led = others.some((o) => o.post === keyOf(front) && off(o) <= off(s));
-  if (takePosts({ dim, plan: { steps, frontier: next } }, led ? [undefined, s] : [s], [], next - 2, others).length) s.walker.release();
+  if (takePosts({ dim, plan: { steps, frontier: next } }, led ? [undefined, s] : [s], [], next - 2, others.map((o) => o.post)).length) s.walker.release();
   crew.set(s.walker.mob.id, s);
 }
 

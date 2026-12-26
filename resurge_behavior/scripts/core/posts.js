@@ -25,20 +25,24 @@ function spots(dim, steps, i) {
   return [[0, 0], ...sides, ...CORNERS.filter(([x, z]) => clear(x, 0) && clear(0, z) && fits(x, z))].map(([x, z]) => [i, shift(at, x, 0, z)]);
 }
 
-// 给大家排位子，每只是 { walker, pos, feet, dist, post }，post 是它占着的那一格。workers 里带头的站在工地跟前，其余的站到旁边够得着的地方，
-// 站不下的和 waiting 一起排在第 last 格后面。others 是已经占着位子的别人。返回一处位子也没有的
-export function takePosts({ dim, plan: { steps, frontier } }, workers, waiting, last, others) {
-  const taken = new Set([...others.map((s) => s.post), ...steps.slice(frontier).filter((s) => s.place).map((s) => keyOf(s.place))]); // 等着放方块的格子空出来
+// 给大家排位子，每只是 { walker, pos, feet, dist, post, rank }，post 是它占着的那一格，rank 是在路线的第几格旁边，这两样留着下次再用。
+// workers 里带头的站在工地跟前，其余的站到旁边够得着的地方，站不下的和 waiting 一起排在第 last 格后面。
+// 位子还能用就不换，免得几只来回对调、原地打转。held 是别人占着的格子。返回一处位子也没有的
+export function takePosts({ dim, plan: { steps, frontier } }, workers, waiting, last, held) {
+  const taken = new Set([...held, ...steps.slice(frontier).filter((s) => s.place).map((s) => keyOf(s.place))]); // 等着放方块的格子空出来
   const front = steps[Math.max(0, frontier - 1)], [lead, ...rest] = workers, seen = new Map();
   const around = (i) => { // 用到哪一格才去查，每格只查一次
     if (!seen.has(i)) seen.set(i, spots(dim, steps, i));
     return seen.get(i);
   };
+  const own = (s) => ([, c]) => (keyOf(c) === s.post && !s.walker.blocked) || same(c, s.feet); // 挤不过去的，就地站住
   const stand = (s, places) => { // 站到第一个没人占的位子
     for (const [i, c] of places) {
       if (taken.has(keyOf(c))) continue;
+      if (!s.walker.follow(steps, i, c)) return false;
       taken.add(s.post = keyOf(c));
-      return s.walker.follow(steps, i, c);
+      s.rank = i;
+      return true;
     }
     return false;
   };
@@ -48,17 +52,15 @@ export function takePosts({ dim, plan: { steps, frontier } }, workers, waiting, 
   }
   if (rest.length) {
     const [wall] = wallsOf(dim, steps[frontier]), good = ([, c]) => reaches(center(c), wall) && facing(dim, c, wall, front);
-    const near = [1, 2, 3].flatMap((n) => around(frontier - n)).filter(good);
-    for (const s of rest) {
+    const near = [1, 2, 3].flatMap((n) => around(frontier - n)).filter(good), here = Math.max(0, frontier - 1);
+    const moving = rest.filter((s) => !stand(s, [...near.filter(own(s)), ...[[here, s.feet]].filter(good)])); // 现在站的地方就够得着，便不用挪
+    for (const s of moving) {
       const cost = ([, c]) => distance(c, wall) + distance(center(c), s.pos) / 4;
-      const places = [...near, ...[[Math.max(0, frontier - 1), s.feet]].filter(good)]; // 现在站的地方就够得着，便不用挪
-      if (!stand(s, places.sort((a, b) => cost(a) - cost(b)))) waiting.push(s);
+      if (!stand(s, near.sort((a, b) => cost(a) - cost(b)))) waiting.push(s);
     }
   }
-  const end = Math.max(0, last), stay = (s) => [end, end - 1].flatMap(around).filter(([, c]) => same(c, s.feet)); // 已经站在队里了，就不挪
-  const row = function* (s) {
-    yield* stay(s);
-    for (let i = end; i > end - 7; i--) yield* around(i);
-  };
-  return waiting.sort((a, b) => stay(b).length - stay(a).length || a.dist - b.dist).filter((s) => !stand(s, row(s)));
+  const row = Array.from({ length: 7 }, (_, n) => Math.max(0, last) - n), head = [];
+  for (const i of row) if (head.length < 2 && around(i).length) head.push(i);
+  const settled = waiting.filter((s) => stand(s, head.flatMap(around).filter(own(s)))), rank = (s) => (s.walker.steps === steps ? s.rank ?? -1 : -1); // 已经站在队里了，就不挪
+  return waiting.filter((s) => !settled.includes(s)).sort((a, b) => rank(b) - rank(a) || a.dist - b.dist).filter((s) => !stand(s, (function* () { for (const i of row) yield* around(i); })()));
 }

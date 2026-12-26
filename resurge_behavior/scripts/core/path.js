@@ -117,7 +117,8 @@ function explorer({ dim, from, to, near = 1, beside = false, maxHardness = -1, d
     if (left < bestLeft) { best = node; bestLeft = left; }
 
     for (const [dx, dz] of SIDES) {
-      const nx = x + dx, nz = z + dz, level = clear([[nx, y, nz], [nx, y + 1, nz]]);
+      const nx = x + dx, nz = z + dz, raised = at(x, y, z).drift || at(nx, y, nz).drift; // 踩着厚雪高出一截，两格高的洞钻不进去
+      const level = clear([[nx, y, nz], [nx, y + 1, nz], ...(raised ? [[nx, y + 2, nz]] : [])]);
       if (level) {
         const below = at(nx, y - 1, nz);
         if (below.floor || (icy && below.water)) visit(node, nx, y, nz, WALK + level.cost, level.dig); // 队里有极寒之噬，水面走得过去

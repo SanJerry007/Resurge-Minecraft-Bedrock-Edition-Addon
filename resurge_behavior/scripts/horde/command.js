@@ -190,7 +190,9 @@ export function command(q, now) {
     q.bestAt = now;
     q.anchor = { ...target.pos };
   }
-  if (q.plan && (distance(q.plan.target, target.pos) > 4 || now - q.plan.at > 1200)) q.plan = undefined;
+  const walked = now - (q.plan?.doneAt ?? now) > 60; // 路走完了还没碰到目标，重新算
+  if (walked) q.nextPlan = now;
+  if (q.plan && (walked || distance(q.plan.target, target.pos) > 4 || now - q.plan.at > 1200)) q.plan = undefined;
 
   const canWork = world.gameRules.mobGriefing, builder = nearest(crew.filter((s) => s.able));
   const stuck = now - q.bestAt >= STUCK || now - (q.edgeAt ?? -99) < THINK * 2;
@@ -215,7 +217,6 @@ export function command(q, now) {
       q.plan.doneAt = q.spotAt = now;
       for (const s of members) s.close &&= now;
     }
-    else if (now - q.plan.doneAt > 60) { q.plan = undefined; q.nextPlan = now; } // 路走完了还没碰到目标，重新算
     for (const p of steps) if (p.place && !kindAt(dim, p.place).floor) places++;
   }
   // 柱子垫起来以后，下面的就上不去了。要走这条路的一只都不在上面，就另算一条
@@ -230,7 +231,7 @@ export function command(q, now) {
   // 工兵：离工地近、背包里有货的优先，正在干的不轻易换
   const site = steps[Math.max(0, frontier - 1)], needHard = working ? hardest(dim, steps[frontier]) : -1;
   const ranked = working ? crew.filter((s) => s.able && s.tier.max_hardness >= needHard)
-    .map((s) => ({ s, cost: distance(s.pos, center(site)) - Math.min(bagCount(s.bag), 8) * 0.3 - (s.role === 'engineer' ? 3 : 0) + (s.dry > now ? 20 : 0) }))
+    .map((s) => ({ s, cost: distance(s.pos, center(site)) - Math.min(bagCount(s.bag), 8) * 0.3 - (s.role === 'engineer' ? 3 : 0) - (s === q.head ? 1 : 0) + (s.dry > now ? 20 : 0) }))
     .sort((a, b) => a.cost - b.cost).slice(0, SQUAD.engineers[level]).map((r) => r.s) : [];
   const stock = members.reduce((n, s) => n + bagCount(s.bag), 0);
   // 没人能走近工地，也没人在干活：这条路废了，下次绕开这一格
@@ -249,20 +250,34 @@ export function command(q, now) {
   q.lastWork = steps.findLastIndex((p) => !isReady(dim, p));
 
   const workers = ranked.slice(0, working && wallsOf(dim, steps[frontier]).length ? undefined : 1); // 挖可以一起挖，放只要一只
-  const tower = steps.findIndex((p) => p.pillar), waiting = [], away = (s) => s.trip?.steps.length;
+  [q.head] = workers;
+  const tower = steps.findIndex((p) => p.pillar), bridged = steps.some((p) => p.place), waiting = [], away = (s) => s.trip?.steps.length;
   for (const s of members) {
     s.role = workers.includes(s) ? 'engineer' : working && places > stock && s.able && crew.includes(s) ? 'hauler' : 'charger';
-    s.post = undefined;
-    if (s.role !== 'charger' && away(s)) s.walker.follow(s.trip.steps);
-    else if (s.role === 'engineer') continue;
-    else if (!q.plan || !s.free || (s.dist < (working ? TOUCH : s.sees ? SIGHT : CLOSE) && !helpless(s))) release(s); // 到跟前了，放开它自己打
+    if (s.role !== 'charger' && away(s)) {
+      s.post = undefined;
+      s.walker.follow(s.trip.steps);
+    } else if (s.role === 'engineer') continue;
+    else if (!s.free || (s.dist < (working || bridged ? TOUCH : s.sees ? SIGHT : CLOSE) && !helpless(s))) release(s); // 到跟前了，放开它自己打。桥窄，过完再放
+    else if (!q.plan) { if (!q.planning) release(s); } // 新的路线马上就有，先照旧的走，不用放开又收回来
     else if (working && s.icy && s.sees) release(s); // 看得见就扔冰球，不用干等
     else if (working || tower >= 0) waiting.push(s);
-    else if (distance(s.pos, center(steps.at(-1))) < 1) release(s); // 走到头了
-    else s.walker.follow(steps);
+    else if (distance(s.pos, center(steps.at(-1))) < 1) { // 走到头了
+      if (distance(steps.at(-1), target.pos) > CLOSE) q.plan.doneAt = 0; else release(s); // 目标没往这边来，就站在这里等新的路线
+    } else {
+      s.post = undefined;
+      s.walker.follow(steps);
+    }
   }
   const last = Math.min(working ? frontier - 2 : steps.length - 1, tower < 0 ? Infinity : tower - 1); // 其余的跟在后面，不进只能站一只的柱子
-  if (q.plan) takePosts(q, workers.filter((s) => !away(s)), waiting, last, mates(q).flatMap((o) => (o === q ? [] : o.members))).forEach(release);
+  if (q.plan) {
+    const rivals = mates(q).filter((o) => o !== q), hands = workers.filter((s) => !away(s)), front = keyOf(site);
+    if (working && rivals.some((o) => o.members.includes(o.head) && o.head.post === front)) { // 别队的已经站在那里动手了，能一起挖就到旁边帮忙，不能就等着
+      if (wallsOf(dim, steps[frontier]).length) hands.unshift(undefined); else waiting.push(...hands.splice(0));
+    }
+    const held = [...rivals.flatMap((o) => o.members.map((s) => s.post)), ...hitting(q).map((s) => keyOf(s.feet))];
+    takePosts(q, hands, waiting, last, held).forEach(release);
+  }
   for (const s of members) s.walker.watch = s.gaze;
 }
 
