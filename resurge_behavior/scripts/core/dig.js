@@ -5,7 +5,7 @@ import { bagCount, putInBag } from './bag.js';
 import { kindAt, materialOf, quota } from './blocks.js';
 import { isBusy, work } from './body.js';
 import { TONE, motes } from './fx.js';
-import { center, shift } from './space.js';
+import { SIDES, center, shift } from './space.js';
 
 const { dig: DIG, limits: LIMITS } = CONFIG;
 const STROKE = 10; // 一下最多算挖了这么多刻
@@ -40,6 +40,14 @@ function join(mob, target) {
   return site;
 }
 
+// 灰从露在外面的每一面掉下来，墙里面的人也看得见
+const FACES = [...SIDES.map(([x, z]) => [x, 0, z]), [0, 1, 0], [0, -1, 0]];
+function shed(dim, target, middle) {
+  for (const [x, y, z] of FACES) {
+    if (kindAt(dim, shift(target, x, y, z)).open) motes(dim, shift(middle, x * 0.8, y * 0.8, z * 0.8), TONE.dust, 2, 0.25);
+  }
+}
+
 // 落一下手，算上从它上一次落手到现在的时间，挖碎了就返回 true。同一个方块的进度由所有工人共享。hold 为真时先不挖穿。
 // bag 为 undefined 时挖下来的方块直接掉落。
 export function digBlock(mob, { bag, bagSize = 0, speed, target, hold = false }) {
@@ -50,7 +58,7 @@ export function digBlock(mob, { bag, bagSize = 0, speed, target, hold = false })
   const { type, dig: { sound } } = site, middle = center(target, 0.5);
   if (hold || site.left > STROKE * speed / 2 || !allow(dim, target)) {
     dim.playSound(`hit.${sound}`, middle);
-    dim.spawnParticle('minecraft:basic_crit_particle', middle);
+    shed(dim, target, middle);
     return false;
   }
   sites.delete(site.key);
