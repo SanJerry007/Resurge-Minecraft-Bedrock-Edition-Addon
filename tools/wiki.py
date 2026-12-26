@@ -207,6 +207,10 @@ def mob_link(name):
     return f'<a href="#{name}">{MOBS[name]}</a>' if name in MOBS else NAMES['mobs'][name]
 
 
+def phase_icon(phase):
+    return f'<i class="moon{" wane" if 0 < phase < 4 else ""}" data-moon="{abs(4 - phase)}"></i>'
+
+
 def nights():
     n, rows = config()['night'], []
     for phase, star in enumerate(n['stars']):
@@ -214,7 +218,7 @@ def nights():
         kinds = '、'.join(mob_link(m.split(':')[1]) for m, _ in star.get('mobs', []))
         boss = captains(star['last']) if 'last' in star else ''
         gift = f'{num(n["reward_debris"][level])} 个月亮碎片' + ('、1 份月神恩赐' if level >= n['gift_level'] else '')
-        rows.append([f'<i class="moon" data-moon="{level}"></i>{PHASES[phase]}', star['name'], *((kinds, boss, num(n['wave_size'][level]), num(n['sides'][level]), gift) if kinds else ('没有来袭', '', '', '', ''))])
+        rows.append([phase_icon(phase) + PHASES[phase], star['name'], *((kinds, boss, num(n['wave_size'][level]), num(n['sides'][level]), gift) if kinds else ('没有来袭', '', '', '', ''))])
     return table(['月相', '夜晚', '来袭的生物', '最后一波的头领', '每波数量', '方向', '黎明奖励'], rows, 'stack')
 
 
@@ -862,7 +866,6 @@ def changelog():
         body = re.sub(r'(?s)<!--.*?-->', '', body)
         body = re.sub(r'(?ms)^( *)```mermaid\n(.*?)^ *```', lambda m: '\n'.join(
             f'{m[1]}- {a} → {b}' for a, b in re.findall(r'(\S+) *--> *(\S+)', m[2])) + '\n', body)
-        body = body.replace('(documentation/', f'({REPO}/blob/main/documentation/')
         day, _, version = title.replace(' ', '').partition('-')
         head = f'{version} <small>{day[:4]}-{day[4:6]}-{day[6:]}</small>'
         out.append(f'<details class="release"{" open" if i == 0 else ""}><summary>{head}</summary>{MD.render(body)}</details>')
@@ -1040,12 +1043,13 @@ def home():
     numbers = ''.join(f'<div><dt>{k}</dt><dd>{v[4]}</dd></div>' for k, v in data)
     picks = ''.join(f'<button type="button" id="moon-{i}" data-level="{i}" aria-pressed="{str(i == 4).lower()}"><i class="moon" data-moon="{i}"></i>{m}</button>' for i, m in enumerate(MOONS))
     raged = ''.join(f'<a href="#{k}"><img src="img/{k}.png" alt=""><span>{MOBS[k]}</span></a>' for k in INDEX['calm_form'])
+    nights = '<h2>夜晚</h2><p class="links nights">' + ''.join(f'<a href="#night">{phase_icon(i)}{PHASES[i]}<b>{star["name"]}</b></a>' for i, star in enumerate(config()['night']['stars'])) + '</p>'
     groups = ''.join(f'<h2>{g}</h2><p class="links">' + ''.join(f'<a href="#{k}">{v}</a>' for k, v in m.items()) + '</p>' for g, m in INDEX['mobs'].items())
     groups += '<h2>地点</h2><p class="links">' + ''.join(f'<a href="#{k}">{v["name"]}</a>' for k, v in INDEX['places'].items()) + '</p>'
     rules = '<h2>机制</h2><p class="links">' + ''.join(f'<a href="#{k}">{v}</a>' for k, v in INDEX['mechanics'].items()) + '</p>'
-    return (f'<div class="hero"><canvas id="sky" width="60" height="60" aria-hidden="true"></canvas><div class="title"><h1>复生</h1><p>基岩版生存附加包，亡灵的力量随月相变化。</p>'
+    return (f'<div class="hero"><canvas id="sky" width="60" height="60" aria-hidden="true"></canvas><div class="title"><h1>复生</h1><p>基岩版生存附加包。每种月相的夜晚，来的怪物都不一样。</p>'
             f'<div class="picks" role="group" aria-label="月相">{picks}</div><dl id="numbers">{numbers}</dl></div><div class="crowd">{raged}</div></div>'
-            f'<div class="index">{groups}{rules}</div>')
+            f'<div class="index">{nights}{groups}{rules}</div>')
 
 
 def build():

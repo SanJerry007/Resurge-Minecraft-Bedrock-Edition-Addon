@@ -2,24 +2,46 @@
 
 English | [简体中文](README_CN.md)
 
-Resurge is a Minecraft Bedrock survival add-on that ties undead encounters to the moon. A zombie can survive a lethal hit and return in an enraged form.
+Resurge is a Minecraft Bedrock survival add-on that ties the danger of each night to the moon. Every moon phase has its own attackers, zombies lay siege to your base as a squad, and many mobs take a lethal hit and get up again in a form of their own.
 
-The beta includes four enraged variants: zombie, husk, drowned, and skeleton. The [zombie behavior file](resurge_behavior/entities/zombie.json) shows how the moon phase changes the chance of a transformation.
+All in-game text is in Chinese.
 
-From v0.4.0, zombies chasing the same target form a squad. When the way is blocked they plan the quickest route together, then dig, bridge or pillar up with blocks from their own bags. A brighter moon makes larger, better organised squads. All values are in [config.js](resurge_behavior/scripts/config.js).
+## What Changes in Survival
 
-## Install the Beta
+- **Eight Kinds of Night.** Dusk shows an omen. Three waves follow, and a horn sounds from the side each wave comes from. A full moon brings a zombie horde, a waxing gibbous brings phantoms and creepers, and a new moon brings nobody. Holding out until dawn pays in moon debris.
+- **Zombie Squads.** Zombies chasing the same target plan one route together. They dig at a speed set by block hardness, build bridges and stairs from blocks in their own bags, and break in from several sides at once.
+- **Hide-Outs Under Attack.** Creepers breach stone walls, endermen carry bricks away, spiders web players who run, drowned capsize boats, and silverfish crawl out of the stone around deep shelters. Obsidian walls still hold.
+- **Second Lives.** A lethal hit may push a mob into a second life. Each species has its own, and each one can be countered. Beating it can leave a soul, and souls make charms that save you once.
+- **Ruins and the Moonitar.** Graveyards, watchtowers and moon altars appear in the wild. Repair an altar and offer a ritual stone at night to fight the Moonitar. Its scepter moves the moon one phase ahead.
+- **The Almanac.** Every player starts with a book that shows who comes tonight and explains every mob, item and rule.
 
-1. Download [resurge-addon-v0.3.2.mcaddon](https://github.com/SanJerry007/Resurge-Minecraft-Bedrock-Edition-Addon/releases/download/beta/resurge-addon-v0.3.2.mcaddon) and open it with Minecraft Bedrock Edition.
-2. In your world's settings, activate Resurge under both **Behavior Packs** and **Resource Packs**.
+Damage, odds, squad sizes and all other script values are in [config.js](resurge_behavior/scripts/config.js).
 
-This beta targets Bedrock 1.20.0 and does not load fully on current versions. The source on this branch is v0.4.0, which requires Bedrock 1.26.70 and has been loaded on Bedrock Dedicated Server 1.26.71. See the [release notes](https://github.com/SanJerry007/Resurge-Minecraft-Bedrock-Edition-Addon/releases/tag/beta) for changes to individual mobs.
+## Install
+
+Version 0.4.0 needs Bedrock 1.26.70 or later and no experiments. It has no release yet, so build the file from this branch:
+
+1. Download the [branch as a ZIP file](https://github.com/SanJerry007/Resurge-Minecraft-Bedrock-Edition-Addon/archive/refs/heads/feat/bedrock-1.26.zip) and unpack it.
+2. Put the folders `resurge_behavior` and `resurge_resource` into a new ZIP file, rename it to `resurge.mcaddon`, and open it with Minecraft.
+3. In your world's settings, activate Resurge under both **Behavior Packs** and **Resource Packs**.
+
+The latest release, [v0.3.2](https://github.com/SanJerry007/Resurge-Minecraft-Bedrock-Edition-Addon/releases/tag/beta), was made for Bedrock 1.20.0 and does not load fully on current versions.
+
+## Preview a Night
+
+These commands need operator rights, or cheats in a single-player world. Phase names are in Chinese.
+
+| Command | Effect |
+| --- | --- |
+| `/resurge:night 满月` | Skips to the dusk of the next full moon. The game suggests the other seven phases. |
+| `/resurge:wave` | Starts a wave right away. It works after dark. |
+| `/resurge:wave true` | Starts a wave led by tonight's captains. |
 
 ## Compare Bedrock Survival Add-Ons
 
 | Add-On | What Changes in Survival |
 | --- | --- |
-| [Resurge](resurge_behavior/entities/zombie.json) | The moon phase affects whether a lethal blow triggers a zombie's enraged form. |
+| [Resurge](resurge_behavior/scripts/config.js) | The moon phase decides who attacks at night, how many come, and how well zombies work together. |
 | [Mutant Creatures Bedrock](https://www.curseforge.com/minecraft-bedrock/addons/mutant-creatures-addon) | Players can brew Chemical X and use it on mobs for a chance to turn them into mutants. |
 | [Sols Apocalypse](https://www.curseforge.com/minecraft-bedrock/addons/sols-apocalypse) | The outbreak advances as days pass. Players defend against waves of infected and use antidotes to treat infection. |
 
@@ -35,18 +57,18 @@ This beta targets Bedrock 1.20.0 and does not load fully on current versions. Th
 >
 > **Only during the moonless night**.
 
-| Chapter | Planned Gameplay |
+| Chapter | Gameplay |
 | --- | --- |
-| Anger of Moonitars (in Development) | Enraged Overworld mobs, death effects, equipment and structures. |
-| End of Days | End creatures, ruins and treasure. |
-| Fire Walk with Me | The moon's influence on the Nether. |
-| Moonless Doom | Changes in the Deep Dark. |
+| Anger of Moonitars (Playable on This Branch) | Overworld nights, squad AI, second lives, charms, ruins and the Moonitar. |
+| Fire Walk with Me (Planned) | The moon's influence on the Nether. |
+| End of Days (Planned) | End creatures, ruins and treasure. |
+| Moonless Doom (Planned) | Changes in the Deep Dark. |
 
-The [behavior pack](resurge_behavior/) contains entity rules, and the [resource pack](resurge_resource/) contains models and textures. The older [development notes](documentation/) describe changes from vanilla in Chinese.
+[PHILOSOPHY.md](PHILOSOPHY.md) explains the design in Chinese. The [behavior pack](resurge_behavior/) contains entity rules and scripts, and the [resource pack](resurge_resource/) contains models and textures.
 
 ## Maintain the Docs
 
-The Chinese wiki is generated from the pack, so a changed value never has to be copied into a document.
+The Chinese wiki and the pages of the in-game almanac are generated from the pack, so a changed value never has to be copied into a document.
 
 1. Edit the pack JSON or [scripts/config.js](resurge_behavior/scripts/config.js).
 2. Run `pip install markdown-it-py pillow` once, then `python tools/wiki.py`, and open `site/index.html`. The build stops when a page refers to a value that no longer exists.
