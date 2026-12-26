@@ -2,10 +2,10 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { lob, shoot } from '../core/aim.js';
-import { act } from '../core/body.js';
+import { act, tread, turn } from '../core/body.js';
 import { TONE, motes, ring } from '../core/fx.js';
 import { footing } from '../core/ground.js';
-import { during, memoryOf, mind } from '../core/mind.js';
+import { during, lying, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { placeBlock } from '../core/place.js';
 import { secondLife } from '../core/second_life.js';
@@ -15,7 +15,7 @@ import { hold } from '../core/walker.js';
 
 const { web: WEB, burst_chance: BURST, spiderlings: YOUNG } = CONFIG.spider;
 const TYPES = ['minecraft:spider', 'minecraft:cave_spider'];
-const BALL = 'resurge:web_ball';
+const BALL = 'resurge:web_ball', LITTLE = 'resurge:spiderling';
 const webbed = new Map(); // 玩家 id -> 多久以内不会再被网
 const flying = new Map(); // 网的 id -> 落点
 
@@ -39,7 +39,13 @@ function spit(mob, target, feet) {
   hold(mob, WEB.warn_ticks);
   act(mob, above(spot, 0.5), 'spit', WEB.warn_ticks);
   dim.playSound('mob.cat.hiss', mob.location, { pitch: 0.55, volume: 4 });
-  during(mob, WEB.warn_ticks, (n) => { if (n % 8 === 1) ring(dim, spot, WEB.radius); }, () => {
+  const hung = !mob.isOnGround && mob.isClimbing;
+  during(mob, WEB.warn_ticks, (n) => {
+    if (lying.has(mob.id)) return false; // 刚被打倒，吐不出来了
+    if (n % 8 === 1) ring(dim, spot, WEB.radius);
+    if (hung) mob.clearVelocity(); // 在墙上就抓牢。只是停下脚步的话，它会摔到墙脚
+  }, () => {
+    if (lying.has(mob.id)) return;
     flying.set(shoot(mob, BALL, lob(mob.getHeadLocation(), spot, { speed: WEB.speed, gravity: 0.03 })).id, feet);
     for (let t = 0; t < ticks; t += 8) system.runTimeout(() => ring(dim, spot, WEB.radius), t);
   });
@@ -67,6 +73,7 @@ mind(TYPES, (mob, { target, gap, own, now }) => {
   if (gap < WEB.range[0] || now < (own.web ?? 0) || now < (webbed.get(target.id) ?? 0) || !world.gameRules.mobGriefing) return;
   const v = speedOf(target), p = mob.location, t = target.location, away = (v.x * (t.x - p.x) + v.z * (t.z - p.z)) / gap;
   if (away < 0.1 || !canSee(mob, target)) return; // 你没在逃
+  if (!mob.isOnGround && !mob.isClimbing && !mob.isInWater) return; // 正跳着或者正往下掉，等落了地再说
   const feet = ahead(mob, target, v);
   if (feet) spit(mob, target, feet);
 });
@@ -79,11 +86,16 @@ for (const type of TYPES) {
       const dim = mob.dimension, at = above(mob.location, 0.4);
       dim.playSound('mob.slime.squish', at, { pitch: 0.6, volume: 1.5 });
       motes(dim, at, TONE.black, 16, 0.8);
-      for (let i = 0; i < YOUNG[moonLevel()]; i++) {
-        dim.spawnEntity('resurge:spiderling', at).applyImpulse({ x: (Math.random() - 0.5) * 0.5, y: 0.3, z: (Math.random() - 0.5) * 0.5 });
+      const count = YOUNG[moonLevel()], from = Math.random();
+      for (let i = 0; i < count; i++) { // 四散着跳出来，脸朝着跳的方向
+        const angle = (i / count + from) * Math.PI * 2, leap = { x: Math.cos(angle) * 0.2, y: 0.3, z: Math.sin(angle) * 0.2 }, little = dim.spawnEntity(LITTLE, at);
+        turn(little, leap.x, leap.z);
+        little.applyImpulse(leap);
       }
       mob.addEffect('invisibility', 40, { showParticles: false }); // 身子就这么散了，不再翻一次
       mob.applyDamage(1000, { cause: 'entityAttack', damagingEntity: killer });
     },
   });
 }
+// 你就在同一层、看得见，用不着爬墙：在地上跑过来就行
+mind([LITTLE], (mob, { target, gap }) => tread(mob, Math.abs(target.location.y - mob.location.y) < 1 && canSee(mob, target) ? 0 : gap));

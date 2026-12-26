@@ -68,7 +68,7 @@ almanac: 有网的地方就有它。你一跑，它就在你脚前结网，站�
 
 小蜘蛛不受亮度影响，始终主动攻击{{spiderling:components/minecraft:behavior.nearest_attackable_target/entity_types/0/max_dist}}格内的玩家和[[铁傀儡]]，不需要看见目标。小蜘蛛会攀爬墙壁和扑向目标，但不会结网，也没有第二条命，死亡时不掉落[[线]]和[[蜘蛛眼]]。
 
-小蜘蛛在生成{{spiderling:components/minecraft:timer/time}}秒后消失。
+小蜘蛛在生成{{spiderling:components/minecraft:timer/time}}秒后死亡。
 
 ## 掉落物
 

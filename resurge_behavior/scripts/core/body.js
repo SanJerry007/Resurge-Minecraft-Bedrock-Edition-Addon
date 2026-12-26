@@ -114,7 +114,7 @@ export function work(mob, at, gesture, done, begin) {
 // 看着 at，同时做一个手势。原版 AI 几刻就会把头转回去，所以这段时间里每刻都要再看一眼。
 // gesture 是 animations/body 里的手势：swing 挥一下，place 双手往下按，give 递出去；不写就只是看着
 export function act(mob, at, gesture, ticks = 8) {
-  const look = () => { face(mob, at); };
+  const look = () => !lying.has(mob.id) && (face(mob, at), true); // 倒下去就不看了
   if (gesture) mob.playAnimation(`animation.resurge.${gesture}`);
   if (LENT.has(mob.typeId)) return engage(mob, ticks, look);
   look();
