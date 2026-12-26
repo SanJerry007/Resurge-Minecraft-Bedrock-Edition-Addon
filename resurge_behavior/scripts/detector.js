@@ -126,13 +126,13 @@ system.runInterval(() => {
   const beats = now.row < 0 ? [] : now.beats.filter(([when]) => Math.floor(at - when) > Math.floor(from - when)); // 这两刻里走到了哪几下
   const nerves = eventOn(day) === 'blood' && t < FROM ? t / FROM : 0, color = sign === 'blood' ? '§c' : '§7';
   for (const p of world.getAllPlayers()) {
-    if (!holding(p)) continue;
+    if (!holding(p) || isQuiet(p)) continue; // 正有话跟他说的时候，不写字也不出声
     let line = `${DARK} ${FLAT.join('')} §70.0`;
     if (p.dimension.id === HOME) {
       const cells = now.row < 0 ? [...FLAT] : strip(now.row, at), hz = disturb(p, cells, sign, nerves) ?? now.hz;
       for (const [, ...sound] of beats) play(p, sound);
       line = `${glyph(13, DIALS[sign] + phaseOn(day))} ${cells.join('')} ${color}${hz.toFixed(1)}`;
     }
-    if (!isQuiet(p)) p.onScreenDisplay.setActionBar(line);
+    p.onScreenDisplay.setActionBar(line);
   }
 }, STEP);

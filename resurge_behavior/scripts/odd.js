@@ -211,7 +211,7 @@ function happened(p, kind) {
 // 平平常常的时候：不是有活动的日子，没有遭遇，没在打斗，附近没有别人，也没有怪物
 function calm(p) {
   const { dimension: dim, location } = p;
-  return dim.id === 'minecraft:overworld' && passed(joined, p, O.settle_minutes * 60) && passed(fought, p, O.calm_seconds) && !eventOn(world.getDay()) && !near(p)
+  return dim.id === 'minecraft:overworld' && passed(joined, p, O.settle_minutes * 60) && passed(fought, p, O.calm_seconds) && !eventOn(world.getDay()) && !near(p) && !p.hasTag('resurge_lying')
     && dim.getPlayers({ location, maxDistance: O.alone }).length === 1 && !dim.getEntities({ families: ['monster'], location, maxDistance: O.monsters }).length;
 }
 

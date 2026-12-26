@@ -6,19 +6,19 @@ import CONFIG from './config.js';
 import { PHASES, phaseOn } from './core/moon.js';
 import { canSee, isWatching } from './core/senses.js';
 
-const ALMANAC = 'resurge:almanac', MET = 'resurge:met'; // MET 是玩家见过的怪物，用空格隔开，新见到的在前
+const ALMANAC = 'resurge:almanac', SEEN = 'resurge:seen'; // SEEN 是玩家见过的怪物，用空格隔开，新见到的在前
 const NIGHTS = ['今晚', '明晚', '后天晚上', '第四晚', '第五晚', '第六晚', '第七晚', '第八晚'];
 
 // ---- 见过：离得近、看见了，或者动过手。狂暴的和原来那种算一种 ----
 const kindOf = (mob) => mob.typeId.replace(/^.*:|_raged$/g, '');
-const metBy = (p) => (p.getDynamicProperty(MET) ?? '').split(' ').filter((id) => PAGES[id]);
+const metBy = (p) => (p.getDynamicProperty(SEEN) ?? '').split(' ').filter((id) => PAGES[id]);
 function meet(p, mobs, sees = () => true) {
   const met = metBy(p), before = met.length;
   for (const mob of mobs) {
     const id = kindOf(mob);
     if (PAGES[id] && !met.includes(id) && sees(mob)) met.unshift(id);
   }
-  if (met.length > before) p.setDynamicProperty(MET, met.join(' '));
+  if (met.length > before) p.setDynamicProperty(SEEN, met.join(' '));
 }
 system.runInterval(() => {
   for (const p of world.getAllPlayers()) {
