@@ -313,6 +313,18 @@ def specks(points, colour, sizes, view):
     return render.Layer([np.array(rows, float)], look, look.shape[1::-1], flat=True)
 
 
+def bolt(foot, high, view, rng):
+    """A stroke of lightning that ends at foot: a crooked line of light in a pale glow."""
+    right, _, ahead = view
+    n = max(4, round(high * 1.5))
+    path = [foot + np.array([0, 16 * high * i / n, 0]) + right * (rng.uniform(-9, 9) if i else 0) for i in range(n + 1)]
+
+    def line(half, colour, near, blend):
+        rows = [[*(a - right * half - ahead * near), *(right * 2 * half), *(b - a), *-ahead, 0, 0, 1, 1] for a, b in zip(path, path[1:])]
+        return render.Layer([np.array(rows, float)], np.array([[colour]], np.float32), (1, 1), blend=blend, flat=True)
+    return [line(3.2, (.62, .7, 1, .4), 0, 'mix'), line(1.1, (.96, .97, 1, 1), 1, None)]
+
+
 def stage(name):
     """What wiki/stages/<name>.json describes, seen from the south-east:
 
@@ -322,6 +334,7 @@ def stage(name):
     mobs    [["zombie:baby", x, y, z, "south"]]: where its feet are, counted in blocks from 0 0 0, and where it looks, a side or degrees
     items   [["resurge:cold_ember", x, y, z]]: lying or falling items
     motes   [["dust", x, y, z, how far they spread, count]]: colours of core/fx.js; rings [[x, y, z, radius]]: where something is about to land
+    bolts   [[x, y, z, height]]: lightning that strikes there
     yaw     another point of view: 135 south-west, 45 north-west, -45 north-east; pitch: 30 is usual, 90 from above
     night   "", an event, a phase or both (残月:血月): hills and a moon behind it, and a meadow to stand on, so that floors may be empty
     """
@@ -358,6 +371,8 @@ def stage(name):
     for x, y, z, radius in s.get('rings', []):
         n = int(np.ceil(radius * 5))
         layers.append(specks([at(x + radius * np.cos(i / n * 2 * np.pi), y + .15, z + radius * np.sin(i / n * 2 * np.pi)) for i in range(n)], None, [1.5] * n, view))
+    for x, y, z, high in s.get('bolts', []):
+        layers += bolt(at(x, y, z), high, view, rng)
     box = (500, 250) if 'night' in s else (640, 480)
     front = render.draw(layers, box, yaw=yaw, pitch=pitch, light=render.mob_light if s.get('mobs') else render.block_light)
     if 'night' not in s:

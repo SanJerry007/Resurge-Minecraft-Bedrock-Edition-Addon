@@ -229,7 +229,8 @@ id: moon_debris
   "mobs": [["zombie:iron_pickaxe", 2, 1, 1, "east"], ["creeper", 0, 1, 2, "south"]],
   "items": [["resurge:cold_ember", 0, 1, 1]],
   "motes": [["dust", 4, 1.5, 1, 0.4, 10]],
-  "rings": [[2, 1, 1, 2.5]]
+  "rings": [[2, 1, 1, 2.5]],
+  "bolts": [[4, 1, 1, 5]]
 }
 ```
 
@@ -242,6 +243,7 @@ id: moon_debris
 | `items` | 地上或空中的物品：命名空间ID，三个坐标 |
 | `motes` | 灰尘：颜色，三个坐标，散布半径，数量；颜色的名称位于`scripts/core/fx.js` |
 | `rings` | 地上的一圈白点：三个坐标，半径 |
+| `bolts` | 落下的闪电：三个坐标，高度 |
 | `yaw` | 观看的方向：`-135`东南（默认），`135`西南，`45`西北，`-45`东北 |
 | `night` | 夜晚的背景，空字符串为普通夜晚，也可以是月亮活动的名称；此时`floors`可以为空，生物站在草地上 |
 
