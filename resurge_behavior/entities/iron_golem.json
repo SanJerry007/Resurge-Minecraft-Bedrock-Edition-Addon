@@ -18,7 +18,7 @@
 			},
 			"resurge:collapsed": {
 				"minecraft:type_family": {
-					"family": ["irongolem", "mob"]
+					"family": ["inanimate"]
 				},
 				"minecraft:movement": {
 					"value": 0

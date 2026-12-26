@@ -30,6 +30,10 @@ function collapse(golem) {
   healthOf(golem).setCurrentValue(1);
   golem.dimension.playSound('mob.irongolem.death', golem.location);
   motes(golem.dimension, above(golem.location, 1.2), TONE.dust, 16, 1);
+  // 离开一刻再回来，围着它的怪物就会忘了它，去找别的目标。不然它们会围着一堆铁打到天亮
+  const at = golem.location;
+  golem.teleport(above(at, 100));
+  system.run(() => { if (golem.isValid) golem.teleport(at); });
 }
 
 function rise(golem) {
