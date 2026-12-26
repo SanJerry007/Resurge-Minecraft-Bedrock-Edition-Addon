@@ -92,6 +92,9 @@ function hush() {
 // ---- 他往哪里站 ----
 const DOORS = [...hardnessOf.keys()].filter((id) => id.endsWith('_door')), ROOM = 12; // 屋里的人离门、离墙最多多远
 const roofed = (p) => depthOf(p) > 1;
+// 水草底下也空着，那是河底；树冠上也站得住。这两种地方都不站人
+const dry = (dim, feet) => (feet && !dim.getBlock(feet).isWaterlogged && !/leaves/.test(dim.getBlock(shift(feet, 0, -1, 0)).typeId) ? feet : undefined);
+export const landAt = (dim, x, z) => dry(dim, groundAt(dim, x, z)); // (x, z) 这一列露天的地面
 const thick = (dim, feet) => [1, 2, 3].every((n) => kindAt(dim, shift(feet, 0, -n, 0)).floor); // 屋顶不算地面
 
 // 离屋里的人最近的、通到外面的门：门外的第一格，朝外的方向，门在哪
@@ -99,7 +102,7 @@ function doorstep(p) {
   const dim = p.dimension, c = cell(p.location);
   const doors = [...dim.getBlocks(new BlockVolume(shift(c, -ROOM, -4, -ROOM), shift(c, ROOM, 8, ROOM)), { includeTypes: DOORS }, true).getBlockLocationIterator()];
   for (const door of doors.sort((a, b) => distance(a, c) - distance(b, c))) for (let n = 1; n < 4; n++) for (const [dx, dz] of SIDES) {
-    const at = groundAt(dim, door.x + dx * n, door.z + dz * n);
+    const at = landAt(dim, door.x + dx * n, door.z + dz * n);
     if (at && Math.abs(at.y - door.y) < 2) return { at, angle: Math.atan2(dz, dx), door };
   }
   return undefined;
@@ -110,7 +113,7 @@ function goal(p, angle) {
   const step = doorstep(p);
   if (step) return step;
   for (let n = 1; n < ROOM; n++) {
-    const { x, z } = cell(around(p.location, angle, n)), at = groundAt(p.dimension, x, z);
+    const { x, z } = cell(around(p.location, angle, n)), at = landAt(p.dimension, x, z);
     if (at && Math.abs(at.y - p.location.y) < 3) return { at, angle };
   }
   return { at: above(p.location, depthOf(p)), angle };
@@ -119,7 +122,7 @@ function goal(p, angle) {
 function spot(p, { at, angle }, far) {
   const dim = p.dimension, players = dim.getPlayers({ location: at, maxDistance: V.sight }), hidden = [];
   for (let i = 0; i < 24; i++) {
-    const c = cell(around(at, angle + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * Math.PI / 12, far)), feet = groundAt(dim, c.x, c.z);
+    const c = cell(around(at, angle + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * Math.PI / 12, far)), feet = landAt(dim, c.x, c.z);
     if (!feet || Math.abs(feet.y - at.y) > 16 || !thick(dim, feet)) continue;
     const to = center(feet);
     if (players.some((q) => distance(q.location, to) < Math.min(far, V.step) - 2) || watched(dim, to)) continue;
@@ -133,7 +136,7 @@ function beside(p, indoors) {
   const dim = p.dimension, c = cell(p.location), view = p.getViewDirection(), spots = [];
   for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
     if (Math.hypot(dx, dz) < 2 || Math.hypot(dx, dz) > V.take) continue;
-    const feet = indoors ? footing(dim, c.x + dx, c.y, c.z + dz, { reach: 1 }) : groundAt(dim, c.x + dx, c.z + dz);
+    const feet = indoors ? footing(dim, c.x + dx, c.y, c.z + dz, { reach: 1 }) : landAt(dim, c.x + dx, c.z + dz);
     if (feet && Math.abs(feet.y - p.location.y) < 2 && !blockBetween(dim, center(feet, 1.5), p.getHeadLocation())) spots.push({ at: center(feet), front: dx * view.x + dz * view.z });
   }
   return spots.sort((a, b) => a.front - b.front).map(({ at }) => at);
@@ -288,7 +291,7 @@ let trips = 0;
 function circle(dim, at, count) {
   const first = Math.random() * Math.PI * 2, spots = [];
   for (let i = 0; i < count; i++) for (let tries = 0; tries < 4; tries++) {
-    const c = cell(around(at, first + (i + Math.random() * 0.6) / count * Math.PI * 2, roll(V.ring_radius))), feet = footing(dim, c.x, Math.floor(at.y), c.z, { reach: 2 });
+    const c = cell(around(at, first + (i + Math.random() * 0.6) / count * Math.PI * 2, roll(V.ring_radius))), feet = dry(dim, footing(dim, c.x, Math.floor(at.y), c.z, { reach: 2 }));
     if (!feet) continue;
     spots.push(feet);
     break;
@@ -298,10 +301,10 @@ function circle(dim, at, count) {
 // 平整、干燥、露天的一处，周围也站得下
 function calm(dim, middle) {
   for (let i = 0; i < 16; i++) {
-    const { x, z } = cell(around(middle, Math.random() * Math.PI * 2, Math.random() * STRAY)), feet = groundAt(dim, x, z);
+    const { x, z } = cell(around(middle, Math.random() * Math.PI * 2, Math.random() * STRAY)), feet = landAt(dim, x, z);
     if (!feet || !thick(dim, feet)) continue;
     const level = [-1, 0, 1].every((dx) => [-1, 0, 1].every((dz) => {
-      const at = groundAt(dim, x + dx, z + dz);
+      const at = landAt(dim, x + dx, z + dz);
       return at && Math.abs(at.y - feet.y) < 2 && ![at, shift(at, 0, -1, 0)].some((c) => HARM.test(dim.getBlock(c).typeId));
     }));
     if (level && circle(dim, feet, 8).length > 6) return center(feet);

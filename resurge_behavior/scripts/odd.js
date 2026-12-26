@@ -5,14 +5,13 @@ import CONFIG from './config.js';
 import { hardnessOf, kindAt } from './core/blocks.js';
 import { stare } from './core/body.js';
 import { knock } from './core/fx.js';
-import { groundAt } from './core/ground.js';
 import { eventOn, isNight } from './core/moon.js';
 import { blockBetween, canSee, isWatching } from './core/senses.js';
 import { SIDES, above, around, between, cell, center, direction, distance, flat, shift } from './core/space.js';
 import { holding, twitch } from './detector.js';
 import { near } from './encounters.js';
 import { depthOf } from './raid.js';
-import { figure } from './visitor.js';
+import { figure, landAt } from './visitor.js';
 
 const O = CONFIG.odd, { steps: STEPS, dig: DIG, knock: KNOCK, stare: STARE, bed: BED, figure: FIGURE, detector: FIT } = O.kinds;
 const STATE = 'resurge:odd'; // 玩家的属性：{ played 玩了几秒, due 玩到几秒时轮到下一件, seen: { 名字: [几次, 上次是玩到几秒时] } }
@@ -170,7 +169,7 @@ const TRY = {
     if (looked.length > 20) looked.shift();
     const spot = cell(around(at, any(looked) + (Math.random() - 0.5) * 0.6, from(FIGURE.distance)));
     if (!dim.isChunkLoaded(spot)) return false;
-    const feet = groundAt(dim, spot.x, spot.z);
+    const feet = landAt(dim, spot.x, spot.z);
     if (!feet || feet.y < at.y + FIGURE.rise || !openSky(dim, feet)) return false;
     const eye = p.getHeadLocation(), head = center(feet, 1.6);
     if (isWatching(p, head, 0.3) || blockBetween(dim, eye, between(eye, head, 2)) || dim.getPlayers({ location: feet, maxDistance: O.alone }).length) return false;
