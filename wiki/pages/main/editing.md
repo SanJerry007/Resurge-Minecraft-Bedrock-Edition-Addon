@@ -182,7 +182,7 @@ id: moon_debris
 | `{{Spawn table}}`、`{{Equipment table}}` | 自然生成的条件、自然生成的装备 |
 | `{{Moon table|行名=config:rebirth|行名=pct config:dice}}` | 随月亮等级变化的数值 |
 | `{{Phase table}}` | 八种月相 |
-| `{{Raid times|blood}}`、`{{Cast table|blood}}`、`{{Gift table}}` | 月亮活动的来袭时间、来袭者、怪物获得的状态效果 |
+| `{{Raid times|blood}}`、`{{Cast table|blood}}`、`{{Gift table|blood|eclipse}}` | 月亮活动的来袭时间、来袭者、怪物获得的状态效果 |
 | `{{Captain table}}`、`{{Encounter table}}` | 头领、遭遇 |
 | `{{Dig table|cobblestone|oak_planks}}`、`{{Hardness table}}` | 若干方块或所有方块的挖掘时间 |
 | `{{Target table|zombie|husk}}`、`{{Family list|undead}}` | 生物的攻击目标、族群的成员 |

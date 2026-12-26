@@ -641,13 +641,14 @@ def picked(cast, n):
 
 @template('Gift table')
 def gift_table(c):
-    """What every kind of monster gets on a blood moon."""
-    gifts = config()['moon']['events']['blood']['gifts']
+    """What every kind of monster gets during a moon event: {{Gift table|blood}}, {{Gift table|blood|eclipse}} side by side."""
+    events = [config()['moon']['events'][k] for k in c.args or ['blood']]
+    cell = lambda gifts: '、'.join(f'{pictures.icon("effect", e)}{pack.effect(e, a)}' for e, a in gifts) or '无'
     rows = []
-    for family, list_ in gifts.items():
+    for family in events[0]['gifts']:
         name = '其他怪物' if family == 'other' else NAMES['families'][family]
-        rows.append([c.text(name if family == 'other' else f'[[{name}]]' if c.book.find(name) else name), '、'.join(f'{pictures.icon("effect", e)}{pack.effect(e, a)}' for e, a in list_) or '无'])
-    return table(['怪物', '状态效果'], rows)
+        rows.append([c.text(name if family == 'other' else f'[[{name}]]' if c.book.find(name) else name), *(cell(e['gifts'].get(family, e['gifts']['other'])) for e in events)])
+    return table(['怪物', *([c.text(f'[[{e["name"]}]]') for e in events] if len(events) > 1 else ['状态效果'])], rows)
 
 
 @template('Encounter table')
