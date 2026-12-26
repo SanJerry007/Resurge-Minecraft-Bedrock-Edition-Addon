@@ -487,23 +487,19 @@ def stats(e):
     }
 
 
-RAGED = {f'{k}_raged': k for k in ('zombie', 'husk', 'frostbite', 'drowned', 'skeleton')}  # raged form -> calm form
-
-
-def comparison(name):
-    mine = stats(entity(name))
-    calm = RAGED.get(name)
-    if not calm and not original(name):  # a mob of our own, moved by scripts
-        return table(['', MOBS[name]], [[k, v] for k, v in mine.items() if v and k != '移动速度'], 'stats')
-    other = stats(entity(calm)) if calm else stats(original(name))
-    head = ['', link(MOBS[calm]) if calm else '原版', MOBS[name] if calm else '复生']
+def comparison(names):
+    """Every number of these mobs that is not what it is in the vanilla game."""
     rows = []
-    for key in mine:
-        if mine[key] or other[key]:
+    for name in names:
+        if not (PACK / f'entities/{name}.json').exists() or not original(name):
+            continue
+        mine, other = stats(entity(name)), stats(original(name))
+        changed = [k for k in mine if k != '阵营' and mine[k] != other[k]]
+        for i, key in enumerate(changed):
             no = '否' if key == '阳光下燃烧' else '无'
-            a, b = other[key] or no, mine[key] or no
-            rows.append([key, a, b if a == b else f'<b>{b}</b>'])
-    return table(head, rows, 'stats')
+            who = f'<th rowspan="{len(changed)}">{mob_link("minecraft:" + name)}</th>' if i == 0 else ''
+            rows.append(f'<tr>{who}<td>{key}</td><td>{other[key] or no}</td><td>{mine[key] or no}</td></tr>')
+    return f'<div class="table-wrap"><table class="wikitable"><thead><tr><th>生物</th><th>属性</th><th>原版</th><th>复生</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
 
 
 # ---------- loot, equipment, spawning ----------

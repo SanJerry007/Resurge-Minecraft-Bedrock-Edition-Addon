@@ -699,8 +699,10 @@ def equipment_table(c):
 
 @template('Comparison')
 def comparison(c):
-    """The changed numbers next to the vanilla ones."""
-    return pack.comparison(c.mob())
+    """The numbers of the vanilla mobs that the pack changes, in the order of the navigation box."""
+    names = lambda x: [n for v in (x.values() if isinstance(x, dict) else x) for n in (names(v) if not isinstance(v, str) else [v])]
+    ids = {title: name for name, title in pack.MOBS.items()}
+    return pack.comparison([ids[t] for t in names(BOXES['mobs']['groups']) if t in ids])
 
 
 @template('Spawn table')
