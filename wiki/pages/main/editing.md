@@ -178,9 +178,10 @@ id: moon_debris
 |---|---|
 | `{{DropTable}}`、`{{Drop sources}}` | 生物的掉落物、掉落某物品的生物 |
 | `{{LootChest|chests/watchtower|标题}}`、`{{LootChestItem}}` | 箱子中的战利品、含有某物品的箱子 |
+| `{{Book table|文件名=相关条目}}` | 成书的书名、作者和内容，取自`loot_tables/books/` |
 | `{{Crafting}}`、`{{Smelting}}`、`{{Crafting usage}}` | 合成配方、烧炼配方、以本物品为材料的配方 |
 | `{{Spawn table}}`、`{{Equipment table}}` | 自然生成的条件、自然生成的装备 |
-| `{{Moon table|行名=config:rebirth|行名=pct config:dice}}` | 随月亮等级变化的数值 |
+| `{{Moon table|行名=config:rebirth|行名=pct config:dice}}` | 随月亮等级变化的数值。加上`blood=no`时省略血月一列 |
 | `{{Phase table}}` | 八种月相 |
 | `{{Raid times|blood}}`、`{{Cast table|blood}}`、`{{Gift table|blood|eclipse}}` | 月亮活动的来袭时间、来袭者、怪物获得的状态效果 |
 | `{{Captain table}}`、`{{Encounter table}}` | 头领、遭遇 |

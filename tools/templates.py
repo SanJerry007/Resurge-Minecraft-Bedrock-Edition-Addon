@@ -519,6 +519,16 @@ def loot_chest(c):
     return table(sizes * 2, [r for _, r in sorted(body, key=lambda x: x[0])], 'center', top=top)
 
 
+@template('Book table')
+def book_table(c):
+    """{{Book table|night_ledger=[[遭遇]]|sand=[[尸壳]]}}: title, author and pages of loot_tables/books/*.json and what each is about."""
+    rows = []
+    for name, about in c.kw.items():
+        told = next(f for f in pack.loot(f'loot_tables/books/{name}.json')['pools'][0]['entries'][0]['functions'] if f['function'] == 'set_book_contents')
+        rows.append([f'《{esc(told["title"])}》', esc(told['author']), '<br>'.join(esc(x) for x in told['pages']), c.text(about)])
+    return table(['书名', '作者', '内容', '相关条目'], rows)
+
+
 @template('LootChestItem')
 def loot_item(c):
     """Which containers hold an item."""
