@@ -368,6 +368,7 @@ export default {
     "crowd": [0, 2, 3, 5, 8, 12], // 周围已经有这么多亡灵时先不醒
     "noise": 12, // 开箱子的动静传多远，听见的全会醒
     "warn_ticks": 36, "stare_ticks": 20, // 坟土抖动多久；爬出来站定以后，看着吵醒他的人多久
+    "rest_seconds": [20, 40], // 坟土被压着，他在底下敲过一阵以后，隔多久才又敲
     "stones": [ // 碑上的字写着里面是谁
       { "text": "铁匠。盔甲是他自己打的。", "mobs": [{ "type": "minecraft:zombie", "event": "minecraft:as_adult", "gear": { "slot.weapon.mainhand": "iron_sword", "slot.armor.head": "iron_helmet", "slot.armor.chest": "iron_chestplate" } }] },
       { "text": "弓手。箭袋随他下葬。", "mobs": [{ "type": "minecraft:skeleton", "gear": { "slot.armor.head": "leather_helmet" } }] },

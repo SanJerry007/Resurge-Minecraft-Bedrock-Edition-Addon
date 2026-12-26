@@ -17,6 +17,8 @@ const G = CONFIG.grave;
 const STONE = 'resurge:gravestone', ASLEEP = 'resurge:asleep', SOIL = 'minecraft:coarse_dirt';
 const FRONT = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] };
 const waking = new Set(); // 正在醒的坟
+const hushed = new Map(); // 压着东西、敲过一阵的坟 -> 到什么时候不再敲
+const key = (dim, { x, y, z }) => `${dim.id} ${x} ${y} ${z}`;
 const deaf = () => !moonLevel() || world.getDifficulty() === 'Peaceful'; // 新月叫不醒，和平难度也叫不醒
 
 // 碑前两格是坟土
@@ -54,25 +56,26 @@ function rise(dim, soil, mobs, by) {
 
 // stone 是墓碑的方块状态，墓碑可能已经被挖走了。by 是吵醒他的人
 function wake(dim, at, stone, by) {
-  const key = `${dim.id} ${at.x} ${at.y} ${at.z}`, soil = soilOf(at, stone), { mobs } = whoIn(at), { x, y, z } = soil[0];
-  if (waking.has(key) || !mobs.length) return;
-  waking.add(key);
+  const id = key(dim, at), soil = soilOf(at, stone), { mobs } = whoIn(at), { x, y, z } = soil[0];
+  if (waking.has(id) || !mobs.length) return;
+  waking.add(id);
   for (let t = 1; t < G.warn_ticks; t += 5) system.runTimeout(() => {
     for (const c of soil) motes(dim, center(c, 1.1), TONE.dust, 4, 0.4);
-    dim.playSound(t % 3 ? 'dig.gravel' : 'mob.zombie.woodbreak', soil[0], { pitch: 0.6, volume: 0.7 });
+    dim.playSound(t % 3 ? 'dig.gravel' : 'mob.zombie.woodbreak', soil[0], { pitch: 0.55 + Math.random() * 0.1, volume: 0.7 });
     dim.runCommand(`camerashake add @a[x=${x},y=${y},z=${z},r=${G.range}] 0.06 0.3 positional`);
-  }, t);
+  }, t + Math.floor(Math.random() * 4));
   system.runTimeout(() => {
-    waking.delete(key);
-    const block = dim.getBlock(at), out = loose(dim, soil);
-    if (!block || !out.length) return; // 被压住了，只能在底下敲
+    waking.delete(id);
+    const block = dim.getBlock(at), out = loose(dim, soil), [least, most] = G.rest_seconds;
+    if (!out.length) hushed.set(id, system.currentTick + 20 * (least + Math.random() * (most - least))); // 被压住了，只能在底下敲
+    if (!block || !out.length) return;
     if (block.typeId === STONE) block.setPermutation(stone.withState(ASLEEP, false));
     rise(dim, out, mobs, by);
   }, G.warn_ticks);
 }
 
 function listen({ block: { permutation: stone, dimension: dim, location: at } }) {
-  if (!stone.getState(ASLEEP) || !isNight() || deaf() || Math.random() >= G.chance[moonLevel()]) return;
+  if (!stone.getState(ASLEEP) || !isNight() || deaf() || system.currentTick < hushed.get(key(dim, at)) || Math.random() >= G.chance[moonLevel()]) return;
   const [by] = playersIn(dim, { location: at, maxDistance: G.range, closest: 1 });
   if (!by || dim.getLightLevel(shift(soilOf(at, stone)[0], 0, 1, 0)) > G.light) return;
   if (dim.getEntities({ families: ['undead'], location: at, maxDistance: 24 }).length < G.crowd[moonLevel()]) wake(dim, at, stone, by);
