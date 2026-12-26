@@ -15,6 +15,7 @@ import './graves.js';
 import './almanac.js';
 import './horde/index.js';
 import './mobs/undead.js';
+import './mobs/raged_skeleton.js';
 import './mobs/zombie_villager.js';
 import './mobs/husk.js';
 import './mobs/frostbite.js';

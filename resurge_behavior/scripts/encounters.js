@@ -54,21 +54,16 @@ const SIGNS = {
     for (let i = 0; i < 12; i++) p.dimension.spawnParticle('minecraft:basic_bubble_particle', shift(at, Math.random() * 3 - 1.5, 0, Math.random() * 3 - 1.5));
     call(p.dimension, at, 'hit.wood', 0.5, 2);
   },
+  dark() {}, // 火把从最远的开始一支接一支灭
 };
 
 // ---- 谁会来 ----
 function surroundings(p) {
   const { dimension: dim, location: at } = p, tags = tagsAt(dim, at), depth = depthOf(p), village = dim.getEntities({ type: 'minecraft:villager_v2', location: at, maxDistance: 40 }).length >= E.villagers;
   const boat = p.getComponent('minecraft:riding')?.entityRidingOn.typeId.includes('boat');
-  return {
-    tags, time: world.getTimeOfDay(),
-    place: depth >= E.depth ? 'deep' : depth > 6 ? 'cave' : (boat || p.isInWater) && tags.includes('ocean') ? 'sea' : at.y >= E.height ? 'high' : village ? 'village' : 'land',
-    alone: playersIn(dim, { location: at, maxDistance: 64 }).length < 2,
-  };
+  return { tags, time: world.getTimeOfDay(), place: depth >= E.depth ? 'deep' : depth > 6 ? 'cave' : (boat || p.isInWater) && tags.includes('ocean') ? 'sea' : village ? 'village' : 'land' };
 }
-function fits({ time, place, biomes, alone }, here) {
-  return here.time >= time[0] && here.time < time[1] && place === here.place && (!biomes || biomes.some((t) => here.tags.includes(t))) && (!alone || here.alone);
-}
+const fits = ({ time, place, biomes }, here) => here.time >= time[0] && here.time < time[1] && place === here.place && (!biomes || biomes.some((t) => here.tags.includes(t)));
 
 export function encounter(id, party) {
   const kind = KINDS[id], [lead] = party, now = system.currentTick, size = E.size[moonLevel()];

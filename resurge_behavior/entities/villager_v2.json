@@ -7,6 +7,14 @@
 			"is_spawnable": true
 		},
 		"component_groups": {
+			"resurge:still": { // 停下手里的事，头和身子都不动，脚本让他看哪他就一直看着哪
+				"minecraft:behavior.timer_flag_1": {
+					"priority": 0,
+					"cooldown_range": { "min": 0, "max": 0 },
+					"duration_range": { "min": 60, "max": 60 },
+					"control_flags": ["move", "look", "jump"]
+				}
+			},
 			"minecraft:celebrate": {
 				"minecraft:behavior.celebrate_survive": {
 					"duration": 30,
@@ -2162,6 +2170,8 @@
 			"minecraft:spawn_egg_interaction": {}
 		},
 		"events": {
+			"resurge:still": { "add": { "component_groups": ["resurge:still"] } },
+			"resurge:stir": { "remove": { "component_groups": ["resurge:still"] } },
 			"become_witch": {
 				"add": {
 					"component_groups": ["become_witch"]
