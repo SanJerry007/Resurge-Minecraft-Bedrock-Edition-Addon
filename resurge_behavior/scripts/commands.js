@@ -14,20 +14,22 @@ const unlessPeaceful = (run) => (...args) => (world.getDifficulty() === 'Peacefu
 
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
   const command = (name, description, options, run) => registry.registerCommand({ name: `resurge:${name}`, description, permissionLevel: CommandPermissionLevel.GameDirectors, ...options }, run);
-  const choice = (name, values) => {
-    registry.registerEnum(`resurge:${name}`, values);
-    return { name: `resurge:${name}`, type: CustomCommandParamType.Enum };
+  // 后面跟一个名字的指令，游戏只会提示有哪些名字，写错了也照样送过来
+  const choose = (name, description, kind, names, run) => {
+    registry.registerEnum(`resurge:${kind}`, names);
+    command(name, description, { mandatoryParameters: [{ name: `resurge:${kind}`, type: CustomCommandParamType.Enum }] },
+      (origin, word) => (names.includes(word) ? run(origin, word) : sorry(`没有“${word}”，可以选：${names.join('、')}`)));
   };
-  command('night', '跳到这种月相的傍晚', { mandatoryParameters: [choice('phase', PHASES)] }, (_, name) => {
+  choose('night', '跳到这种月相的傍晚', 'phase', PHASES, (_, name) => {
     system.run(() => skipTo(PHASES.indexOf(name), DUSK - 100));
     return done(`今晚是${name}`);
   });
-  command('moon', '指定今晚的月亮活动', { mandatoryParameters: [choice('event', [...Object.values(EVENTS).map((e) => e.name), '平静'])] }, unlessPeaceful((_, name) => {
+  choose('moon', '指定今晚的月亮活动', 'event', [...Object.values(EVENTS).map((e) => e.name), '平静'], unlessPeaceful((_, name) => {
     const id = byName(EVENTS, name);
     system.run(() => force(world.getDay() + (world.getTimeOfDay() < DAWN ? 0 : 1), id)); // 天亮以后，今晚就是下一夜
     return done(EVENTS[id]?.noon ? `今天是${name}` : `今晚是${id ? name : '平静的月亮'}`);
   }));
-  command('encounter', '半分钟后遭遇一群怪物', { mandatoryParameters: [choice('kind', Object.values(KINDS).map((k) => k.name))] }, unlessPeaceful(({ sourceEntity: who }, name) => {
+  choose('encounter', '半分钟后遭遇一群怪物', 'kind', Object.values(KINDS).map((k) => k.name), unlessPeaceful(({ sourceEntity: who }, name) => {
     const party = parties().find((found) => found.some((p) => p.id === who?.id));
     if (!party) return sorry('要由主世界里的生存玩家使用');
     const id = byName(KINDS, name), why = id === 'dark' ? `要在地下${DEEP}格以下，身边至少点着${KINDS.dark.lights}支火把` : '附近没有它们能站的地方';
