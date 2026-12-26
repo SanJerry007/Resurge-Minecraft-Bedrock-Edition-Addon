@@ -28,7 +28,7 @@ class Call:
         self.args, self.kw = [], {}
         for p in parts[1:]:
             key, eq, val = p.partition('=')
-            if eq and re.fullmatch(r'[\w./、（）： -]+', key.strip()):
+            if eq and re.fullmatch(r'[\w./、，（）： -]+', key.strip()):
                 self.kw[key.strip()] = val.strip()
             else:
                 self.args.append(p.strip())
@@ -343,6 +343,12 @@ def only(c):
 def thumb(c):
     """{{thumb|picture|caption|width=250|side=left}}"""
     return f'<figure class="figure{" left" if c.kw.get("side") == "left" else ""}">{pictures.picture(c.args[0], int(c.kw.get("width", 250)), c.arg(1))}<figcaption>{c.text(c.arg(1))}</figcaption></figure>'
+
+
+@template('picture')
+def bare_picture(c):
+    """{{picture|wave:满月|width=208|alt=...}}: only the picture, for tables."""
+    return pictures.picture(c.args[0], int(c.kw.get('width', 300)), c.kw.get('alt', ''))
 
 
 @template('gallery')

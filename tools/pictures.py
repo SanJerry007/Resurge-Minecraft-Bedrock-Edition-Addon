@@ -1,7 +1,8 @@
 """The pictures of the wiki, drawn while it is built. Nothing of the vanilla game is stored in the repository.
 
 A picture has a name: mob:zombie_raged, mob:zombie:baby, mob:zombie:iron_armor+iron_sword, block:resurge:gravestone, item:resurge:tooth,
-structure:graveyard, structure:graveyard:back, moon:满月, moon:血月, stage:dig_wall (blocks and mobs of wiki/stages/dig_wall.json).
+structure:graveyard, structure:graveyard:back, moon:满月, moon:血月, stage:dig_wall (blocks and mobs of wiki/stages/dig_wall.json),
+wave:满月, wave:血月, wave:遭遇, wave:下界 (what the moon detector shows above the hotbar).
 The same name is drawn once per build.
 """
 import hashlib
@@ -115,6 +116,8 @@ def large(ref):
         return lambda: structure(name, view)
     if kind == 'moon':
         return lambda: sky(rest)
+    if kind == 'wave':
+        return lambda: wave(rest)
     if kind == 'scene':
         return lambda: scene(rest)
     if kind == 'stage':
@@ -127,7 +130,7 @@ def picture(ref, width=None, alt='', height=None):
     src, w, h = save(ref, large(ref))
     k = min([1, *([width / w] if width else []), *([height / h] if height else [])])
     alt = re.sub(r'\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', r'\1', alt)
-    return tag(src, w * k, h * k, alt, not ref.startswith(('item:', 'moon:')))
+    return tag(src, w * k, h * k, alt, not ref.startswith(('item:', 'moon:', 'wave:')))
 
 
 # ---------- moons ----------
@@ -352,6 +355,23 @@ def stage(name):
         return front
     shade = np.asarray(front) * [*(.55 + .38 * tints().get(moon_of(s['night'])[1], np.array([.55, .7, 1]))), 1]
     return in_front(landscape(s['night'], name, 78), Image.fromarray(shade.astype(np.uint8)))
+
+
+def wave(name):
+    """The dial and the wave above the hotbar, put together from the font the way scripts/detector.js does it."""
+    font = Image.open(pack.RES / 'font/glyph_F7.png').convert('RGBA')
+    glyph = lambda row, n=0: font.crop((n % 16 * 16, (row + n // 16) * 16, n % 16 * 16 + 16, (row + n // 16) * 16 + 16))
+    long = lambda row, at=11: [glyph(row, (at + 16 * (5 - k)) % 32) for k in range(5)] if row >= 0 else [glyph(15)] * 5
+    dial, phase = {'血月': 8, '日蚀': 16, '现身': 24}.get(name, 0), PHASES.index(name) if name in PHASES else 0
+    cells = long(8 if name == '血月' else 2 * abs(4 - phase) - 2)
+    if name in ('现身', '遭遇'):  # static in the direction of what is near
+        cells[1 if name == '现身' else 3] = glyph(11 if name == '现身' else 12, 3)
+    if name == '下界':
+        cells = long(-1)
+    out = Image.new('RGBA', (104, 16))
+    for x, part in enumerate([glyph(15, 1) if name == '下界' else glyph(13, dial + phase), *cells]):
+        out.alpha_composite(part, (x * 16 + 8 * (x > 0), 0))
+    return out.resize((312, 48), Image.NEAREST)
 
 
 # ---------- small pictures ----------
