@@ -34,8 +34,9 @@ function takeCover(mob, target, own) {
   }
   const [dx, dz] = facing(feet, target.location), front = shift(feet, dx, 0, dz);
   if (!world.gameRules.mobGriefing || !kindAt(dim, shift(front, 0, -1, 0)).floor || !kindAt(dim, shift(front, 0, 1, 0)).open) return;
-  if (!placeBlock(dim, front, PLANK, P.cover_seconds)) return;
-  placeBlock(dim, shift(front, 0, 1, 0), PLANK, P.cover_seconds);
+  const seconds = P.cover_seconds;
+  if (!placeBlock(dim, front, PLANK, { seconds, by: mob })) return;
+  placeBlock(dim, shift(front, 0, 1, 0), PLANK, { seconds, by: mob });
   own.cover = front;
 }
 

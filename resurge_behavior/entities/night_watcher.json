@@ -1,0 +1,211 @@
+{
+	"format_version": "1.26.70",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "resurge:night_watcher",
+			"is_spawnable": true,
+			"is_summonable": true
+		},
+		"component_groups": {
+			"resurge:on_duty": {
+				"minecraft:type_family": {
+					"family": ["night_watcher", "friend", "mob"]
+				},
+				"minecraft:movement": {
+					"value": 0.0
+				},
+				"minecraft:knockback_resistance": {
+					"value": 1.0
+				},
+				"minecraft:persistent": {},
+				"minecraft:shooter": {
+					"def": "minecraft:arrow",
+					"sound": "bow"
+				},
+				"minecraft:behavior.nearest_attackable_target": {
+					"priority": 1,
+					"must_see": true,
+					"must_see_forget_duration": 3.0,
+					"reselect_targets": true,
+					"within_radius": 28,
+					"entity_types": [
+						{
+							"filters": {
+								"all_of": [
+									{
+										"test": "is_family",
+										"subject": "other",
+										"value": "monster"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "enderman"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "creaking"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "moonitar"
+									}
+								]
+							},
+							"max_dist": 28
+						}
+					]
+				}
+			},
+			"resurge:betrayed": {
+				"minecraft:type_family": {
+					"family": [
+						"night_watcher",
+						"skeleton",
+						"undead",
+						"monster",
+						"mob"
+					]
+				},
+				"minecraft:movement": {
+					"value": 0.3
+				},
+				"minecraft:knockback_resistance": {
+					"value": 0.3
+				},
+				"minecraft:despawn": {
+					"despawn_from_distance": {}
+				},
+				"minecraft:shooter": {
+					"def": "resurge:arrow_mob<resurge:skeleton_raged_arrow>",
+					"sound": "bow"
+				},
+				"minecraft:behavior.hurt_by_target": {
+					"priority": 1
+				},
+				"minecraft:behavior.nearest_attackable_target": {
+					"priority": 2,
+					"must_see": false,
+					"must_see_forget_duration": 3.0,
+					"reselect_targets": true,
+					"within_radius": 48,
+					"entity_types": [
+						{
+							"filters": {
+								"test": "is_family",
+								"subject": "other",
+								"value": "player"
+							},
+							"max_dist": 48
+						}
+					]
+				},
+				"minecraft:loot": {
+					"table": "loot_tables/entities/night_watcher.json"
+				},
+				"minecraft:experience_reward": {
+					"on_death": "query.last_hit_by_player ? 40 : 0"
+				}
+			}
+		},
+		"components": {
+			"minecraft:health": {
+				"value": 100,
+				"max": 100
+			},
+			"minecraft:collision_box": {
+				"width": 0.6,
+				"height": 1.9
+			},
+			"minecraft:nameable": {},
+			"minecraft:physics": {},
+			"minecraft:pushable_by_block": {},
+			"minecraft:breathable": {
+				"total_supply": 15,
+				"suffocate_time": 0,
+				"breathes_water": true
+			},
+			"minecraft:movement.basic": {},
+			"minecraft:jump.static": {},
+			"minecraft:navigation.walk": {
+				"avoid_damage_blocks": true,
+				"can_path_over_water": true
+			},
+			"minecraft:equipment": {
+				"table": "loot_tables/entities/night_watcher_gear.json",
+				"slot_drop_chance": [
+					{
+						"slot": "slot.weapon.mainhand",
+						"drop_chance": 0.0
+					}
+				]
+			},
+			"minecraft:damage_sensor": {
+				"triggers": [
+					{
+						"cause": "fall",
+						"deals_damage": "no"
+					},
+					{
+						"cause": "projectile",
+						"deals_damage": "yes",
+						"damage_multiplier": 0.5
+					}
+				]
+			},
+			"minecraft:behavior.ranged_attack": {
+				"priority": 2,
+				"attack_interval": {
+					"min": 0.8,
+					"max": 1.4
+				},
+				"attack_range": {
+					"min": 0,
+					"max": 28.0
+				},
+				"speed_multiplier": 1.0,
+				"x_max_rotation": 80.0,
+				"y_max_head_rotation": 80.0
+			},
+			"minecraft:behavior.look_at_player": {
+				"priority": 5,
+				"look_distance": 8.0
+			},
+			"minecraft:behavior.random_look_around": {
+				"priority": 6
+			},
+			"minecraft:follow_range": {
+				"value": 32,
+				"max": 48
+			}
+		},
+		"events": {
+			"minecraft:entity_spawned": {
+				"add": {
+					"component_groups": ["resurge:on_duty"]
+				}
+			},
+			"resurge:betrayed": {
+				"remove": {
+					"component_groups": ["resurge:on_duty"]
+				},
+				"add": {
+					"component_groups": ["resurge:betrayed"]
+				}
+			},
+			"resurge:on_duty": {
+				"remove": {
+					"component_groups": ["resurge:betrayed"]
+				},
+				"add": {
+					"component_groups": ["resurge:on_duty"]
+				}
+			}
+		}
+	}
+}

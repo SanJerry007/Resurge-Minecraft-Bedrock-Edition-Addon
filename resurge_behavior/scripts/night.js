@@ -147,8 +147,11 @@ function dawn(star, level) {
   }
 }
 
+// 今晚的主角
+export const tonight = () => (world.getDay() ? N.stars[world.getMoonPhase()] : N.first_night);
+
 system.runInterval(() => {
-  const time = world.getTimeOfDay(), day = world.getDay(), phase = world.getMoonPhase(), star = day ? N.stars[phase] : N.first_night, level = moonLevel();
+  const time = world.getTimeOfDay(), day = world.getDay(), phase = world.getMoonPhase(), star = tonight(), level = moonLevel();
   if (night?.day !== day) {
     // 中途进服或重启，已经过去的波次不补
     night = { day, omen: time > N.omen_time + 200, wave: N.waves.filter((t) => t < time - 100).length, dawn: time > N.dawn_time };
@@ -171,7 +174,7 @@ system.runInterval(() => {
 
 // 头领挨到致命一击就算打赢了，哪怕它还有第二条命
 world.beforeEvents.entityHurt.subscribe(({ hurtEntity: mob }) => {
-  if (!mob.hasTag(CAPTAIN) || mob.getComponent('minecraft:health').currentValue > 0) return;
+  if (!mob.isValid || !mob.hasTag(CAPTAIN) || mob.getComponent('minecraft:health').currentValue > 0) return;
   const { dimension, location } = mob;
   system.run(() => {
     if (mob.isValid && !mob.removeTag(CAPTAIN)) return; // 同一刻挨了两下，只算一次

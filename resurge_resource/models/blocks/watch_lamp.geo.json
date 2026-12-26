@@ -1,0 +1,175 @@
+{
+ "format_version": "1.21.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.resurge.watch_lamp",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 2,
+    "visible_bounds_height": 2,
+    "visible_bounds_offset": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "lamp",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -6,
+        0,
+        -6
+       ],
+       "size": [
+        12,
+        2,
+        12
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -4,
+        2,
+        -4
+       ],
+       "size": [
+        8,
+        9,
+        8
+       ],
+       "uv": [
+        0,
+        28
+       ]
+      },
+      {
+       "origin": [
+        -5,
+        2,
+        -5
+       ],
+       "size": [
+        1,
+        9,
+        1
+       ],
+       "uv": [
+        56,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -5,
+        2,
+        4
+       ],
+       "size": [
+        1,
+        9,
+        1
+       ],
+       "uv": [
+        56,
+        0
+       ]
+      },
+      {
+       "origin": [
+        4,
+        2,
+        -5
+       ],
+       "size": [
+        1,
+        9,
+        1
+       ],
+       "uv": [
+        56,
+        0
+       ]
+      },
+      {
+       "origin": [
+        4,
+        2,
+        4
+       ],
+       "size": [
+        1,
+        9,
+        1
+       ],
+       "uv": [
+        56,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -6,
+        11,
+        -6
+       ],
+       "size": [
+        12,
+        2,
+        12
+       ],
+       "uv": [
+        0,
+        14
+       ]
+      },
+      {
+       "origin": [
+        -3,
+        13,
+        -3
+       ],
+       "size": [
+        6,
+        2,
+        6
+       ],
+       "uv": [
+        32,
+        28
+       ]
+      },
+      {
+       "origin": [
+        -1,
+        15,
+        -0.5
+       ],
+       "size": [
+        2,
+        1,
+        1
+       ],
+       "uv": [
+        56,
+        12
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

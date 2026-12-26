@@ -25,8 +25,8 @@ export function shoot(mob, type, velocity, spawnEvent) {
   return shot;
 }
 
-// 让这些怪物射出的箭和三叉戟都会预判：射出的瞬间重新瞄准。lead 和 spread 随月相变化
-const leaders = new Map(); // 怪物类型 -> { gravity, lead, spread }
+// 让这些生物射出的箭和三叉戟都会预判：射出的瞬间重新瞄准。lead 和 spread 随月相变化，prey(mob) 给出它在打谁，没有就是玩家
+const leaders = new Map(); // 类型 -> { gravity, lead, spread, prey }
 export const leadShots = (types, spec) => types.forEach((type) => leaders.set(type, spec));
 
 world.afterEvents.entitySpawn.subscribe(({ entity: shot }) => {
@@ -36,7 +36,7 @@ world.afterEvents.entitySpawn.subscribe(({ entity: shot }) => {
   memoryOf(mob).shot = system.currentTick;
   const v = shot.getVelocity(), speed = Math.hypot(v.x, v.y, v.z);
   if (speed < 0.5) return;
-  const target = playersIn(shot.dimension, { location: shot.location, maxDistance: 40 }).find((p) => {
+  const target = (spec.prey?.(mob) ?? playersIn(shot.dimension, { location: shot.location, maxDistance: 40 })).find((p) => {
     const d = direction(shot.location, p.getHeadLocation());
     return (v.x * d.x + v.y * d.y + v.z * d.z) / speed > 0.9;
   });

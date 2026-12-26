@@ -57,6 +57,7 @@ function waitForOthers(q, now) {
 }
 
 function dig(s, target, now, hold = false) {
+  if (s.squad.plan) s.squad.plan.busyAt = now;
   s.mob.lookAt({ x: target.x + 0.5, y: target.y + 0.5, z: target.z + 0.5 });
   return digBlock(s.mob, { bag: s.bag, bagSize: s.bagSize, speed: s.tier.dig_speed * (s.hunt > now ? DIG.hunt_speed : 1), target, ticks: WORK, hold });
 }
@@ -107,8 +108,9 @@ function supply(s, now) {
 // 放一块背包里最硬的方块，不容易被玩家挖断
 function put(s, target) {
   const type = Object.keys(s.bag).sort((a, b) => hardnessOf.get(b) - hardnessOf.get(a))[0];
-  if (!type || !placeBlock(s.mob.dimension, target, type)) return false;
+  if (!type || !placeBlock(s.mob.dimension, target, type, { by: s.mob })) return false;
   putInBag(s.mob, s.bag, type, -1);
+  if (s.squad.plan) s.squad.plan.busyAt = system.currentTick;
   return true;
 }
 

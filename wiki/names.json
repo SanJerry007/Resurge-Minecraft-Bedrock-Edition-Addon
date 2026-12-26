@@ -1,5 +1,18 @@
 {
 	"items": {
+		"white_candle": "白色蜡烛",
+		"glowstone_dust": "荧石粉",
+		"amethyst_shard": "紫水晶碎片",
+		"bread": "面包",
+		"golden_carrot": "金胡萝卜",
+		"spyglass": "望远镜",
+		"shield": "盾牌",
+		"torch": "火把",
+		"coal": "煤炭",
+		"oak_log": "橡木原木",
+		"feather": "羽毛",
+		"written_book": "守夜人的日记",
+		"lantern": "灯笼",
 		"arrow": "箭",
 		"bone": "骨头",
 		"bone_meal": "骨粉",
@@ -111,6 +124,9 @@
 		"nausea": "反胃"
 	},
 	"families": {
+		"enderman": "末影人",
+		"creaking": "嘎枝",
+		"moonitar": "月神",
 		"player": "玩家",
 		"human": "人类生物",
 		"friend": "友善生物",

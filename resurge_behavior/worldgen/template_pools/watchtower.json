@@ -1,0 +1,19 @@
+{
+	"format_version": "1.26.70",
+	"minecraft:template_pool": {
+		"description": {
+			"identifier": "resurge:watchtower"
+		},
+		"elements": [
+			{
+				"weight": 1,
+				"element": {
+					"element_type": "minecraft:single_pool_element",
+					"location": "resurge/watchtower",
+					"processors": "resurge:weathered",
+					"projection": "rigid"
+				}
+			}
+		]
+	}
+}

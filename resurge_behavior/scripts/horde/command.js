@@ -9,7 +9,8 @@ import { DANGER, DIG, SQUAD, THINK, deaths, keyOf, release, squads } from './sta
 
 const STUCK = SQUAD.stuck_seconds * 20;
 const HIT = 1.8; // 够得到目标的距离
-const CLOSE = 4; // 侧翼小队到了这么近就直接冲
+const CLOSE = 4; // 到了这么近就直接冲
+const STALL = 60; // 工程这么久没有一点进展就换条路线
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]]; // 正面、背后、左、右，相对正面方向 [前, 侧]
 const GAP = 2; // 突破口之间至少隔开的格数
 let nextSquad = 1;
@@ -53,22 +54,24 @@ export const rivalsOf = (q) => [...squads.values()].filter((o) => o !== q && o.t
 
 // 除了花的时间，还要避开：同伴死过的地方、别队的突破口、不归自己的方向
 function routeCost(q, goal) {
-  const near = deaths.filter((d) => d.dim === q.dim.id), taken = new Set();
+  const near = deaths.filter((d) => d.dim === q.dim.id), taken = new Set(), now = system.currentTick;
   for (const o of rivalsOf(q)) for (const p of o.plan?.steps ?? []) {
     if (!p.dig.length && !p.place) continue;
     for (let x = -GAP; x <= GAP; x++) for (let z = -GAP; z <= GAP; z++) for (let y = -1; y <= 1; y++) taken.add(keyOf(shift(p, x, y, z)));
   }
   let side;
-  if (q.slot && !(q.anySide > system.currentTick)) {
+  if (q.slot && !(q.anySide > now)) {
     const front = [...squads.values()].find((o) => o.target.id === q.target.id && o.slot === 0)?.members[0] ?? q.members[0];
     const len = flat(front.pos, goal) || 1, fx = (front.pos.x - goal.x) / len, fz = (front.pos.z - goal.z) / len, [a, b] = SIDES[q.slot];
     side = { x: fx * a - fz * b, z: fz * a + fx * b };
   }
-  if (!near.length && !taken.size && !side) return undefined;
+  const dead = q.deadEnd?.until > now ? q.deadEnd : undefined;
+  if (!near.length && !taken.size && !side && !dead) return undefined;
   return (x, y, z, working) => {
     let cost = 0;
     for (const d of near) if (Math.hypot(d.x - x, d.y - y, d.z - z) <= DANGER.radius) cost += DANGER.cost;
     if (working && taken.has(`${x},${y},${z}`)) cost += SQUAD.spread_seconds;
+    if (dead && x === dead.x && y === dead.y && z === dead.z) cost += SQUAD.spread_seconds;
     if (side) {
       const dx = x - goal.x, dz = z - goal.z, h = Math.hypot(dx, dz);
       if (h < 12 && (dx * side.x + dz * side.z) / (h || 1) < 0.5) {
@@ -90,12 +93,13 @@ function goalOf(q, level) {
   return standing(q.dim, pos);
 }
 
-function requestPlan(q, lead, work, level, now) {
-  const able = work ? q.members.filter((s) => s.able) : [], hands = Math.min(DIG.workers, SQUAD.engineers[level], able.length);
+// crew 是要走这条路的队员，lead 是带头的
+function requestPlan(q, lead, crew, work, level, now) {
+  const able = work ? crew.filter((s) => s.able) : [], hands = Math.min(DIG.workers, SQUAD.engineers[level], able.length);
   const strong = able.reduce((a, s) => (s.tier.max_hardness > a.tier.max_hardness ? s : a), lead), goal = goalOf(q, level), at = { ...q.target.pos };
   q.planning = true;
   findPath({
-    dim: q.dim, from: lead.feet, to: goal, extraCost: routeCost(q, goal),
+    dim: q.dim, from: lead.feet, to: goal, alone: crew.length < 2, extraCost: routeCost(q, goal),
     ...(work && {
       maxHardness: strong.tier.max_hardness, digSpeed: strong.tier.dig_speed * hands,
       placeSeconds: strong.tier.place_seconds, blocks: able.reduce((n, s) => n + bagCount(s.bag), 0),
@@ -105,9 +109,12 @@ function requestPlan(q, lead, work, level, now) {
     q.planning = false;
     q.nextPlan = t + 40;
     if (q.slot && !found?.complete) { q.anySide = t + 200; return; } // 这一侧进不去，改成哪边快走哪边
+    // 自己找不到完整的路，别队找到了，就跟着别队走
+    const open = !found?.complete && rivalsOf(q).find((o) => o.plan?.complete)?.plan;
+    if (open) { q.plan = open; return; }
     if (!found) { q.nextPlan = q.giveUp = t + 60; return; }
     const keep = new Set(found.steps.flatMap((p) => [keyOf(shift(p, 0, -1, 0)), ...(p.place ? [keyOf(p.place)] : [])]));
-    q.plan = { steps: found.steps, target: at, frontier: 0, keep, at: t };
+    q.plan = { steps: found.steps, complete: found.complete, target: at, frontier: 0, keep, at: t, busyAt: t, left: Infinity };
     q.poised = q.holdSince = undefined;
   });
 }
@@ -116,12 +123,16 @@ const isReady = (dim, step) => step.dig.every((c) => kindAt(dim, c).open) && (!s
 
 export function command(q, now) {
   const { dim, target, members, level } = q;
-  let lead;
   for (const s of members) {
     s.dist = distance(s.pos, target.pos);
     s.feet = standing(dim, s.pos);
-    if (!lead || s.dist < lead.dist) lead = s;
   }
+  const nearest = (list) => list.reduce((a, s) => (a && a.dist <= s.dist ? a : s), undefined);
+  // 有人已经打上了，就换掉队的里面最近的一只带路，把剩下的也带过去
+  const first = nearest(members), contact = first.dist < HIT, behind = members.filter((s) => s.free && s.dist > CLOSE);
+  const crew = contact && behind.length ? behind : members, lead = nearest(crew), done = contact && !behind.length;
+  if (done || q.contact !== contact) q.best = Infinity;
+  q.contact = contact;
   // 目标在跑、或者正在接近，都不算卡住
   if (lead.dist < q.best - 0.5 || !q.anchor || distance(q.anchor, target.pos) > 1.5) {
     q.best = lead.dist;
@@ -129,24 +140,25 @@ export function command(q, now) {
     q.anchor = { ...target.pos };
   }
   if (q.plan && (distance(q.plan.target, target.pos) > 4 || now - q.plan.at > 1200)) q.plan = undefined;
-  if (lead.dist < HIT) { q.plan = undefined; q.best = Infinity; q.bestAt = now; }
+  if (done) q.plan = undefined;
 
-  const canWork = world.gameRules.mobGriefing, builder = members.filter((s) => s.able).sort((a, b) => a.dist - b.dist)[0];
+  const canWork = world.gameRules.mobGriefing, builder = nearest(crew.filter((s) => s.able));
   const stuck = now - q.bestAt >= STUCK || now - (q.edgeAt ?? -99) < THINK * 2;
   q.canWork = canWork && !!builder;
-  const wing = q.slot > 0 && !(q.anySide > now), scout = builder ?? members.find((s) => s.free);
+  const wing = q.slot > 0 && !(q.anySide > now), scout = builder ?? crew.find((s) => s.free);
   if (!q.plan && !q.planning && now >= q.nextPlan && (wing ? scout && lead.dist > CLOSE : q.canWork && stuck)) {
     // 同一方向的小队共用一条路线
     const peers = [...squads.values()].filter((o) => o !== q && o.target.id === target.id && o.slot === q.slot);
     const shared = peers.find((o) => o.plan && distance(o.plan.target, target.pos) <= 4 && isNearPath(o.plan.steps, lead.pos));
     if (shared) q.plan = shared.plan;
-    else if (!peers.some((o) => o.planning)) requestPlan(q, scout, q.canWork, level, now);
+    else if (!peers.some((o) => o.planning)) requestPlan(q, scout, crew, q.canWork, level, now);
   }
 
   let frontier = 0, places = 0;
   const steps = q.plan?.steps ?? [];
   if (q.plan) {
     while (frontier < steps.length && isReady(dim, steps[frontier])) frontier++;
+    if (frontier !== q.plan.frontier) { q.plan.busyAt = now; q.plan.left = Infinity; }
     q.plan.frontier = frontier;
     if (frontier < steps.length) q.plan.doneAt = undefined;
     else if (now - (q.plan.doneAt ??= now) > 60) { q.plan = undefined; q.nextPlan = now; } // 路走完了还没碰到目标，重新算
@@ -160,6 +172,18 @@ export function command(q, now) {
     .map((s) => ({ s, cost: distance(s.pos, center(site)) - Math.min(bagCount(s.bag), 8) * 0.3 - (s.role === 'engineer' ? 3 : 0) + (s.dry > now ? 20 : 0) }))
     .sort((a, b) => a.cost - b.cost).slice(0, SQUAD.engineers[level]).map((r) => r.s) : [];
   const stock = members.reduce((n, s) => n + bagCount(s.bag), 0);
+  // 没人能走近工地，也没人在干活：这条路废了，下次绕开这一格
+  if (working) {
+    const left = Math.min(...ranked.map((s) => distance(s.pos, center(site))));
+    if (left < q.plan.left - 0.3) { q.plan.left = left; q.plan.busyAt = now; }
+    if (now - q.plan.busyAt > STALL) {
+      q.deadEnd = { ...steps[frontier], until: now + 400 };
+      q.plan = undefined;
+      q.nextPlan = now;
+      for (const s of members) release(s);
+      return;
+    }
+  }
 
   q.lastWork = steps.findLastIndex((p) => !isReady(dim, p));
 

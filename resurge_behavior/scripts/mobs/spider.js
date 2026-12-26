@@ -31,7 +31,7 @@ function tangle(dim, at) {
   if (!world.gameRules.mobGriefing) return;
   let c = cell(at);
   if (!kindAt(dim, c).open) c = shift(c, 0, 1, 0);
-  if (kindAt(dim, c).open) placeBlock(dim, c, 'minecraft:web', WEB.stay_seconds);
+  if (kindAt(dim, c).open) placeBlock(dim, c, 'minecraft:web', { seconds: WEB.stay_seconds });
 }
 world.afterEvents.projectileHitEntity.subscribe((event) => {
   if (event.projectile.typeId !== BALL) return;

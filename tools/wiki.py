@@ -17,6 +17,7 @@ from markdown_it import MarkdownIt
 from PIL import Image
 
 import jsonc
+import structures
 import vanilla
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -235,7 +236,7 @@ def clock(t):
 STATES = [
     ('slime_king', '史莱姆王'), ('slime_large', '大'), ('slime_medium', '中'), ('slime_small', '小'),
     ('out_biome', '其他群系'), ('in_biome', '沙漠或沙滩'), ('dry', '离水'), ('wet', '水中或雨中'), ('hunt_', '猎杀'),
-    ('dice_low', '灰光'), ('dice_mid', '金光'), ('dice_high', '红光'), ('power', '充能'), ('death_door', '死门'), ('normal', '平时'), ('baby', '幼年'), ('adult', '成年'),
+    ('on_duty', '守夜'), ('betrayed', '翻脸'), ('dice_low', '灰光'), ('dice_mid', '金光'), ('dice_high', '红光'), ('power', '充能'), ('death_door', '死门'), ('normal', '平时'), ('baby', '幼年'), ('adult', '成年'),
     ('melee', '近战'), ('ranged', '远程'), ('johnny', '名为 Johnny'),
 ]
 
@@ -322,11 +323,12 @@ def projectile(ref):
 def ranged(e):
     out = []
     for g, c in [('', e['components']), *e.get('component_groups', {}).items()]:
-        shoot, act = c.get('minecraft:shooter'), c.get('minecraft:behavior.ranged_attack')
-        if shoot and act and 'attack_radius' in act:
+        shoot, act = c.get('minecraft:shooter'), c.get('minecraft:behavior.ranged_attack') or e['components'].get('minecraft:behavior.ranged_attack')
+        reach = act and (act.get('attack_radius') or act.get('attack_range', {}).get('max'))
+        if shoot and reach:
             damage = projectile(shoot['def'])
-            gap = num([act.get('attack_interval_min', 0), act.get('attack_interval_max', 0)])
-            text = (f'{damage} 伤害，' if damage else '') + f'{num(act["attack_radius"])} 格内，间隔 {gap} 秒'
+            gap = num(act.get('attack_interval') or [act.get('attack_interval_min', 0), act.get('attack_interval_max', 0)])
+            text = (f'{damage} 伤害，' if damage not in (None, '0') else '') + f'{num(reach)} 格内，间隔 {gap} 秒'
             state = ''.join(x for x in label(g) if x != '远程')
             out.append(text + (f'<small>{state}</small>' if state else ''))
     return '<br>'.join(dict.fromkeys(out))
@@ -473,9 +475,14 @@ def loot_rows(table_path):
                 chance *= c['chance']
             elif c['condition'] == 'random_chance_with_looting':
                 chance, per_level = chance * c['chance'], c['looting_multiplier']
+        rolls = pool.get('rolls', 1)
+        rolls = range(int(rolls['min']), int(rolls['max']) + 1) if isinstance(rolls, dict) else [int(rolls)]
         for x, part in share(pool):
-            if x['type'] != 'item':
+            if x['type'] == 'loot_table':  # the diaries: a table of the same item with different contents
+                x = {'name': read(x['name'])['pools'][0]['entries'][0]['name']}
+            elif x['type'] != 'item':
                 continue
+            part = sum(1 - (1 - part) ** n for n in rolls) / len(rolls)
             (low, high), looting, data = entry(x)
             some = (high - max(low, 1) + 1) / (high - low + 1)  # chance that the rolled count is not 0
             more = [f'数量最多 +{num(looting["max"])}' if looting else '', f'概率 +{pct(per_level * part * some)}' if per_level else '']
@@ -485,6 +492,8 @@ def loot_rows(table_path):
 
 def loot_table(table_path):
     rows = [[item_link(n, d) + (f'<small>{who}</small>' if who else ''), pct(p), num(c), more, '是' if kill else ''] for n, d, p, c, more, kill, who in loot_rows(table_path)]
+    if 'chests/' in table_path:
+        return table(['物品', '概率', '数量'], [r[:3] for r in rows])
     return table(['物品', '概率', '数量', '每级抢夺', '需玩家击杀'], rows, 'stack')
 
 
@@ -524,7 +533,7 @@ def equipment(name):
                 hand.setdefault((most + pct(chance * part), pct(enchant) if enchant else ''), []).append(item_link(x['name']))
     out = table(['手持', '每种的概率', '附魔概率'], [['、'.join(names), *k] for k, names in hand.items()])
     out += table(['护甲套装', '概率'], sets)
-    drops = c.get('slot_drop_chance', [])
+    drops = [d for d in c.get('slot_drop_chance', []) if d['drop_chance']]
     slots = {'slot.weapon.mainhand': '主手', 'slot.weapon.offhand': '副手'}
     if drops:
         out += '<p>死亡时掉落装备的概率：' + '、'.join(f'{slots[d["slot"]]} {pct(d["drop_chance"])}' for d in drops) + '。</p>'
@@ -623,6 +632,11 @@ def sources(ident):
             drop = next((d['drop_chance'] for d in gear.get('slot_drop_chance', []) if d['slot'].endswith('mainhand')), None)
             out.append(f'<a href="#{name}">{title}</a>手持' + (f'，死亡时掉落 {pct(drop)}' if drop else ''))
     out += [f'<a href="#moon">满月夜</a>击败狂暴僵尸族，{pct(p)}' for n, _, p, *_ in loot_rows('loot_tables/specials/moon_loot.json') if n == ident]
+    for place, it in INDEX['places'].items():
+        for chest in it['chests']:
+            out += [f'<a href="#{place}">{it["name"]}</a>的箱子，{pct(p)}' for n, _, p, *_ in loot_rows(f'loot_tables/chests/{chest}.json') if n == ident]
+        if ident in it.get('blocks', []):
+            out.append(f'从<a href="#{place}">{it["name"]}</a>挖走')
     if ident == 'resurge:soul':
         out.append('怪物的第二条命')
     boss = config()['moonitar']
@@ -649,7 +663,8 @@ def items_page():
         if 'minecraft:geometry' in c:
             rows.append(['挖掘时间', num(c['minecraft:destructible_by_mining']['seconds_to_destroy']) + ' 秒'])
             rows.append(['爆炸抗性', num(c['minecraft:destructible_by_explosion']['explosion_resistance'])])
-            rows.append(['亮度', num(c['minecraft:light_emission'])])
+            if 'minecraft:light_emission' in c:
+                rows.append(['亮度', num(c['minecraft:light_emission'])])
         if 'minecraft:damage' in c:
             rows.append(['近战伤害', '+' + num(c['minecraft:damage'])])
         if 'minecraft:projectile' in c:
@@ -762,6 +777,8 @@ def fill(text, mob=None):
             return moontable(rest, mob)
         if head == 'nights':
             return nights()
+        if head == 'ruins':
+            return num(read('worldgen/structure_sets/ruins.json')['minecraft:structure_set']['placement']['spacing'] * 16)
         if head == 'captains':
             return captains(value(rest, mob))
         if head == 'clock':
@@ -840,19 +857,26 @@ def images():
     out.mkdir()
     atlas = {**read_res('textures/item_texture.json')['texture_data'], **read_res('textures/terrain_texture.json')['texture_data']}
     for ident, it in items().items():
-        key = it['c'].get('minecraft:icon') or it['c']['minecraft:material_instances']['*']['texture']
-        shutil.copy(RES / (atlas[key]['textures'] + '.png'), out / (ident.split(':')[1] + '.png'))
+        key, short = it['c'].get('minecraft:icon') or it['c']['minecraft:material_instances']['*']['texture'], ident.split(':')[1]
+        if (RES / f'models/blocks/{short}.geo.json').exists():
+            portrait(short, 'blocks').save(out / f'{short}.png')
+        else:
+            shutil.copy(RES / (atlas[key]['textures'] + '.png'), out / f'{short}.png')
     for name in INDEX['calm_form']:
         client = read_res(f'entity/{name}.entity.json')['minecraft:client_entity']['description']
         sprite(Image.open(RES / (client['textures']['default'] + '.tga')).convert('RGBA'), 'skeleton' in name).save(out / f'{name}.png')
-    portrait('moonitar').save(out / 'moonitar.png')
+    for name in MOBS:
+        if (RES / f'models/entity/{name}.geo.json').exists() and (RES / f'textures/entity/{name}.png').exists():
+            portrait(name, 'entity').save(out / f'{name}.png')
+    for ruin in structures.RUINS:
+        ruin().picture().save(out / f'{ruin.__name__}.png')
 
 
-def portrait(name):
-    """The front of a mob with its own model: the front face of every cube, far ones first."""
-    skin = Image.open(RES / f'textures/entity/{name}.png').convert('RGBA')
+def portrait(name, kind):
+    """The front of our own model: the front face of every cube, far ones first."""
+    skin = Image.open(RES / f'textures/{kind}/{name}.png').convert('RGBA')
     faces = []
-    for bone in read_res(f'models/entity/{name}.geo.json')['minecraft:geometry'][0]['bones']:
+    for bone in read_res(f'models/{kind}/{name}.geo.json')['minecraft:geometry'][0]['bones']:
         turn = round(bone.get('rotation', [0, 0, 0])[1] / 90) % 4
         for c in bone.get('cubes', []):
             (x, y, z), (w, h, d), (u, v) = c['origin'], c['size'], c['uv']
@@ -917,6 +941,12 @@ def mob_page(name):
     return ''.join(out) + developer(name)
 
 
+def place_page(name, it):
+    chests = ''.join('<h2>箱子</h2>' + loot_table(f'loot_tables/chests/{c}.json') for c in it['chests'][:1])
+    chests += ''.join('<h2>木桶</h2>' + loot_table(f'loot_tables/chests/{c}.json') for c in it['chests'][1:])
+    return f'<div class="lead"><img class="ruin" src="img/{name}.png" alt="{it["name"]}"><div>{prose(WIKI / f"places/{name}.md")}</div></div>' + chests
+
+
 def home_data():
     c = config()
     level = lambda v: [num(x) for x in v]
@@ -937,6 +967,7 @@ def home():
     picks = ''.join(f'<button type="button" id="moon-{i}" data-level="{i}" aria-pressed="{str(i == 4).lower()}"><i class="moon" data-moon="{i}"></i>{m}</button>' for i, m in enumerate(MOONS))
     raged = ''.join(f'<a href="#{k}"><img src="img/{k}.png" alt=""><span>{MOBS[k]}</span></a>' for k in INDEX['calm_form'])
     groups = ''.join(f'<h2>{g}</h2><p class="links">' + ''.join(f'<a href="#{k}">{v}</a>' for k, v in m.items()) + '</p>' for g, m in INDEX['mobs'].items())
+    groups += '<h2>地点</h2><p class="links">' + ''.join(f'<a href="#{k}">{v["name"]}</a>' for k, v in INDEX['places'].items()) + '</p>'
     rules = '<h2>机制</h2><p class="links">' + ''.join(f'<a href="#{k}">{v}</a>' for k, v in INDEX['mechanics'].items()) + '</p>'
     return (f'<div class="hero"><canvas id="sky" width="60" height="60" aria-hidden="true"></canvas><div class="title"><h1>复生</h1><p>基岩版生存附加包，亡灵的力量随月相变化。</p>'
             f'<div class="picks" role="group" aria-label="月相">{picks}</div><dl id="numbers">{numbers}</dl></div><div class="crowd">{raged}</div></div>'
@@ -953,6 +984,7 @@ def build():
     images()
     pages = [('home', '首页', home())]
     pages += [(k, v, mob_page(k)) for k, v in MOBS.items()]
+    pages += [(k, v['name'], place_page(k, v)) for k, v in INDEX['places'].items()]
     pages += [('items', '物品', items_page()), ('recipes', '合成与烧炼', recipes_page())]
     pages += [(k, v, prose(WIKI / f'mechanics/{k}.md')) for k, v in INDEX['mechanics'].items()]
     pages.append(('hardness', '方块硬度与挖掘时间', hardness_page()))
@@ -961,6 +993,7 @@ def build():
     def links(entries):
         return ''.join(f'<a href="#{k}">{v}</a>' for k, v in entries)
     nav = links([('home', '首页')]) + ''.join(f'<h2>{g}</h2>{links(m.items())}' for g, m in INDEX['mobs'].items())
+    nav += f'<h2>地点</h2>{links((k, v["name"]) for k, v in INDEX["places"].items())}'
     nav += f'<h2>物品</h2>{links([("items", "物品"), ("recipes", "合成与烧炼")])}<h2>机制</h2>{links([*INDEX["mechanics"].items(), ("hardness", "方块硬度")])}<h2>版本</h2>{links([("changelog", "更新日志")])}'
     main = ''.join(f'<section id="{k}" data-title="{v}">{"" if k == "home" else f"<h1>{v}</h1>"}{body}</section>' for k, v, body in pages)
     version = '.'.join(num(x) for x in jsonc.load(PACK / 'manifest.json').data['header']['version'])

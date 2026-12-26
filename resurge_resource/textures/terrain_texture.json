@@ -6,6 +6,12 @@
 	"texture_data": {
 		"resurge_moonstone_bricks": {
 			"textures": "textures/blocks/moonstone_bricks"
+		},
+		"resurge_watch_lamp": {
+			"textures": "textures/blocks/watch_lamp"
+		},
+		"resurge_watch_lamp_out": {
+			"textures": "textures/blocks/watch_lamp_out"
 		}
 	}
 }

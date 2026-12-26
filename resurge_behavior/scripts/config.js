@@ -237,6 +237,7 @@ export default {
     "meteors": { "seconds": 7, "every_ticks": 16, "warn_ticks": 30, "radius": 3, "damage": 10 },
     "eclipse": { "seconds": 12, "heart_health": 20, "distance": [7, 11] }
   },
+  "watcher": { "range": 28, "step": 4, "heal": 1, "forgive": 32 }, // 守夜人：看多远，离开灯多远，夜里每秒恢复多少生命，天亮后你离他多远才消气
   "raged_skeleton": {
     "barrier_chance": [0.015625, 0.0208, 0.0278, 0.037, 0.0476], // 完全挡下一次伤害，并进入充能
     "barrier_chance_fatal": 0.2,

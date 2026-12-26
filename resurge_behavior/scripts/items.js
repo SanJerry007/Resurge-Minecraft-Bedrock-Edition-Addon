@@ -8,7 +8,7 @@ const I = CONFIG.items;
 const SCENT = 'resurge_scent'; // 实体 JSON 的索敌规则也用这个标签
 const TRIDENT = 'resurge:thunder_trident';
 const BOW = 'resurge:night_watcher_bow';
-const mainhand = (e) => e.getComponent('minecraft:equippable')?.getEquipment('Mainhand');
+export const mainhand = (e) => e.getComponent('minecraft:equippable')?.getEquipment('Mainhand');
 const isUndead = (e) => !!e.getComponent('minecraft:type_family')?.hasTypeFamily('undead');
 const effects = (e, list, seconds) => {
   for (const [name, amplifier] of list) e.addEffect(name, seconds * 20, { amplifier });
@@ -102,7 +102,7 @@ const USE = {
   },
 };
 
-function consume(player) {
+export function consume(player) {
   if (player.getGameMode() === 'Creative') return;
   const box = player.getComponent('minecraft:inventory').container, slot = player.selectedSlotIndex, stack = box.getItem(slot);
   if (stack?.amount > 1) {
@@ -139,7 +139,7 @@ const nightArrows = new Set();
 world.afterEvents.entitySpawn.subscribe(({ entity }) => {
   if (!entity.isValid || entity.typeId !== 'minecraft:arrow') return;
   const owner = entity.getComponent('minecraft:projectile')?.owner;
-  if (owner?.typeId !== 'minecraft:player' || mainhand(owner)?.typeId !== BOW) return;
+  if (owner?.typeId !== 'resurge:night_watcher' && (owner?.typeId !== 'minecraft:player' || mainhand(owner)?.typeId !== BOW)) return;
   entity.triggerEvent('resurge:player_night_watcher_bow_arrow');
   if (isNight()) nightArrows.add(entity.id);
 });

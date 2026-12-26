@@ -144,6 +144,20 @@
 					"hurt": "hit.amethyst_block",
 					"death": "break.amethyst_block"
 				}
+			},
+			"resurge:night_watcher": {
+				"volume": 0.7,
+				"pitch": [0.6, 0.75],
+				"events": {
+					"ambient": "mob.skeleton.say",
+					"death": "mob.skeleton.death",
+					"hurt": "mob.skeleton.hurt",
+					"step": {
+						"sound": "mob.skeleton.step",
+						"volume": 0.5,
+						"pitch": 0.8
+					}
+				}
 			}
 		}
 	}

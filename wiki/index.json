@@ -49,6 +49,7 @@
 			"moonitar": "月神"
 		},
 		"其他生物": {
+			"night_watcher": "守夜人",
 			"villager_v2": "村民",
 			"wandering_trader": "流浪商人",
 			"iron_golem": "铁傀儡",
@@ -76,6 +77,17 @@
 		"moon_anchor",
 		"moon_bolt"
 	],
+	"places": {
+		"moon_altar": {
+			"name": "月祭坛",
+			"chests": ["moon_altar"]
+		},
+		"watchtower": {
+			"name": "哨塔",
+			"chests": ["watchtower", "watchtower_supply"],
+			"blocks": ["resurge:watch_lamp"]
+		}
+	},
 	"mechanics": {
 		"moon": "月相",
 		"night": "夜晚",

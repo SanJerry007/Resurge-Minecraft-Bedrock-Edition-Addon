@@ -1,0 +1,169 @@
+{
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "item",
+					"name": "minecraft:written_book",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_book_contents",
+							"author": "守夜人",
+							"title": "满月日记",
+							"pages": [
+								"今晚来了三面。我数到四十就不数了。\n\n它们背上都有石头，够不着窗户就自己垒台阶。墙我砌了两层，正门那层撑了一刻钟。",
+								"马蹄声是后半夜响的。骑马的那个端着矛，直直地冲过来。我站在墙后面没动，它自己撞下了马。\n\n别在空地上等它。"
+							]
+						}
+					]
+				},
+				{
+					"type": "item",
+					"name": "minecraft:written_book",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_book_contents",
+							"author": "守夜人",
+							"title": "亏凸月日记",
+							"pages": [
+								"骨头落了一夜。它们约好了一起放箭，上弦的声音先停一下，我就往旁边跑四步。原来站的地方插了五支。",
+								"天快亮时来了骑马的，绕着塔跑圈，怎么瞄都差一点。\n\n后来我先射马。"
+							]
+						}
+					]
+				},
+				{
+					"type": "item",
+					"name": "minecraft:written_book",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_book_contents",
+							"author": "守夜人",
+							"title": "下弦月日记",
+							"pages": [
+								"逃的时候别跑直线。我见过一个年轻人跑得很快，也很直，网正好落在他脚前。",
+								"墙拦不住蜘蛛。我在塔顶加了一圈往外伸的檐，它们爬到檐下就翻不上来了。"
+							]
+						}
+					]
+				},
+				{
+					"type": "item",
+					"name": "minecraft:written_book",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_book_contents",
+							"author": "守夜人",
+							"title": "残月日记",
+							"pages": [
+								"今晚很安静。安静的时候要数墙上的砖。天亮时少了两块，是高个子拿走的，它专挑没人看它的时候动手。",
+								"林子里有一种会走的树，盯着它，它就不动。高个子又偏偏不能看。\n\n两样一起来的那晚，我背靠着墙，只看树。"
+							]
+						}
+					]
+				},
+				{
+					"type": "item",
+					"name": "minecraft:written_book",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_book_contents",
+							"author": "守夜人",
+							"title": "新月日记",
+							"pages": [
+								"没有月亮，什么都没来。\n\n我剪了灯芯，补齐了箭，睡了一整夜。八天里就这一晚。"
+							]
+						}
+					]
+				},
+				{
+					"type": "item",
+					"name": "minecraft:written_book",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_book_contents",
+							"author": "守夜人",
+							"title": "峨眉月日记",
+							"pages": [
+								"先找女巫。她站得远，专给它们治伤。不除掉她，前面那些就一直打不完。",
+								"绿色的那些会合到一起，越合越大。最大的那只跳起来的时候，看清地上的圈，往外跑。"
+							]
+						}
+					]
+				},
+				{
+					"type": "item",
+					"name": "minecraft:written_book",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_book_contents",
+							"author": "守夜人",
+							"title": "上弦月日记",
+							"pages": [
+								"号角在东边响了一声。它们是排着队来的，拿斧子的砍门，拿弩的躲在木板后面。",
+								"念咒的那个一举手，倒下的又站起来了。\n\n先射他，别管别人。"
+							]
+						}
+					]
+				},
+				{
+					"type": "item",
+					"name": "minecraft:written_book",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_book_contents",
+							"author": "守夜人",
+							"title": "盈凸月日记",
+							"pages": [
+								"抬头，也要听脚下。幻翼把我的眼睛引上去，苦力怕就在墙根底下点着了。",
+								"会吹风的那个来的时候，我站在塔边，被推下去摔断了腿。\n\n后来我都站在中间。"
+							]
+						}
+					]
+				},
+				{
+					"type": "item",
+					"name": "minecraft:written_book",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_book_contents",
+							"author": "守夜人",
+							"title": "祭坛笔记",
+							"pages": [
+								"山下有一座坏了的祭坛，石头自己会发光。九块铺满，夜里带着祭石去，它就会下来。",
+								"我去过一次。它身边绕着几个小月亮，打掉一个，它就换一种打法。\n\n最后天一下全黑了，我只听见心跳，没找到那颗心。",
+								"所以我还守在这里。"
+							]
+						}
+					]
+				},
+				{
+					"type": "item",
+					"name": "minecraft:written_book",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_book_contents",
+							"author": "守夜人",
+							"title": "守灯笔记",
+							"pages": [
+								"灯亮着，我就还在。灯灭了，拿一缕残魂来点。",
+								"谁来了都可以住，楼上有床。\n\n只有一样，别动我的灯。"
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

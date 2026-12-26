@@ -2,7 +2,7 @@
 
 ### 召唤
 
-1. 找一块露天的平地，用[月石砖](#item-moonstone_bricks)铺一块 3×3 的祭坛。
+1. 找一块露天的平地，用[月石砖](#item-moonstone_bricks)铺一块 3×3 的祭坛，或者修好野外的[月祭坛](#moon_altar)。
 2. 在主世界的夜里拿着[祭石](#item-ritual_stone)，对着祭坛使用。
 
 新月没有月亮，祭石不会回应。天亮了，或者 {{config:moonitar/patience_seconds}} 秒没有人应战，月神会离开，祭石留在祭坛上。

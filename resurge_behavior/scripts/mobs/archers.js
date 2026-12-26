@@ -18,6 +18,7 @@ const ARROWS = { // 各自射什么：[弹射物, 生成事件, 速度]
   'minecraft:stray': ['minecraft:arrow', undefined, 1.6],
   'minecraft:bogged': ['minecraft:arrow', undefined, 1.6],
   'minecraft:parched': ['minecraft:arrow', undefined, 1.6],
+  'resurge:night_watcher': ['resurge:arrow_mob', 'resurge:skeleton_raged_arrow', 3], // 只在他翻脸以后
 };
 const TYPES = Object.keys(ARROWS);
 const ASIDE = [0, 1.7, -1.7, 3.2, -3.2, 0.8, -0.8]; // 齐射时每支箭往旁边偏多少格

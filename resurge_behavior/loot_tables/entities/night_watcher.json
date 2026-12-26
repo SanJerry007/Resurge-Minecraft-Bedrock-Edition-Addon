@@ -1,0 +1,76 @@
+{
+	"pools": [
+		{
+			"conditions": [
+				{
+					"condition": "killed_by_player_or_pets"
+				}
+			],
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "item",
+					"name": "resurge:night_watcher_bow",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_damage",
+							"damage": {
+								"min": 0.4,
+								"max": 0.9
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"conditions": [
+				{
+					"condition": "killed_by_player_or_pets"
+				}
+			],
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "item",
+					"name": "minecraft:arrow",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_count",
+							"count": {
+								"min": 6,
+								"max": 16
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"conditions": [
+				{
+					"condition": "killed_by_player_or_pets"
+				}
+			],
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "item",
+					"name": "resurge:moon_debris",
+					"weight": 1,
+					"functions": [
+						{
+							"function": "set_count",
+							"count": {
+								"min": 2,
+								"max": 5
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

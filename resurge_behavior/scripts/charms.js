@@ -38,7 +38,7 @@ const CHARMS = {
   'resurge:spider_charm'(p) {
     const { radius, seconds } = C.spider;
     for (const mob of foes(p, radius)) {
-      placeBlock(p.dimension, cell(mob.location), 'minecraft:web', seconds); // 亡灵会把蛛网撞碎，但一样动不了
+      placeBlock(p.dimension, cell(mob.location), 'minecraft:web', { seconds }); // 亡灵会把蛛网撞碎，但一样动不了
       mob.addEffect('slowness', seconds * 20, { amplifier: 9 });
     }
     p.addEffect('speed', seconds * 20, { amplifier: 1 });

@@ -1,0 +1,25 @@
+{
+	"format_version": "1.26.70",
+	"minecraft:structure_set": {
+		"description": {
+			"identifier": "resurge:ruins"
+		},
+		"placement": {
+			"type": "minecraft:random_spread",
+			"salt": 20261225,
+			"spacing": 28,
+			"separation": 10,
+			"spread_type": "linear"
+		},
+		"structures": [
+			{
+				"structure": "resurge:moon_altar",
+				"weight": 1
+			},
+			{
+				"structure": "resurge:watchtower",
+				"weight": 1
+			}
+		]
+	}
+}

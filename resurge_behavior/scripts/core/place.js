@@ -1,7 +1,7 @@
 // 临时方块：怪物放下的方块到期会自己碎掉，不会永久改变地形。
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { kindAt } from './blocks.js';
+import { center, kindAt } from './blocks.js';
 
 const { limits: LIMITS } = CONFIG;
 const KEY = 'resurge:placed_blocks';
@@ -15,8 +15,16 @@ world.afterEvents.worldLoad.subscribe(() => {
   placed = JSON.parse(world.getDynamicProperty(KEY) ?? '[]').map((p) => [...p.slice(0, 5), Math.min(p[5], latest)]);
 });
 
-export function placeBlock(dim, target, type, seconds = LIMITS.placed_seconds) {
+// 身子占着这一格的活物，占着就放不下实心方块
+const blockers = (dim, c) => ['mob', 'player'].flatMap((family) => dim.getEntities({ families: [family], location: center(c), maxDistance: 2.2 }))
+  .filter(({ location: p }) => Math.abs(p.x - c.x - 0.5) < 0.79 && Math.abs(p.z - c.z - 0.5) < 0.79 && p.y > c.y - 1.8 && p.y < c.y + 0.95);
+
+// by 是放方块的生物
+export function placeBlock(dim, target, type, { seconds = LIMITS.placed_seconds, by } = {}) {
   if (budget <= 0 || placed.length >= LIMITS.placed_max || kindAt(dim, target).floor) return false;
+  const crowd = type === 'minecraft:web' ? [] : blockers(dim, target).filter((e) => e.id !== by?.id);
+  for (const e of crowd) if (e.typeId !== 'minecraft:player' && e.isOnGround) e.applyImpulse({ x: 0, y: 0.46, z: 0 }); // 同伴挡着就跳一下，方块垫到它脚下
+  if (crowd.length) return false;
   const block = dim.getBlock(target);
   if (!block) return false;
   budget--;

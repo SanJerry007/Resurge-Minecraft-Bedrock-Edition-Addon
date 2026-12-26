@@ -54,6 +54,7 @@ td small{font-size:13px;color:var(--soft);margin-left:8px}
 .lead{display:flex;gap:32px;align-items:flex-start}
 .lead>div{flex:1}
 .sprite{width:128px;height:256px;object-fit:contain;object-position:top;flex:none}
+.ruin{flex:none;width:min(320px,45%);height:auto;object-fit:contain}
 .item{white-space:nowrap}
 .item img{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
 .links{display:flex;flex-wrap:wrap;gap:8px;max-width:none}
@@ -117,6 +118,7 @@ h1{font-size:36px}
 .lead{gap:16px;flex-direction:column}
 .lead>div{width:100%}
 .sprite{width:80px;height:160px}
+.ruin{width:min(280px,100%)}
 th,td{padding:8px 10px}
 table{font-size:14px}
 }

@@ -1,0 +1,49 @@
+{
+	"format_version": "1.26.70",
+	"minecraft:jigsaw": {
+		"description": {
+			"identifier": "resurge:moon_altar"
+		},
+		"step": "surface_structures",
+		"start_pool": "resurge:moon_altar",
+		"max_depth": 1,
+		"heightmap_projection": "world_surface",
+		"start_height": {
+			"type": "constant",
+			"value": {
+				"absolute": 0
+			}
+		},
+		"terrain_adaptation": "beard_thin",
+		"biome_filters": [
+			{
+				"none_of": [
+					{
+						"test": "has_biome_tag",
+						"value": "ocean"
+					},
+					{
+						"test": "has_biome_tag",
+						"value": "river"
+					},
+					{
+						"test": "has_biome_tag",
+						"value": "beach"
+					},
+					{
+						"test": "has_biome_tag",
+						"value": "mountain"
+					},
+					{
+						"test": "has_biome_tag",
+						"value": "nether"
+					},
+					{
+						"test": "has_biome_tag",
+						"value": "the_end"
+					}
+				]
+			}
+		]
+	}
+}

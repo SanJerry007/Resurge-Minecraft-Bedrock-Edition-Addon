@@ -2,5 +2,8 @@
 	"format_version": "1.21.40",
 	"resurge:moonstone_bricks": {
 		"sound": "stone"
+	},
+	"resurge:watch_lamp": {
+		"sound": "lantern"
 	}
 }
