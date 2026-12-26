@@ -2,9 +2,10 @@
 // 长好以前砍掉那根原木就没了；长好了就再挖一次，挖掉以后不会有第三颗。
 import { BlockPermutation, BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
+import { kindAt } from '../core/blocks.js';
 import { TONE, motes } from '../core/fx.js';
 import { isNight, moonLevel } from '../core/moon.js';
-import { between, center, distance, shift } from '../core/space.js';
+import { SIDES, between, center, distance, shift } from '../core/space.js';
 
 const C = CONFIG.creaking;
 const HEART = 'minecraft:creaking_heart', LOG = 'minecraft:pale_oak_log';
@@ -22,6 +23,11 @@ function nextHome(dim, heart) {
   });
 }
 
+// 树脂从露在外面的几面树皮里渗出来，不然全闷在木头里，看不见
+function ooze(dim, home, count) {
+  for (const [dx, dz] of SIDES) if (kindAt(dim, shift(home, dx, 0, dz)).open) motes(dim, shift(center(home, 0.5), dx * 0.7, 0, dz * 0.7), TONE.rust, count, 0.35);
+}
+
 world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, dimension: dim }) => {
   if (brokenBlockPermutation.type.id !== HEART || !brokenBlockPermutation.getState('natural')) return; // 只有天生的心才会再长，后来长出来的和玩家放的都不会
   if (!isNight() || !world.gameRules.mobGriefing || Math.random() >= C.reroot_chance[moonLevel()]) return;
@@ -33,7 +39,9 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, d
     const log = dim.isChunkLoaded(to) ? dim.getBlock(home) : undefined;
     if (log?.typeId !== LOG) {
       system.clearRun(run);
-      if (log) dim.playSound('mob.creaking.death', to, { pitch: 0.7, volume: 2 });
+      if (!log) return;
+      motes(dim, to, TONE.rust, 20, 0.5);
+      dim.playSound('mob.creaking.death', to, { pitch: 0.7, volume: 2 });
       return;
     }
     const t = Math.min(1, ++n / (C.reroot_ticks * 0.3)); // 先流到新家，再在那里一下一下地跳
@@ -41,12 +49,12 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, d
     if (n % 20 === 1) {
       dim.playSound('block.creaking_heart.ambient', to, { pitch: 0.7, volume: 2 });
       dim.playSound('block.creaking_heart.trail', to, { pitch: 0.7, volume: 2 });
-      motes(dim, to, TONE.rust, 14, 0.9);
+      ooze(dim, home, 8);
     }
     if (n < C.reroot_ticks) return;
     system.clearRun(run);
     log.setPermutation(BlockPermutation.resolve(HEART, { pillar_axis: log.permutation.getState('pillar_axis') }));
-    motes(dim, to, TONE.rust, 30, 1);
+    ooze(dim, home, 16);
     dim.playSound('block.creaking_heart.spawn_mob', to, { pitch: 0.7, volume: 2 });
   }, 1);
 });
