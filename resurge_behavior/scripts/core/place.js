@@ -96,15 +96,10 @@ export function dryLand(block, seconds) {
   dried.add(block, 'minecraft:sand', seconds);
 }
 
-// 身子占着这一格的活物，占着就放不下实心方块
-const blockers = (dim, c) => ['mob', 'player'].flatMap((family) => dim.getEntities({ families: [family], location: center(c), maxDistance: 2.2 }))
-  .filter(({ location: p }) => Math.abs(p.x - c.x - 0.5) < 0.79 && Math.abs(p.z - c.z - 0.5) < 0.79 && p.y > c.y - 1.8 && p.y < c.y + 0.95);
-// 除了 by 自己，没有谁占着这一格就返回 true。同伴挡着就跳一下，方块好垫到它脚下
-export function isClear(dim, target, by) {
-  const crowd = blockers(dim, target).filter((e) => e.id !== by?.id);
-  for (const e of crowd) if (e.typeId !== 'minecraft:player' && e.isOnGround) e.applyImpulse({ x: 0, y: 0.46, z: 0 });
-  return !crowd.length;
-}
+// 除了 by 自己，还有谁的身子占着这一格，占着就放不下实心方块
+export const blockers = (dim, c, by) => ['mob', 'player'].flatMap((family) => dim.getEntities({ families: [family], location: center(c), maxDistance: 2.2 }))
+  .filter(({ id, location: p }) => id !== by?.id && Math.abs(p.x - c.x - 0.5) < 0.79 && Math.abs(p.z - c.z - 0.5) < 0.79 && p.y > c.y - 1.8 && p.y < c.y + 0.95);
+export const isClear = (dim, target, by) => !blockers(dim, target, by).length;
 
 // by 是放方块的生物
 export function placeBlock(dim, target, type, { seconds = LIMITS.placed_seconds, by } = {}) {

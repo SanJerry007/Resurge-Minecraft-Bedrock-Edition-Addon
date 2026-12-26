@@ -213,6 +213,13 @@ export function command(q, now) {
     else if (now - q.plan.doneAt > 60) { q.plan = undefined; q.nextPlan = now; } // 路走完了还没碰到目标，重新算
     for (const p of steps) if (p.place && !kindAt(dim, p.place).floor) places++;
   }
+  // 柱子垫起来以后，下面的就上不去了。要走这条路的一只都不在上面，就另算一条
+  const tall = steps.slice(0, frontier).findLastIndex((p) => p.pillar);
+  if (tall >= 0 && !crew.some((s) => steps.slice(tall, frontier).some((p) => flat(s.pos, center(p)) < 1 && s.pos.y > p.y - 0.6))) {
+    q.plan = undefined;
+    q.nextPlan = now;
+    return;
+  }
   const working = frontier < steps.length && q.canWork;
 
   // 工兵：离工地近、背包里有货的优先，正在干的不轻易换
@@ -223,12 +230,6 @@ export function command(q, now) {
   const stock = members.reduce((n, s) => n + bagCount(s.bag), 0);
   // 没人能走近工地，也没人在干活：这条路废了，下次绕开这一格
   if (working) {
-    const tower = steps.slice(0, frontier).findLastIndex((p) => p.pillar); // 柱子垫起来以后，下面的就上不去了
-    if (tower >= 0 && !members.some((s) => steps.slice(tower, frontier).some((p) => flat(s.pos, center(p)) < 1 && s.pos.y > p.y - 0.6))) {
-      q.plan = undefined;
-      q.nextPlan = now;
-      return;
-    }
     const left = Math.min(...ranked.map((s) => distance(s.pos, center(site))));
     if (left < q.plan.left - 0.3) { q.plan.left = left; q.plan.busyAt = now; }
     if (now - q.plan.busyAt > STALL) {

@@ -7,7 +7,6 @@ import { stare } from './core/body.js';
 import { footing } from './core/ground.js';
 import { fell } from './core/health.js';
 import { rouse } from './core/hud.js';
-import { during } from './core/mind.js';
 import { eventNow, eventOn, isNight, moonLevel, moonward, openness } from './core/moon.js';
 import { WAVE, blockBetween, isWatching, playersIn } from './core/senses.js';
 import { around, cell, center, distance, shift } from './core/space.js';
@@ -101,12 +100,7 @@ function gaze({ range, seconds }) {
   for (const p of dim.getPlayers()) for (const one of dim.getEntities({ type: 'minecraft:villager_v2', location: p.location, maxDistance: range })) found.set(one.id, one);
   const crowd = [...found.values()].filter(free);
   if (!crowd.length) return;
-  const moon = shift(crowd[0].location, x * 1000, y * 1000, 0);
-  stare(crowd, moon, seconds);
-  for (const one of crowd) during(one, seconds * 20, () => { // 刚才还在走的，要等停稳了再看，不然会偏开
-    const { x: dx, z: dz } = one.getVelocity();
-    if (Math.hypot(dx, dz) < 0.02) one.lookAt(moon);
-  });
+  stare(crowd, shift(crowd[0].location, x * 1000, y * 1000, 0), seconds);
 }
 // 整夜的药水效果，每种怪物得到什么写在 gifts 里
 function bless({ gifts, night_speed: speed = 1 }) {

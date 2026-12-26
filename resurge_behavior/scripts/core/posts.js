@@ -28,7 +28,8 @@ function spots(dim, steps, i) {
 // 给大家排位子，每只是 { walker, pos, feet, dist, post }，post 是它占着的那一格。workers 里带头的站在工地跟前，其余的站到旁边够得着的地方，
 // 站不下的和 waiting 一起排在第 last 格后面。others 是已经占着位子的别人。返回一处位子也没有的
 export function takePosts({ dim, plan: { steps, frontier } }, workers, waiting, last, others) {
-  const taken = new Set(others.map((s) => s.post)), front = steps[Math.max(0, frontier - 1)], [lead, ...rest] = workers, seen = new Map();
+  const taken = new Set([...others.map((s) => s.post), ...steps.slice(frontier).filter((s) => s.place).map((s) => keyOf(s.place))]); // 等着放方块的格子空出来
+  const front = steps[Math.max(0, frontier - 1)], [lead, ...rest] = workers, seen = new Map();
   const around = (i) => { // 用到哪一格才去查，每格只查一次
     if (!seen.has(i)) seen.set(i, spots(dim, steps, i));
     return seen.get(i);

@@ -5,13 +5,14 @@ import { hardnessOf, kindAt, materialOf } from '../core/blocks.js';
 import { face, isBusy, work } from '../core/body.js';
 import { chop } from '../core/dig.js';
 import { findPath } from '../core/path.js';
-import { isClear, placeBlock } from '../core/place.js';
+import { blockers, placeBlock } from '../core/place.js';
 import { keyOf, reaches, wallsOf } from '../core/posts.js';
 import { SIDES, center, distance, shift } from '../core/space.js';
 import { arrived, hold, standing } from '../core/walker.js';
 import { rivalsOf } from './command.js';
 import { DIG, SQUAD, THINK, WORK, release } from './state.js';
 
+const HOP = 0.5; // 原地跳起来，三刻以后离地将近一格，方块正好垫进去
 const DEEP = 5; // 前面有这么深，就先在边缘停下，等小队决定跳下去、绕路还是铺路
 
 // 附近能挖来当建材的方块，不挖自己脚下和 keep 里的格子
@@ -112,20 +113,22 @@ function supply(s, now) {
   }
 }
 
-// 放一块背包里最硬的方块，不容易被玩家挖断。jump 为真时先跳起来，趁身子在半空垫到脚下
+// 放一块背包里最硬的方块，不容易被玩家挖断。jump 为真时先跳起来，趁身子在半空垫到脚下。同伴占着那一格，就一起跳
 function put(s, target, now, jump) {
-  const { mob, bag, squad } = s;
-  if (!isClear(mob.dimension, target, mob)) return;
+  const { mob, bag, squad } = s, crowd = () => blockers(mob.dimension, target, mob);
+  if (crowd().some((e) => e.typeId === 'minecraft:player')) return;
   s.ready = now + s.tier.place_seconds * 20;
   work(mob, center(target, 0.5), 'place', () => {
     const [type] = Object.keys(bag).sort((a, b) => hardnessOf.get(b) - hardnessOf.get(a));
     if ((jump && mob.location.y < target.y + 0.95) || !placeBlock(mob.dimension, target, type, { by: mob })) return;
     putInBag(mob, bag, type, -1);
     if (squad.plan) squad.plan.busyAt = system.currentTick;
-  }, jump && (() => {
+  }, () => {
+    for (const e of crowd()) if (e.isOnGround) e.applyImpulse({ x: 0, y: HOP, z: 0 });
+    if (!jump) return;
     const { x, z } = mob.location, aim = center(target), v = mob.getVelocity();
-    mob.applyImpulse({ x: (aim.x - x) / 6 - v.x, y: 0.5, z: (aim.z - z) / 6 - v.z }); // 落地时正好在格子中间
-  }));
+    mob.applyImpulse({ x: (aim.x - x) / 6 - v.x, y: HOP, z: (aim.z - z) / 6 - v.z }); // 落地时正好在格子中间
+  });
 }
 
 export function build(s, now) {

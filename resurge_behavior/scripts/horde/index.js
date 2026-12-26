@@ -109,6 +109,11 @@ world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
   if (t) t.hurt = system.currentTick;
 });
 
+world.afterEvents.entityHurt.subscribe(({ damageSource: { damagingEntity, damagingProjectile } }) => { // 用矛捅的不算挥拳
+  const s = !damagingProjectile && ants.get(damagingEntity?.id);
+  if (s) s.blow = system.currentTick;
+});
+
 // 矛一下捅穿一串，别伤着挤在前面的同伴
 beforeHurt((event) => {
   if (ants.has(event.hurtEntity.id) && ants.has(event.damageSource.damagingEntity?.id)) event.cancel = true;
