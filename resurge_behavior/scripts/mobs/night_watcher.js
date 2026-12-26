@@ -20,7 +20,7 @@ const TYPE = 'resurge:night_watcher', LAMP = 'resurge:watch_lamp', KEEPER = 'res
 const HOME = 'resurge:lamp', HIRED = 'resurge:hired', ANGRY = 'resurge:angry';
 const DRAWN = 72; // 比这更远的生物，游戏不画
 const BESIDE = 3; // 离灯这么近就算在灯旁边
-const FOES = { families: ['monster'], excludeFamilies: ['enderman'], maxDistance: W.range };
+const FOES = { families: ['monster'], excludeFamilies: ['enderman', 'creaking'], maxDistance: W.range };
 const AROUND = Array.from({ length: W.step * 8 }, (_, i) => { // 灯周围一圈圈往外，八个方向
   const a = i * Math.PI / 4, r = Math.floor(i / 8) + 1;
   return [Math.round(Math.cos(a) * r), Math.round(Math.sin(a) * r)];
