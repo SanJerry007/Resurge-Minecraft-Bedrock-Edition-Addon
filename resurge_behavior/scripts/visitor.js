@@ -7,7 +7,7 @@ import { BlockVolume, ItemStack, system, world } from '@minecraft/server';
 import CONFIG from './config.js';
 import { hardnessOf, kindAt } from './core/blocks.js';
 import { act, turn } from './core/body.js';
-import { TONE, motes } from './core/fx.js';
+import { TONE, knock, motes } from './core/fx.js';
 import { footing, groundAt } from './core/ground.js';
 import { alive, beforeHurt } from './core/health.js';
 import { during, lying } from './core/mind.js';
@@ -218,7 +218,7 @@ function approach(v) {
     v.gap = V.step * 2;
     v.due = now + roll(V.knock_seconds) * 20;
     forget(v);
-    if (roofed(p)) knock(p, v.mob, way.door);
+    if (roofed(p)) call(p, v.mob, way.door);
     return;
   }
   const next = v.mob ? Math.max(Math.min(v.gap, left) - V.step, spots.length ? 6 : roll(V.outside)) : v.gap, at = spot(p, way, next);
@@ -249,12 +249,12 @@ function watch(v) {
   if (now >= v.due) approach(v);
 }
 
-// 三下，敲在门上，没有门就敲在墙上
-function knock(p, mob, door) {
+// 敲在门上，没有门就敲在墙上。中间没有东西挡着就不敲
+function call(p, mob, door) {
   const dim = p.dimension, wall = wallBetween(dim, mob.getHeadLocation(), p.getHeadLocation());
   if (!wall) return;
-  const at = door ?? wall.location, stuff = kindAt(dim, at).dig?.sound;
-  for (let i = 0; i < 3; i++) system.runTimeout(() => dim.playSound(stuff === 'wood' ? 'hit.wood' : 'hit.stone', center(at, 0.5), { volume: 2, pitch: 0.7 }), 1 + i * 8);
+  const at = center(door ?? wall.location, 0.5);
+  knock(dim.getPlayers({ location: at, maxDistance: 24 }), at, kindAt(dim, at).dig?.sound === 'wood');
 }
 // 看着他走到了跟前
 function known(v) {

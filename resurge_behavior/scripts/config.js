@@ -106,7 +106,7 @@ export default {
     "kinds": {
       "steps": { "walk_seconds": 4, "stop_ticks": 8, "depth": 8, "count": 2, "behind": 3.6, "stride": 1.67 }, // 走多久再停下才有，几刻不动算停下，白天要在地下多深；身后还有几步，从多远开始，一步多长
       "dig": { "depth": 16, "blocks": 8, "beside": [5, 7], "after_seconds": 1.8, "max_seconds": 90 }, // 多深，先挖几块；在旁边几格；最后一下以后他再挖多久
-      "knock": { "within": 12, "inside_seconds": 20, "count": 3, "every_ticks": 8, "again_seconds": 2, "sound": ["dig.wood", 0.9, 0.6] }, // 离门多近，关着门待了多久；敲几下，隔多久再敲一遍，[声音, 音高, 音量]
+      "knock": { "within": 12, "inside_seconds": 20, "again_seconds": 2 }, // 离门多近，关着门待了多久；隔多久再敲一遍
       "stare": { "time": [1000, 11000], "villagers": 3, "within": 24, "seconds": 8 }, // 眼前有几位村民，多近，看多久
       "bed": { "from_ticks": 58, "to_ticks": 96, "height": 2.2 }, // 睡满 100 刻天就亮，从哪一刻看到哪一刻；从多高的地方往下看
       "figure": { "max": 1, "distance": [50, 60], "rise": 2, "seen_seconds": 2, "near": 40, "last": 24, "blink_seconds": [0.1, 0.1, 0.3], "wait_seconds": 40 }, // 站多远，至少高出多少；看满多久、走到多近就趁你没看着时不见；一直盯着走到多近，就在你眨眼时不见，合上、闭着、睁开各多久（加起来不能少于半秒）；没人看见时站多久

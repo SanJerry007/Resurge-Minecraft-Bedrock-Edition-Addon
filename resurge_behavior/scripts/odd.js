@@ -4,6 +4,7 @@ import { BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from './config.js';
 import { hardnessOf, kindAt } from './core/blocks.js';
 import { stare } from './core/body.js';
+import { knock } from './core/fx.js';
 import { groundAt } from './core/ground.js';
 import { eventOn, isNight } from './core/moon.js';
 import { canSee, isWatching } from './core/senses.js';
@@ -131,13 +132,8 @@ const TRY = {
     const door = isNight() && !openSky(p.dimension, p.location) && doorOf(p);
     own.inside = door ? (own.inside ?? 0) + 1 : 0;
     if (!door || own.inside < KNOCK.inside_seconds) return false;
-    const [sound, pitch, volume] = KNOCK.sound;
-    for (const start of [0, (KNOCK.count - 1) * KNOCK.every_ticks + KNOCK.again_seconds * 20]) {
-      for (let i = 0; i < KNOCK.count; i++) {
-        later(p, start + i * KNOCK.every_ticks, () => {
-          if (p.dimension.getBlock(door.at)?.permutation.getState('open_bit') === false) hear(p, sound, door.knock, volume, pitch + Math.random() * 0.06);
-        });
-      }
+    for (const start of [0, 16 + KNOCK.again_seconds * 20]) {
+      later(p, start, () => { if (p.dimension.getBlock(door.at)?.permutation.getState('open_bit') === false) knock([p], door.knock); });
     }
     return true;
   },

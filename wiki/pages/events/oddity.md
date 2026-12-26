@@ -30,7 +30,7 @@ icon: item:minecraft:spyglass
 |---|---|---|
 | 脚步声 | 夜晚或位于地表以下至少{{config:odd/kinds/steps/depth}}格处时，连续行走{{config:odd/kinds/steps/walk_seconds}}秒以上后停下 | 玩家刚刚走过的地方再传来{{config:odd/kinds/steps/count}}声脚步声，与玩家相距约{{config:odd/kinds/steps/behind}}格和2格 |
 | 挖掘声 | 在地表以下至少{{config:odd/kinds/dig/depth}}格处连续挖掉{{config:odd/kinds/dig/blocks}}个方块 | 旁边{{config:odd/kinds/dig/beside/0}}至{{config:odd/kinds/dig/beside/1}}格处的岩石中传来同方向的挖掘声，在玩家停手{{config:odd/kinds/dig/after_seconds}}秒后停止 |
-| 敲门声 | 夜晚在室内停留{{config:odd/kinds/knock/inside_seconds}}秒，{{config:odd/kinds/knock/within}}格内有通向露天处的、关闭的木门 | 门外传来{{config:odd/kinds/knock/count}}声敲门声，{{config:odd/kinds/knock/again_seconds}}秒后重复一次。玩家打开门后，敲门声停止 |
+| 敲门声 | 夜晚在室内停留{{config:odd/kinds/knock/inside_seconds}}秒，{{config:odd/kinds/knock/within}}格内有通向露天处的、关闭的木门 | 门外传来3声敲门声，{{config:odd/kinds/knock/again_seconds}}秒后重复一次。玩家打开门后，敲门声停止 |
 | 停下的村民 | 白天看到{{config:odd/kinds/stare/within}}格内的至少{{config:odd/kinds/stare/villagers}}名[[村民]] | 附近的成年村民同时停下，朝西方看{{config:odd/kinds/stare/seconds}}秒 |
 | 床 | 在[[床]]上入睡，并且夜晚将被跳过 | 视角移到床的上方，玩家看见自己躺在床上，约2秒后恢复 |
 | 远处的人影 | 夜晚位于露天处 | {{config:odd/kinds/figure/distance/0}}至{{config:odd/kinds/figure/distance/1}}格外的高处站着一个人影。被注视{{config:odd/kinds/figure/seen_seconds}}秒，或者玩家走到{{config:odd/kinds/figure/near}}格以内后，人影在玩家移开视线时消失。玩家一直注视并走到{{config:odd/kinds/figure/last}}格以内时，画面短暂变黑，人影随之消失 |
@@ -42,7 +42,7 @@ icon: item:minecraft:spyglass
 
 ## 音效
 
-{{Sound table|玩家/身后的脚步声，音效取决于脚下的方块=step.grass 0.3 1|玩家/岩石中的挖掘声=hit.stone 0.37 0.5|玩家/岩石中的方块被挖掉=dig.stone 1 0.8–1.0|玩家/敲门声=dig.wood 0.6 0.9–0.96|玩家/检测仪的杂波=note.hat 0.2 1.2–2.0}}
+{{Sound table|玩家/身后的脚步声，音效取决于脚下的方块=step.grass 0.3 1|玩家/岩石中的挖掘声=hit.stone 0.37 0.5|玩家/岩石中的方块被挖掉=dig.stone 1 0.8–1.0|玩家/敲门声=dig.wood 1.2 0.85–0.91|玩家/检测仪的杂波=note.hat 0.2 1.2–2.0}}
 
 ## 历史
 
