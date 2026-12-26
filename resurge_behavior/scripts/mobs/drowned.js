@@ -1,13 +1,15 @@
 // 溺尸：水里的事归它管。船停着，它就在底下敲，敲三下就把船掀翻；人在水里，它从下面抓住脚往下拽。
-// 一直划着，它就敲不着；打它一下，它就松手。三叉戟会预判。狂暴溺尸扔的是雷霆三叉戟，会引雷。
+// 一直划着，它就敲不着；打它一下，它就松手。够不着你的时候，它停在水里抬头看着你。
+// 三叉戟会预判。狂暴溺尸扔的是雷霆三叉戟，会引雷。
 import { BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { leadShots } from '../core/aim.js';
-import { act } from '../core/body.js';
+import { act, face } from '../core/body.js';
 import { kindAt } from '../core/blocks.js';
 import { ring } from '../core/fx.js';
 import { footing } from '../core/ground.js';
 import { beforeHurt } from '../core/health.js';
+import { linger } from '../core/linger.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { mountOf, speedOf } from '../core/senses.js';
@@ -113,11 +115,18 @@ function grab(mob, target) {
 
 const deep = (e) => [1, 2].every((h) => !kindAt(e.dimension, cell(above(e.location, -h))).floor); // 底下两格都没有东西挡着，它钻得进去
 mind(TYPES, (mob, { target, own, now }) => {
-  if (own.handsFull || !mob.isInWater || mob.getComponent('minecraft:riding') || now < (spared.get(target.id) ?? 0)) return;
-  const boat = mountOf(target), { x, z } = speedOf(target), at = (boat ?? target).location;
-  if (distance(mob.location, under(mob, at)) > REACH || !deep(boat ?? target)) return;
-  if (boat?.typeId.includes('boat') && Math.hypot(x, z) < CAPSIZE.still_speed) capsize(mob, boat);
-  else if (!boat && target.isInWater) grab(mob, target);
-  else return;
-  for (const p of boat?.getComponent('minecraft:rideable').getRiders() ?? [target]) spared.set(p.id, now + EVERY[moonLevel()] * 20);
+  if (own.handsFull || !mob.isInWater || mob.getComponent('minecraft:riding')) return;
+  const boat = mountOf(target), { x, z } = speedOf(target), at = (boat ?? target).location, p = mob.location;
+  if (now >= (spared.get(target.id) ?? 0) && distance(p, under(mob, at)) <= REACH && deep(boat ?? target)) {
+    const still = boat?.typeId.includes('boat') && Math.hypot(x, z) < CAPSIZE.still_speed;
+    if (still || (!boat && target.isInWater)) {
+      if (still) capsize(mob, boat); else grab(mob, target);
+      for (const one of boat?.getComponent('minecraft:rideable').getRiders() ?? [target]) spared.set(one.id, now + EVERY[moonLevel()] * 20);
+      return;
+    }
+  }
+  linger(mob, target, () => mob.isInWater && !own.handsFull, () => { // 拿着三叉戟的照样扔
+    swim(mob, p);
+    face(mob, target.getHeadLocation());
+  });
 });

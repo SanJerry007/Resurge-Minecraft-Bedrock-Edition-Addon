@@ -7,8 +7,8 @@ import { stare } from './core/body.js';
 import { knock } from './core/fx.js';
 import { groundAt } from './core/ground.js';
 import { eventOn, isNight } from './core/moon.js';
-import { canSee, isWatching } from './core/senses.js';
-import { SIDES, above, around, cell, center, direction, distance, flat, shift } from './core/space.js';
+import { blockBetween, canSee, isWatching } from './core/senses.js';
+import { SIDES, above, around, between, cell, center, direction, distance, flat, shift } from './core/space.js';
 import { holding, twitch } from './detector.js';
 import { near } from './encounters.js';
 import { depthOf } from './raid.js';
@@ -23,8 +23,6 @@ const from = ([low, high]) => low + Math.random() * (high - low);
 const hear = (p, sound, location, volume = 1, pitch = 1) => p.playSound(sound, { location, volume, pitch });
 const later = (p, ticks, act) => system.runTimeout(() => { if (p.isValid) act(); }, ticks);
 const openSky = (dim, { x, y, z }) => (dim.getTopmostBlock({ x: Math.floor(x), z: Math.floor(z) })?.y ?? -Infinity) < y + 1.5; // 脚边的草和雪不算
-// 从 eye 往 at 看过去，far 格以内有没有东西挡着。草和花挡不住
-const hidden = (dim, eye, at, far = distance(eye, at)) => !!dim.getBlockFromRay(eye, direction(eye, at), { maxDistance: far, includePassableBlocks: false });
 
 // 方块踩上去、敲上去是哪一类声音：先看名字，再看拿什么工具挖。脚步和镐声的音高、音量都照原版
 const NAMED = [[/deepslate/, 'deepslate'], [/grass_block|leaves|moss|mycelium/, 'grass'], [/sand$|_powder$/, 'sand'], [/snow/, 'snow']];
@@ -79,7 +77,7 @@ function stand(p, him) {
     let wait = 0;
     if (him.isValid && p.isValid && p.dimension.id === dim.id) {
       const eye = p.getHeadLocation(), head = him.getHeadLocation(), gap = distance(eye, head);
-      const unseen = !isWatching(p, head, 0.3) || [0.3, 1, 1.7].every((h) => hidden(dim, eye, above(him.location, h))); // 从脚到头都挡住了才算
+      const unseen = !isWatching(p, head, 0.3) || [0.3, 1, 1.7].every((h) => blockBetween(dim, eye, above(him.location, h))); // 从脚到头都挡住了才算
       if (!unseen && isWatching(p, head, 0.97) && (seen += 2) === 10) happened(p, 'figure');
       n += 2;
       if (gap > FIGURE.last && !(unseen && (seen >= FIGURE.seen_seconds * 20 || gap < FIGURE.near || n > FIGURE.wait_seconds * 20))) return;
@@ -174,8 +172,8 @@ const TRY = {
     if (!dim.isChunkLoaded(spot)) return false;
     const feet = groundAt(dim, spot.x, spot.z);
     if (!feet || feet.y < at.y + FIGURE.rise || !openSky(dim, feet)) return false;
-    const head = center(feet, 1.6);
-    if (isWatching(p, head, 0.3) || hidden(dim, p.getHeadLocation(), head, FIGURE.distance[1] * 2) || dim.getPlayers({ location: feet, maxDistance: O.alone }).length) return false;
+    const eye = p.getHeadLocation(), head = center(feet, 1.6);
+    if (isWatching(p, head, 0.3) || blockBetween(dim, eye, between(eye, head, 2)) || dim.getPlayers({ location: feet, maxDistance: O.alone }).length) return false;
     const him = figure(p, center(feet));
     if (him) stand(p, him);
     return false; // 被看见了才算
@@ -184,7 +182,7 @@ const TRY = {
   detector(p, own) {
     own.held = holding(p) ? (own.held ?? 0) + 1 : 0;
     if (own.held < FIT.held_seconds * 20) return false;
-    const eye = p.getHeadLocation(), walls = Array.from({ length: 8 }, (_, i) => i * Math.PI / 4).filter((angle) => hidden(p.dimension, eye, around(eye, angle, FIT.wall)));
+    const eye = p.getHeadLocation(), walls = Array.from({ length: 8 }, (_, i) => i * Math.PI / 4).filter((angle) => blockBetween(p.dimension, eye, around(eye, angle, FIT.wall)));
     if (walls.length && Math.random() < 0.5) twitch(p, FIT.point_seconds, any(walls));
     else twitch(p, FIT.fit_seconds);
     return true;

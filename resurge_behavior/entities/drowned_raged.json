@@ -129,13 +129,6 @@
 			"resurge:normal_mode_controller": {
 				"minecraft:skin_id": {
 					"value": 0 //手里没有三叉戟
-				},
-				"minecraft:behavior.melee_box_attack": {
-					"priority": 3,
-					"can_spread_on_fire": true,
-					"speed_multiplier": 1.0,
-					"track_target": true,
-					"require_complete_path": false
 				}
 			},
 			"resurge:trident_mode_controller": {
@@ -161,7 +154,7 @@
 					"can_spread_on_fire": true,
 					"speed_multiplier": 1.0,
 					"track_target": true,
-					"require_complete_path": false,
+					"require_complete_path": true,
 					"horizontal_reach": 1.9
 				}
 			},
@@ -208,6 +201,13 @@
 				}
 			},
 			"resurge:dry_property": {
+				"minecraft:behavior.melee_box_attack": {
+					"priority": 3,
+					"can_spread_on_fire": true,
+					"speed_multiplier": 1.0,
+					"track_target": true,
+					"require_complete_path": false
+				},
 				"minecraft:attack": {
 					"damage": 7
 				}
@@ -229,6 +229,13 @@
 				}
 			},
 			"resurge:wet_property": {
+				"minecraft:behavior.melee_box_attack": {
+					"priority": 3,
+					"can_spread_on_fire": true,
+					"speed_multiplier": 1.0,
+					"track_target": true,
+					"require_complete_path": true // 水里游不到目标跟前就不追，不然会在它底下打转
+				},
 				"minecraft:attack": {
 					"damage": 9,
 					"effect_name": "mining_fatigue",

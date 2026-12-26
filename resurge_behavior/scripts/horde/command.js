@@ -150,8 +150,9 @@ function footing(dim, pos, target) {
 
 const isReady = (dim, step) => step.dig.every((c) => kindAt(dim, c).open) && (!step.place || kindAt(dim, step.place).floor);
 
-export function command(q, now) {
-  const { dim, target, members, level } = q;
+// 看清每只现在的处境。别队算路线时也要用，所以先全都看完，再一队一队下命令
+export function survey(q, now) {
+  const { dim, target, members } = q;
   if (!q.spot || distance(q.spot, target.pos) > 1.5) { q.spot = { ...target.pos }; q.spotAt = now; } // 目标在跑就重新计时
   for (const s of members) {
     s.dist = distance(s.pos, target.pos);
@@ -159,6 +160,10 @@ export function command(q, now) {
     s.close = s.dist <= CLOSE && Math.abs(target.pos.y - s.feet.y) < REACH ? Math.max(s.close ?? now, q.spotAt) : undefined; // 从什么时候起就在跟前
     s.sees = (s.dist < SIGHT || s.icy || s.throws) && canSee(s.mob, target.entity);
   }
+}
+
+export function command(q, now) {
+  const { dim, target, members, level } = q;
   const nearest = (list) => list.reduce((a, s) => (a && a.dist <= s.dist ? a : s), undefined);
   if (nearest(members).dist < SIGHT) {
     const room = hasRoom(dim, standing(dim, target.pos));

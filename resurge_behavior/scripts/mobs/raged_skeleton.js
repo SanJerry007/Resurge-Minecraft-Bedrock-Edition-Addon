@@ -5,7 +5,7 @@ import { beforeHurt } from '../core/health.js';
 import { memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { above, between, distance, shift } from '../core/space.js';
-import { BLOWS, gather } from './archers.js';
+import { BLOWS, think } from './archers.js';
 
 const RAGED = CONFIG.raged_skeleton;
 const TYPE = 'resurge:skeleton_raged';
@@ -39,7 +39,7 @@ function pulse(mob, own, now) {
 
 mind([TYPE], (mob, context) => {
   pulse(mob, context.own, context.now);
-  gather(mob, context);
+  think(mob, context);
 });
 
 // 一道电光从它身上打到动手的人身上，离得再远也一样

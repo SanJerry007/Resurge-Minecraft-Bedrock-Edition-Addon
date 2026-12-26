@@ -1,7 +1,7 @@
 // 感知：谁在场、往哪跑、看不看得见。稳定版 API 读不到生物的攻击目标，索敌都在这里做。
 import { system, world } from '@minecraft/server';
 import { alive } from './health.js';
-import { direction, distance } from './space.js';
+import { direction, distance, shift } from './space.js';
 
 const STILL = { x: 0, z: 0 };
 const trails = new Map(); // 实体 id -> { pos, at, speed }
@@ -38,11 +38,15 @@ export function mountOf(entity) {
   try { return entity.getComponent('minecraft:riding')?.entityRidingOn; } catch { return undefined; }
 }
 
-// 两点之间第一个挡住视线的方块，没有则返回 undefined。草和花挡不住
-export function blockBetween(dim, from, to, reach = Infinity) {
-  const d = distance(from, to);
-  if (d < 0.5) return undefined;
-  return dim.getBlockFromRay(from, direction(from, to), { maxDistance: Math.min(d, reach), includePassableBlocks: false })?.block;
+// 从 from 往 to 看过去，第一个挡住视线的方块，没有则返回 undefined。草和花挡不住，except 里的方块也不算。
+// 接口的 maxDistance 数的是一共穿过几格，斜着看比直线距离多，所以先放宽，再看挡着的地方是不是真在 to 前面
+export function blockBetween(dim, from, to, except = []) {
+  const far = distance(from, to), cells = Math.abs(to.x - from.x) + Math.abs(to.y - from.y) + Math.abs(to.z - from.z) + 3;
+  if (far < 0.5) return undefined;
+  const hit = dim.getBlockFromRay(from, direction(from, to), { maxDistance: cells, includePassableBlocks: false, excludeTypes: except });
+  if (!hit) return undefined;
+  const { x, y, z } = hit.faceLocation;
+  return distance(from, shift(hit.block.location, x, y, z)) < far ? hit.block : undefined;
 }
 export const canSee = (mob, target) => !blockBetween(mob.dimension, mob.getHeadLocation(), target.getHeadLocation());
 

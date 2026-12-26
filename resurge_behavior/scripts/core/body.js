@@ -16,6 +16,7 @@ const LENT = new Set([
   'resurge:zombie_raged', 'resurge:husk_raged', 'resurge:frostbite_raged', 'resurge:drowned_raged', 'minecraft:vindicator',
 ]);
 const taken = new Map(); // 借来的生物 id -> { mob, until, look }，look 是上一刻让它看的方向
+const level = new Set(); // 正用着平地寻路的生物 id
 
 // 接下来 ticks 刻归脚本管，到时候自己还回去
 export function take(mob, ticks) {
@@ -24,6 +25,7 @@ export function take(mob, ticks) {
   if (own?.until > now + ticks / 2) return;
   if (!own) {
     taken.set(mob.id, own = { mob });
+    level.delete(mob.id);
     if (lent) mob.triggerEvent('resurge:still');
   }
   if (!lent) mob.addEffect('slowness', ticks, { amplifier: 9, showParticles: false });
@@ -39,6 +41,13 @@ system.runInterval(() => {
   const now = system.currentTick;
   for (const { mob, until } of taken.values()) if (now >= until) free(mob);
 }, 1);
+// 会爬墙的生物贴到目标身上就换成平地的寻路，离开了再换回来，不然会在人跟前一直往上蹦。gap 是离目标多远
+export function tread(mob, gap) {
+  const was = level.has(mob.id), near = gap < (was ? 2.2 : 1.6);
+  if (near === was || taken.has(mob.id)) return;
+  if (near) level.add(mob.id); else level.delete(mob.id);
+  mob.triggerEvent(near ? 'resurge:level' : 'resurge:climb');
+}
 
 // ---- 转头 ----
 const yawOf = (x, z) => Math.atan2(z, x) * 180 / Math.PI - 90;
@@ -115,7 +124,7 @@ export function act(mob, at, gesture, ticks = 8) {
 world.afterEvents.entityHurt.subscribe(({ hurtEntity: mob, damageSource }) => {
   if (damageSource.damagingEntity && taken.has(mob.id)) busy.set(mob.id, { until: system.currentTick + REEL });
 });
-world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => busy.delete(removedEntityId));
+world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => { busy.delete(removedEntityId); level.delete(removedEntityId); });
 
 // 几位村民同时停下，朝 at 看上几秒，再接着做自己的事
 export function stare(villagers, at, seconds) {

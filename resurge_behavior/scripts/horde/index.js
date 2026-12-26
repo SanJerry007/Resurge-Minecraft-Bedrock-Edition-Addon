@@ -6,7 +6,7 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { bagCount, dropBag, openBag } from '../core/bag.js';
-import { act, isBusy } from '../core/body.js';
+import { act, isBusy, tread } from '../core/body.js';
 import { alive, beforeHurt } from '../core/health.js';
 import { lying } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
@@ -15,7 +15,7 @@ import { FINAL } from '../core/second_life.js';
 import { fooled, mountOf, playersIn, speedOf } from '../core/senses.js';
 import { center, distance } from '../core/space.js';
 import { Walker } from '../core/walker.js';
-import { assignSquads, command } from './command.js';
+import { assignSquads, command, survey } from './command.js';
 import { build, gather, guardEdge } from './labor.js';
 import { DANGER, MOBS, SQUAD, THINK, TIERS, WORK, ants, deaths, release, squads } from './state.js';
 
@@ -36,6 +36,7 @@ function enlist(mob, level) {
     const tierName = MOBS[mob.typeId];
     ants.set(mob.id, s = { mob, tierName, tier: TIERS[tierName], bag: openBag(mob, tierName), walker: new Walker(mob), role: 'charger', hunt: 0, ready: 0 });
     s.icy = mob.matches({ families: ['frostbite'] }); // 会把水面冻住
+    s.climbs = mob.typeId !== 'resurge:drowned_raged'; // 溺尸不会爬墙
     s.gaze = () => gaze(s);
   }
   s.pos = mob.location;
@@ -67,7 +68,7 @@ system.runInterval(() => {
         const d = distance(s.pos, t.pos);
         if (d < bestDist && !fooled(mob, t.entity)) { best = t; bestDist = d; }
       }
-      if (!best) { release(s); s.squad = undefined; continue; }
+      if (!best) { release(s); tread(mob, Infinity); s.squad = undefined; continue; }
       let group = groups.get(best.id);
       if (!group) groups.set(best.id, group = { target: best, members: [] });
       group.members.push(s);
@@ -79,9 +80,10 @@ system.runInterval(() => {
     for (const { target, members } of groups.values()) assignSquads(dim, members, target, level);
   }
   for (const [id, q] of squads) {
-    if (q.members.length) command(q, now);
+    if (q.members.length) survey(q, now);
     else squads.delete(id);
   }
+  for (const q of squads.values()) command(q, now);
 }, THINK);
 
 system.runInterval(() => {
@@ -91,6 +93,7 @@ system.runInterval(() => {
     if (!s.squad || lying.has(id)) continue;
     s.walker.tick(now);
     s.pos = s.mob.location;
+    if (s.climbs) tread(s.mob, distance(s.pos, s.squad.target.pos));
     if (!work || !s.squad.canWork || isBusy(s.mob)) continue;
     if (s.role === 'engineer' && s.walker.steps) build(s, now);
     else if (s.role === 'hauler' && bagCount(s.bag) < Math.min(s.bagSize, 4)) gather(s, now);

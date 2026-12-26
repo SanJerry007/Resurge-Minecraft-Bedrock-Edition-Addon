@@ -2,6 +2,7 @@
 import { EnchantmentType, ItemStack, system, world } from '@minecraft/server';
 import CONFIG from './config.js';
 import { isNight, moonLevel } from './core/moon.js';
+import { distance } from './core/space.js';
 import { smear } from './scent.js';
 
 const I = CONFIG.items;
@@ -44,10 +45,10 @@ const USE = {
     p.dimension.playSound('beacon.power', p.location);
   },
   'resurge:lightning_energy_core'(p) {
-    const range = { maxDistance: I.lightning_core.range };
-    const at = p.getEntitiesFromViewDirection(range)[0]?.entity.location ?? p.getBlockFromViewDirection(range)?.block.location;
+    const { range, bolts } = I.lightning_core, block = p.getBlockFromViewDirection({ maxDistance: range * 2 })?.block.location; // 对方块，maxDistance 数的是穿过几格，斜着看不够远
+    const at = p.getEntitiesFromViewDirection({ maxDistance: range })[0]?.entity.location ?? (block && distance(p.getHeadLocation(), block) <= range ? block : undefined);
     if (!at) return false;
-    for (let i = 0; i < I.lightning_core.bolts; i++) {
+    for (let i = 0; i < bolts; i++) {
       system.runTimeout(() => { if (p.isValid) p.dimension.spawnEntity('minecraft:lightning_bolt', at); }, 1 + i * 10);
     }
   },

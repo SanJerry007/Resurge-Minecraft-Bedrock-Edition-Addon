@@ -5,6 +5,7 @@ import CONFIG from '../config.js';
 import { aim, leadShots, shoot } from '../core/aim.js';
 import { TONE, motes, ring } from '../core/fx.js';
 import { beforeHurt } from '../core/health.js';
+import { linger } from '../core/linger.js';
 import { during, lying, marching, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { secondLife } from '../core/second_life.js';
@@ -61,7 +62,7 @@ function volley(group, target) {
   });
 }
 
-export function gather(mob, { target, now }) {
+function gather(mob, { target, now }) {
   const level = moonLevel();
   if (level < VOLLEY.level || now < (nextVolley.get(target.id) ?? 0)) return;
   const group = mob.dimension.getEntities({ families: ['skeleton'], location: target.location, maxDistance: VOLLEY.range })
@@ -71,10 +72,21 @@ export function gather(mob, { target, now }) {
   if (enough) volley(group.slice(0, VOLLEY.max), target);
 }
 
+// 自己的骷髅隔着墙也知道你在哪，看不见的时候站住等着
+export function think(mob, context) {
+  const { target } = context;
+  gather(mob, context);
+  if (!mob.getComponent('minecraft:riding')) linger(mob, target, () => !canSee(mob, target), () => {
+    hold(mob, 4);
+    mob.lookAt(target.getHeadLocation());
+  });
+}
+
 const DUST = { 'minecraft:stray': TONE.frost, 'minecraft:bogged': TONE.mold, 'minecraft:parched': TONE.dust }; // 走到哪掉到哪
 mind(TYPES.filter((type) => type !== 'resurge:skeleton_raged'), (mob, context) => {
   if (dying(mob)) return crumble(mob);
-  if (DUST[mob.typeId]) motes(mob.dimension, above(mob.location, 1), DUST[mob.typeId], 1, 0.4);
+  if (OWN.includes(mob.typeId)) return think(mob, context);
+  motes(mob.dimension, above(mob.location, 1), DUST[mob.typeId], 1, 0.4);
   gather(mob, context);
 });
 

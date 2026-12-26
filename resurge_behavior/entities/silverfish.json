@@ -9,6 +9,33 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:out_of_wall": { // 从墙里钻出来的，是冲着人来的，一出来就找得到你
+				"minecraft:behavior.nearest_attackable_target": {
+					"priority": 2,
+					"attack_interval": {
+						"max": 1
+					},
+					"entity_types": [
+						{
+							"filters": {
+								"any_of": [
+									{
+										"test": "is_family",
+										"subject": "other",
+										"value": "player"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"value": "friend"
+									}
+								]
+							},
+							"max_dist": 16
+						}
+					]
+				}
+			},
 			"minecraft:silverfish_angry": {
 				"minecraft:angry": {
 					"broadcast_anger": true,
@@ -161,6 +188,11 @@
 				"remove": {},
 				"add": {
 					"component_groups": ["minecraft:silverfish_calm"]
+				}
+			},
+			"resurge:out_of_wall": {
+				"add": {
+					"component_groups": ["resurge:out_of_wall"]
 				}
 			},
 			"minecraft:become_angry": {

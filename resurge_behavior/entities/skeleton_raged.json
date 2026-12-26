@@ -76,13 +76,13 @@
 									}
 								]
 							},
-							"max_dist": 12
+							"max_dist": 4
 						}
 					],
 					"avoid_target_xz": 24,
 					"avoid_target_y": 12,
-					"max_dist": 12,
-					"max_flee": 4,
+					"max_dist": 4,
+					"max_flee": 12, // 靠近到 max_dist 以内就退，退出 max_flee 才停。反过来写会一刻开始一刻停，原地打转
 					"ignore_visibility": false
 				},
 				"minecraft:behavior.ranged_attack": {

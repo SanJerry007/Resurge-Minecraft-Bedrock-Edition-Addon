@@ -62,7 +62,7 @@ almanac: 墙里有抓挠声，往下掉灰，它就要从那儿钻出来。石�
 
 蠹虫钻入石头后不可见，也不会受到攻击。钻墙所需的时间为{{convert|config:silverfish/warn_ticks}}，每移动1格增加{{convert|config:silverfish/ticks_per_block}}。在此期间，出口处的墙面不断冒出沙尘状的粒子，并传出爬行声。若蠹虫正在穿过的任意方块被破坏，或出口被方块堵住，则蠹虫死亡。
 
-钻出的蠹虫保留原有的[[mcw:生命值|生命值]]，{{convert|config:silverfish/rest_ticks}}后才能再次钻墙。
+钻出的蠹虫保留原有的[[mcw:生命值|生命值]]，发现目标的距离提高至{{@:component_groups/resurge:out_of_wall/minecraft:behavior.nearest_attackable_target/entity_types/0/max_dist}}格，{{convert|config:silverfish/rest_ticks}}后才能再次钻墙。
 
 ### 第二条命
 {{main|死而复生}}

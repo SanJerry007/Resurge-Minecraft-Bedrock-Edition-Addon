@@ -637,6 +637,14 @@
 					"can_break_doors": true
 				}
 			},
+			"resurge:level_way": { // 贴着目标时用的寻路。会爬墙的那种在人跟前会一直往上蹦
+				"minecraft:navigation.walk": {
+					"is_amphibious": true,
+					"can_pass_doors": true,
+					"can_walk": true,
+					"can_break_doors": true
+				}
+			},
 			"resurge:still": {
 				"minecraft:behavior.timer_flag_1": {
 					"priority": 0,
@@ -917,6 +925,9 @@
 					{
 						"add": {
 							"component_groups": ["resurge:own_way"]
+						},
+						"remove": {
+							"component_groups": ["resurge:level_way"]
 						}
 					},
 					{
@@ -935,6 +946,22 @@
 					}
 				]
 			},
+			"resurge:level": {
+				"add": {
+					"component_groups": ["resurge:level_way"]
+				},
+				"remove": {
+					"component_groups": ["resurge:own_way"]
+				}
+			},
+			"resurge:climb": {
+				"add": {
+					"component_groups": ["resurge:own_way"]
+				},
+				"remove": {
+					"component_groups": ["resurge:level_way"]
+				}
+			},
 			"resurge:stir": {
 				"sequence": [
 					{
@@ -942,7 +969,7 @@
 							"component_groups": ["resurge:own_way"]
 						},
 						"remove": {
-							"component_groups": ["resurge:still"]
+							"component_groups": ["resurge:still", "resurge:level_way"]
 						}
 					},
 					{

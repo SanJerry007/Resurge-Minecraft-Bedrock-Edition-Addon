@@ -154,7 +154,8 @@ almanac: 地上插着箭，是它们刚来过。凑齐几只，它们会一起�
 |---|---|---|
 | 射击间隔 | {{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.ranged_attack/attack_interval}}秒 | {{@:component_groups/resurge:death_door_ranged_mode/minecraft:behavior.ranged_attack/attack_interval}}秒 |
 | 射程 | {{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.ranged_attack/attack_range/max}}格 | {{@:component_groups/resurge:death_door_ranged_mode/minecraft:behavior.ranged_attack/attack_range/max}}格 |
-| 与目标保持的距离 | {{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.avoid_mob_type/max_dist}}格 | {{@:component_groups/resurge:death_door_ranged_mode/minecraft:behavior.avoid_mob_type/max_dist}}格 |
+| 开始后退的距离 | {{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.avoid_mob_type/max_dist}}格 | {{@:component_groups/resurge:death_door_ranged_mode/minecraft:behavior.avoid_mob_type/max_dist}}格 |
+| 停止后退的距离 | {{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.avoid_mob_type/max_flee}}格 | {{@:component_groups/resurge:death_door_ranged_mode/minecraft:behavior.avoid_mob_type/max_flee}}格 |
 | 没有弓时的近战攻击间隔 | 1秒 | {{@:component_groups/resurge:death_door_melee_mode/minecraft:behavior.melee_box_attack/cooldown_time}}秒 |
 
 以近战攻击、[[mcw:弹射物|弹射物]]、[[mcw:重锤|重锤]]、魔法或[[mcw:监守者#音爆|音爆]]伤害处于死门状态的骷髅时，攻击者每次受到{{hp|config:death_door_reflect}}[[mcw:伤害类型|魔法伤害]]。该伤害与距离无关，并且无视[[mcw:盔甲|盔甲]]的防御。[[mcw:火|火]]、[[熔岩]]和[[mcw:爆炸|爆炸]]造成的伤害不会使攻击者受到伤害。
@@ -167,7 +168,9 @@ almanac: 地上插着箭，是它们刚来过。凑齐几只，它们会一起�
 
 骷髅会主动攻击{{@:components/minecraft:behavior.nearest_attackable_target/entity_types/0/max_dist}}格内的玩家、[[铁傀儡]]、[[雪傀儡]]和[[守夜人]]，且不需要看见目标。对于同样距离内的[[悦灵]]、[[蜜蜂]]、[[海龟]]和[[狼]]，骷髅只有在看见时才会攻击。骷髅可以在{{@:components/minecraft:follow_range/value}}格内追踪目标。
 
-持弓的骷髅每{{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.ranged_attack/attack_interval}}秒射出一支[[箭]]，在普通难度下每支箭造成{{hp|5|10}}伤害。箭在射出{{arrow_mob:components/minecraft:timer/time}}秒后消失，在此之前留在被射中的方块上。射击时，骷髅会与玩家、铁傀儡、雪傀儡、守夜人、狼和[[监守者]]保持至少{{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.avoid_mob_type/max_dist}}格的距离。
+持弓的骷髅每{{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.ranged_attack/attack_interval}}秒射出一支[[箭]]，在普通难度下每支箭造成{{hp|5|10}}伤害。箭在射出{{arrow_mob:components/minecraft:timer/time}}秒后消失，在此之前留在被射中的方块上。玩家、铁傀儡、雪傀儡、守夜人、狼或[[监守者]]靠近至{{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.avoid_mob_type/max_dist}}格以内时，持弓的骷髅会后退，直到双方相距{{@:component_groups/resurge:normal_ranged_mode/minecraft:behavior.avoid_mob_type/max_flee}}格。
+
+看不见玩家的骷髅在同一位置停留{{convert|config:linger/after_ticks}}后，会站在原地，朝向{{config:linger/range/0}}至{{config:linger/range/1}}格内的玩家，最长持续{{config:linger/seconds}}秒。骷髅看见玩家、玩家离开原位超过{{config:linger/slip}}格，或骷髅受到伤害时，骷髅恢复行动。
 
 没有弓的骷髅改用近战攻击，在普通难度下每次造成{{hp|@:component_groups/resurge:normal_melee_mode/minecraft:attack/damage}}伤害。
 
@@ -211,7 +214,7 @@ almanac: 地上插着箭，是它们刚来过。凑齐几只，它们会一起�
 |0.2.9=被闪电击中的骷髅现在会转化为狂暴骷髅。
 |0.3.0=加入了死门。;;骷髅现在只在受到致命伤害时狂暴，不再在受到普通攻击时狂暴。;;将射程由20格增加至32格。;;将近战攻击伤害由4提高至5。;;骷髅现在会在阳光下着火，不再免疫火焰。
 |0.3.2=将箭的随机伤害由1至7点改为1至6点，并将射击间隔改为0.8至2.4秒。;;将移动速度由0.42降低至0.4。;;将死门造成的持续伤害由每0.5秒2点降低至每0.8秒1点。
-|0.4.0=骷髅现在会预判玩家的移动，并会同时放箭。;;骷髅受到致命伤害后，现在会先倒在地上，随后起身。;;处于死门状态的骷髅现在拥有15点生命值，对攻击者造成的伤害由1点提高至2点。;;骷髅射出的箭现在会在30秒后消失。;;骷髅现在只在地面上行走，不再飞越墙壁。;;骷髅不再破坏接触到的仙人掌和竹子。;;骷髅现在可以穿着铜质盔甲。}}
+|0.4.0=骷髅现在会预判玩家的移动，并会同时放箭。;;骷髅受到致命伤害后，现在会先倒在地上，随后起身。;;处于死门状态的骷髅现在拥有15点生命值，对攻击者造成的伤害由1点提高至2点。;;骷髅射出的箭现在会在30秒后消失。;;骷髅现在只在地面上行走，不再飞越墙壁。;;持弓的骷髅现在会在目标靠近至4格以内时后退，相距8格时停止。;;骷髅看不见玩家时，现在会站在原地朝向玩家。;;骷髅不再破坏接触到的仙人掌和竹子。;;骷髅现在可以穿着铜质盔甲。}}
 
 ## 你知道吗
 

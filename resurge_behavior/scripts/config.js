@@ -240,6 +240,7 @@ export default {
     "burst_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8],
     "spiderlings": [1, 1, 2, 3, 4, 5]
   },
+  "linger": { "after_ticks": 20, "range": [2.5, 32], "seconds": 30, "slip": 3 }, // 骷髅和水里的溺尸在原地待了这么久还够不着这么远的你，就停下来盯着你，最多看多久；你走开 slip 格它才再动
   "archer": {
     "gravity": 0.05,
     "lead": [0, 0.25, 0.5, 0.75, 1, 1], // 预判的准度，1 为完全预判

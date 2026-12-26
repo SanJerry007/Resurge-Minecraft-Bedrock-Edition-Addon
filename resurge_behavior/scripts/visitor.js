@@ -14,8 +14,8 @@ import { during, lying } from './core/mind.js';
 import { eventNow, moonLevel } from './core/moon.js';
 import { keepOut } from './core/quiet.js';
 import { FINAL } from './core/second_life.js';
-import { WAVE, isWatching, mountOf } from './core/senses.js';
-import { SIDES, above, around, between, cell, center, direction, distance, flat, shift } from './core/space.js';
+import { WAVE, blockBetween, isWatching, mountOf } from './core/senses.js';
+import { SIDES, above, around, between, cell, center, distance, flat, shift } from './core/space.js';
 import { hold } from './core/walker.js';
 import { depthOf, localKind, parties } from './raid.js';
 
@@ -28,9 +28,7 @@ const roll = ([min, max]) => min + Math.random() * (max - min);
 // ---- 谁看得见 ----
 const CONE = 0.3; // 偏多少还算看着他。比屏幕宽一点，免得他在画面边上动
 const CLEAR = [...hardnessOf.keys()].filter((id) => /glass|leaves|fence|bars$|grate$|chain$|scaffolding|:web$|:ice$|:slime$|:bamboo$|:mangrove_roots$/.test(id)); // 隔着这些也看得见人
-// 两点之间挡着的第一个方块。花草不算，except 里的也不算
-const wallBetween = (dim, from, to, except = []) => dim.getBlockFromRay(from, direction(from, to), { maxDistance: distance(from, to), includePassableBlocks: false, excludeTypes: except })?.block;
-const sees = (p, at) => isWatching(p, at, CONE) && !wallBetween(p.dimension, p.getHeadLocation(), at, CLEAR);
+const sees = (p, at) => isWatching(p, at, CONE) && !blockBetween(p.dimension, p.getHeadLocation(), at, CLEAR);
 // 站在 at 的人，头或者身子，现在谁看得见
 export const watchers = (dim, at) => dim.getPlayers({ location: at, maxDistance: V.sight, excludeGameModes: ['Spectator'] })
   .filter((p) => !p.isSleeping && (sees(p, above(at, 1.6)) || sees(p, above(at, 0.8))));
@@ -125,7 +123,7 @@ function spot(p, { at, angle }, far) {
     if (!feet || Math.abs(feet.y - at.y) > 16 || !thick(dim, feet)) continue;
     const to = center(feet);
     if (players.some((q) => distance(q.location, to) < Math.min(far, V.step) - 2) || watched(dim, to)) continue;
-    if (!wallBetween(dim, p.getHeadLocation(), above(to, 1.6), CLEAR)) return to;
+    if (!blockBetween(dim, p.getHeadLocation(), above(to, 1.6), CLEAR)) return to;
     hidden.push(to);
   }
   return hidden[0];
@@ -136,7 +134,7 @@ function beside(p, indoors) {
   for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
     if (Math.hypot(dx, dz) < 2 || Math.hypot(dx, dz) > V.take) continue;
     const feet = indoors ? footing(dim, c.x + dx, c.y, c.z + dz, { reach: 1 }) : groundAt(dim, c.x + dx, c.z + dz);
-    if (feet && Math.abs(feet.y - p.location.y) < 2 && !wallBetween(dim, center(feet, 1.5), p.getHeadLocation())) spots.push({ at: center(feet), front: dx * view.x + dz * view.z });
+    if (feet && Math.abs(feet.y - p.location.y) < 2 && !blockBetween(dim, center(feet, 1.5), p.getHeadLocation())) spots.push({ at: center(feet), front: dx * view.x + dz * view.z });
   }
   return spots.sort((a, b) => a.front - b.front).map(({ at }) => at);
 }
@@ -251,7 +249,7 @@ function watch(v) {
 
 // 敲在门上，没有门就敲在墙上。中间没有东西挡着就不敲
 function call(p, mob, door) {
-  const dim = p.dimension, wall = wallBetween(dim, mob.getHeadLocation(), p.getHeadLocation());
+  const dim = p.dimension, wall = blockBetween(dim, mob.getHeadLocation(), p.getHeadLocation());
   if (!wall) return;
   const at = center(door ?? wall.location, 0.5);
   knock(dim.getPlayers({ location: at, maxDistance: 24 }), at, kindAt(dim, at).dig?.sound === 'wood');
@@ -270,7 +268,7 @@ function behind(v, p) {
   const dim = p.dimension, c = cell(p.location), view = p.getViewDirection(), back = Math.atan2(-view.z, -view.x);
   for (const far of [V.leave + 0.6, V.take]) for (const off of [0, 0.5, -0.5, 1, -1]) {
     const to = cell(around(center(c), back + off, far)), feet = footing(dim, to.x, c.y, to.z, { reach: 2 });
-    if (!feet || wallBetween(dim, center(feet, 1.5), p.getHeadLocation())) continue;
+    if (!feet || blockBetween(dim, center(feet, 1.5), p.getHeadLocation())) continue;
     motes(dim, above(v.mob.location, 1), TONE.ash, 14, 0.7);
     v.ids.add(p.id);
     if (!v.targets.includes(p)) v.targets.push(p);

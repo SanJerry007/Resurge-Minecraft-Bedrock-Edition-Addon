@@ -66,6 +66,7 @@ function burrow(mob, { cells, exit }, ticks) {
     lying.delete(mob.id);
     mob.removeEffect('invisibility');
     mob.teleport(center(exit, 0.1));
+    mob.triggerEvent('resurge:out_of_wall');
     burst(dim, face);
   });
 }
@@ -96,10 +97,10 @@ secondLife(TYPE, {
 function wallNear(target) {
   const dim = target.dimension, head = target.getHeadLocation(), turn = Math.random() * Math.PI * 2, found = [];
   for (let i = 0; i < 16; i++) {
-    const a = turn + i * Math.PI / 8, hit = dim.getBlockFromRay(head, { x: Math.cos(a), y: -0.15, z: Math.sin(a) }, { maxDistance: S.wall[1] });
+    const a = turn + i * Math.PI / 8, hit = dim.getBlockFromRay(head, { x: Math.cos(a), y: -0.15, z: Math.sin(a) }, { maxDistance: S.wall[1] * 2 });
     if (!hit || !isRock(dim, hit.block.location)) continue;
-    const mouth = hit.block.location, exit = shift(mouth, ...FACES[hit.face]);
-    if (kindAt(dim, exit).open) found.push({ mouth, exit, gap: distance(head, center(mouth, 0.5)) });
+    const mouth = hit.block.location, exit = shift(mouth, ...FACES[hit.face]), gap = distance(head, center(mouth, 0.5));
+    if (gap <= S.wall[1] && kindAt(dim, exit).open) found.push({ mouth, exit, gap });
   }
   return found.find(({ gap }) => gap > S.wall[0]) ?? found[0];
 }
@@ -117,7 +118,9 @@ export function infest(target, count) {
     }
     scratch(dim, face, ++n);
     if (n < S.infest_ticks || (n - S.infest_ticks) % S.gap_ticks) return undefined;
-    dim.spawnEntity(TYPE, center(exit, 0.1)).addTag(WAVE);
+    const mob = dim.spawnEntity(TYPE, center(exit, 0.1));
+    mob.addTag(WAVE);
+    mob.triggerEvent('resurge:out_of_wall');
     burst(dim, face);
     return --left || system.clearRun(run);
   }, 1);
