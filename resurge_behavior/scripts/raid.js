@@ -105,35 +105,53 @@ function captain(dim, who, at, { mobs, leaders }) {
   return mount;
 }
 
-// 亡灵从土里爬出来，站到地上再赶路。别的怪物和硬的地面，只在正被人看着的时候扬一阵灰
-function emerge(dim, at) {
-  const head = above(at, 1);
-  if (!playersIn(dim, { location: at, maxDistance: 48 }).some((p) => isWatching(p, head) && !blockBetween(dim, p.getHeadLocation(), head))) return;
-  motes(dim, head, TONE.dust, 14, 0.8);
-  dim.playSound('dig.gravel', at, { pitch: 0.7 });
+// 没有怪物会在人眼前凭空出现：亡灵从土里爬出来，爬不了的从谁都没看着的地方走过来。先试说好的方向，再往两旁找
+function unseen(target, angle, count, light) {
+  const dim = target.dimension, near = playersIn(dim, { location: target.location, maxDistance: 64 });
+  const seen = (spot) => {
+    const head = center(spot, 1.6);
+    return near.some((p) => isWatching(p, head) && !blockBetween(dim, p.getHeadLocation(), head));
+  };
+  for (const aside of [0, 0.4, -0.4, 0.8, -0.8, 1.1, -1.1]) for (const away of R.hide) {
+    const c = cell(around(target.location, angle + aside, away)), feet = groundAt(dim, c.x, c.z);
+    if (!feet) continue;
+    if (seen(feet)) continue;
+    const spots = darkSpots(dim, feet, 0, 0, count, { light }).filter((spot) => !seen(spot));
+    if (spots.length) return spots;
+  }
+  return [];
 }
 
 // 从一个方向来的一队，leaders 是跟着来的头领
-function arrive(target, cast, spots, leaders, troop) {
-  const dim = target.dimension, mobs = [], fliers = [];
+function arrive(target, { cast, spots, leaders, troop, angle, light }) {
+  const dim = target.dimension, mobs = [], fliers = [], risen = [];
+  let hidden;
   for (const spot of spots) {
     if (distance(spot, target.location) < R.distance[0] / 2) continue; // 你自己走过去了
-    const at = center(spot), who = leaders.pop(), type = who?.type ?? pick(cast);
+    const who = leaders.pop(), type = who?.type ?? pick(cast);
     if (!who && FLYING.includes(type)) {
-      fliers.push(dim.spawnEntity(type, above(at, 20)));
+      fliers.push(dim.spawnEntity(type, above(center(spot), 20)));
       continue;
     }
-    const rises = !spot.sea && RISES.test(type) && isSoft(dim, shift(spot, 0, -1, 0)), from = rises ? under(at) : at;
+    const rises = !spot.sea && RISES.test(type) && isSoft(dim, shift(spot, 0, -1, 0));
+    if (!rises && !spot.sea) hidden ??= unseen(target, angle, spots.length, light);
+    const at = center(rises || spot.sea || !hidden.length ? spot : hidden[mobs.length % hidden.length]), from = rises ? under(at) : at;
     const mob = who ? captain(dim, who, from, troop) : dim.spawnEntity(spot.sea ? SEA : localKind(dim, type, spot), from);
     mobs.push(mob);
-    if (rises) climb(mob, at, () => (target.isValid ? target.getHeadLocation() : undefined));
-    else if (!spot.sea) emerge(dim, at);
+    if (!rises) continue;
+    risen.push(mob);
+    climb(mob, at, () => (target.isValid ? target.getHeadLocation() : undefined));
   }
   for (const mob of [...mobs, ...fliers]) mob.addTag(WAVE);
   troop.mobs.push(...mobs, ...fliers);
-  // 僵尸族自己会组队赶路，骷髅的射程够远，水里的自己会游
-  const walkers = mobs.filter((m) => !(m.typeId in CONFIG.mobs) && m.typeId !== 'minecraft:skeleton' && !m.isInWater);
-  if (walkers.length) system.runTimeout(() => march(walkers.filter(alive), target), CONFIG.climb.rise_ticks[1]);
+  // 僵尸族自己会组队赶路，水里的自己会游。别的分两路走：爬出来的，和从看不见的地方来的
+  const walkers = mobs.filter((m) => !(m.typeId in CONFIG.mobs) && !m.isInWater);
+  system.runTimeout(() => {
+    for (const from of [true, false]) {
+      const column = walkers.filter((m) => alive(m) && risen.includes(m) === from);
+      if (column.length) march(column, target);
+    }
+  }, CONFIG.climb.rise_ticks[1]);
 }
 
 // 四周都够不着地面，比如住在天上：来的只有会飞的
@@ -166,7 +184,7 @@ export function raid(party, { cast, size, sides = 1, leader, angle, light, sea, 
     troop.coming++;
     system.runTimeout(() => {
       troop.coming--;
-      if (lead.isValid) arrive(party.filter((p) => p.isValid)[i % party.length] ?? lead, kinds, spots, leaders, troop);
+      if (lead.isValid) arrive(party.filter((p) => p.isValid)[i % party.length] ?? lead, { cast: kinds, spots, leaders, troop, angle: way.angle, light });
     }, R.warn_seconds * 20 + i * 15);
   }
   return troop;
