@@ -2,6 +2,7 @@
 // 远古守卫者：掀起漩涡把你卷过去，再放电。躲到墙后，或者使劲往外游。
 import { system } from '@minecraft/server';
 import CONFIG from '../config.js';
+import { face } from '../core/body.js';
 import { alive } from '../core/health.js';
 import { during, lying, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
@@ -14,10 +15,10 @@ import { hold } from '../core/walker.js';
 const { guardian: G, elder_guardian: E } = CONFIG;
 const GUARDIAN = 'minecraft:guardian', ELDER = 'minecraft:elder_guardian';
 const middle = (mob) => mob.getHeadLocation();
-// 悬在水里，不游也不沉
-function hover(mob) {
+// 悬在水里 y 那么高的地方，不游也不沉
+function hover(mob, y) {
   hold(mob, 4);
-  mob.applyImpulse({ x: 0, y: -mob.getVelocity().y, z: 0 });
+  mob.applyImpulse({ x: 0, y: (y - mob.location.y) * 0.3 - mob.getVelocity().y, z: 0 });
 }
 
 // ---- 电网 ----
@@ -37,9 +38,11 @@ mind([GUARDIAN], (mob, { gap, now }) => {
   nets.add(net);
   for (const one of [mob, mate]) {
     memoryOf(one).rest = now + NET.every_seconds * 20;
-    during(one, NET.warn_ticks + NET.seconds * 20, () => { // 网在的时候两只都停在原地，火花亮在哪里，就电哪里
+    const other = one === mob ? mate : mob, { y } = one.location;
+    during(one, NET.warn_ticks + NET.seconds * 20, () => { // 网在的时候两只都停在原地，互相盯着，不放激光。火花亮在哪里，就电哪里
       if (!nets.has(net)) return false;
-      hover(one);
+      hover(one, y);
+      if (other.isValid) face(one, middle(other));
     });
   }
   dim.playSound('conduit.activate', between(mob.location, mate.location, 0.5), { pitch: 1.4 });
@@ -57,11 +60,7 @@ function weave(net) {
   if (n > NET.warn_ticks + NET.seconds * 20 || system.currentTick - seen > 20 || [a, b].some((e) => !fit(e) || memoryOf(e).hurt > since)) return false;
   const dim = a.dimension, from = middle(a), to = middle(b);
   if (distance(from, to) > NET.length + 1 || (n % 12 === 0 && blockBetween(dim, from, to))) return false;
-  if (n <= NET.warn_ticks) { // 先互相看着，火花还细
-    a.lookAt(to);
-    b.lookAt(from);
-  }
-  arc(dim, from, to, n > NET.warn_ticks ? 2 : 0.6);
+  arc(dim, from, to, n > NET.warn_ticks ? 2 : 0.6); // 先是细细的火花
   if (n <= NET.warn_ticks || n % 12) return true;
   for (const p of playersIn(dim, { location: between(from, to, 0.5), maxDistance: NET.length })) {
     if (!p.isInWater || Math.min(toLine(above(p.location, 0.3), from, to), toLine(p.getHeadLocation(), from, to)) > NET.width) continue;
@@ -85,9 +84,9 @@ function lash(mob, reach) {
   arc(mob.dimension, from, around(from, angle, Math.sqrt(1 - y * y) * reach, y * reach), 1.5);
 }
 function shock(mob, { warn_ticks: warn, radius, damage }, end) {
-  const dim = mob.dimension;
+  const dim = mob.dimension, { y } = mob.location;
   during(mob, warn, (n) => {
-    hover(mob);
+    hover(mob, y);
     if (n % 9 === 1) dim.playSound('conduit.short', mob.location, { pitch: 0.7 + n / warn, volume: 2 });
     if (n % 2) lash(mob, radius);
   }, () => {
@@ -121,10 +120,10 @@ function swirl(dim, at, n) {
 mind([ELDER], (mob, { target, gap, own, now }) => {
   if (gap > E.range || now < (own.rest ?? 0) || !mob.isInWater || !target.isInWater || !canSee(mob, target)) return;
   own.rest = now + E.every_seconds[moonLevel()] * 20;
-  const dim = mob.dimension;
+  const dim = mob.dimension, { y } = mob.location;
   dim.playSound('mob.elderguardian.idle', mob.location, { pitch: 0.5, volume: 3 });
   during(mob, E.warn_ticks + E.pull_ticks, (n) => {
-    hover(mob);
+    hover(mob, y);
     const at = middle(mob);
     if (target.isValid) mob.lookAt(target.getHeadLocation());
     if (n % 20 === 1) dim.playSound('bubble.downinside', at, { pitch: 0.7, volume: 3 });

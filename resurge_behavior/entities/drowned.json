@@ -14,6 +14,20 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:still": { // 身子借给脚本，借着的时候连 minecraft:hunter_mode 的寻路也拿走
+				"minecraft:behavior.timer_flag_1": {
+					"priority": 0,
+					"cooldown_range": {
+						"min": 0,
+						"max": 0
+					},
+					"duration_range": {
+						"min": 60,
+						"max": 60
+					},
+					"control_flags": ["move", "look", "jump"]
+				}
+			},
 			"resurge:calling": {
 				"minecraft:angry": {
 					"duration": -1,
@@ -1172,6 +1186,31 @@
 			}
 		},
 		"events": {
+			"resurge:still": {
+				"sequence": [
+					{
+						"add": {
+							"component_groups": ["minecraft:hunter_mode"]
+						}
+					},
+					{
+						"add": {
+							"component_groups": ["resurge:still"]
+						},
+						"remove": {
+							"component_groups": ["minecraft:hunter_mode"]
+						}
+					}
+				]
+			},
+			"resurge:stir": {
+				"add": {
+					"component_groups": ["minecraft:hunter_mode"]
+				},
+				"remove": {
+					"component_groups": ["resurge:still"]
+				}
+			},
 			"resurge:call": {
 				"add": {
 					"component_groups": ["resurge:calling"]
