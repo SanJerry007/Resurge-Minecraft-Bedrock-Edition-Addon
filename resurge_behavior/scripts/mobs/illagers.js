@@ -126,6 +126,7 @@ system.runInterval(() => {
   const now = system.currentTick;
   for (const [id, { mob, killer, since, until }] of bodies) {
     if (alive(mob) && now < until && calledBy(mob)) {
+      hold(mob, 4);
       if ((now - since) % REST === 0) mob.playAnimation(`animation.resurge.rest_${FALLEN[mob.typeId].shape}`);
       continue;
     }
