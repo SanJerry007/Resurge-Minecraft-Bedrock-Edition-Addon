@@ -1,0 +1,10 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"]
+  ],
+  "mobs": [["skeleton_raged:charged", 1.9, 1, 2.4, 86], ["player:iron_sword+swing@0.2", 4.6, 1, 2.2, 266]],
+  "motes": [["frost", 1.9, 2.2, 2.4, 0.12, 4], ["frost", 2.24, 2.18, 2.38, 0.12, 4], ["frost", 2.57, 2.15, 2.35, 0.12, 4], ["frost", 2.91, 2.12, 2.33, 0.12, 4],
+           ["frost", 3.25, 2.1, 2.3, 0.12, 4], ["frost", 3.59, 2.08, 2.27, 0.12, 4], ["frost", 3.92, 2.05, 2.25, 0.12, 4], ["frost", 4.26, 2.03, 2.23, 0.12, 4],
+           ["frost", 4.6, 2.0, 2.2, 0.12, 4]]
+}

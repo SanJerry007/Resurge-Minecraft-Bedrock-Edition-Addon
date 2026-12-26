@@ -1,0 +1,12 @@
+{
+  "blocks": {"p": "spruce_planks", "o": "oak_log", "c": "crafting_table", "k": "cauldron", "w": "water", "g": "grass_block"},
+  "floors": [
+    ["gwwwwwwgg", "gwwwwwwwg", "ggwwwwwwg", "ggwwwwwww", "gggwwwwww"],
+    [".o....o..", ".........", ".........", ".o....o..", "........."],
+    [".oppppo..", ".pppppp..", ".pppppp..", ".oppppo..", "........."],
+    [".oppppo..", ".pkc.....", ".p.......", ".o.......", "........."],
+    [".oppppo..", ".p.......", ".p.......", ".o.......", "........."],
+    [".oppppo..", ".p.......", ".p.......", ".o.......", "........."]
+  ],
+  "mobs": [["witch", 5, 3, 2.5, "south"]]
+}

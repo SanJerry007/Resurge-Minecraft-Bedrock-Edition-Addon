@@ -1,0 +1,15 @@
+{
+  "blocks": {"s": "deepslate", "c": "cobbled_deepslate", "o": "deepslate_iron_ore", "n": ["resurge:dead_torch", {"resurge:kind": "torch", "resurge:side": "north"}], "w": ["resurge:dead_torch", {"resurge:kind": "torch", "resurge:side": "west"}], "t": ["resurge:dead_torch", {"resurge:kind": "torch", "resurge:side": "top"}]},
+  "floors": [
+    ["ssssssssss", "ssssscssss", "ssssssssss", "sscsssssss", "ssssssssss", "sssssssscs", "sssscsssss", "ssssssssss", "ssssssssss"],
+    ["ssssssssss", "s.........", "s.........", "s.......t.", "s.........", "s..t......", "s.........", "s.........", "s.....t..."],
+    ["sssossssss", "s....n....", "s.........", "s.........", "sw........", "s.........", "c.........", "s.........", "s........."],
+    ["ssssssscss", "s.........", "s.........", "s.........", "s.........", "s.........", "s.........", "s.........", "s........."]
+  ],
+  "mobs": [
+    ["player:iron_pickaxe", 5.7, 1, 5.2, 150],
+    ["shade", 2, 1, 1.8, 133],
+    ["shade", 9.2, 1, 1.7, 225],
+    ["shade", 1.8, 1, 8.4, 50]
+  ]
+}

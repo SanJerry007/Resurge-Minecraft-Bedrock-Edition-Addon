@@ -1,0 +1,13 @@
+{
+  "blocks": {
+    "g": "stone", "b": "stone_bricks",
+    "t": ["torch", {"torch_facing_direction": "top"}],
+    "d": ["resurge:dead_torch", {"resurge:kind": "torch", "resurge:side": "top"}],
+    "D": ["resurge:dead_torch", {"resurge:kind": "torch", "resurge:side": "north"}]
+  },
+  "floors": [
+    ["gggg", "gggg", "gggg"],
+    ["bbbb", "....", ".t.d"],
+    ["bbbb", "..D.", "...."]
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "structure": "watchtower",
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    [".........gggg", ".........gggg", ".........gggg", ".........gggg", ".........gggg", ".........gggg", ".........gggg", ".........gggg", ".........gggg", "ggggggggggggg", "ggggggggggggg", "ggggggggggggg", "ggggggggggggg"]
+  ],
+  "mobs": [
+    ["night_watcher:draw@0.6", 7.3, 10, 4.4, 120],
+    ["zombie", 11.4, 1, 7.4, 300],
+    ["zombie:baby", 8.4, 1, 11.6, 335],
+    ["skeleton", 11.2, 1, 10.8, 315]
+  ]
+}

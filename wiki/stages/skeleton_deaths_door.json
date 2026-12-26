@@ -1,10 +1,10 @@
 {
-  "blocks": {"g": "grass_block", "s": "stone", "c": "cobblestone", "m": "mossy_cobblestone"},
+  "blocks": {"g": "grass_block", "c": "cobblestone", "m": "mossy_cobblestone"},
   "floors": [
-    ["ggggggg", "ggggggg", "ggggggg", "ggggggg"],
-    ["mccc...", "c......", ".......", "......."],
-    ["cm.....", ".......", ".......", "......."]
+    ["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"],
+    ["mcc....", "c......", ".......", ".......", "......."],
+    ["cm.....", ".......", ".......", ".......", "......."]
   ],
-  "mobs": [["skeleton", 1.8, 1, 1.6, "east"], ["player:iron_sword", 4.6, 1, 1.8, "west"]],
-  "motes": [["rust", 1.8, 2, 1.6, 0.8, 16], ["rust", 4.6, 2.2, 1.8, 0.35, 4]]
+  "mobs": [["skeleton", 2.3, 1, 2.5, "east"], ["player:iron_sword+swing@0.2", 4.5, 1, 2.3, 265]],
+  "motes": [["ash", 2.3, 2, 2.5, 0.5, 10], ["ash", 2.3, 1.1, 2.6, 0.7, 12], ["ash", 4.5, 2.2, 2.3, 0.4, 6], ["ash", 4.5, 1.1, 2.4, 0.5, 5]]
 }

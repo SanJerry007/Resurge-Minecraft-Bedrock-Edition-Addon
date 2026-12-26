@@ -1,0 +1,8 @@
+{
+  "blocks": {"g": "grass_block", "m": "mud", "s": "short_grass"},
+  "floors": [
+    ["ggggggg", "ggggggg", "ggmgggg", "gggmmgg", "ggggggg", "ggggggg"],
+    ["......s", ".......", ".......", ".......", ".......", "s......"]
+  ],
+  "mobs": [["slime:2", 1.6, 1.2, 1.5, "south"], ["slime:2", 4.6, 1, 1.4, "east"], ["slime:2", 1.8, 1, 4.2, "south"], ["slime:2", 5, 1.3, 4, "east"]]
+}

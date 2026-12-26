@@ -4,8 +4,6 @@
     ["gggggg", "gggggg", "gggggg", "gggggg", "gggggg"],
     ["......", "......", ".o....", "......", "......"]
   ],
-  "mobs": [
-    ["player:resurge:soul", 3.2, 1, 2, "west"]
-  ],
+  "mobs": [["player:moon_debris+swing@0.1", 3.2, 1, 2, "west"]],
   "yaw": 135
 }

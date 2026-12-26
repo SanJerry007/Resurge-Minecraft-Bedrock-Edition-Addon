@@ -1,12 +1,13 @@
 {
-  "blocks": {"s": ["resurge:gravestone", {"minecraft:cardinal_direction": "south"}], "g": "grass_block", "d": "coarse_dirt", "c": "cobblestone"},
+  "blocks": {"s": ["resurge:gravestone", {"minecraft:cardinal_direction": "south", "resurge:asleep": false}], "g": "grass_block", "e": "dirt"},
   "floors": [
-    ["ggggg", "ggggg", "ggdgg", "ggdgg", "ggggg"],
-    [".....", "..s..", ".....", ".....", "....."]
+    [".....", ".....", ".e...", ".e...", ".....", "....."],
+    ["ggggg", "ggggg", "g.ggg", "g.ggg", "ggggg", "ggggg"],
+    [".....", ".s...", ".....", ".....", ".....", "....."]
   ],
   "mobs": [
-    ["zombie", 2, 1, 2.6, "south"],
-    ["zombie:baby", 0.8, 1, 3.4, "south"],
-    ["zombie:baby", 3.2, 1, 3.4, "south"]
+    ["zombie", 3.7, 2, 2.9, 140],
+    ["zombie:baby", 3.3, 2, 4.8, 150],
+    ["zombie:baby", 1.2, 2, 4.9, 120]
   ]
 }

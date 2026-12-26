@@ -1,0 +1,7 @@
+{
+  "blocks": {"a": "packed_mud", "b": "gravel", "c": "resurge:moonstone_bricks", "d": ["resurge:moonstone_bricks", {"resurge:middle": "hollow"}]},
+  "floors": [
+    ["aabbbaa", "abbbbba", "bbbbbbb", "bbbbbbb", "bbbbbbb", "abbbbba", "aabbbaa"],
+    [".......", ".......", "..ccc..", "..cdc..", "..ccc..", ".......", "......."]
+  ]
+}

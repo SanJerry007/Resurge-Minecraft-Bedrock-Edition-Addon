@@ -1,0 +1,8 @@
+{
+  "blocks": {"m": "resurge:moonstone_bricks", "h": ["resurge:moonstone_bricks", {"resurge:middle": "hollow"}]},
+  "floors": [
+    ["mmm", "mhm", "mmm"]
+  ],
+  "mobs": [["player:ritual_stone+swing@0.1", 2, 1, 0.1, 205]],
+  "night": ""
+}

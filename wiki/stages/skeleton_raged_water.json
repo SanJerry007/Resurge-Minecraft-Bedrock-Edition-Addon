@@ -1,9 +1,0 @@
-{
-  "blocks": {"g": "grass_block", "s": "sand", "w": "water", "d": "dirt"},
-  "floors": [
-    ["ssssssss", "ssssssss", "ssssssss", "ssssssss", "ssssssss"],
-    ["gggsssss", "gggwwwww", "gggwwwww", "gggwwwww", "gggwwwww"],
-    ["gggggsss", "ggswwwww", "ggswwwww", "ggswwwww", "ggswwwww"]
-  ],
-  "mobs": [["skeleton_raged", 1.2, 3, 2.2, "east"], ["player", 6.4, 1, 2.4, "west"], ["arrow", 4, 2.6, 2.3, "east"]]
-}

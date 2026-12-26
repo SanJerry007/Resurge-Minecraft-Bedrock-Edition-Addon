@@ -1,0 +1,9 @@
+{
+  "floors": [],
+  "mobs": [
+    ["player", 5.0, 1, 7.4, 70]
+  ],
+  "items": [["resurge:cold_ember", 6.8, 1, 6.7], ["resurge:cold_ember", 6.5, 3.0, 5.2]],
+  "motes": [["ash", 6.8, 1.4, 6.7, 0.3, 8], ["ash", 6.5, 3.9, 5.2, 0.22, 14]],
+  "night": "日蚀"
+}

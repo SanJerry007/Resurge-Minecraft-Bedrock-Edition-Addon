@@ -1,0 +1,8 @@
+{
+  "floors": [],
+  "mobs": [
+    ["player:ear_knife+swing@0.05", 6.64, 1, 5.36, 200],
+    ["zombie", 5.65, 1, 6.78, 65]
+  ],
+  "night": "上弦月"
+}

@@ -1,0 +1,9 @@
+{
+  "blocks": {"g": "grass_block", "s": "short_grass"},
+  "floors": [
+    ["gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg"],
+    ["..s.......", ".........s", "..........", "..........", ".....s...."]
+  ],
+  "mobs": [["enderman", 1.7, 1, 2.3, "east"], ["player:iron_sword", 4.2, 1, 2.3, "east"]],
+  "motes": [["black", 7, 1.3, 2.4, 0.75, 30]]
+}

@@ -1,0 +1,13 @@
+{
+  "blocks": {"g": "grass_block", "c": "cobblestone"},
+  "floors": [
+    ["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"],
+    [".......", ".......", ".......", "...c...", "...c...", "......."],
+    [".......", ".......", ".......", "...c...", "...c...", "......."]
+  ],
+  "mobs": [
+    ["player", 0.2, 1, 3.4, 68],
+    ["creeper", 4.4, 1, 0.2, 235],
+    ["zombie", 5, 1, 3.5, "south"]
+  ]
+}

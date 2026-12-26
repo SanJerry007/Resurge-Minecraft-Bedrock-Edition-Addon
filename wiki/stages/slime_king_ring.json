@@ -1,9 +1,0 @@
-{
-  "blocks": {"g": "grass_block"},
-  "floors": [
-    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]
-  ],
-  "mobs": [["player:iron_sword", 4, 1, 4, "south"]],
-  "rings": [[4, 1, 4, 4]],
-  "pitch": 38
-}

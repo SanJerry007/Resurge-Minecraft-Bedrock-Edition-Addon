@@ -1,0 +1,10 @@
+{
+  "blocks": {"s": "stone", "a": "andesite", "c": "cobblestone"},
+  "floors": [
+    ["sssssss", "saassss", "sssssas", "sscssss", "sssssss"],
+    ["sssasss", "s......", "a......", ".......", "......."],
+    ["ssssscs", "s......", ".......", ".......", "......."]
+  ],
+  "mobs": [["zombie", 3.6, 1, 1.8, "south"], ["spider", 2, 1, 3.4, "south"], ["creeper", 5.4, 1, 3, "south"]],
+  "motes": [["mold", 3.6, 2, 2.9, 1.7, 46]]
+}

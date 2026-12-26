@@ -1,0 +1,11 @@
+{
+  "floors": [],
+  "mobs": [
+    ["player:iron_sword+swing@0.1", 6, 1, 6, 180],
+    ["zombie", 5.1, 1, 7.8, 25],
+    ["zombie", 7.8, 1, 4.6, 230],
+    ["spider", 8.5, 1, 7, 265]
+  ],
+  "items": [["resurge:door_latch", 6.42, 1.5, 6.3]],
+  "night": ""
+}

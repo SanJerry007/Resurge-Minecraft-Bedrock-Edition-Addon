@@ -1,0 +1,14 @@
+{
+  "blocks": {
+    "g": "grass_block", "p": "grass_path", "s": "short_grass", "f": "cobblestone_wall",
+    "d": ["resurge:dead_torch", {"resurge:kind": "torch", "resurge:side": "top"}],
+    "t": ["torch", {"torch_facing_direction": "top"}]
+  },
+  "floors": [
+    ["ggggggggggggg", "ggggggggggggg", "ppppppppppppp", "ppppppppppppp", "ggggggggggggg"],
+    ["...s.........", ".f...f...f..f", ".............", ".............", "..s......s..."],
+    [".............", ".d...d...d..t", ".............", ".............", "............."]
+  ],
+  "mobs": [["enderman", 7.3, 0.94, 3.2, "east"]],
+  "motes": [["ash", 9.5, 2.9, 1.5, 0.2, 3]]
+}

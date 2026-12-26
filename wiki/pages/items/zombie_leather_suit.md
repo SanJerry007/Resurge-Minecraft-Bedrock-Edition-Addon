@@ -8,6 +8,8 @@ ids: zombie_leather_helmet, zombie_leather_chestplate, zombie_leather_leggings, 
 ---
 {{thumb|mob:armor_stand:zombie_leather|盔甲架上的尸皮套装|width=170}}
 
+{{quote|穿齐一套，它们当你是自己人。|物品说明}}
+
 **尸皮套装（Zombie Leather Armor）**是由[[尸皮]]制成的一组[[mcw:盔甲|盔甲]]，包括尸皮头盔、尸皮胸甲、尸皮护腿和尸皮靴子。穿着全套时，未狂暴的僵尸类生物不会将玩家视为攻击目标。
 
 ## 获取
@@ -38,7 +40,7 @@ ids: zombie_leather_helmet, zombie_leather_chestplate, zombie_leather_leggings, 
 | {{ItemLink|尸皮护腿|id=resurge:zombie_leather_leggings}} | {{armor|2}} | 225 | 56 |
 | {{ItemLink|尸皮靴子|id=resurge:zombie_leather_boots}} | {{armor|1}} | 195 | 48 |
 
-穿着全套时共提供{{armor|7}}[[mcw:盔甲值|盔甲值]]，与[[mcw:皮革盔甲|皮革盔甲]]相同，耐久度约为皮革盔甲的3倍。
+穿着全套时共提供{{armor|7}}[[mcw:盔甲值|盔甲值]]，与[[mcw:皮革盔甲|皮革盔甲]]相同，耐久度为皮革盔甲的3倍。
 
 尸皮套装可以[[mcw:附魔|附魔]]，附魔能力为15，与皮革盔甲相同。
 
@@ -57,7 +59,7 @@ ids: zombie_leather_helmet, zombie_leather_chestplate, zombie_leather_leggings, 
 
 ### 暴露
 
-穿着尸皮套装的玩家对任意僵尸类生物造成伤害后，伪装立即失效，持续{{config:items/zombie_suit/exposed_seconds}}秒。在此期间再次造成伤害会重新开始计时。
+穿着尸皮套装的玩家对任意僵尸类生物造成伤害后，伪装立即失效，持续{{config:items/zombie_suit/exposed_seconds}}秒。在此期间再次造成伤害会重新开始计时。玩家在穿齐套装之前造成的伤害同样计算在内。
 
 伪装恢复后，已经被该玩家攻击过的僵尸类生物仍可能继续追踪玩家。
 

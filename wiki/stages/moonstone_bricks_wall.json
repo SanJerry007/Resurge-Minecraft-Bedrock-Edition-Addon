@@ -1,14 +1,18 @@
 {
-  "blocks": {"m": "resurge:moonstone_bricks", "s": "stone_bricks"},
+  "blocks": {"g": "grass_block", "c": "cobblestone", "m": "resurge:moonstone_bricks"},
   "floors": [
-    ["mmmmmm", "m....m", "m....m", "mmmmmm"],
-    ["mmmmmm", "m....m", "m....m", "mmmmmm"],
-    ["s.s.s.", "......", "s....s", ".s.s.s"]
+    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"],
+    [".........", "cc..mmmmm", ".........", ".........", "........."],
+    [".........", "cc..mmmmm", ".........", ".........", "........."],
+    [".........", "ccccmmmmm", ".........", ".........", "........."]
   ],
   "mobs": [
-    ["zombie_raged", 2, 0, 5.4, "north"],
-    ["creeper", 7.4, 0, 2, "west"],
-    ["zombie", 4, 0, 5.8, "north"]
+    ["zombie_raged:swing@0.2", 1.1, 1, 2.2, 40],
+    ["zombie_raged", 5, 1, 2.2, 15],
+    ["zombie", 6.5, 1, 2.2, 345],
+    ["creeper", 7.9, 1, 2.4, 340]
   ],
-  "night": ""
+  "motes": [
+    ["dust", 2.4, 1.8, 1.2, 0.6, 16]
+  ]
 }

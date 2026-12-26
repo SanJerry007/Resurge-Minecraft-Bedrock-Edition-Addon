@@ -1,0 +1,7 @@
+{
+  "blocks": {"g": "grass_block", "m": "resurge:moonstone_bricks", "h": ["resurge:moonstone_bricks", {"resurge:middle": "hollow"}]},
+  "floors": [
+    ["gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg"],
+    ["..........", "......mmm.", "......mhm.", "..mmm.mmm.", "..mmm.....", "..mm......"]
+  ]
+}

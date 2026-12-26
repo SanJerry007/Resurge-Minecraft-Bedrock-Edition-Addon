@@ -1,19 +1,21 @@
 {
-  "blocks": {"a": "cobblestone", "b": "gravel", "c": "grass_block", "d": "podzol", "e": "coarse_dirt", "f": "stone_bricks", "g": "cobblestone_wall", "h": ["resurge:gravestone", {"minecraft:cardinal_direction": "north", "resurge:asleep": false}], "i": ["resurge:gravestone", {"minecraft:cardinal_direction": "north", "resurge:asleep": true}], "j": ["stone_brick_slab", {"minecraft:vertical_half": "bottom"}], "k": ["soul_lantern", {"hanging": false}]},
+  "blocks": {"a": "cobblestone", "b": "gravel", "c": "grass_block", "d": "podzol", "e": "coarse_dirt", "f": "stone_bricks", "g": "cobblestone_wall", "h": ["resurge:gravestone", {"minecraft:cardinal_direction": "north", "resurge:asleep": false}], "i": ["resurge:gravestone", {"minecraft:cardinal_direction": "north", "resurge:asleep": true}], "j": ["stone_brick_slab", {"minecraft:vertical_half": "bottom"}], "k": ["soul_lantern", {"hanging": false}], "l": "dirt"},
   "floors": [
-    ["abaaaaaaaa", "cbacdcdcca", "cbacdcccca", "dbacecceca", "abddecdeca", "bbccdccdca", "cbbccdccca", "abccecceda", "abccecceca", "cbbdcccdca", "dbacdcccca"],
+    ["..........", "..........", "..........", "....l.....", "....l.....", "..........", "..........", "....l.....", "....l.....", "..........", ".........."],
+    ["abaaaaaaaa", "cbacdcdcca", "cbacdcccca", "dbac.cceca", "abdd.cdeca", "bbccdccdca", "cbbccdccca", "abcc.cceda", "abcc.cceca", "cbbdcccdca", "dbacdcccca"],
     ["...f.fgggf", ".........g", ".........g", "..........", ".........f", "....h..i.g", "..........", ".........g", ".........f", "....h..i.g", ".........g"],
     ["...f.f...f", "..........", "..........", "..........", ".........f", "..........", "..........", "..........", ".........f", "..........", ".........."],
     ["...f.j...j", "..........", "..........", "..........", ".........j", "..........", "..........", "..........", ".........j", "..........", ".........."],
     ["...k......", "..........", "..........", "..........", "..........", "..........", "..........", "..........", "..........", "..........", ".........."]
   ],
   "mobs": [
-    ["zombie", 4, 1, 3.4, "west"],
-    ["skeleton", 4, 1, 7.6, "west"],
-    ["player:iron_sword", 1.1999999999999993, 1, 5.4, "east"]
+    ["zombie", 4.5, 1, 4, 240],
+    ["skeleton", 4.5, 0.6, 8, 297],
+    ["player:iron_sword", 0.9, 2, 6.2, 80]
   ],
   "motes": [
-    ["dust", 7, 1.2, 3.5, 0.7, 14]
+    ["dust", 7.5, 2.3, 4, 0.8, 24],
+    ["dust", 4.5, 2.2, 8, 0.7, 18]
   ],
-  "yaw": -45
+  "yaw": 45
 }

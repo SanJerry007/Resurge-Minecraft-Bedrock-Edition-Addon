@@ -1,10 +1,11 @@
 {
-  "blocks": {"s": "stone", "p": "oak_planks", "f": "oak_fence", "w": "web", "r": ["rail", {"rail_direction": 1}], "d": "deepslate"},
+  "blocks": {"s": "stone", "p": "oak_planks", "f": "oak_fence"},
   "floors": [
-    ["sssssssss", "sspppspps", "spppppsps", "ppsppppps"],
-    ["sssssssss", "sf.....fs", "s.....w..", "........."],
-    ["sssssssss", "sf.....fs", "s........", "........."],
-    ["sssssssss", "sppppppps", "s........", "........."]
+    ["ssssssssssss", "sppppppspppp", "spppsppppppp", "ppsppppppspp"],
+    ["ssssssssssss", "s.f.....f...", "s...........", "............"],
+    ["ssssssssssss", "s.f.....f...", "s...........", "............"],
+    ["ssssssssssss", "s.p.....p...", "s...........", "............"]
   ],
-  "mobs": [["cave_spider", 2, 1, 2.3, "east"], ["web_ball", 4, 1.7, 2.1, "east"], ["player", 6, 1, 2, "east"]]
+  "mobs": [["cave_spider:spit@0.6", 1.9, 1, 2.9, "east"], ["web_ball", 4.9, 2.1, 2.5, "east"], ["player", 7, 1, 2.3, "east"]],
+  "rings": [[9.8, 1, 2.3, 1.5]]
 }

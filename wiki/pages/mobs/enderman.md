@@ -1,18 +1,19 @@
 ---
 title: 末影人
 category: 实体, 中立生物
-alias: Enderman
-brief: 会搬走墙壁并瞬移到玩家背后的中立生物
-almanac: 火把灭了一路，是它走过去了，过一会儿自己会亮。倒下的那个是影子，它在你身后，马上回头。
+alias: Enderman, 熄灭的火把#熄灭的火把
+also: dead_torch, shade
+brief: 使附近的火把熄灭的瞬移生物
+almanac: 火把灭了一路，是它走过去了，过一会儿自己会亮。倒下的那个有时只是影子，它在你身后，马上回头。
 ---
 {{vanilla page}}
 
 {{Infobox entity|type=[[中立生物]]
 |damage=<b>近战攻击：</b><br>{{AutoDmg|@:components/minecraft:attack/damage}}
 |speed=平时：{{@:component_groups/minecraft:enderman_calm/minecraft:movement/value}}<br>被激怒：{{@:component_groups/minecraft:enderman_angry/minecraft:movement/value}}
-|second=瞬移至远处，并留下一只[[末影螨]]}}
+|second=出现在玩家身后}}
 
-**末影人（Enderman）**是一种能够瞬移的高大[[中立生物]]。在夜晚的[[mcw:主世界|主世界]]中，它可能搬走房屋的墙壁，或逐步瞬移至玩家身边；被激怒后，它会瞬移到玩家背后。
+**末影人（Enderman）**是一种能够瞬移的高大[[中立生物]]。在[[mcw:主世界|主世界]]中，它会使附近的火把暂时熄灭；受到玩家的[[mcw:伤害|致命伤害]]时，它可能倒下后出现在玩家身后。
 
 ## 生成
 
@@ -27,20 +28,22 @@ almanac: 火把灭了一路，是它走过去了，过一会儿自己会亮。�
 
 在主世界和[[下界]]，[[mcw:难度|和平难度]]下不会生成末影人。
 
-### 来袭
+### 月亮活动和遭遇
 {{main|月亮活动|遭遇}}
 
-末影人会在[[血月]]和[[魂月]]的来袭中出现。周围没有其他玩家的玩家还可能在深夜遇到[[低语]]，来袭者全部为末影人，由作为[[头领]]的[[嘎枝]]带领。
+[[血月]]的来袭者中可能包括末影人。在血月的夜晚，主世界中的末影人获得持续至夜晚结束的[[力量]]I效果，在[[日蚀]]的夜晚则获得[[速度]]I效果。
+
+在主世界的地下深处可能发生[[灭灯]]：玩家周围的火把逐一熄灭，随后黑暗中出现数只静止不动的末影人。玩家注视或攻击其中任意一只时，它们全部被激怒；否则，它们在{{config:encounters/kinds/dark/seconds}}秒后消失。
 
 ## 掉落物
 
 {{DropTable}}
 
-末影人在夜间被玩家杀死时还可能掉落[[月亮碎片]]。搬走过墙壁的末影人还会归还[[#搬走墙壁|搬走的方块]]。
+末影人死亡时还会掉落它拿着的方块。在夜间被玩家杀死时，末影人还可能掉落[[月亮碎片]]。
 
 ### 经验值
 
-末影人被玩家杀死时掉落{{xp|5}}经验。
+末影人被玩家杀死时掉落{{xp|5}}[[mcw:经验|经验]]。
 
 ## 行为
 
@@ -50,94 +53,88 @@ almanac: 火把灭了一路，是它走过去了，过一会儿自己会亮。�
 
 末影人会主动攻击{{@:components/minecraft:behavior.nearest_attackable_target/entity_types/0/max_dist}}格内的[[末影螨]]。
 
-末影人接触[[水]]或雨时会持续受到伤害，并会随机瞬移以躲避[[mcw:弹射物|弹射物]]。末影人还会拾取和放置部分方块。
+末影人会随机瞬移，被激怒后还可能瞬移至{{@:components/minecraft:teleport/target_distance}}格以外的目标附近。被[[mcw:弹射物|弹射物]]击中时，末影人会瞬移躲避。末影人接触[[水]]或雨时会持续受到伤害。
 
-### 瞬移至背后
+当[[mcw:游戏规则|游戏规则]]{{gamerule|mobGriefing}}为`true`时，末影人会拾取和放置[[草方块]]、[[沙子]]等部分方块。
 
-{{thumb|stage:enderman_blink|瞬移至玩家背后的末影人}}
+### 熄灭光源
 
-在主世界，被激怒的末影人与玩家的距离小于12格时，可能瞬移至玩家背后约2格处并面向玩家。概率由[[月亮等级]]决定：
+{{thumb|stage:enderman_torches|末影人经过后，路旁的火把熄灭|width=350}}
 
-{{Moon table|每0.5秒的概率=pct config:enderman/blink/chance}}
+在主世界，末影人会使附近点燃的光源熄灭。它每0.5秒检查一次周围，使水平{{config:enderman/snuff/range}}格、垂直{{config:enderman/snuff/height}}格以内距离最近的一个光源熄灭，被方块遮挡的光源除外。与所有玩家相距超过48格的末影人不会使光源熄灭。
 
-瞬移前，落点会出现紫色[[mcw:粒子|粒子]]并响起瞬移的声音，{{convert|config:enderman/blink/warn_ticks}}后末影人出现。每次瞬移后需要等待{{config:enderman/blink/cooldown_seconds}}秒才能再次进行。若玩家背后没有能够容纳末影人的空间，则不会瞬移。
+{{wikitable|center}}
+| 光源 | 结果 |
+|---|---|
+| {{BlockLink|火把}}<br>{{BlockLink|灵魂火把}}<br>{{BlockLink|铜火把}} | 变为[[#熄灭的火把|熄灭的火把]] |
+| {{BlockLink|蜡烛}}<br>{{BlockLink|带蜡烛的蛋糕}}<br>{{BlockLink|营火}}<br>{{BlockLink|灵魂营火}} | 熄灭 |
+| {{ItemLink|灯笼}}<br>{{BlockLink|南瓜灯}}<br>{{BlockLink|红石火把}}<br>其他光源 | 不受影响 |
 
-### 搬走墙壁
+光源熄灭时冒出一缕烟雾。{{config:lights/back_seconds}}秒后，光源自动重新点燃；若此时所在的[[mcw:区块|区块]]没有加载，则在区块重新加载后点燃。
 
-{{thumb|stage:enderman_steal|准备搬走墙壁的末影人}}
+当游戏规则{{gamerule|mobGriefing}}为`false`时，末影人不会使光源熄灭。
 
-在主世界的[[mcw:夜晚|夜晚]]，未被激怒的末影人与玩家之间有墙壁阻挡时，可能瞬移至墙外并搬走一个方块。以下末影人会搬走墙壁：
+### 熄灭的火把
 
-- [[血月]]期间的所有末影人。
-- 在来袭或[[低语]]中出现的末影人。
-- 月亮等级不低于{{config:enderman/steal/level}}，且玩家正被[[蜂群小队]]追踪时，附近的所有末影人。
+{{thumb|stage:dead_torches|点燃的火把，以及地面和墙上熄灭的火把|width=200|side=left}}
 
-被搬走的方块需要满足以下条件：
+**熄灭的火把**是火把、灵魂火把和铜火把熄灭后的方块，名称仍为“火把”。它不发光，没有[[mcw:碰撞箱|碰撞箱]]，并保留原来的种类和朝向。
 
-- 与玩家的头部处于同一高度，位于玩家东、南、西、北方向之一，距离不超过{{config:enderman/steal/reach}}格，且是该方向上的第一个方块。
-- [[mcw:硬度|硬度]]不超过{{config:enderman/steal/hardness}}，且不是[[箱子]]等容器。
-- 外侧有能够容纳末影人的空间。
-
-若有多个方块符合条件，则随机选取一个。末影人瞬移至该方块外侧后，方块处会出现紫色粒子并响起低沉的叫声，{{convert|config:enderman/steal/warn_ticks}}后方块消失，末影人瞬移至距离玩家约12格的位置。末影人在此期间被激怒时，方块不会被搬走。
-
-对于同一名玩家，两次搬走墙壁至少间隔{{config:enderman/steal/every_seconds}}秒。距离玩家40格或更远的末影人不会搬走墙壁。
-
-末影人死亡或[[mcw:生物生成|消失]]时，它搬走的所有方块会以[[mcw:物品|物品]]形式掉落在它所在的位置。
-
-处于水中的玩家不会受到影响。当游戏规则{{gamerule|mobGriefing}}为`false`时，末影人不会搬走墙壁。
-
-### 逼近
-
-{{thumb|stage:enderman_creep|血月期间逐步接近玩家的末影人|width=300}}
-
-在主世界的夜晚，血月期间的末影人以及在来袭或低语中出现的末影人，会在未被激怒时每{{config:enderman/creep/every_seconds}}秒向玩家瞬移一次，每次接近{{config:enderman/creep/step}}格。每次瞬移后，玩家会听到末影人的凝视声。
-
-末影人与玩家的距离不超过{{config:enderman/creep/strike_distance}}格时会被激怒并开始攻击。玩家处于水中时，末影人停止接近。
+熄灭的火把可以徒手或使用任意工具立即破坏，掉落1支熄灭前的火把。它在被[[水]]冲毁、被[[活塞]]推动或失去支撑时同样会掉落。[[mcw:创造模式|创造模式]]的物品栏中没有熄灭的火把。
 
 ### 第二条命
 {{main|死而复生}}
 
-{{thumb|stage:enderman_echo|末影人瞬移至远处，并在原处留下末影螨|side=left}}
+{{thumb|stage:enderman_shadow|末影人的身体化为黑色的灰尘，末影人出现在玩家身后|width=350}}
 
-末影人受到[[mcw:伤害|致命伤害]]时，有一定概率不死亡，而是将[[mcw:生命值|生命值]]恢复至最大值的50%，瞬移至约10格外，并在原处生成一只末影螨：
+末影人在主世界受到玩家的致命伤害时，有概率倒下后出现在玩家身后：
 
-{{Moon table|概率=pct config:enderman/echo_chance}}
+{{Moon table|触发概率=pct config:enderman/shadow/chance}}
 
-[[魂月]]期间必定触发。{{convert|40}}后，末影人会攻击对其造成致命伤害的生物。
+倒地的末影人在{{convert|config:second_life/still_ticks}}内静止不动，也不会受到伤害，随后身体化为黑色的灰尘。与此同时，末影人出现在玩家身后{{config:enderman/shadow/distance}}格处，面向玩家，[[mcw:生命值|生命值]]变为最大值的{{pct config:enderman/shadow/health}}。若玩家周围没有能够容纳末影人的空间，则它出现在倒下的位置。
 
-### 月亮活动
-
-血月期间，末影人获得力量I。[[金月]]期间，末影人有机会成为镀金怪物。
+出现后，末影人发出低沉的叫声，{{convert|config:enderman/shadow/wait_ticks}}后开始攻击玩家。每只末影人只进行一次判定，物品和经验在其最终死亡时掉落。
 
 ## 音效
 
-{{Sound table|空闲时随机播放=mob.endermen.idle 1.0 0.8–1.2|受伤=mob.endermen.hit 1.0 0.8–1.2|死亡=mob.endermen.death 1.0 0.8–1.2|被激怒=mob.endermen.scream 1.0 0.8–1.2|被玩家注视=mob.endermen.stare 1.0 1.0|瞬移=mob.enderman.portal 1.0 1.0|即将瞬移至玩家背后=mob.endermen.portal 1.0 1.4|准备搬走墙壁=mob.endermen.idle 2.0 0.5|搬走墙壁=mob.endermen.portal 1.0 0.7|向玩家逼近=mob.endermen.stare 0.4 0.6}}
+{{Sound table|空闲时随机播放=mob.endermen.idle 1.0 0.8–1.2|受伤=mob.endermen.hit 1.0 0.8–1.2|死亡=mob.endermen.death 1.0 0.8–1.2|被激怒=mob.endermen.scream 1.0 0.8–1.2|被玩家注视=mob.endermen.stare 1.0 1.0|瞬移=mob.enderman.portal 1.0 1.0|倒下=mob.endermen.death 1.0 1.0|出现在玩家身后=mob.endermen.idle 1.0 0.6|方块/光源熄灭=extinguish.candle 1.0 0.8|方块/光源重新点燃=fire.ignite 0.3 1.0}}
 
 ## 数据值
 
 ### ID
 
-{{ID table}}
+| 名称 | 命名空间ID | 本地化键名 |
+|---|---|---|
+| {{EntityLink|末影人}} | `minecraft:enderman` | `entity.enderman.name` |
+| 末影人（在[[灭灯]]中静止不动时） | `resurge:shade` | `entity.resurge:shade.name` |
+| 熄灭的火把 | `resurge:dead_torch` | `tile.torch.name` |
+
+### 方块状态
+
+熄灭的火把具有以下方块状态：
+
+| 方块属性 | 默认值 | 接受值 | 描述 |
+|---|---|---|---|
+| `resurge:kind` | `"torch"` | `"torch"`<br>`"soul_torch"`<br>`"copper_torch"` | 熄灭前的火把种类。 |
+| `resurge:side` | `"unknown"` | `"unknown"`<br>`"top"`<br>`"north"`<br>`"west"`<br>`"south"`<br>`"east"` | 支撑火把的方块所在的方向。`"unknown"`和`"top"`表示火把立在地面上。 |
 
 ## 历史
 
-{{HistoryTable|0.4.0=末影人现在会在夜间搬走玩家房屋的墙壁，并在死亡时归还。;;血月期间和来袭中的末影人现在会逐步瞬移至玩家身边。;;被激怒的末影人现在会瞬移至玩家背后。;;末影人受到致命伤害时现在可能瞬移逃离，并留下一只末影螨。}}
+{{HistoryTable|0.4.0=末影人现在会使附近的火把、蜡烛和营火暂时熄灭。;;加入了熄灭的火把。;;末影人受到玩家的致命伤害时，现在可能出现在玩家身后。}}
 
 ## 你知道吗
 
-- 末影人归还的方块不保留[[mcw:方块状态|方块状态]]和朝向。
-- 玩家使用[[末影珍珠]]时，附近被激怒的末影人会随末影螨一同瞬移至落点。
+- [[书籍]]《井下》的作者写道：“火把从里头往外灭。提灯不灭。”
 
 ## 画廊
 
-{{gallery|mob:enderman=末影人|stage:enderman_taken=墙壁被搬走后，僵尸能够看见屋内的玩家|height=160}}
+{{gallery|mob:enderman=末影人|mob:enderman:fallen=倒地的末影人|block:resurge:dead_torch=熄灭的火把|height=160}}
 
 ## 参见
 
-- {{EntityLink|末影螨}}
-- {{EntityLink|嘎枝}}
-- {{ItemLink|残影护符}}
-- [[低语]]
+- [[灭灯]]
+- {{MoonLink|血月}}
+- [[死而复生]]
 
 ## 导航
 

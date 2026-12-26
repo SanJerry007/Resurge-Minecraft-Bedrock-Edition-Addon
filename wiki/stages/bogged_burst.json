@@ -1,11 +1,10 @@
 {
-  "blocks": {"m": "mud", "g": "grass_block", "w": "water", "r": "mangrove_roots"},
+  "blocks": {"m": "mud", "g": "grass_block", "r": "mangrove_roots"},
   "floors": [
     ["ggggmmmmm", "gggmmmmmm", "ggmmmmmmm", "ggmmmmmmm", "gmmmmmmmm", "gmmmmmmgg", "mmmmmmggg", "mmmmmgggg", "mmmmggggg"],
     ["rr.......", "r........", ".........", ".........", ".........", ".........", ".........", ".........", "........."],
     ["r........", ".........", ".........", ".........", ".........", ".........", ".........", ".........", "........."]
   ],
-  "mobs": [["bogged", 4, 1, 4, "south"], ["player", 7.4, 1, 3, "west"]],
-  "rings": [[4, 1.1, 4, 4]],
-  "motes": [["mold", 4, 2, 4, 0.7, 12]]
+  "mobs": [["bogged:fallen", 4.4, 1, 4.5, "east"], ["player", 7.9, 1, 6.6, 120]],
+  "rings": [[4.5, 1.1, 4.5, 4]]
 }

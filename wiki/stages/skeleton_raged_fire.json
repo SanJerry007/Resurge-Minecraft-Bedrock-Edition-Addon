@@ -1,0 +1,8 @@
+{
+  "blocks": {"g": "grass_block", "f": "fire"},
+  "floors": [
+    ["gggggg", "gggggg", "gggggg", "gggggg", "gggggg"],
+    ["......", "......", "..f...", "......", "......"]
+  ],
+  "mobs": [["skeleton_raged:charged", 2.5, 1, 2.5, "east"], ["player:flint_and_steel+place@0.14", 4.6, 1, 2.3, "west"]]
+}

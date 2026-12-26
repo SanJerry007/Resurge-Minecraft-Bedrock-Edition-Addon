@@ -40,7 +40,7 @@ icon: block:minecraft:command_block
 |---|---|
 | `resurge:phase` | 枚举，八种月相之一 |
 | `resurge:event` | 枚举，三种月亮活动之一，或`平静` |
-| `resurge:kind` | 枚举，九种遭遇之一 |
+| `resurge:kind` | 枚举，六种遭遇之一 |
 | `Boolean` | 布尔值，`true`或`false` |
 
 ## 命令列表
@@ -48,19 +48,19 @@ icon: block:minecraft:command_block
 | 命令 | 参数 | 描述 |
 |---|---|---|
 | [[命令/night|/resurge:night]] | `<phase: resurge:phase>` | 将时间推进至指定月相的傍晚 |
-| [[命令/moon|/resurge:moon]] | `<event: resurge:event>` | 指定当天夜晚的月亮活动 |
+| [[命令/moon|/resurge:moon]] | `<event: resurge:event>` | 指定当天的月亮活动 |
 | [[命令/encounter|/resurge:encounter]] | `<kind: resurge:kind>` | 触发指定的遭遇 |
-| [[命令/raid|/resurge:raid]] | `[last: Boolean]` | 在夜晚生成一波来袭 |
+| [[命令/raid|/resurge:raid]] | `[last: Boolean]` | 在夜晚立即使怪物来袭一次 |
 
 ### 执行条件
 
 {{wikitable|center}}
-| 命令 | 命令方块 | 时间限制 | 作用范围 |
-|---|---|---|---|
-| [[命令/night|/resurge:night]] | {{tc|yes|可用}} | 无 | 整个世界 |
-| [[命令/moon|/resurge:moon]] | {{tc|yes|可用}} | 无 | 整个世界 |
-| [[命令/encounter|/resurge:encounter]] | {{tc|partial|需配合{{cmd|/execute}}}} | 无 | 执行者所在的一组玩家 |
-| [[命令/raid|/resurge:raid]] | {{tc|yes|可用}} | 仅夜晚 | 主世界中的所有玩家 |
+| 命令 | 命令方块 | 和平难度 | 时间限制 | 作用范围 |
+|---|---|---|---|---|
+| [[命令/night|/resurge:night]] | {{tc|yes|可用}} | {{tc|yes|可用}} | 无 | 整个世界 |
+| [[命令/moon|/resurge:moon]] | {{tc|yes|可用}} | {{tc|no|执行失败}} | 无 | 整个世界 |
+| [[命令/encounter|/resurge:encounter]] | {{tc|partial|需配合{{cmd|/execute}}}} | {{tc|no|执行失败}} | 无 | 执行者所在的一组玩家 |
+| [[命令/raid|/resurge:raid]] | {{tc|yes|可用}} | {{tc|no|执行失败}} | 仅夜晚 | 主世界中的所有玩家 |
 
 除上述命令外，部分原版命令也可以作用于《复生》的内容，例如使用[[mcw:命令/summon|{{cmd|/summon}}]]生成附加包中的生物，或使用[[mcw:命令/give|{{cmd|/give}}]]获得附加包中的物品。
 

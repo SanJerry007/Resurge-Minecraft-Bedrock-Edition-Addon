@@ -1,11 +1,9 @@
 {
-  "blocks": {"g": "grass_block", "o": "oak_log", "l": "oak_leaves", "m": "moss_block"},
+  "blocks": {"g": "grass_block", "m": "podzol", "s": "short_grass", "f": "fern"},
   "floors": [
-    ["gggggggg", "ggggmggg", "gmgggggg", "gggggggg", "ggggggmg"],
-    ["o.......", "........", "........", "........", "........"],
-    ["o.......", "........", "........", "........", "........"],
-    ["ll......", "l.......", "........", "........", "........"]
+    ["ggggggggg", "ggmmggggg", "gggmggggg", "ggggggmgg", "ggggggggg"],
+    ["s....s...", ".........", "........f", ".........", "..s......"]
   ],
-  "mobs": [["witch", 1, 1, 2, "east"], ["brew", 3, 2.6, 2, "east"], ["zombie", 5, 1, 1.4, "south"], ["skeleton", 6, 1, 2.8, "south"]],
-  "motes": [["ash", 5.5, 1.9, 2.2, 1.5, 26]]
+  "mobs": [["witch:toss@0.18", 1.5, 1, 2.4, "east"], ["brew", 4, 3.1, 2.3, "east"], ["zombie", 6.9, 1, 2.2, "south"]],
+  "motes": [["mold", 1.5, 2.4, 2.4, 0.7, 14]]
 }

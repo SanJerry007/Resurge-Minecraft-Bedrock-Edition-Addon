@@ -1,0 +1,10 @@
+{
+  "blocks": {"s": "stone", "c": "cobblestone", "p": "oak_planks"},
+  "floors": [
+    ["sssspppp", "sssspppp", "sssspppp", "sssspppp", "sssspppp"],
+    ["...c....", "...c....", "........", "...c....", "...c...."],
+    ["...c....", "...c....", "...c....", "...c....", "...c...."],
+    ["...c....", "...c....", "...c....", "...c....", "...c...."]
+  ],
+  "mobs": [["cave_spider", 3.9, 1, 2, "east"], ["player:iron_sword", 6.6, 1, 2.2, 275]]
+}

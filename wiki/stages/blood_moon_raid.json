@@ -1,7 +1,17 @@
 {
   "floors": [],
-  "mobs": [["player:iron_sword", 5.6, 1, 5.6, "south"],
-           ["zombie", 10, 1, 1.4, 215], ["zombie", 9, 1, 0, 215], ["skeleton", 12, 1, 0.4, 215], ["creeper", 11.4, 1, 2.4, 215], ["zombie_horse:rider", 11, 1, -1.6, 215],
-           ["zombie", 1.4, 1, 5.6, 110], ["zombie:baby", 2.4, 1, 7.4, 110], ["skeleton", 0, 1, 7.4, 110], ["creeper", 0.4, 1, 9, 110]],
+  "mobs": [
+    ["player:iron_armor+iron_sword", 6.28, 1, 6.28, 41],
+    ["zombie_horse:rider", 6.71, 1, 1.9, 190],
+    ["zombie_horse:rider", 9.39, 1, 1.33, 216],
+    ["zombie", 9.11, 1, 4.73, 248],
+    ["creeper", 11.44, 1, 4.8, 258],
+    ["zombie", 11.59, 1, 2.82, 240],
+    ["spider", 1.9, 1, 7.7, 67],
+    ["zombie", 1.9, 1, 10.24, 44],
+    ["zombie:baby", 4.37, 1, 9.18, 27],
+    ["creeper", 3.38, 1, 12.29, 23],
+    ["zombie", 4.73, 1, 11.23, 14]
+  ],
   "night": "血月"
 }

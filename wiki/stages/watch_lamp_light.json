@@ -1,0 +1,11 @@
+{
+  "blocks": {"g": "grass_block", "b": "stone_bricks", "o": "resurge:watch_lamp"},
+  "floors": [
+    ["gggg", "gggg", "gggg", "gggg"],
+    ["....", "....", "b...", "...."],
+    ["....", "....", "o...", "...."]
+  ],
+  "mobs": [
+    ["player:moon_debris+swing@0.1", 2.2, 1, 1.2, 215]
+  ]
+}

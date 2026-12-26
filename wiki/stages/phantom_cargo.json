@@ -1,48 +1,10 @@
 {
- "blocks": {
-  "g": "grass_block"
- },
- "floors": [
-  [
-   "ggggggg",
-   "ggggggg",
-   "ggggggg",
-   "ggggggg",
-   "ggggggg",
-   "ggggggg",
-   "ggggggg"
-  ]
- ],
- "mobs": [
-  [
-   "phantom",
-   3,
-   7.4,
-   2,
-   "south"
+  "blocks": {"g": "grass_block", "s": "short_grass"},
+  "floors": [
+    ["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"],
+    [".s.....", ".......", ".......", ".......", ".......", "s......", "......."]
   ],
-  [
-   "zombie:baby",
-   3,
-   4.4,
-   2,
-   "south"
-  ],
-  [
-   "player:iron_sword",
-   5,
-   1,
-   5,
-   215
-  ]
- ],
- "motes": [
-  ["black",
-   3,
-   7.4,
-   2,
-   0.8,
-   10
-  ]
- ]
+  "mobs": [["phantom", 3.3, 9, 3, "south"], ["zombie:baby+dangle@0.3", 3.3, 7.4, 3, "south"], ["player", 3.4, 1, 3.3, "south"]],
+  "motes": [["black", 2.5, 1.6, 3.4, 0.6, 5], ["black", 4.1, 1.6, 2.5, 0.6, 5], ["black", 3.5, 1.6, 4, 0.6, 6]],
+  "rings": [[3.3, 1, 3, 1.5]]
 }

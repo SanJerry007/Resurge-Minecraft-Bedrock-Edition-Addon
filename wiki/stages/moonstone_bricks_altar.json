@@ -1,9 +1,0 @@
-{
-  "blocks": {"g": "grass_block", "m": "resurge:moonstone_bricks", "s": "stone_bricks"},
-  "floors": [
-    ["ggggggg", "gsssssg", "gsmmmsg", "gsmmmsg", "gsmmmsg", "gsssssg", "ggggggg"]
-  ],
-  "mobs": [
-    ["player:ritual_stone", 3, 1, 5.4, "north"]
-  ]
-}

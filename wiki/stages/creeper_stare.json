@@ -1,7 +1,0 @@
-{
-  "blocks": {"g": "grass_block"},
-  "floors": [
-    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]
-  ],
-  "mobs": [["player", 5, 1, 5, "north"], ["creeper", 5, 1, 0.8, "south"], ["creeper", 1, 1, 4.6, "east"]]
-}

@@ -1,8 +1,0 @@
-{
-  "blocks": {"g": "grass_block", "p": "podzol", "l": "oak_leaves"},
-  "floors": [
-    ["gggggg", "gggggg", "gggppg", "ggggpg", "gggggg"],
-    ["l.....", "......", "......", "......", "......"]
-  ],
-  "mobs": [["player:iron_sword", 1.6, 1, 2.6, "east"], ["skeleton_raged", 3.4, 1, 2.4, "south"]]
-}

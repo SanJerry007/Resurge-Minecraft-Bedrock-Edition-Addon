@@ -1,0 +1,8 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["gggggggggggg", "gggggggggggg", "gggggggggggg", "gggggggggggg", "gggggggggggg"]
+  ],
+  "mobs": [["spider:spit@0.6", 1.5, 1, 2.6, "east"], ["web_ball", 4.2, 2.4, 2.5, "east"], ["player", 6.9, 1, 2.4, "east"]],
+  "rings": [[9.9, 1, 2.5, 1.5]]
+}

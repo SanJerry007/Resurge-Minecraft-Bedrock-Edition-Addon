@@ -1,0 +1,8 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"]
+  ],
+  "mobs": [["player:shield+draw@1.4", 2.8, 1, 4.7, 14], ["skeleton:draw@1.4", 1.4, 1, 0.9, 160], ["skeleton:draw@1.4", 3.5, 1, 0.5, 189],
+          ["skeleton:draw@1.4", 5.6, 1, 1.1, 218], ["arrow", 2.27, 2.45, 3.26, 160], ["arrow", 3.01, 2.45, 3.44, 189], ["arrow", 3.75, 2.45, 3.48, 218]]
+}

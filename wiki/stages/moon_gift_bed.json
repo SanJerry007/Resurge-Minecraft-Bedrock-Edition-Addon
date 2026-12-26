@@ -1,0 +1,11 @@
+{
+  "blocks": {"p": "oak_planks", "w": "cobblestone", "o": "oak_log", "l": "glass_pane", "b": ["bed", {"direction": 2, "head_piece_bit": false}], "h": ["bed", {"direction": 2, "head_piece_bit": true}], "c": "crafting_table"},
+  "floors": [
+    ["wwwwww", "wppppp", "wppppp", "wppppp", "wppppp"],
+    ["owwwwo", "wh...c", "wb....", "w.....", "o....."],
+    ["owllwo", "w.....", "w.....", "w.....", "o....."],
+    ["owwwwo", "w.....", "w.....", "w.....", "o....."]
+  ],
+  "mobs": [["player", 4.5, 1, 3.2, 100]],
+  "items": [["resurge:moon_gift", 2.6, 1, 2.7]]
+}

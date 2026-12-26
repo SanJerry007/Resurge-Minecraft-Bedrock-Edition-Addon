@@ -1,0 +1,9 @@
+{
+  "blocks": {"g": "grass_block", "t": ["tall_grass", {"upper_block_bit": false, "carried": 1}], "T": ["tall_grass", {"upper_block_bit": true, "carried": 1}]},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"],
+    [".........", ".tt......", "tttt.....", ".ttt.....", "..t......", ".........", "........."],
+    [".........", ".TT......", "TTTT.....", ".TTT.....", "..T......", ".........", "........."]
+  ],
+  "mobs": [["creeper", 4.6, 1, 4, 97], ["player", 8, 1, 4.6, 280]]
+}

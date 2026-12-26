@@ -1,0 +1,5 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"]],
+  "mobs": [["creeper:fallen", 2.4, 1, 2.7, "south"], ["player:iron_sword", 4.9, 1, 1.6, 250]]
+}

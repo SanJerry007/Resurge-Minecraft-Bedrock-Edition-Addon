@@ -1,0 +1,7 @@
+{
+  "blocks": {"m": "resurge:moonstone_bricks", "s": ["resurge:moonstone_bricks", {"resurge:middle": "stone"}]},
+  "floors": [
+    ["mmm", "msm", "mmm"]
+  ],
+  "mobs": []
+}

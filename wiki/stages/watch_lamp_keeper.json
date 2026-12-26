@@ -1,0 +1,15 @@
+{
+  "blocks": {"b": "stone_bricks", "l": ["resurge:watch_lamp", {"resurge:keeper": "hired"}]},
+  "floors": [
+    ["......", "......", "......", ".b...."],
+    ["......", "......", "......", ".l...."]
+  ],
+  "mobs": [
+    ["night_watcher:draw@0.6", 3.2, 0, 2.6, 92],
+    ["arrow", 5.6, 1.4, 2.5, "east"],
+    ["zombie", 8.4, 0, 2.6, 268],
+    ["skeleton", 9.6, 0, 0.6, 262],
+    ["creeper", 8.6, 0, 5, 282]
+  ],
+  "night": ""
+}

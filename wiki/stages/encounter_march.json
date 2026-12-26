@@ -1,7 +1,16 @@
 {
-  "blocks": {"g": "grass_block"},
+  "blocks": {"g": "grass_block", "s": "short_grass", "y": "dandelion", "p": "poppy"},
   "floors": [
-    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]
+    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"],
+    [".s.....s.", "s.......y", ".........", ".........", "s........", "........s", ".p.s...s."]
   ],
-  "mobs": [["pillager", 2, 1, 4.6, "south"], ["pillager", 4, 1, 5, "south"], ["pillager", 6, 1, 4.6, "south"], ["vindicator", 3, 1, 2.6, "south"], ["evocation_illager", 0.6, 1, 2, "south"], ["ravager", 6, 1, 1.6, "south"]]
+  "mobs": [
+    ["ravager", 4.6, 1, 1.9, 200],
+    ["pillager:crossbow", 4.7, 2.75, 1.6, 200],
+    ["pillager", 2, 1, 2.6, 190],
+    ["pillager", 3.6, 1, 5, 200],
+    ["pillager", 7.4, 1, 3.4, 210],
+    ["vindicator", 1.6, 1, 4.8, 190],
+    ["vindicator", 6, 1, 5.2, 210]
+  ]
 }

@@ -1,8 +1,0 @@
-{
-  "blocks": {"g": "grass_block"},
-  "floors": [
-    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]
-  ],
-  "mobs": [["player:iron_sword", 6, 1, 5.4, "north"], ["endermite", 6, 1, 3.6, "south"], ["enderman", 1.2, 1, 1.4, "south"]],
-  "motes": [["black", 6, 2.2, 3.4, 0.9, 16]]
-}

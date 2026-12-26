@@ -1,8 +1,9 @@
 {
-  "blocks": {"g": "grass_block", "w": "water", "p": "podzol"},
+  "blocks": {"g": "grass_block", "w": "water", "m": "mud", "s": "short_grass"},
   "floors": [
-    ["gggwg", "ggggg", "ggggg", "gwggg", "ggggg"]
+    ["ggggwww", "gggggww", "ggmgggg", "gggmggg", "ggggggg"],
+    ["s......", ".......", ".......", ".......", "......s"]
   ],
-  "mobs": [["slime", 1.6, 1, 1, "south"], ["slime", 3, 1, 1.8, 215], ["slime", 1.8, 1, 2.6, "east"]],
-  "motes": [["mold", 2.1, 1.5, 1.8, 0.9, 18]]
+  "mobs": [["slime:2", 1.8, 1.3, 2.4, "east"], ["slime:2", 5, 1.3, 2.4, "west"]],
+  "motes": [["mold", 3.4, 1.7, 2.6, 0.7, 26]]
 }

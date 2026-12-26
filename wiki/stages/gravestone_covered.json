@@ -1,13 +1,14 @@
 {
-  "blocks": {"s": ["resurge:gravestone", {"minecraft:cardinal_direction": "south"}], "g": "grass_block", "d": "coarse_dirt", "c": "cobblestone"},
+  "blocks": {"s": ["resurge:gravestone", {"minecraft:cardinal_direction": "south", "resurge:asleep": false}], "a": ["resurge:gravestone", {"minecraft:cardinal_direction": "south", "resurge:asleep": true}], "g": "grass_block", "e": "dirt", "d": "coarse_dirt", "c": "cobblestone"},
   "floors": [
-    ["gggggg", "gggggg", "gdggdg", "gdggdg", "gggggg"],
-    ["......", ".s..s.", ".c....", ".c....", "......"]
+    ["......", "......", "...e..", "...e..", "......", "......"],
+    ["gggggg", "gggggg", "gdg.gg", "gdg.gg", "gggggg", "gggggg"],
+    ["......", ".a.s..", ".c....", ".c....", "......", "......"]
   ],
   "mobs": [
-    ["skeleton", 4, 1, 3, "south"]
+    ["skeleton", 3.5, 1, 3, "south"]
   ],
   "motes": [
-    ["dust", 1, 1.6, 2.6, 0.8, 14]
+    ["dust", 1.5, 2.6, 3, 0.9, 22]
   ]
 }

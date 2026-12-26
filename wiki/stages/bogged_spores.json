@@ -1,0 +1,10 @@
+{
+  "blocks": {"m": "mud", "g": "grass_block", "r": "mangrove_roots"},
+  "floors": [
+    ["ggggmmmmm", "gggmmmmmm", "ggmmmmmmm", "ggmmmmmmm", "gmmmmmmmm", "gmmmmmmgg", "mmmmmmggg", "mmmmmgggg", "mmmmggggg"],
+    ["rr.......", "r........", ".........", ".........", ".........", ".........", ".........", ".........", "........."],
+    ["r........", ".........", ".........", ".........", ".........", ".........", ".........", ".........", "........."]
+  ],
+  "mobs": [["bogged:fallen", 4.4, 1, 4.5, "east"], ["player", 7, 1, 5, 275]],
+  "motes": [["mold", 4.5, 2, 4.5, 2.6, 110]]
+}

@@ -1,10 +1,10 @@
 ---
 title: 蜘蛛
 category: 实体, 敌对生物, 节肢生物
-alias: Spider, 小蜘蛛#小蜘蛛, Spiderling, 蜘蛛骑士#蜘蛛骑士, Spider Jockey, 蛛丝球#吐网, Web Ball
+alias: Spider, 小蜘蛛#小蜘蛛, Spiderling, 蜘蛛骑士#蜘蛛骑士, Spider Jockey, 蛛丝球#结网, Web Ball
 also: spiderling, web_ball
-brief: 会吐网、合围并在死后生出小蜘蛛的节肢生物
-almanac: 有网的地方就有它。你一跑，它就在你脚前结网，站住了打。倒下时会炸出一窝小的，留点力气。
+brief: 在逃跑的玩家前方结网的节肢生物
+almanac: 有网的地方就有它。你一跑，它就在你脚前结网，站住了打。倒下时可能钻出一窝小的，留点力气。
 ---
 {{vanilla page}}
 
@@ -12,7 +12,7 @@ almanac: 有网的地方就有它。你一跑，它就在你脚前结网，站�
 |images=:mob:spider=蜘蛛+mob:spiderling=小蜘蛛
 |second=生成[[#小蜘蛛|小蜘蛛]]}}
 
-**蜘蛛（Spider）**是一种可以攀爬墙壁的[[mcw:节肢生物|节肢生物]]，在黑暗中会主动攻击玩家。它能够吐出蛛网减缓玩家的移动，成群时会包围玩家，死亡后可能生成小蜘蛛。
+**蜘蛛（Spider）**是一种在黑暗中主动攻击玩家的[[mcw:节肢生物|节肢生物]]，能够攀爬墙壁。它会在逃跑的玩家前方结出[[蜘蛛网]]；受到[[mcw:伤害|致命伤害]]时，体内可能钻出数只[[#小蜘蛛|小蜘蛛]]。
 
 ## 生成
 
@@ -39,20 +39,22 @@ almanac: 有网的地方就有它。你一跑，它就在你脚前结网，站�
 
 [[下界]]中的骑手有80%的概率为[[凋灵骷髅]]。白天在地表生成的蜘蛛不会成为蜘蛛骑士。
 
-### 来袭
-{{main|头领|遭遇}}
+### 月亮活动和遭遇
+{{main|月亮活动|遭遇|守灵}}
 
-蜘蛛会在[[血月]]和[[魂月]]的来袭中出现。在[[mcw:森林|森林]]、[[mcw:丛林|丛林]]和[[mcw:针叶林|针叶林]]的地表，玩家还可能在夜间遇到由蜘蛛和[[洞穴蜘蛛]]组成的[[蛛巢]]。
+[[血月]]和守灵期间的来袭者中可能包括蜘蛛。在[[mcw:森林|森林]]、[[mcw:丛林|丛林]]和[[mcw:针叶林|针叶林]]的地表，玩家还可能在夜间遇到由蜘蛛和[[洞穴蜘蛛]]组成的[[蛛巢]]。
 
-蜘蛛骑士是[[头领]]之一，每次出现{{config:captains/spider_jockey/0/count}}只，可能带领血月和魂月的最后一次来袭，也会出现在蛛巢中。作为头领的蜘蛛带有名称“蜘蛛骑士”。
+蜘蛛骑士是[[头领]]之一，可能带领血月和守灵的最后一次来袭，也会带领蛛巢。附近只有一名玩家时，每次出现{{config:captains/spider_jockey/0/count}}名蜘蛛骑士，玩家较多时数量增加。此时只有骑手是头领，被骑乘的蜘蛛与其他蜘蛛相同。
+
+在血月的夜晚，主世界中的蜘蛛获得持续至夜晚结束的[[速度]]I和[[跳跃提升]]II效果，在[[日蚀]]的夜晚则获得速度II效果。
 
 ## 变种
 
 ### 小蜘蛛
 
-{{thumb|stage:spider_burst|从死亡的蜘蛛体内钻出的小蜘蛛}}
+{{thumb|mob:spiderling|小蜘蛛|width=160}}
 
-**小蜘蛛（Spiderling）**是蜘蛛或[[洞穴蜘蛛]]死亡后生成的小型蜘蛛，不会自然生成，可以使用[[mcw:刷怪蛋|刷怪蛋]]或[[mcw:命令|命令]]{{cmd|/summon}}生成。它与蜘蛛有以下差别：
+**小蜘蛛（Spiderling）**是从死亡的蜘蛛或[[洞穴蜘蛛]]体内钻出的小型蜘蛛，不会自然生成，可以使用[[mcw:刷怪蛋|刷怪蛋]]或[[mcw:命令|命令]]{{cmd|/summon}}生成。它与蜘蛛有以下差别：
 
 {{wikitable|center}}
 | | 蜘蛛 | 小蜘蛛 |
@@ -64,7 +66,7 @@ almanac: 有网的地方就有它。你一跑，它就在你脚前结网，站�
 | 宽度 | 1.4格 | 0.27格 |
 | 经验 | 5 | 1 |
 
-小蜘蛛不受亮度影响，始终主动攻击{{spiderling:components/minecraft:behavior.nearest_attackable_target/entity_types/0/max_dist}}格内的玩家和[[铁傀儡]]，不需要看见目标。小蜘蛛会攀爬墙壁和扑向目标，但不会吐网或合围，死亡时不掉落[[线]]和[[蜘蛛眼]]。
+小蜘蛛不受亮度影响，始终主动攻击{{spiderling:components/minecraft:behavior.nearest_attackable_target/entity_types/0/max_dist}}格内的玩家和[[铁傀儡]]，不需要看见目标。小蜘蛛会攀爬墙壁和扑向目标，但不会结网，也没有第二条命，死亡时不掉落[[线]]和[[蜘蛛眼]]。
 
 小蜘蛛在生成{{spiderling:components/minecraft:timer/time}}秒后消失。
 
@@ -72,11 +74,11 @@ almanac: 有网的地方就有它。你一跑，它就在你脚前结网，站�
 
 {{DropTable}}
 
-蜘蛛在夜间被玩家杀死时还可能掉落[[月亮碎片]]。作为头领的蜘蛛骑士死亡时额外掉落{{config:raid/captain_debris}}个月亮碎片。
+蜘蛛和小蜘蛛在夜间被玩家杀死时，还可能掉落[[月亮碎片]]。
 
 ### 经验值
 
-蜘蛛被玩家杀死时掉落{{xp|5}}经验，小蜘蛛被玩家杀死时掉落{{xp|1}}经验。
+蜘蛛被玩家杀死时掉落{{xp|5}}[[mcw:经验|经验]]，小蜘蛛被玩家杀死时掉落{{xp|1}}经验。
 
 ## 行为
 
@@ -86,59 +88,43 @@ almanac: 有网的地方就有它。你一跑，它就在你脚前结网，站�
 
 蜘蛛可以攀爬墙壁，在[[蜘蛛网]]中移动时不会减速，并会躲避{{@:components/minecraft:behavior.avoid_mob_type/entity_types/0/max_dist}}格内没有蜷缩的[[犰狳]]。
 
-### 吐网
+### 结网
 
-{{thumb|stage:spider_web|向远离的玩家吐网的蜘蛛}}
+{{thumb|stage:spider_spit|蜘蛛向逃跑的玩家前方吐出蛛网，地上的一圈白点标示落点|width=350}}
 
-蜘蛛看见距离为{{config:spider/web/range/0}}至{{config:spider/web/range/1}}格的玩家时，若符合以下任一条件，则会向该玩家吐出一团**蛛网（Web Ball）**：
+玩家逃离蜘蛛时，蜘蛛会向玩家的前方吐出一团**蛛网（Web Ball）**，在落点结出[[蜘蛛网]]。蜘蛛只在满足以下全部条件时吐网：
 
-- 玩家正以超过每秒1.6格的速度远离蜘蛛。
-- 玩家的位置比蜘蛛高3格以上。
+- 与玩家相距{{config:spider/web/range/0}}至{{config:spider/web/range/1}}格，且两者之间没有方块阻隔。
+- 玩家以每秒2格或更快的速度远离蜘蛛。
+- 蜘蛛所处位置的亮度等级低于8。曾在这样的亮度下接近至玩家{{config:spider/web/range/1}}格以内的蜘蛛，此后不再受亮度限制。
+- [[mcw:游戏规则|游戏规则]]{{gamerule|mobGriefing}}为`true`。
 
-不符合上述条件时，蜘蛛每0.5秒有{{pct config:spider/web/idle_chance}}的概率吐网。处于亮度等级8或以上位置的蜘蛛不会吐网，除非它曾在较暗处接近过玩家。
+吐网前，蜘蛛停止移动，面向落点抬起身体，并发出嘶叫声，持续{{convert|config:spider/web/warn_ticks}}。蜘蛛根据玩家当时的速度和方向预判落点，使蛛网落在玩家前方{{config:spider/web/ahead}}格处。地面上会出现半径{{config:spider/web/radius}}格的一圈白点，直至蛛网落地。落点确定后不再改变。
 
-吐网前，蜘蛛会停止移动{{convert|config:spider/web/warn_ticks}}，发出尖锐的叫声，头部冒出[[mcw:粒子|烟雾粒子]]。蜘蛛会根据玩家的移动方向预判落点，预判的程度随[[月亮等级]]提高：
+{{thumb|stage:spider_web|落在玩家前方的蜘蛛网|side=left}}
 
-{{Moon table|预判的程度=pct config:spider/web/lead}}
+蛛网落地后，落点和四周相邻的4格各出现一个蜘蛛网，没有地面的格子除外。蜘蛛网在{{config:spider/web/stay_seconds}}秒后消失。蛛网不会造成伤害；若在途中击中方块或生物，且与落点相距超过2.5格，则蛛网直接消失，不会结出蜘蛛网。
 
-蛛网击中生物或方块后消失：
+每只蜘蛛再次吐网前需要等待的时间取决于[[月亮等级]]：
 
-- 被击中的生物获得[[缓慢]]II，持续{{config:spider/web/slow_seconds}}秒，同时其所在位置出现一个[[蜘蛛网]]。蛛网不造成伤害。
-- 击中方块时，蜘蛛网出现在落点。
-- [[mcw:节肢生物|节肢生物]]不受蛛网影响。
+{{Moon table|间隔（秒）=config:spider/web/cooldown_seconds}}
 
-由此产生的蜘蛛网会在{{config:spider/web/stay_seconds}}秒后消失。当游戏规则{{gamerule|mobGriefing}}为`false`时，蛛网只施加缓慢效果，不会产生蜘蛛网。
-
-每只蜘蛛吐网后需要等待{{config:spider/web/cooldown_seconds}}秒才能再次吐网，同一名玩家在{{config:spider/web/gap_seconds}}秒内只会成为一次吐网的目标。
-
-### 合围
-
-{{thumb|stage:spider_circle|包围玩家的五只蜘蛛|side=left}}
-
-月亮等级不低于{{config:spider/pack/level}}时，若玩家半径16格内有至少{{config:spider/pack/size}}只蜘蛛或[[洞穴蜘蛛]]，则能够看见玩家且与玩家的高度差小于3格的蜘蛛会进行合围。
-
-参与合围的蜘蛛接近玩家后不立即攻击，而是环绕玩家移动，均匀分布在半径{{config:spider/pack/ring}}格的圆周上。当八成以上的蜘蛛就位，或合围持续了{{config:spider/pack/wait_seconds}}秒后，玩家处会响起一声低沉的叫声，{{convert|12}}后圆周上的所有蜘蛛同时扑向玩家，并获得速度II（2秒）。
-
-扑击后，附近的蜘蛛在{{config:spider/pack/rest_seconds}}秒内以通常的方式攻击，之后可以再次合围。环绕途中遇到悬崖的蜘蛛会停止环绕。
+同一名玩家在{{config:spider/web/gap_seconds}}秒内只会成为一次吐网的目标。
 
 ### 第二条命
 {{main|死而复生}}
 
-蜘蛛死亡时，有一定概率从体内钻出数只[[#小蜘蛛|小蜘蛛]]。概率和数量由月亮等级决定：
+{{thumb|stage:spider_burst|从蜘蛛体内钻出的小蜘蛛}}
 
-{{Moon table|概率=pct config:spider/burst_chance|小蜘蛛的数量=config:spider/spiderlings}}
+蜘蛛受到致命伤害时，有概率翻倒在地，随后从体内钻出数只[[#小蜘蛛|小蜘蛛]]：
 
-[[魂月]]期间，蜘蛛死亡时必定生成小蜘蛛。掉入[[mcw:虚空|虚空]]的蜘蛛，以及被玩家手持[[断生之刃]]以近战攻击杀死的蜘蛛不会生成小蜘蛛。
+{{Moon table|触发概率=pct config:spider/burst_chance|小蜘蛛的数量=config:spider/spiderlings}}
 
-每次生成的小蜘蛛中，有一只在死亡时可能掉落[[残魂]]。
-
-### 月亮活动
-
-[[血月]]期间，蜘蛛获得速度I和跳跃提升II，死亡时生成小蜘蛛的概率和数量均高于[[满月]]。[[金月]]期间，蜘蛛有机会成为镀金怪物。
+翻倒的蜘蛛在{{convert|config:second_life/still_ticks}}内静止不动，不发出声音，也不会受到伤害。小蜘蛛钻出后，蜘蛛的身体消失，掉落的物品和经验与被直接杀死时相同。每只蜘蛛只进行一次判定。
 
 ## 音效
 
-{{Sound table|空闲时随机播放=mob.spider.say 1.0 0.8–1.2|受伤=mob.spider.say 1.0 0.8–1.2|死亡=mob.spider.death 1.0 0.8–1.2|移动=mob.spider.step 0.35 0.9–1.1|准备吐网=mob.spider.say 1.5 1.8|合围后即将扑击=mob.spider.say 2.0 0.6|钻出小蜘蛛=mob.slime.squish 1.0 1.4|小蜘蛛空闲、受伤=mob.spider.say 0.6 1.5–1.9|小蜘蛛死亡=mob.spider.death 0.6 1.5–1.9|小蜘蛛移动=mob.spider.step 0.15 1.4–1.6}}
+{{Sound table|空闲时随机播放=mob.spider.say 1.0 0.8–1.2|受伤=mob.spider.say 1.0 0.8–1.2|死亡=mob.spider.death 1.0 0.8–1.2|移动=mob.spider.step 0.35 0.9–1.1|准备吐网=mob.cat.hiss 4.0 0.55|翻倒=mob.spider.death 1.0 1.0|钻出小蜘蛛=mob.slime.squish 1.5 0.6|方块/结出蜘蛛网=place.web 2.0 0.6|小蜘蛛空闲、受伤=mob.spider.say 0.6 1.5–1.9|小蜘蛛死亡=mob.spider.death 0.6 1.5–1.9|小蜘蛛移动=mob.spider.step 0.15 1.4–1.6}}
 
 ## 数据值
 
@@ -152,22 +138,23 @@ almanac: 有网的地方就有它。你一跑，它就在你脚前结网，站�
 
 ## 历史
 
-{{HistoryTable|0.4.0=蜘蛛现在会向玩家吐出蛛网。;;三只以上的蜘蛛现在会合围玩家并同时扑击。;;加入了小蜘蛛，蜘蛛死亡后可能生成小蜘蛛。;;蜘蛛骑士现在可以作为头领出现。}}
+{{HistoryTable|0.4.0=蜘蛛现在会在逃跑的玩家前方结出蜘蛛网。;;加入了小蜘蛛，蜘蛛受到致命伤害时，现在可能从体内钻出小蜘蛛。;;蜘蛛骑士现在可以作为头领出现。}}
 
 ## 你知道吗
 
 - 小蜘蛛使用与蜘蛛相同的模型和纹理，大小为蜘蛛的45%。
-- 蛛网可以击中玩家以外的生物，被击中的生物同样会减速。
+- 蜘蛛吐网前的嘶叫声是[[猫]]的嘶叫声，音高约为原来的一半。
 
 ## 画廊
 
-{{gallery|stage:spider_jockey_kinds=由骷髅、流浪者、沼骸和焦骷髅骑乘的蜘蛛骑士|mob:web_ball=蛛网|height=160}}
+{{gallery|mob:spider:spit@0.6=准备吐网的蜘蛛|mob:web_ball=蛛网|mob:spider:fallen=翻倒的蜘蛛|stage:spider_jockey_kinds=由骷髅、流浪者、沼骸和焦骷髅骑乘的蜘蛛骑士|height=160}}
 
 ## 参见
 
 - {{EntityLink|洞穴蜘蛛}}
 - {{EntityLink|骷髅}}
-- {{ItemLink|蛛网护符}}
+- [[蛛巢]]
+- [[头领]]
 
 ## 导航
 

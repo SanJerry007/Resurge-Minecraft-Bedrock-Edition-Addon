@@ -1,0 +1,11 @@
+{
+  "blocks": {"b": "stone_bricks", "p": "spruce_planks", "l": "bookshelf", "c": "crafting_table"},
+  "floors": [
+    ["pppppp", "pppppp", "pppppp", "pppppp"],
+    ["bbbbbb", "b....l", "b.....", "b....."],
+    ["bbbbbb", "b....l", "b.....", "b....."],
+    ["bbbbbb", "b.....", "b.....", "b....."]
+  ],
+  "mobs": [["player:iron_sword", 4.3, 1, 2.9, 285]],
+  "motes": [["dust", 1.1, 1.5, 2.4, 0.42, 9], ["dust", 1.2, 1.1, 2.4, 0.3, 5]]
+}
