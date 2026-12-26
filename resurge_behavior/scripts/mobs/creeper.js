@@ -4,6 +4,7 @@ import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
 import { alive, healthOf } from '../core/health.js';
 import { mind } from '../core/mind.js';
+import { moonLevel } from '../core/moon.js';
 import { findPath } from '../core/path.js';
 import { secondLife } from '../core/second_life.js';
 import { blockBetween, canSee, isWatching } from '../core/senses.js';
@@ -27,7 +28,7 @@ secondLife(TYPE, {
 // 被盯着时站住，忍不住了或你一转身就冲
 function stalk(mob, target, gap, own) {
   own.stared = gap > 4 && isWatching(target, mob.location, EYE) ? (own.stared ?? 0) + 0.5 : 0;
-  if (own.stared && own.stared <= C.patience_seconds) hold(mob, 12);
+  if (own.stared && own.stared <= C.patience_seconds[moonLevel()]) hold(mob, 12);
   else mob.addEffect('speed', 12, { amplifier: own.stared ? 2 : 1, showParticles: false });
 }
 

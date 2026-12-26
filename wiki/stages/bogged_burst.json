@@ -1,0 +1,11 @@
+{
+  "blocks": {"m": "mud", "g": "grass_block", "w": "water", "r": "mangrove_roots"},
+  "floors": [
+    ["ggggmmmmm", "gggmmmmmm", "ggmmmmmmm", "ggmmmmmmm", "gmmmmmmmm", "gmmmmmmgg", "mmmmmmggg", "mmmmmgggg", "mmmmggggg"],
+    ["rr.......", "r........", ".........", ".........", ".........", ".........", ".........", ".........", "........."],
+    ["r........", ".........", ".........", ".........", ".........", ".........", ".........", ".........", "........."]
+  ],
+  "mobs": [["bogged", 4, 1, 4, "south"], ["player", 7.4, 1, 3, "west"]],
+  "rings": [["poison", 4, 1.1, 4, 4]],
+  "sparks": [["poison", 4, 2, 4, 0.7, 12]]
+}

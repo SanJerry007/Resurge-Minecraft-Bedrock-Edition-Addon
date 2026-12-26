@@ -1,0 +1,11 @@
+{
+  "blocks": {"g": "grass_block", "p": "grass_path"},
+  "floors": [
+    ["gggggggg", "ggppgggg", "gpppppgg", "ggpppggg", "gggggggg"]
+  ],
+  "mobs": [
+    ["iron_golem", 5, 1, 1.8, "south"],
+    ["zombie_raged", 2, 1, 1.6, "east"],
+    ["husk_raged", 2.6, 1, 3.4, "east"]
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "blocks": {"g": "grass_block", "c": "cobblestone", "p": "oak_planks", "t": "crafting_table"},
+  "floors": [
+    ["ggggggggg", "gggcccccc", "gggcppppp", "gggcppppp", "gggcppppp", "ggggggggg"],
+    [".........", "...cccccc", "...c...t.", "...c.....", "...c.....", "........."],
+    [".........", "...cccccc", "...c.....", "...c.....", "...c.....", "........."],
+    [".........", "...cccccc", "...c.....", "...c.....", "...c.....", "........."]
+  ],
+  "mobs": [["enderman", 1, 1, 4, "east"], ["player", 6, 1, 4, "south"]],
+  "sparks": [["void", 3.2, 2.5, 4.7, 0.6, 14]]
+}

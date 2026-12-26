@@ -1,0 +1,8 @@
+{
+  "blocks": {},
+  "floors": [
+
+  ],
+  "night": "\u8840\u6708",
+  "mobs": [["player", 0, 0, 0, "south"], ["enderman", -4, 0, -2, 117], ["enderman", 0.5, 0, -5, "south"], ["enderman", 4.5, 0, 1, -77]]
+}

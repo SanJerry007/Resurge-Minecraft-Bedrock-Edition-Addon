@@ -1,99 +1,425 @@
-{
-  const $ = (s, root = document) => [...root.querySelectorAll(s)];
-  const sections = $('main>section'), nav = document.getElementById('nav'), menu = document.getElementById('menu');
-  document.documentElement.classList.add('js');
-
-  // a round pixel moon; level 0 to 4 is how much of it is lit. The full moon is red, as in the sky of the game
-  const SPOTS = [[.32, .3, .13], [.62, .24, .08], [.7, .55, .15], [.4, .62, .1], [.24, .52, .06], [.55, .8, .08], [.5, .42, .05]];
-  const LIT = ['#d8c99a', '#e6d9ae', '#f6eecb'], RED = ['#8d1a14', '#b4251b', '#d62a1c'];
-  const moon = (canvas, level) => {
-    const [spots, rim, face] = level === 4 ? RED : LIT, n = canvas.width, c = canvas.getContext('2d'), r = n / 2 - 1;
-    c.clearRect(0, 0, n, n);
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      const dx = x + .5 - n / 2, dy = y + .5 - n / 2;
-      if (dx * dx + dy * dy > r * r) continue;
-      const half = Math.sqrt(r * r - dy * dy), lit = dx > half * (1 - level / 2);
-      const spot = SPOTS.some(([a, b, s]) => Math.hypot(x / n - a, y / n - b) < s), edge = Math.hypot(dx, dy) > r * .86;
-      c.fillStyle = lit ? (spot ? spots : edge ? rim : face) : (spot ? '#2c2136' : '#35283f');
-      c.fillRect(x, y, 1, 1);
-    }
+// 复生 Wiki: theme, drawer, search, folding, tabs, sorting, inventory slots.
+// No dependencies and no requests besides search-index.js, so it also works from file://.
+(() => {
+  const html = document.documentElement;
+  const root = new URL('.', document.currentScript.src).href;  // the site root, wherever the page itself lives
+  const phone = matchMedia('(max-width: 850px)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const all = (selector, from = document) => [...from.querySelectorAll(selector)];
+  const el = (tag, props = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
   };
-  for (const i of $('i.moon')) {
-    const c = document.createElement('canvas');
-    c.width = c.height = 13;
-    i.append(c);
-    moon(c, +i.dataset.moon);
-  }
-
-  const data = JSON.parse(document.getElementById('data').textContent), sky = document.getElementById('sky');
-  const figures = $('#numbers dd'), picks = $('.picks button');
-  const pick = (level) => {
-    moon(sky, level);
-    document.documentElement.style.setProperty('--lit', level / 4);
-    data.forEach(([, values], i) => { figures[i].textContent = values[level]; });
-    for (const b of picks) b.setAttribute('aria-pressed', b.dataset.level == level);
+  const store = {
+    get(key) { try { return localStorage.getItem('wiki-' + key); } catch { return null; } },
+    set(key, value) { try { localStorage.setItem('wiki-' + key, value); } catch { /* storage is off */ } },
   };
-  for (const b of picks) b.addEventListener('click', () => pick(+b.dataset.level));
-  pick(4);
-
-  const route = () => {
-    const at = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    const page = at?.closest('main>section') ?? sections[0];
-    for (const s of sections) s.classList.toggle('on', s === page);
-    for (const a of $('a', nav)) a.getAttribute('href') === '#' + page.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-    document.title = page.id === 'home' ? '复生 wiki' : page.dataset.title + ' - 复生 wiki';
-    nav.classList.remove('open');
-    menu.setAttribute('aria-expanded', 'false');
-    if (at && at !== page) at.scrollIntoView(); else scrollTo(0, 0);
-  };
-  addEventListener('hashchange', route);
-  route();
-  menu.addEventListener('click', () => menu.setAttribute('aria-expanded', nav.classList.toggle('open')));
-
-  for (const t of $('table.stack')) for (const row of t.tBodies[0].rows) [...row.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
-
-  const filter = document.getElementById('block-search');
-  filter.addEventListener('input', () => {
-    const q = filter.value.trim().toLowerCase().replace(/^minecraft:/, '').replace(/ /g, '_');
-    for (const row of $('table.blocks tbody tr')) {
-      let any = false;
-      for (const c of $('code', row)) { c.hidden = !c.textContent.includes(q); any ||= !c.hidden; }
-      row.hidden = !any;
-      const d = row.querySelector('details');
-      d.open = q ? any : $('code', d).length < 13;
-    }
+  const actions = {};
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-do]');
+    if (button) actions[button.dataset.do]?.(button);
   });
 
-  // search: headings and items first, then text
-  const box = document.getElementById('search'), list = document.getElementById('results');
-  const entries = [];
-  for (const s of sections.slice(1)) {
-    entries.push({ id: s.id, name: s.dataset.title, page: '' });
-    for (const h of $('h3,article h2', s)) if (!h.closest('.release')) entries.push({ id: h.closest('article')?.id || s.id, name: h.textContent, page: s.dataset.title });
+  // ---------- theme and page width ----------
+
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const setTheme = (name) => {
+    html.dataset.theme = name;
+    for (const b of all('[data-do="theme"]')) b.setAttribute('aria-pressed', name === 'dark');
+  };
+  setTheme(html.dataset.theme);
+  system.addEventListener('change', () => { if (!store.get('theme')) setTheme(system.matches ? 'dark' : 'light'); });
+  actions.theme = () => {
+    setTheme(html.dataset.theme === 'dark' ? 'light' : 'dark');
+    store.set('theme', html.dataset.theme);
+  };
+  const setWidth = (fixed) => {
+    html.dataset.width = fixed ? 'fixed' : 'full';
+    for (const b of all('[data-do="width"]')) b.setAttribute('aria-pressed', fixed);
+  };
+  setWidth(html.dataset.width === 'fixed');
+  actions.width = () => {
+    setWidth(html.dataset.width !== 'fixed');
+    store.set('width', html.dataset.width);
+  };
+
+  actions.notice = (button) => {
+    const box = button.closest('.site-notice');
+    store.set('notice', box.dataset.notice);
+    html.classList.add('no-notice');
+  };
+  actions.print = () => print();
+
+  // ---------- drawer (phone) ----------
+
+  const sidebar = document.getElementById('sidebar');
+  const behind = all('.site-header, #content, .site-footer, .last-mod');
+  const setDrawer = (open) => {
+    html.classList.toggle('drawer-open', open);
+    for (const node of behind) node.inert = open;
+    const button = document.querySelector('[data-do="drawer"]');
+    button.setAttribute('aria-expanded', open);
+    (open ? sidebar.querySelector('a, button') : button).focus();
+  };
+  actions.drawer = () => setDrawer(!html.classList.contains('drawer-open'));
+
+  // ---------- folding: [隐藏] buttons, sidebar groups ----------
+
+  const fold = (button, open) => {
+    button.setAttribute('aria-expanded', open);
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+    if (button.classList.contains('toggle')) button.textContent = open ? '隐藏' : '显示';
+  };
+  for (const table of all('table.collapsible')) {
+    const body = table.tBodies[0];
+    body.id ||= 'fold-' + all('table.collapsible').indexOf(table);
+    const button = el('button', { type: 'button', className: 'toggle' });
+    button.setAttribute('aria-controls', body.id);
+    table.tHead.rows[0].cells[table.tHead.rows[0].cells.length - 1].prepend(button);
+    fold(button, !table.classList.contains('collapsed'));
   }
-  const texts = sections.slice(1).map((s) => {
-    const copy = s.cloneNode(true);
-    for (const d of $('.dev', copy)) d.remove();
-    return { id: s.id, name: s.dataset.title, text: copy.textContent.replace(/\s+/g, ' ') };
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('button[aria-controls][aria-expanded]');
+    if (!button || button.dataset.do) return;
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    fold(button, open);
+    if (button.closest('.portlet')) store.set(button.getAttribute('aria-controls'), open ? 'open' : 'closed');
   });
-  const search = () => {
-    const q = box.value.trim().toLowerCase();
-    list.hidden = !q;
-    if (!q) return;
-    const seen = new Set(), found = [];
-    const add = (id, name, note) => { const k = id + name; if (!seen.has(k) && found.length < 12) { seen.add(k); found.push([id, name, note]); } };
-    for (const e of entries) if (e.name.toLowerCase().includes(q)) add(e.id, e.name, e.page);
-    for (const t of texts) { const i = t.text.toLowerCase().indexOf(q); if (i >= 0) add(t.id, t.name, '…' + t.text.slice(Math.max(0, i - 16), i + 34) + '…'); }
-    list.replaceChildren(...found.map(([id, name, note]) => {
-      const a = document.createElement('a'), small = document.createElement('small');
-      a.href = '#' + id; a.textContent = name; small.textContent = note;
-      if (note) a.append(small);
-      return a;
+  for (const button of all('.portlet h2 button')) {
+    const saved = store.get(button.getAttribute('aria-controls'));
+    if (saved) fold(button, saved === 'open');
+  }
+
+  // ---------- 目录 in the sidebar, follows the reader (desktop) ----------
+
+  const contents = document.querySelector('.toc > ol');
+  if (contents) {
+    const list = contents.cloneNode(true);
+    for (const number of all('.toc-no', list)) number.remove();
+    for (const ol of all('ol', list)) ol.replaceWith(el('ul', {}, ...ol.children));
+    const ul = el('ul', {}, el('li', {}, el('a', { href: '#content', textContent: '（顶部）' })), ...list.children);
+    const body = el('div', { className: 'portlet-body', id: 'side-toc' }, ul);
+    const button = el('button', { type: 'button', textContent: '目录' });
+    button.setAttribute('aria-controls', 'side-toc');
+    button.setAttribute('aria-expanded', 'true');
+    sidebar.append(el('section', { className: 'portlet portlet-toc' }, el('h2', {}, button), body));
+    const links = all('a', ul), targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+    let current, waiting;
+    const follow = () => {
+      waiting = false;
+      if (phone.matches) return;
+      let i = 0;
+      while (i + 1 < targets.length && targets[i + 1].getBoundingClientRect().top < 120) i++;
+      if (links[i] === current) return;
+      current?.removeAttribute('aria-current');
+      current = links[i];
+      current.setAttribute('aria-current', 'true');
+      const top = current.offsetTop - body.offsetTop;
+      if (top < body.scrollTop || top > body.scrollTop + body.clientHeight - 30) body.scrollTop = top - body.clientHeight / 2;
+    };
+    addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(follow); } }, { passive: true });
+    follow();
+  }
+
+  // ---------- sections fold on phones ----------
+
+  const sections = all('.sec');
+  const setSection = (section, open) => {
+    section.classList.toggle('open', open);
+    section.querySelector('.sec-toggle').setAttribute('aria-expanded', open);
+    section.lastElementChild.hidden = open ? false : 'until-found';
+  };
+  const layout = () => {
+    if (html.classList.contains('drawer-open') && !phone.matches) setDrawer(false);
+    sections.forEach((section, i) => {
+      const toggle = section.querySelector('.sec-toggle'), body = section.lastElementChild;
+      body.id ||= 'sec-' + (i + 1);
+      if (phone.matches) {
+        toggle.setAttribute('role', 'button');
+        toggle.setAttribute('aria-controls', body.id);
+        toggle.tabIndex = 0;
+        setSection(section, section.classList.contains('open'));
+      } else {
+        for (const name of ['role', 'tabindex', 'aria-expanded', 'aria-controls']) toggle.removeAttribute(name);
+        body.hidden = false;
+      }
+    });
+    html.classList.add('ready');
+  };
+  layout();
+  phone.addEventListener('change', layout);
+  document.addEventListener('click', (event) => {
+    const heading = phone.matches && !event.target.closest('a') && event.target.closest('.sec > .heading');
+    if (heading) setSection(heading.parentElement, !heading.parentElement.classList.contains('open'));
+  });
+  document.addEventListener('beforematch', (event) => {  // find in page opens what it finds
+    const section = event.target.closest('.sec');
+    if (section) setSection(section, true);
+  });
+
+  // ---------- tabs ----------
+
+  const pickTab = (tab, focus) => {
+    for (const other of tab.parentElement.children) {
+      const on = other === tab;
+      other.setAttribute('aria-selected', on);
+      other.tabIndex = on ? 0 : -1;
+      document.getElementById(other.getAttribute('aria-controls')).classList.toggle('is-on', on);
+    }
+    if (focus) tab.focus();
+  };
+  document.addEventListener('click', (event) => {
+    const tab = event.target.closest('[role="tab"]');
+    if (tab) pickTab(tab);
+  });
+
+  // a link into a folded section or a hidden tab shows it first
+  const reveal = () => {
+    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!target) return;
+    const section = target.closest('.sec'), panel = target.closest('.tab-panel');
+    if (panel) pickTab(document.getElementById(panel.getAttribute('aria-labelledby')));
+    if (section && phone.matches) setSection(section, true);
+    if (section || panel) target.scrollIntoView();
+  };
+  addEventListener('hashchange', reveal);
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('a[href^="#"]')?.hash === location.hash) reveal();
+  });
+  reveal();
+
+  // ---------- search ----------
+
+  const form = document.querySelector('.search'), input = form.querySelector('input'), results = form.querySelector('.suggest');
+  let index, picked = -1, hits = [];
+  const loadIndex = () => index ??= new Promise((resolve) => {
+    const script = el('script', { src: root + 'search-index.js' });
+    script.onload = () => resolve(window.WIKI_INDEX);
+    script.onerror = () => resolve([]);
+    document.head.append(script);
+  });
+  const weigh = (page, word) => {
+    const title = page.t.toLowerCase(), more = (page.k || '').toLowerCase();
+    if (title === word) return 100;
+    if (title.startsWith(word)) return 80 - title.length;
+    if (title.includes(word)) return 60 - title.length;
+    if (more.split(' ').some((k) => k.startsWith(word))) return 40;
+    return more.includes(word) || (page.d || '').toLowerCase().includes(word) ? 20 : 0;
+  };
+  const find = async () => {
+    const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean), pages = await loadIndex();
+    hits = pages.map((page) => {
+      const marks = words.map((word) => weigh(page, word));
+      return { page, mark: marks.includes(0) ? 0 : marks.reduce((a, b) => a + b, 0) };
+    }).filter((hit) => hit.mark > 0).sort((a, b) => b.mark - a.mark).slice(0, 10).map((hit) => hit.page);
+    picked = -1;
+    results.replaceChildren(...hits.map((page, i) => {
+      const thumb = el('div', { className: 'thumb' });
+      if (page.i) thumb.append(el('img', { src: root + page.i, alt: '' }));
+      const row = el('li', { id: 'hit-' + i }, thumb, el('div', {}, el('b', { textContent: page.t }), el('span', { textContent: page.d || '' })));
+      row.setAttribute('role', 'option');
+      return row;
     }));
-    if (!found.length) { const p = document.createElement('p'); p.textContent = '没有找到'; list.append(p); }
+    if (words.length && !hits.length) results.append(el('li', { className: 'empty', textContent: `没有与“${input.value.trim()}”匹配的页面` }));
+    const open = words.length > 0;
+    results.hidden = !open;
+    input.setAttribute('aria-expanded', open);
+    input.removeAttribute('aria-activedescendant');
   };
-  box.addEventListener('input', search);
-  box.addEventListener('focus', search);
-  box.addEventListener('keydown', (e) => { if (e.key === 'Enter') list.querySelector('a')?.click(); if (e.key === 'Escape') list.hidden = true; });
-  document.addEventListener('click', (e) => { if (!e.target.closest('.find') || e.target.closest('#results a')) list.hidden = true; });
-}
+  const pick = (i) => {
+    picked = (i + hits.length) % hits.length;
+    [...results.children].forEach((row, n) => row.setAttribute('aria-selected', n === picked));
+    results.children[picked].scrollIntoView({ block: 'nearest' });
+    input.setAttribute('aria-activedescendant', 'hit-' + picked);
+  };
+  const visit = (page) => { if (page) location.href = root + page.u; };
+  const closeSearch = () => {
+    results.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    if (!html.classList.contains('search-open')) return;
+    html.classList.remove('search-open');
+    document.querySelector('[data-do="search"]').focus();
+  };
+  actions.search = () => { html.classList.add('search-open'); input.focus(); };
+  actions['close-search'] = closeSearch;
+  actions.random = async () => {
+    const others = (await loadIndex()).filter((page) => root + page.u !== location.href.split('#')[0]);
+    visit(others[Math.floor(Math.random() * others.length)]);
+  };
+  input.addEventListener('focus', () => { loadIndex(); if (input.value) find(); });
+  input.addEventListener('input', find);
+  input.addEventListener('keydown', (event) => {
+    if (event.isComposing || !hits.length) return;
+    if (event.key === 'ArrowDown') pick(picked + 1);
+    else if (event.key === 'ArrowUp') pick(picked < 0 ? hits.length - 1 : picked - 1);
+    else return;
+    event.preventDefault();
+  });
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (picked < 0) await find();
+    visit(hits[Math.max(picked, 0)]);
+  });
+  results.addEventListener('mousedown', (event) => event.preventDefault());  // keep the focus in the field
+  results.addEventListener('click', (event) => visit(hits[[...results.children].indexOf(event.target.closest('li'))]));
+  document.addEventListener('click', (event) => { if (!phone.matches && !form.contains(event.target)) closeSearch(); });
+
+  // ---------- 更多 menu ----------
+
+  const menu = document.querySelector('.tab-more');
+  for (const type of ['click', 'focusin']) {
+    document.addEventListener(type, (event) => { if (!menu.contains(event.target)) menu.open = false; });
+  }
+
+  // ---------- keys ----------
+
+  document.addEventListener('keydown', (event) => {
+    const { key, target } = event;
+    if (key === 'Escape') {
+      if (html.classList.contains('drawer-open')) setDrawer(false);
+      if (menu.open) { menu.open = false; menu.firstElementChild.focus(); }
+      closeSearch();
+      hideTip();
+    } else if (key === '/' && !target.closest('input, textarea') && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      if (phone.matches) actions.search(); else input.focus();
+    } else if ((key === 'Enter' || key === ' ') && target.matches('.sec-toggle')) {
+      event.preventDefault();
+      target.click();
+    } else if (target.matches('[role="tab"]')) {
+      const tabs = [...target.parentElement.children], at = tabs.indexOf(target);
+      const next = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[key];
+      if (next === undefined) return;
+      event.preventDefault();
+      pickTab(tabs[(next + tabs.length) % tabs.length], true);
+    }
+  });
+
+  // ---------- sortable tables ----------
+
+  const valueOf = (cell) => cell.dataset.sort ?? cell.textContent.trim();
+  const spread = (body) => {  // give every row its own copy of a cell that spans rows, or rows cannot move
+    for (const row of [...body.rows]) {
+      for (const cell of [...row.cells]) {
+        const span = cell.rowSpan;
+        if (span < 2) continue;
+        cell.rowSpan = 1;
+        for (let next = row, n = 1; n < span; n++) {
+          next = next.nextElementSibling;
+          next.insertBefore(cell.cloneNode(true), next.cells[cell.cellIndex] || null);
+        }
+      }
+    }
+  };
+  for (const table of all('table.sortable')) {
+    const heads = [...table.tHead.rows[table.tHead.rows.length - 1].cells], body = table.tBodies[0], start = [...body.rows];
+    let columns = 0;
+    heads.forEach((head) => {
+      const column = columns;
+      columns += head.colSpan;
+      if (head.classList.contains('unsortable')) return;
+      const name = [...head.childNodes].filter((node) => !node.classList?.contains('toggle'));
+      const button = el('button', { type: 'button', className: 'sorter', title: '排序' }, ...name);
+      head.append(button);
+      head.classList.add('sort');
+      button.addEventListener('click', () => {
+        spread(body);
+        const order = { ascending: 'descending', descending: 'none' }[head.getAttribute('aria-sort')] || 'ascending';
+        for (const other of heads) other.removeAttribute('aria-sort');
+        let rows = start;
+        if (order !== 'none') {
+          head.setAttribute('aria-sort', order);
+          const number = (row) => parseFloat(valueOf(row.cells[column]).replaceAll(',', ''));
+          const numeric = start.every((row) => !Number.isNaN(number(row)));
+          rows = [...start].sort((a, b) => numeric ? number(a) - number(b)
+            : valueOf(a.cells[column]).localeCompare(valueOf(b.cells[column]), 'zh-Hans-CN', { numeric: true }));
+          if (order === 'descending') rows.reverse();
+        }
+        body.append(...rows);
+      });
+    });
+  }
+
+  // expected drops for a number of kills
+  document.addEventListener('input', (event) => {
+    if (!event.target.matches('.kills')) return;
+    const kills = Math.max(0, event.target.valueAsNumber || 0);
+    for (const cell of all('[data-mean]', event.target.closest('table'))) {
+      const total = cell.dataset.mean * kills;
+      cell.textContent = total.toFixed(total && total < .01 ? 4 : 2);
+    }
+  });
+
+  // a table wider than the page scrolls inside itself; then it has to be reachable with the keyboard
+  const watch = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const wide = target.scrollWidth > target.clientWidth + 1;
+      if (wide === target.hasAttribute('tabindex')) continue;
+      if (wide) {
+        const near = target.closest('.sec')?.querySelector('h2').textContent.trim();
+        target.tabIndex = 0;
+        target.setAttribute('role', 'region');
+        target.setAttribute('aria-label', target.dataset.label || `${near || '表格'}（可横向滚动）`);
+      } else for (const name of ['tabindex', 'role', 'aria-label']) target.removeAttribute(name);
+    }
+  });
+  for (const box of all('.table-wrap')) watch.observe(box);
+
+  // ---------- inventory slots ----------
+
+  const cycles = all('.slot.cycle').map((slot) => ({ slot, items: all('.item', slot), at: 0 }));
+  if (cycles.length && !still.matches) {
+    setInterval(() => {
+      if (document.hidden) return;
+      for (const c of cycles) {
+        if (c.slot.matches(':hover, :focus-within')) continue;
+        c.items[c.at].classList.remove('is-on');
+        c.at = (c.at + 1) % c.items.length;
+        c.items[c.at].classList.add('is-on');
+      }
+    }, 2000);
+  }
+  let tip;
+  const hideTip = () => { tip?.remove(); tip = null; };
+  const showTip = (item, x, y) => {
+    if (!tip) document.body.append(tip = el('div', { className: 'mc-tip' }));
+    if (tip.item !== item) {
+      tip.item = item;
+      tip.replaceChildren(item.dataset.tip, ...(item.dataset.note ? [el('small', { textContent: item.dataset.note })] : []));
+    }
+    const { width, height } = tip.getBoundingClientRect();
+    const left = x + 14 + width > innerWidth ? x - 14 - width : x + 14;
+    tip.style.transform = `translate(${Math.max(4, left)}px, ${Math.max(4, Math.min(y - 30, innerHeight - height - 4))}px)`;
+  };
+  document.addEventListener('pointermove', (event) => {
+    const item = event.pointerType !== 'touch' && event.target.closest?.('[data-tip]');
+    if (item) showTip(item, event.clientX, event.clientY); else hideTip();
+  });
+  document.addEventListener('focusin', (event) => {
+    if (!event.target.matches('[data-tip]:focus-visible')) return;
+    const box = event.target.getBoundingClientRect();
+    showTip(event.target, box.right, box.bottom);
+  });
+  document.addEventListener('focusout', hideTip);
+
+  // ---------- sounds ----------
+
+  let playing;
+  const mark = (button, on) => {
+    button.querySelector('.icon').className = 'icon ' + (on ? 'i-stop' : 'i-sound');
+    button.setAttribute('aria-pressed', on);
+  };
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('.sound');
+    if (!button) return;
+    const again = playing?.button === button;
+    if (playing) { playing.audio.pause(); mark(playing.button, false); playing = null; }
+    if (again) return;
+    const audio = new Audio(root + button.dataset.src);
+    playing = { button, audio };
+    mark(button, true);
+    audio.onended = audio.onerror = () => { mark(button, false); if (playing?.audio === audio) playing = null; };
+    audio.play();
+  });
+})();

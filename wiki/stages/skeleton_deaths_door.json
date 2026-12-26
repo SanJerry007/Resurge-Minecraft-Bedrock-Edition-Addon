@@ -1,0 +1,10 @@
+{
+  "blocks": {"g": "grass_block", "s": "stone", "c": "cobblestone", "m": "mossy_cobblestone"},
+  "floors": [
+    ["ggggggg", "ggggggg", "ggggggg", "ggggggg"],
+    ["mccc...", "c......", ".......", "......."],
+    ["cm.....", ".......", ".......", "......."]
+  ],
+  "mobs": [["skeleton", 1.8, 1, 1.6, "east"], ["player:iron_sword", 4.6, 1, 1.8, "west"]],
+  "sparks": [["blood", 1.8, 2, 1.6, 0.8, 16], ["blood", 4.6, 2.2, 1.8, 0.35, 4]]
+}

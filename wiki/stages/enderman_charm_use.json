@@ -1,0 +1,8 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["gggggggggggg", "gggggggggggg", "gggggggggggg", "gggggggggggg", "gggggggggggg", "gggggggggggg", "gggggggggggg"]
+  ],
+  "mobs": [["zombie", 0.8, 1, 1.4, 135], ["zombie", 0.6, 1, 4, "east"], ["skeleton:bow", 4.4, 1, 1, -135], ["player", 10, 1, 4, "south"]],
+  "sparks": [["void", 2.4, 2, 3, 0.9, 24]]
+}

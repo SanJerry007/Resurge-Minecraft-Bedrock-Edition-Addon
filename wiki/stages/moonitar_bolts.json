@@ -1,0 +1,17 @@
+{
+  "blocks": {"g": "grass_block", "m": "resurge:moonstone_bricks"},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]
+  ],
+  "mobs": [
+    ["moonitar:casting", 4, 3.4, 1, "south"],
+    ["player", 4, 1, 11, "north"],
+    ["moon_bolt", 4, 5.6, 3, "south"],
+    ["moon_bolt", 4, 4.7, 5, "south"],
+    ["moon_bolt", 4, 3.8, 7, "south"],
+    ["moon_bolt", 4, 2.9, 9, "south"]
+  ],
+  "sparks": [
+    ["moon", 4, 7, 1, 0.5, 12]
+  ]
+}

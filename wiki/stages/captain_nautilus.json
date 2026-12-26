@@ -1,0 +1,5 @@
+{
+  "blocks": {"w": "water"},
+  "floors": [["wwwww", "wwwww", "wwwww", "wwwww"]],
+  "mobs": [["zombie_nautilus", 2, 0.2, 1.5, "south"], ["drowned:trident", 2, 1.1, 1.3, "south"]]
+}

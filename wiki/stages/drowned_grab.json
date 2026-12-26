@@ -1,0 +1,50 @@
+{
+  "blocks": {
+    "s": "sand",
+    "g": "gravel",
+    "w": "water",
+    "k": "seagrass"
+  },
+  "floors": [
+    [
+      "ssssss",
+      "ssgsss",
+      "sggsss",
+      "ssssss"
+    ],
+    [
+      "wwwwww",
+      "wwwwww",
+      "wwwwww",
+      "wwwwww"
+    ],
+    [
+      "wwwwww",
+      "wwwwww",
+      "wwwwww",
+      "wwwwww"
+    ],
+    [
+      "wwwwww",
+      "wwwwww",
+      "wwwwww",
+      "wwwwww"
+    ]
+  ],
+  "mobs": [
+    [
+      "drowned",
+      2,
+      1,
+      1.2,
+      "south"
+    ],
+    [
+      "player",
+      2.6,
+      1.7,
+      2.6,
+      "west"
+    ]
+  ]
+}

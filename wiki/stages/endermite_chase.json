@@ -1,0 +1,8 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["gggggggg", "gggggggg", "gggggggg", "gggggggg", "gggggggg", "gggggggg", "gggggggg", "gggggggg"]
+  ],
+  "mobs": [["player", 4, 1, 4, "south"], ["endermite", 1.6, 1, 5.6, "south"], ["endermite", 6.4, 1, 5, "south"], ["enderman", 2.4, 1, 1.4, "south"]],
+  "sparks": [["void", 1.6, 1.5, 5.6, 0.5, 8], ["void", 6.4, 1.5, 5, 0.5, 8], ["void", 2.4, 1.7, 1.4, 0.6, 8]]
+}

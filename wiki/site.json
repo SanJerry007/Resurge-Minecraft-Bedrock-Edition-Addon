@@ -1,0 +1,158 @@
+{
+	"notice": {
+		"id": "2026-12-26",
+		"html": "<b>复生0.4.0正在测试！</b><br>需要Minecraft基岩版1.26.70或更高版本。<br><a href=\"0.4.0.html\">更新内容</a> | <a href=\"tutorial_install.html\">安装方法</a>"
+	},
+	"sidebar": [
+		{
+			"links": [
+				[
+					"首页",
+					"index",
+					"home"
+				],
+				[
+					"最近更改",
+					"recent",
+					"clock"
+				],
+				[
+					"随机页面",
+					"do:random",
+					"dice"
+				],
+				[
+					"反馈问题",
+					"$repo/issues",
+					"talk"
+				]
+			]
+		},
+		{
+			"title": "复生",
+			"links": [
+				[
+					"关于《复生》",
+					"复生"
+				],
+				[
+					"安装",
+					"教程:安装"
+				],
+				[
+					"教程",
+					"教程"
+				],
+				[
+					"版本记录",
+					"版本记录"
+				],
+				[
+					"与原版的差异",
+					"与原版的差异"
+				]
+			]
+		},
+		{
+			"title": "常用页面",
+			"links": [
+				[
+					"生物",
+					"生物",
+					"mob:zombie_raged"
+				],
+				[
+					"物品",
+					"物品",
+					"item:resurge:moon_scepter"
+				],
+				[
+					"方块",
+					"方块",
+					"block:resurge:moonstone_bricks"
+				],
+				[
+					"生成结构",
+					"生成结构",
+					"block:minecraft:mossy_cobblestone"
+				],
+				[
+					"合成",
+					"合成",
+					"block:minecraft:crafting_table"
+				],
+				[
+					"月亮活动",
+					"月亮活动",
+					"moon:血月"
+				],
+				[
+					"遭遇",
+					"遭遇",
+					"mob:skeleton"
+				],
+				[
+					"死而复生",
+					"死而复生",
+					"item:resurge:soul"
+				],
+				[
+					"蜂群小队",
+					"蜂群小队",
+					"mob:zombie"
+				],
+				[
+					"命令",
+					"命令",
+					"block:minecraft:command_block"
+				]
+			]
+		},
+		{
+			"title": "参与",
+			"links": [
+				[
+					"关于本站",
+					"复生Wiki:关于"
+				],
+				[
+					"如何编辑",
+					"复生Wiki:编辑指南"
+				],
+				[
+					"所有页面",
+					"特殊:所有页面"
+				],
+				[
+					"分类",
+					"分类"
+				]
+			]
+		},
+		{
+			"title": "工具",
+			"folded": true,
+			"links": [
+				[
+					"链入页面",
+					"$links"
+				],
+				[
+					"编辑此页",
+					"$edit",
+					"edit"
+				],
+				[
+					"查看历史",
+					"$history",
+					"clock"
+				],
+				[
+					"可打印版本",
+					"do:print",
+					"down"
+				]
+			]
+		}
+	]
+}

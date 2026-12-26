@@ -1,0 +1,52 @@
+{
+  "blocks": {
+    "g": "grass_block",
+    "c": "cobblestone"
+  },
+  "floors": [
+    [
+      "ggggggg",
+      "ggggggg",
+      "ggggggg",
+      "ggggggg",
+      "ggggggg"
+    ],
+    [
+      "cccccc.",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "cccccc.",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "cccccc.",
+      "",
+      "",
+      "",
+      ""
+    ]
+  ],
+  "mobs": [
+    [
+      "zombie_horse",
+      2.6,
+      1,
+      2,
+      "north"
+    ],
+    [
+      "zombie:iron_spear",
+      4.6,
+      1,
+      2.6,
+      "south"
+    ]
+  ]
+}

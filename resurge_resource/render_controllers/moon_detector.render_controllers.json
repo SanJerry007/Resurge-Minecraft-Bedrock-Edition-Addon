@@ -1,0 +1,44 @@
+{
+	"format_version": "1.10.0",
+	"render_controllers": {
+		"controller.render.moon_detector.case": {
+			"geometry": "Geometry.default",
+			"materials": [
+				{
+					"*": "Material.default"
+				}
+			],
+			"textures": [
+				"Texture.default"
+			],
+			"part_visibility": [
+				{
+					"*": false
+				},
+				{
+					"case": true
+				}
+			]
+		},
+		"controller.render.moon_detector.glow": {
+			"geometry": "Geometry.default",
+			"materials": [
+				{
+					"*": "Material.default"
+				}
+			],
+			"textures": [
+				"Texture.default"
+			],
+			"part_visibility": [
+				{
+					"*": true
+				},
+				{
+					"case": false
+				}
+			],
+			"ignore_lighting": true
+		}
+	}
+}

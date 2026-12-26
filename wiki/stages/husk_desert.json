@@ -1,0 +1,71 @@
+{
+  "blocks": {
+    "s": "sand",
+    "b": "sandstone",
+    "c": "cactus"
+  },
+  "floors": [
+    [
+      "bbbbbbb",
+      "bbbbbbb",
+      "bbbbbbb",
+      "bbbbbbb",
+      "bbbbbbb",
+      "bbbbbbb"
+    ],
+    [
+      "sssssss",
+      "sssssss",
+      "sssssss",
+      "sssssss",
+      "sssssss",
+      "sssssss"
+    ],
+    [
+      "",
+      "c.....c",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "c.....c"
+    ],
+    [
+      "",
+      "......c"
+    ]
+  ],
+  "mobs": [
+    [
+      "husk:iron_sword",
+      2,
+      2,
+      1.4,
+      "south"
+    ],
+    [
+      "husk",
+      4,
+      2,
+      2,
+      "south"
+    ],
+    [
+      "husk:baby",
+      1.4,
+      2,
+      3.6,
+      "south"
+    ],
+    [
+      "husk",
+      5,
+      2,
+      4,
+      "south"
+    ]
+  ]
+}

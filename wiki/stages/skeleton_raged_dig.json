@@ -1,0 +1,11 @@
+{
+  "blocks": {"g": "grass_block", "o": "oak_planks", "l": "oak_log", "c": "cobblestone"},
+  "floors": [
+    ["gggggggg", "gggggggg", "gggggggg", "gggggggg", "gggggggg"],
+    ["....llll", "....c...", "....c...", "....c...", "........"],
+    ["....llll", "....o...", "........", "....o...", "........"],
+    ["....llll", "....o...", "....o...", "....o...", "........"]
+  ],
+  "mobs": [["skeleton_raged", 1.4, 1, 2, "east"], ["player", 6.3, 1, 2, "west"]],
+  "sparks": [["dust", 4, 2.5, 2, 0.45, 14]]
+}

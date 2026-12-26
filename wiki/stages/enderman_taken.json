@@ -1,0 +1,10 @@
+{
+  "blocks": {"g": "grass_block", "c": "cobblestone", "p": "oak_planks", "t": "crafting_table"},
+  "floors": [
+    ["ggggggggg", "gggcccccc", "gggcppppp", "gggcppppp", "gggcppppp", "ggggggggg"],
+    [".........", "...cccccc", "...c...t.", "...c.....", "...c.....", "........."],
+    [".........", "...ccc.cc", "...c.....", ".........", ".........", "........."],
+    [".........", "...cccccc", "...c.....", "...c.....", "...c.....", "........."]
+  ],
+  "mobs": [["zombie", 1.2, 1, 4, "east"], ["player", 6, 1, 4, "west"]]
+}

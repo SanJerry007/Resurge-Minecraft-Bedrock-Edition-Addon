@@ -1,0 +1,393 @@
+{
+	"format_version": "1.10.0",
+	"animations": {
+		"animation.moon_detector.first_main": {
+			"loop": true,
+			"bones": {
+				"case": {
+					"position": [
+						-3.2,
+						17.3,
+						-2.5
+					],
+					"rotation": [
+						46.0,
+						-58.5,
+						164.4
+					]
+				}
+			}
+		},
+		"animation.moon_detector.first_off": {
+			"loop": true,
+			"bones": {
+				"case": {
+					"position": [
+						-20.3,
+						24.4,
+						19.0
+					],
+					"rotation": [
+						-20.0,
+						-18.0,
+						0.0
+					]
+				}
+			}
+		},
+		"animation.moon_detector.third_main": {
+			"loop": true,
+			"bones": {
+				"case": {
+					"position": [
+						1.0,
+						16.0,
+						-5.8
+					],
+					"rotation": [
+						113.6,
+						4.3,
+						-166.6
+					]
+				}
+			}
+		},
+		"animation.moon_detector.third_off": {
+			"loop": true,
+			"bones": {
+				"case": {
+					"position": [
+						-1.0,
+						16.0,
+						-5.8
+					],
+					"rotation": [
+						113.6,
+						-4.3,
+						166.6
+					]
+				}
+			}
+		},
+		"animation.moon_detector.calm": {
+			"loop": true,
+			"bones": {
+				"bar0": {
+					"scale": [
+						1,
+						"0.45 + 0.2 * math.sin(q.life_time * 200 + 0)",
+						1
+					]
+				},
+				"bar1": {
+					"scale": [
+						1,
+						"0.45 + 0.2 * math.sin(q.life_time * 200 + 45)",
+						1
+					]
+				},
+				"bar2": {
+					"scale": [
+						1,
+						"0.45 + 0.2 * math.sin(q.life_time * 200 + 90)",
+						1
+					]
+				},
+				"bar3": {
+					"scale": [
+						1,
+						"0.45 + 0.2 * math.sin(q.life_time * 200 + 135)",
+						1
+					]
+				},
+				"bar4": {
+					"scale": [
+						1,
+						"0.45 + 0.2 * math.sin(q.life_time * 200 + 180)",
+						1
+					]
+				},
+				"bar5": {
+					"scale": [
+						1,
+						"0.45 + 0.2 * math.sin(q.life_time * 200 + 225)",
+						1
+					]
+				},
+				"bar6": {
+					"scale": [
+						1,
+						"0.45 + 0.2 * math.sin(q.life_time * 200 + 270)",
+						1
+					]
+				},
+				"bar7": {
+					"scale": [
+						1,
+						"0.45 + 0.2 * math.sin(q.life_time * 200 + 315)",
+						1
+					]
+				},
+				"lamp": {
+					"scale": "0.7 + 0.5 * (0.45 + 0.2 * math.sin(q.life_time * 200 + 315))"
+				}
+			}
+		},
+		"animation.moon_detector.blood": {
+			"loop": true,
+			"bones": {
+				"bar0": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.65, 0.8) - 0.08) * 14) + 0.55 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.65, 0.8) - 0.32) * 14)",
+						1
+					]
+				},
+				"bar1": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.7, 0.8) - 0.08) * 14) + 0.55 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.7, 0.8) - 0.32) * 14)",
+						1
+					]
+				},
+				"bar2": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.75, 0.8) - 0.08) * 14) + 0.55 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.75, 0.8) - 0.32) * 14)",
+						1
+					]
+				},
+				"bar3": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.8, 0.8) - 0.08) * 14) + 0.55 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.8, 0.8) - 0.32) * 14)",
+						1
+					]
+				},
+				"bar4": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.85, 0.8) - 0.08) * 14) + 0.55 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.85, 0.8) - 0.32) * 14)",
+						1
+					]
+				},
+				"bar5": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.9, 0.8) - 0.08) * 14) + 0.55 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.9, 0.8) - 0.32) * 14)",
+						1
+					]
+				},
+				"bar6": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.95, 0.8) - 0.08) * 14) + 0.55 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.95, 0.8) - 0.32) * 14)",
+						1
+					]
+				},
+				"bar7": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 20.0, 0.8) - 0.08) * 14) + 0.55 * math.max(0, 1 - math.abs(math.mod(q.life_time + 20.0, 0.8) - 0.32) * 14)",
+						1
+					]
+				},
+				"lamp": {
+					"scale": "0.7 + 0.5 * (0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 20.0, 0.8) - 0.08) * 14) + 0.55 * math.max(0, 1 - math.abs(math.mod(q.life_time + 20.0, 0.8) - 0.32) * 14))"
+				}
+			}
+		},
+		"animation.moon_detector.soul": {
+			"loop": true,
+			"bones": {
+				"bar0": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.3, 1.6) - 0.2) * 6) + 0.35 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.3, 1.6) - 0.9) * 6)",
+						1
+					]
+				},
+				"bar1": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.4, 1.6) - 0.2) * 6) + 0.35 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.4, 1.6) - 0.9) * 6)",
+						1
+					]
+				},
+				"bar2": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.5, 1.6) - 0.2) * 6) + 0.35 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.5, 1.6) - 0.9) * 6)",
+						1
+					]
+				},
+				"bar3": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.6, 1.6) - 0.2) * 6) + 0.35 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.6, 1.6) - 0.9) * 6)",
+						1
+					]
+				},
+				"bar4": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.7, 1.6) - 0.2) * 6) + 0.35 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.7, 1.6) - 0.9) * 6)",
+						1
+					]
+				},
+				"bar5": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.8, 1.6) - 0.2) * 6) + 0.35 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.8, 1.6) - 0.9) * 6)",
+						1
+					]
+				},
+				"bar6": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.9, 1.6) - 0.2) * 6) + 0.35 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.9, 1.6) - 0.9) * 6)",
+						1
+					]
+				},
+				"bar7": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 20.0, 1.6) - 0.2) * 6) + 0.35 * math.max(0, 1 - math.abs(math.mod(q.life_time + 20.0, 1.6) - 0.9) * 6)",
+						1
+					]
+				},
+				"lamp": {
+					"scale": "0.7 + 0.5 * (0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 20.0, 1.6) - 0.2) * 6) + 0.35 * math.max(0, 1 - math.abs(math.mod(q.life_time + 20.0, 1.6) - 0.9) * 6))"
+				}
+			}
+		},
+		"animation.moon_detector.gold": {
+			"loop": true,
+			"bones": {
+				"bar0": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.65, 0.25) - 0.06) * 18)",
+						1
+					]
+				},
+				"bar1": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.7, 0.25) - 0.06) * 18)",
+						1
+					]
+				},
+				"bar2": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.75, 0.25) - 0.06) * 18)",
+						1
+					]
+				},
+				"bar3": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.8, 0.25) - 0.06) * 18)",
+						1
+					]
+				},
+				"bar4": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.85, 0.25) - 0.06) * 18)",
+						1
+					]
+				},
+				"bar5": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.9, 0.25) - 0.06) * 18)",
+						1
+					]
+				},
+				"bar6": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 19.95, 0.25) - 0.06) * 18)",
+						1
+					]
+				},
+				"bar7": {
+					"scale": [
+						1,
+						"0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 20.0, 0.25) - 0.06) * 18)",
+						1
+					]
+				},
+				"lamp": {
+					"scale": "0.7 + 0.5 * (0.12 + 0.88 * math.max(0, 1 - math.abs(math.mod(q.life_time + 20.0, 0.25) - 0.06) * 18))"
+				}
+			}
+		},
+		"animation.moon_detector.noise": {
+			"loop": true,
+			"bones": {
+				"bar0": {
+					"scale": [
+						1,
+						"0.2 + 0.4 * math.abs(math.sin(q.life_time * 611)) + 0.4 * math.abs(math.sin(q.life_time * 1733))",
+						1
+					]
+				},
+				"bar1": {
+					"scale": [
+						1,
+						"0.2 + 0.4 * math.abs(math.sin(q.life_time * 708)) + 0.4 * math.abs(math.sin(q.life_time * 1674))",
+						1
+					]
+				},
+				"bar2": {
+					"scale": [
+						1,
+						"0.2 + 0.4 * math.abs(math.sin(q.life_time * 805)) + 0.4 * math.abs(math.sin(q.life_time * 1615))",
+						1
+					]
+				},
+				"bar3": {
+					"scale": [
+						1,
+						"0.2 + 0.4 * math.abs(math.sin(q.life_time * 902)) + 0.4 * math.abs(math.sin(q.life_time * 1556))",
+						1
+					]
+				},
+				"bar4": {
+					"scale": [
+						1,
+						"0.2 + 0.4 * math.abs(math.sin(q.life_time * 999)) + 0.4 * math.abs(math.sin(q.life_time * 1497))",
+						1
+					]
+				},
+				"bar5": {
+					"scale": [
+						1,
+						"0.2 + 0.4 * math.abs(math.sin(q.life_time * 1096)) + 0.4 * math.abs(math.sin(q.life_time * 1438))",
+						1
+					]
+				},
+				"bar6": {
+					"scale": [
+						1,
+						"0.2 + 0.4 * math.abs(math.sin(q.life_time * 1193)) + 0.4 * math.abs(math.sin(q.life_time * 1379))",
+						1
+					]
+				},
+				"bar7": {
+					"scale": [
+						1,
+						"0.2 + 0.4 * math.abs(math.sin(q.life_time * 1290)) + 0.4 * math.abs(math.sin(q.life_time * 1320))",
+						1
+					]
+				},
+				"lamp": {
+					"scale": "0.7 + 0.5 * (0.2 + 0.4 * math.abs(math.sin(q.life_time * 1290)) + 0.4 * math.abs(math.sin(q.life_time * 1320)))"
+				}
+			}
+		}
+	}
+}

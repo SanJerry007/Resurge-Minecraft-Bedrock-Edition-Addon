@@ -1,0 +1,11 @@
+{
+  "floors": [],
+  "mobs": [
+    ["frostbite_raged", 0.4, 0, 3.8, -150],
+    ["zombie_raged", 2, 0, 2.4, -150],
+    ["husk_raged", 4, 0, 1.2, -150],
+    ["drowned_raged", 6, 0, 0.2, -150],
+    ["skeleton_raged", 8, 0.3, -1.2, -150]
+  ],
+  "night": "满月"
+}

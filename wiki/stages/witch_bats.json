@@ -1,0 +1,9 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"],
+    [".......", ".......", ".......", ".......", "......."]
+  ],
+  "mobs": [["bat", 1, 2.6, 1, "south"], ["bat", 3, 3.3, 1.4, "east"], ["bat", 5, 2.7, 1, "south"], ["bat", 1.6, 1.8, 3, "east"], ["bat", 4.8, 1.7, 3.2, "south"], ["bat", 3.2, 2, 2.6, "south"]],
+  "sparks": [["heal", 3.2, 2.3, 2.6, 0.35, 9], ["void", 3, 1.5, 2, 0.8, 8]]
+}

@@ -1,0 +1,10 @@
+{
+  "floors": [],
+  "mobs": [
+    ["player:night_watcher_bow", 0, 0, 4, "east"],
+    ["zombie", 5, 0, 2.6, -120],
+    ["husk", 6.8, 0, 1.2, -120],
+    ["skeleton", 7.4, 0, -0.8, -130]
+  ],
+  "night": "满月"
+}

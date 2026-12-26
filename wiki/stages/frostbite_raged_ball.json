@@ -1,0 +1,12 @@
+{
+  "blocks": {"s": "snow", "i": "packed_ice"},
+  "floors": [
+    ["sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss"],
+    ["i.......i", "", "", "", ""],
+    ["i........", "", "", "", ""]
+  ],
+  "mobs": [
+    ["frostbite_raged:ice_ball", 1.4, 1, 2, "east"],
+    ["player", 7, 1, 2.2, "west"]
+  ]
+}

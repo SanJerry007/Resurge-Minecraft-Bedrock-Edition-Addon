@@ -1,0 +1,5 @@
+{
+  "floors": [],
+  "mobs": [["zombie", 7, 1, 1, "south"], ["zombie:iron_armor+iron_sword", 5, 1, 4, "south"], ["zombie:iron_spear", 9, 1, 2.4, "south"], ["zombie:baby", 6.8, 1, 4.6, "south"], ["zombie", 3, 1, 5, "south"], ["zombie:baby", 2, 1, 7, "south"], ["zombie", 11, 1, 0.4, "south"], ["zombie_villager_v2", 4.6, 1, 6.6, "south"]],
+  "night": ""
+}

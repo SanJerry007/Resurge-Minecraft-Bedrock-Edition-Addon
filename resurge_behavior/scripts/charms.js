@@ -4,6 +4,7 @@ import CONFIG from './config.js';
 import { COLOR, ring, sparkle } from './core/fx.js';
 import { spotAround } from './core/ground.js';
 import { beforeHurt, healthOf } from './core/health.js';
+import { say } from './core/hud.js';
 import { placeBlock } from './core/place.js';
 import { FINAL } from './core/second_life.js';
 import { above, cell, center, direction } from './core/space.js';
@@ -79,7 +80,7 @@ beforeHurt((event) => {
 const leave = (id, text) => {
   const { player } = doors.get(id);
   doors.delete(id);
-  if (player.isValid) player.onScreenDisplay.setActionBar(text);
+  if (player.isValid) say(player, text);
 };
 world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
   const id = damageSource.damagingEntity?.id;
@@ -93,7 +94,7 @@ system.runInterval(() => {
     if (!player.isValid) doors.delete(id);
     else if (left > 0) {
       ring(player.dimension, player.location, COLOR.blood, 1);
-      player.onScreenDisplay.setActionBar(`§c死门 ${left} 秒：击杀一只怪物才能活下来`);
+      say(player, `§c死门 ${left} 秒：击杀一只怪物才能活下来`);
     } else {
       leave(id, '§7死门关上了');
       player.kill();

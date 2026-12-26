@@ -4,7 +4,7 @@ import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
 import { digBlock } from '../core/dig.js';
 import { alive, beforeHurt, healthOf } from '../core/health.js';
-import { isFullMoonNight, moonLevel } from '../core/moon.js';
+import { isRageNight, moonLevel } from '../core/moon.js';
 import { leaveSoul, secondLife, spend } from '../core/second_life.js';
 import { blockBetween, everywhere, playersIn } from '../core/senses.js';
 import { isSealed } from './frostbite.js';
@@ -23,7 +23,7 @@ for (const type of CALM.filter((t) => !OWN_WAY.includes(t))) {
   });
 }
 
-// ---- 满月夜陆续狂暴，天亮后陆续平静 ----
+// ---- 满月和血月的夜里陆续狂暴，天亮后陆续平静 ----
 const waiting = new Set(); // 已经安排好的生物 id
 function schedule(mob, event, still) {
   if (waiting.has(mob.id)) return;
@@ -37,23 +37,23 @@ const variant = (mob) => mob.getComponent('minecraft:variant')?.value ?? 0; // 1
 const mark = (mob) => mob.getComponent('minecraft:mark_variant')?.value ?? 0; // 1 为死门、逝者不休或充能
 
 system.runInterval(() => {
-  if (isFullMoonNight()) {
+  if (isRageNight()) {
     for (const type of CALM) for (const mob of everywhere(type)) {
       if (!waiting.has(mob.id) && !mark(mob) && !mob.getComponent('minecraft:riding') && !mob.hasTag('resurge:captain')) { // 变身会从马上掉下来，骑兵不变
         mob.triggerEvent('resurge:moon_touched');
-        schedule(mob, 'resurge:moon_rage', () => isFullMoonNight() && !mark(mob) && !isSealed(mob));
+        schedule(mob, 'resurge:moon_rage', () => isRageNight() && !mark(mob) && !isSealed(mob));
       }
     }
   } else {
-    for (const type of RAGING) for (const mob of everywhere(type)) if (variant(mob) === 1) schedule(mob, 'resurge:calm', () => !isFullMoonNight());
+    for (const type of RAGING) for (const mob of everywhere(type)) if (variant(mob) === 1) schedule(mob, 'resurge:calm', () => !isRageNight());
   }
 }, 40);
 
-// 狂暴亡灵已经死过一次，除非是被满月催出来的。满月夜死亡时，还可能留下月亮的馈赠
+// 狂暴亡灵已经死过一次，除非是被月亮催出来的。这样的夜里死亡，还可能留下月亮的馈赠
 world.afterEvents.entityDie.subscribe(({ deadEntity: mob }) => {
   if (!RAGING.includes(mob.typeId)) return;
   if (variant(mob) !== 1) leaveSoul(mob);
-  if (!isFullMoonNight()) return;
+  if (!isRageNight()) return;
   const { x, y, z } = mob.location;
   mob.dimension.runCommand(`loot spawn ${x} ${y} ${z} loot "specials/moon_loot"`);
 });

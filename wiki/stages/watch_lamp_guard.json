@@ -1,0 +1,15 @@
+{
+  "blocks": {"l": ["resurge:watch_lamp", {"resurge:keeper": "hired"}], "b": "stone_bricks", "m": "mossy_stone_bricks"},
+  "floors": [
+    ["bbbb", "bmbb", "bbbb"],
+    ["bbbm", "bbbb", "mbbb"],
+    ["b...", ".l..", "...."]
+  ],
+  "mobs": [
+    ["night_watcher", 3, 2, 1.4, "east"],
+    ["zombie", 8, 0, 1.4, -100],
+    ["zombie:baby", 9.4, 0, 0, -100],
+    ["creeper", 7.6, 0, -1.6, -120]
+  ],
+  "night": "上弦月"
+}

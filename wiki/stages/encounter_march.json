@@ -1,0 +1,7 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]
+  ],
+  "mobs": [["pillager", 2, 1, 4.6, "south"], ["pillager", 4, 1, 5, "south"], ["pillager", 6, 1, 4.6, "south"], ["vindicator", 3, 1, 2.6, "south"], ["evocation_illager", 0.6, 1, 2, "south"], ["ravager", 6, 1, 1.6, "south"]]
+}

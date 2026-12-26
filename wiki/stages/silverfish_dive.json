@@ -1,0 +1,10 @@
+{
+  "blocks": {"s": "stone", "c": "cobblestone", "g": "gravel"},
+  "floors": [
+    ["sssss", "sscss", "sssss", "scsss", "sssss"],
+    ["sssss", "s....", ".....", ".....", "....."],
+    ["sscss", "s....", ".....", ".....", "....."]
+  ],
+  "mobs": [["silverfish", 2.6, 1, 2.6, "south"]],
+  "sparks": [["dust", 2.6, 1.2, 2.6, 0.9, 9]]
+}

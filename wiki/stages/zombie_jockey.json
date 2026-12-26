@@ -1,0 +1,30 @@
+{
+  "blocks": {
+    "g": "grass_block",
+    "d": "coarse_dirt"
+  },
+  "floors": [
+    [
+      "gggg",
+      "gdgg",
+      "gddg",
+      "gggg"
+    ]
+  ],
+  "mobs": [
+    [
+      "zombie",
+      1.5,
+      1,
+      1.5,
+      -135
+    ],
+    [
+      "zombie:baby",
+      1.75,
+      2.175,
+      1.25,
+      -135
+    ]
+  ]
+}

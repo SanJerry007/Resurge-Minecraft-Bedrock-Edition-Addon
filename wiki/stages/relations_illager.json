@@ -1,0 +1,14 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]
+  ],
+  "mobs": [
+    ["zombie", 1, 1, 1.4, "east"],
+    ["zombie:iron_sword", 2.6, 1, 3, "east"],
+    ["husk", 0.8, 1, 4, "east"],
+    ["pillager", 7, 1, 1.2, "west"],
+    ["vindicator", 5, 1, 3, "west"],
+    ["pillager", 7.4, 1, 4.2, "west"]
+  ]
+}

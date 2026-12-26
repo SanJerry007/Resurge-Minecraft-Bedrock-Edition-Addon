@@ -1,0 +1,7 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["ggggg", "ggggg", "ggggg", "ggggg"]
+  ],
+  "mobs": [["spider", 2, 1, 2, "south"], ["skeleton:bow", 2, 1.35, 1.8, "south"]]
+}

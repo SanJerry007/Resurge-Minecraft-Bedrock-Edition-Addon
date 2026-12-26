@@ -1,0 +1,49 @@
+{
+ "blocks": {
+  "g": "grass_block"
+ },
+ "floors": [
+  [
+   "ggggggg",
+   "ggggggg",
+   "ggggggg",
+   "ggggggg",
+   "ggggggg",
+   "ggggggg",
+   "ggggggg"
+  ]
+ ],
+ "mobs": [
+  [
+   "phantom",
+   3,
+   7.4,
+   2,
+   "south"
+  ],
+  [
+   "zombie:baby",
+   3,
+   4.4,
+   2,
+   "south"
+  ],
+  [
+   "player:iron_sword",
+   5,
+   1,
+   5,
+   215
+  ]
+ ],
+ "sparks": [
+  [
+   "void",
+   3,
+   7.4,
+   2,
+   0.8,
+   10
+  ]
+ ]
+}

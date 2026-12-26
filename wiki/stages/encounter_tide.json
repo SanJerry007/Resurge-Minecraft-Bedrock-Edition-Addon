@@ -1,0 +1,8 @@
+{
+  "blocks": {"w": "water", "s": "sand"},
+  "floors": [
+    ["wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww"],
+    ["wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww"]
+  ],
+  "mobs": [["boat", 3, 1.7, 4, "east"], ["player", 3, 1.6, 4, "east"], ["drowned", 1, 0.8, 1, "south"], ["drowned:trident", 7, 0.8, 5, "south"], ["drowned", 4.6, 0.8, 1.6, "south"], ["zombie_nautilus", 7, 1, 2, "south"], ["drowned", 7, 1.9, 1.8, "south"]]
+}

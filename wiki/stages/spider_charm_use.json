@@ -1,0 +1,8 @@
+{
+  "blocks": {"g": "grass_block", "w": "web"},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"],
+    [".........", "....w....", ".........", ".........", "w........", ".........", ".......w.", ".........", "........."]
+  ],
+  "mobs": [["player", 4, 1, 4, "south"], ["creeper", 4, 1, 1, "south"], ["spider", 0.4, 1, 4, "east"], ["skeleton:bow", 7, 1, 6, "west"]]
+}

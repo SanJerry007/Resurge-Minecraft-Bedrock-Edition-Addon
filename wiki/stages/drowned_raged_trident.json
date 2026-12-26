@@ -1,0 +1,11 @@
+{
+  "blocks": {"s": "sand", "g": "gravel", "w": "water"},
+  "floors": [
+    ["sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss"],
+    ["wwwwsssss", "wwwwwssss", "wwwwwssss", "wwwwsssss", "wwwwsssss"]
+  ],
+  "mobs": [
+    ["drowned_raged:trident", 1.6, 1.2, 2, "east"],
+    ["player", 7.4, 2, 2.4, "west"]
+  ]
+}

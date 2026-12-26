@@ -1,0 +1,11 @@
+{
+  "blocks": {"g": "grass_block", "p": "gravel"},
+  "floors": [
+    ["gggpggg", "gggpggg", "pppppgg", "gggpggg", "gggpggg"]
+  ],
+  "mobs": [
+    ["iron_golem", 2, 1, 1.6, "south"],
+    ["villager_v2", 4.8, 1, 2.4, "west"]
+  ],
+  "sparks": [["heal", 2, 2.6, 1.8, 1, 14]]
+}

@@ -1,0 +1,7 @@
+{
+  "blocks": {"l": ["resurge:watch_lamp", {"resurge:keeper": "own"}]},
+  "floors": [
+    ["l"]
+  ],
+  "mobs": []
+}

@@ -1,0 +1,55 @@
+{
+	"format_version": "1.26.0",
+	"minecraft:entity": {
+		"description": {
+			"identifier": "resurge:moon_veil",
+			"is_spawnable": false,
+			"is_summonable": true,
+			"properties": {
+				"resurge:event": {
+					"type": "int",
+					"range": [0, 15],
+					"default": 0,
+					"client_sync": true
+				}
+			}
+		},
+		"components": {
+			"minecraft:type_family": {
+				"family": ["moon_veil"]
+			},
+			"minecraft:transient": {},
+			"minecraft:health": {
+				"value": 1,
+				"max": 1
+			},
+			"minecraft:collision_box": {
+				"width": 0,
+				"height": 0
+			},
+			"minecraft:physics": {
+				"has_gravity": false,
+				"has_collision": false
+			},
+			"minecraft:pushable": {
+				"is_pushable": false,
+				"is_pushable_by_piston": false
+			},
+			"minecraft:knockback_resistance": {
+				"value": 1
+			},
+			"minecraft:fire_immune": {},
+			"minecraft:breathable": {
+				"breathes_air": true,
+				"breathes_water": true,
+				"breathes_lava": true,
+				"breathes_solids": true
+			},
+			"minecraft:damage_sensor": {
+				"triggers": [
+					{ "cause": "all", "deals_damage": "no" }
+				]
+			}
+		}
+	}
+}

@@ -1,0 +1,7 @@
+{
+  "blocks": {"g": "grass_block", "s": "snow", "m": "mud", "d": "sand"},
+  "floors": [
+    ["gggsssmmmddd", "gggsssmmmddd", "gggsssmmmddd", "gggsssmmmddd"]
+  ],
+  "mobs": [["spider", 1, 1, 1.8, "south"], ["skeleton:bow", 1, 1.35, 1.6, "south"], ["spider", 4, 1, 1.8, "south"], ["stray:bow", 4, 1.35, 1.6, "south"], ["spider", 7, 1, 1.8, "south"], ["bogged:bow", 7, 1.35, 1.6, "south"], ["spider", 10, 1, 1.8, "south"], ["parched:bow", 10, 1.35, 1.6, "south"]]
+}

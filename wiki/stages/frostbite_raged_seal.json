@@ -1,0 +1,13 @@
+{
+  "blocks": {"s": "snow", "i": "packed_ice"},
+  "floors": [
+    ["sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss"],
+    [".........", ".........", ".........", ".........", "....i...."],
+    ["", "", "", "", "....i...."]
+  ],
+  "mobs": [
+    ["frostbite", 4, 1, 4, "south"],
+    ["player:iron_pickaxe", 6.4, 1, 2.6, "west"]
+  ],
+  "rings": [["ice", 4, 1, 4, 4]]
+}

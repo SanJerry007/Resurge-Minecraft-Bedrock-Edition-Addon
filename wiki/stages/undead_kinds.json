@@ -1,0 +1,7 @@
+{
+  "blocks": {"g": "grass_block", "d": "sand", "n": "snow", "m": "mud", "s": "stone"},
+  "floors": [
+    ["ggddnnssggnnmmdd", "ggddnnssggnnmmdd", "ggddnnssggnnmmdd"]
+  ],
+  "mobs": [["zombie", 0.5, 1, 1, "south"], ["husk", 2.5, 1, 1, "south"], ["frostbite", 4.5, 1, 1, "south"], ["drowned", 6.5, 1, 1, "south"], ["skeleton", 8.5, 1, 1, "south"], ["stray", 10.5, 1, 1, "south"], ["bogged", 12.5, 1, 1, "south"], ["parched", 14.5, 1, 1, "south"]]
+}

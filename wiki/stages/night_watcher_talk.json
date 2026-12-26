@@ -1,0 +1,12 @@
+{
+  "blocks": {"b": "stone_bricks", "l": ["resurge:watch_lamp", {"resurge:keeper": "own"}]},
+  "floors": [
+    ["bbbbb", "bbbbb", "bbbbb", "bbbbb"],
+    [".....", ".l...", ".....", "....."]
+  ],
+  "mobs": [
+    ["night_watcher", 1.2, 1, 2.6, "east"],
+    ["player", 3.6, 1, 2.6, "west"]
+  ],
+  "night": ""
+}

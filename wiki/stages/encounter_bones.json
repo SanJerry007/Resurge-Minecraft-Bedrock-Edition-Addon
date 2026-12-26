@@ -1,0 +1,9 @@
+{
+  "blocks": {"s": "sand", "a": "sandstone", "c": "cactus"},
+  "floors": [
+    ["sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss"],
+    ["aa.......", "a........"]
+  ],
+  "mobs": [["player:iron_sword", 1.4, 1, 5, 135], ["parched", 5, 1, 0.6, 210], ["parched", 7.6, 1, 2.6, 230], ["parched", 5.6, 1, 2.6, 210], ["skeleton_horse:rider", 7.4, 1, 0.4, 210],
+           ["arrow", 3.4, 1.2, 4.4, "south"], ["arrow", 3, 1.2, 6, "south"], ["arrow", 0.6, 1.2, 3, "south"]]
+}

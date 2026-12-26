@@ -6,6 +6,7 @@ import { kindAt } from '../core/blocks.js';
 import { COLOR, ring, sparkle } from '../core/fx.js';
 import { groundAt, spotAround } from '../core/ground.js';
 import { alive, healthOf } from '../core/health.js';
+import { say } from '../core/hud.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { playersIn } from '../core/senses.js';
@@ -135,7 +136,7 @@ function land(mob, own) {
 function swallow(mob, p, own) {
   own.prey = p;
   own.pain = 0;
-  p.onScreenDisplay.setActionBar('§a被吞进去了，用力打它！');
+  say(p, '§a被吞进去了，用力打它！');
   during(mob, K.hold_seconds * 20, () => {
     if (!p.isValid || own.pain >= K.release_damage || distance(p.location, mob.location) > 6) return false;
     hold(mob, 4);

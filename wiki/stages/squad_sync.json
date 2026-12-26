@@ -1,0 +1,17 @@
+{
+  "blocks": {"g": "grass_block", "c": "cobblestone", "b": "crafting_table", "f": "furnace"},
+  "floors": [
+    ["gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg"],
+    ["", "", "..cccc.ccc", "..c.....bf", "..c.......", "..........", "..c.......", ""],
+    ["", "", "..cccc.ccc", "..c.......", "..c.......", "..........", "..c.......", ""],
+    ["", "", "..cccccccc", "..c.......", "..c.......", "..c.......", "..c.......", ""]
+  ],
+  "mobs": [
+    ["zombie_raged", 6, 1, 2.2, "south"],
+    ["zombie_raged:iron_pickaxe", 2.2, 1, 5, "east"],
+    ["zombie_raged", 0.6, 1, 5.4, "east"],
+    ["zombie_raged:baby", 1, 1, 6.6, "east"],
+    ["player", 7, 1, 6, "north"]
+  ],
+  "sparks": [["dust", 6, 1.4, 2.6, 0.4, 8], ["dust", 2.6, 1.4, 5, 0.4, 8]]
+}

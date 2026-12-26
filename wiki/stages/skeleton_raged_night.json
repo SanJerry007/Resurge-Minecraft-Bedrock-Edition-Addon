@@ -1,0 +1,5 @@
+{
+  "floors": [],
+  "mobs": [["skeleton_raged", 6, 1, 0.4, "south"], ["skeleton_raged:iron_armor", 4, 1, 3.4, "south"], ["skeleton_raged", 9.8, 1, 2.8, "south"], ["skeleton_raged:chainmail_armor", 2, 1, 6, "south"], ["skeleton_raged", 11.4, 1, 0, "south"]],
+  "night": "血月"
+}

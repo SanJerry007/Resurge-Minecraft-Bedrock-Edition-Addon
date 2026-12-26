@@ -1,0 +1,18 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["ggggggggggg", "ggggggggggg", "ggggggggggg", "ggggggggggg", "ggggggggggg"]
+  ],
+  "mobs": [
+    ["zombie", 1.0, 1, 1, "south"],
+    ["husk", 3.2, 1, 1, "south"],
+    ["frostbite", 5.4, 1, 1, "south"],
+    ["drowned", 7.6000000000000005, 1, 1, "south"],
+    ["skeleton", 9.8, 1, 1, "south"],
+    ["zombie_raged", 1.0, 1, 3, "south"],
+    ["husk_raged", 3.2, 1, 3, "south"],
+    ["frostbite_raged", 5.4, 1, 3, "south"],
+    ["drowned_raged", 7.6000000000000005, 1, 3, "south"],
+    ["skeleton_raged", 9.8, 1, 3, "south"]
+  ]
+}

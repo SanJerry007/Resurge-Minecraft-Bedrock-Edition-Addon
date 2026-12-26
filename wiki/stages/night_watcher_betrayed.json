@@ -1,0 +1,12 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]
+  ],
+  "mobs": [
+    ["night_watcher", 1, 1, 2, "east"],
+    ["arrow", 4.4, 2.4, 2, 90],
+    ["player:iron_sword", 7, 1, 2, "west"]
+  ],
+  "yaw": 135
+}

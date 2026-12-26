@@ -1,0 +1,17 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.moon_veil.follow": {
+			"loop": true,
+			"bones": {
+				"follow": {
+					"position": ["v.px", "v.py", "v.pz"],
+					"rotation": [0, "-q.body_y_rotation", 0]
+				},
+				"orbit": {
+					"rotation": [0, 0, "180 - v.theta"]
+				}
+			}
+		}
+	}
+}

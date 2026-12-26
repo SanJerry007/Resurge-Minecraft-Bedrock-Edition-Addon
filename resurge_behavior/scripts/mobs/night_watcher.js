@@ -1,4 +1,4 @@
-// 守夜人：灯亮着，他就站在灯旁射怪物。跟他说话，他会告诉你今晚来什么。
+// 守夜人：灯亮着，他就站在灯旁射怪物。跟他说话，他会看一眼月亮，告诉你今晚有没有不对劲。
 // 哨塔里那盏灯是他自己的，谁动他就跟谁打；你用残魂点亮的灯，他替你守。
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
@@ -6,12 +6,12 @@ import { leadShots } from '../core/aim.js';
 import { COLOR, sparkle } from '../core/fx.js';
 import { footing } from '../core/ground.js';
 import { beforeHurt, heal, healthOf, restore } from '../core/health.js';
+import { say } from '../core/hud.js';
 import { memoryOf } from '../core/mind.js';
-import { awakeOn, isNight } from '../core/moon.js';
+import { PHASES, eventOn, isNight } from '../core/moon.js';
 import { blockBetween } from '../core/senses.js';
 import { above, center, distance, shift } from '../core/space.js';
 import { consume, mainhand } from '../items.js';
-import { tonight } from '../night.js';
 
 const W = CONFIG.watcher;
 const TYPE = 'resurge:night_watcher', LAMP = 'resurge:watch_lamp', KEEPER = 'resurge:keeper'; // KEEPER 是灯的状态：none 灭着，own 他自己的，hired 替你守
@@ -82,8 +82,8 @@ function watch({ block }) {
 }
 
 function light({ block, player: p }) {
-  if (block.permutation.getState(KEEPER) !== 'none') return p.onScreenDisplay.setActionBar('§7灯亮着，他在守夜');
-  if (mainhand(p)?.typeId !== 'resurge:soul') return p.onScreenDisplay.setActionBar('§7灯是冷的，要一缕残魂才点得着');
+  if (block.permutation.getState(KEEPER) !== 'none') return say(p, '§7灯亮着，他在守夜');
+  if (mainhand(p)?.typeId !== 'resurge:soul') return say(p, '§7灯是冷的，要一缕残魂才点得着');
   consume(p);
   block.setPermutation(block.permutation.withState(KEEPER, 'hired'));
 }
@@ -114,12 +114,10 @@ beforeHurt((event) => {
   });
 });
 
-// 跟他说话：先说今晚的主角，再说最后一波的头领
-const said = new Set(); // 听过前半句的玩家 id
+// 跟他说话：他先看看月亮
+const WORDS = { blood: '月亮要流血了。今晚谁都别睡。', soul: '今晚的月亮是冷的。打倒的，要打两次。', gold: '好月色。值钱的东西今晚会自己走出来。' };
 world.afterEvents.playerInteractWithEntity.subscribe(({ player: p, target: mob }) => {
   if (mob.typeId !== TYPE || mob.hasTag(ANGRY)) return;
-  const star = tonight(), more = said.delete(p.id) && star.last && awakeOn(world.getDay());
-  if (!more) said.add(p.id);
-  p.sendMessage(`§7守夜人：§r${more ? `后半夜当心${star.last.mobs.map((who) => who.name).join('和')}。${star.last.hint}` : `今晚是${star.name}。${star.hint}`}`);
+  p.sendMessage(`§7守夜人：§r${WORDS[eventOn(world.getDay())] ?? `${PHASES[world.getMoonPhase()]}。今晚的月亮很安静。`}`);
   p.playSound('mob.skeleton.say', { pitch: 0.6, volume: 0.6 });
 });

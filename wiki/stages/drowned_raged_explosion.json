@@ -1,0 +1,15 @@
+{
+  "blocks": {"g": "grass_block", "d": "dirt", "c": "cobblestone", "o": "oak_planks"},
+  "floors": [
+    ["dddddddddd", "dddddddddd", "dddddddddd", "dddddddddd", "dddddddddd", "dddddddddd"],
+    ["gggggggggg", "ggggggdggg", "gggggddggg", "ggggggdggg", "gggggggggg", "gggggggggg"],
+    ["......c...", "......c...", "", "", "......c...", "......c..."],
+    ["......c...", "", "", "", "......c...", "......c..."],
+    ["......c...", "", "", "", "", "......c..."]
+  ],
+  "mobs": [
+    ["drowned_raged:trident", 1, 2, 2.4, "east"],
+    ["player", 8.6, 2, 2.6, "west"]
+  ],
+  "sparks": [["dust", 6, 3, 2.6, 0.9, 30]]
+}

@@ -1,0 +1,9 @@
+{
+  "floors": [],
+  "mobs": [
+    ["player:lightning_energy_core", 0, 0, 3.6, "east"],
+    ["creeper:charged", 4.6, 0, 1.8, -135],
+    ["creeper", 6.6, 0, 0, -135]
+  ],
+  "night": "上弦月"
+}

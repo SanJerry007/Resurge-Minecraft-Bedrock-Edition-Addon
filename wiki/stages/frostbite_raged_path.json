@@ -1,0 +1,13 @@
+{
+  "blocks": {"s": "snow", "w": "water", "i": "frosted_ice", "d": "dirt"},
+  "floors": [
+    ["ddddddddd", "ddddddddd", "ddddddddd", "ddddddddd", "ddddddddd", "ddddddddd", "ddddddddd"],
+    ["sswiiiwww", "ssiiiiiww", "siiiiiiiw", "siiiiiiiw", "siiiiiiiw", "ssiiiiiww", "sswiiiwww"]
+  ],
+  "mobs": [
+    ["frostbite_raged", 4, 2, 3, "east"],
+    ["zombie_raged", 2.4, 2, 3.4, "east"],
+    ["frostbite_raged", 1.4, 2, 4.6, "east"],
+    ["zombie_raged", 0.6, 2, 2, "east"]
+  ]
+}

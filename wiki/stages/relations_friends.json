@@ -1,0 +1,14 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]
+  ],
+  "mobs": [
+    ["iron_golem", 1.4, 1, 1.6, "east"],
+    ["snow_golem", 2, 1, 4, "east"],
+    ["night_watcher", 0.6, 1, 3, "east"],
+    ["zombie", 5.4, 1, 1.6, "west"],
+    ["spider", 7, 1, 3, "west"],
+    ["zombie", 5.6, 1, 4.2, "west"]
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "blocks": {
+    "s": "snow",
+    "w": "water",
+    "i": "frosted_ice",
+    "d": "dirt"
+  },
+  "floors": [
+    [
+      "ddddddddd",
+      "ddddddddd",
+      "ddddddddd",
+      "ddddddddd",
+      "ddddddddd",
+      "ddddddddd"
+    ],
+    [
+      "ssswwwwww",
+      "sssiiiwww",
+      "iiiiiiiww",
+      "sssiiiiww",
+      "sssiiiwww",
+      "ssswwwwww"
+    ]
+  ],
+  "mobs": [
+    [
+      "frostbite",
+      4.6,
+      2,
+      2.4,
+      "east"
+    ],
+    [
+      "zombie",
+      2.6,
+      2,
+      2.6,
+      "east"
+    ],
+    [
+      "frostbite:baby",
+      1,
+      2,
+      3.6,
+      "east"
+    ],
+    [
+      "zombie",
+      0.6,
+      2,
+      1.4,
+      "east"
+    ]
+  ]
+}

@@ -3,7 +3,7 @@ import json
 from html.parser import HTMLParser
 
 HEAD = """// 月历里能翻到的页面，由 tools/wiki.py 从 wiki 生成，别手改。
-// {a|b|c|d|e} 是新月到满月的五个数，打开时标出今晚的那个。
+// {a|b|c|d|e|f} 是从新月到满月的五个数和血月的一个，打开时标出今晚的那个。
 """
 
 
@@ -83,8 +83,8 @@ def text(html):
     return '\n'.join(t.lines).strip('\n')
 
 
-def write(path, pages, names):
-    """pages: nested {title, text, icon?, id?, pages?}; names: identifier -> Chinese name, for tonight's page."""
+def write(path, pages):
+    """pages: nested {title, text, icon?, id?, pages?}."""
     def dump(node, deep):
         pad = '  ' * deep
         own = ', '.join(f'{k}: {json.dumps(node[k], ensure_ascii=False)}' for k in ('id', 'title', 'icon', 'text') if node.get(k))
@@ -92,4 +92,4 @@ def write(path, pages, names):
             return f'{pad}{{ {own} }}'
         return f'{pad}{{ {own}, pages: [\n' + ',\n'.join(dump(n, deep + 1) for n in node['pages']) + f',\n{pad}] }}'
     body = 'export const PAGES = [\n' + ',\n'.join(dump(n, 1) for n in pages) + ',\n];\n'
-    path.write_text(f'{HEAD}export const NAMES = {json.dumps(names, ensure_ascii=False)};\n{body}', encoding='utf-8', newline='\n')
+    path.write_text(HEAD + body, encoding='utf-8', newline='\n')

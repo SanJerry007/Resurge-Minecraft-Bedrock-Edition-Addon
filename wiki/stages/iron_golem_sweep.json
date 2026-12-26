@@ -1,0 +1,14 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["gggggggg", "gggggggg", "gggggggg", "gggggggg", "gggggggg", "gggggggg", "gggggggg"]
+  ],
+  "mobs": [
+    ["iron_golem:attacking", 3, 1, 1.6, "south"],
+    ["zombie", 3, 1.7, 4.2, "north"],
+    ["zombie", 1, 1.4, 4, "north"],
+    ["zombie", 5.2, 1.5, 3.6, -120],
+    ["zombie:baby", 4.2, 1.9, 5.4, "north"]
+  ],
+  "sparks": [["dust", 3, 1.6, 3.6, 1.2, 14]]
+}

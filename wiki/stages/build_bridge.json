@@ -1,0 +1,17 @@
+{
+  "blocks": {"g": "grass_block", "s": "stone", "d": "dirt", "l": "lava", "i": "iron_ore", "k": "coal_ore"},
+  "floors": [
+    ["ssslllllsss", "ssslllllsss", "ssslllllsss", "ssslllllsss", "ssslllllsss"],
+    ["sis.....sks", "sss.....ssi", "sss.....sss", "sks.....sss", "sss.....sis"],
+    ["sss.....sss", "sks.....sss", "sss.....sis", "sss.....sss", "sss.....sks"],
+    ["ggg.....ggg", "ggg.....ggg", "gggddd..ggg", "ggg.....ggg", "ggg.....ggg"]
+  ],
+  "mobs": [
+    ["zombie", 5, 4, 2, "east"],
+    ["zombie", 3.2, 4, 2, "east"],
+    ["zombie", 1.4, 4, 1.4, "east"],
+    ["zombie:baby", 1.4, 4, 3, "east"],
+    ["player", 9, 4, 2, "west"]
+  ],
+  "sparks": [["dust", 5.6, 3.8, 2, 0.3, 8]]
+}

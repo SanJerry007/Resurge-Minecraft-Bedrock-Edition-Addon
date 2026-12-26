@@ -1,0 +1,15 @@
+{
+  "blocks": {"s": "sand", "b": "sandstone", "r": "red_sand", "c": "chiseled_sandstone", "m": "smooth_sandstone"},
+  "floors": [
+    ["bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb"],
+    ["ssssssss", "ssssssss", "ssssssss", "ssssssss", "ssssssss", "ssssssss"],
+    ["...mbbbb", "........", "........", "........", "........", "........"],
+    ["....bbb.", "", "", "", "", ""]
+  ],
+  "mobs": [
+    ["husk_raged:iron_sword", 2, 2, 2, "south"],
+    ["husk_raged", 4.4, 2, 2.6, "south"],
+    ["husk_raged:golden_armor", 6, 2, 1.8, "south"],
+    ["husk_raged", 1.6, 2, 4.4, "south"]
+  ]
+}

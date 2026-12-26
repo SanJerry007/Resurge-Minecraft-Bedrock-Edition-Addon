@@ -1,0 +1,13 @@
+{
+  "floors": [],
+  "mobs": [
+    ["drowned_raged", 7, 1, 1, "south"],
+    ["drowned_raged:trident", 5, 1, 4, "south"],
+    ["drowned_raged:iron_armor", 9.4, 1, 2.6, "south"],
+    ["drowned_raged", 7.2, 1, 5.4, "south"],
+    ["drowned_raged", 3, 1, 5, "south"],
+    ["drowned_raged", 1.4, 1, 7.4, "south"],
+    ["drowned_raged", 11.6, 1, 0.2, "south"]
+  ],
+  "night": "血月"
+}

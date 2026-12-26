@@ -1,11 +1,11 @@
-// 第二条命：受到致命一击时，按月相决定是死去，还是以另一种方式继续。
+// 第二条命：受到致命一击时，按月相决定是死去，还是以另一种方式继续。魂月里必定继续。
 //   secondLife('minecraft:zombie', { chance: [0, ...], begin(mob, killer) {} })
 // 每只生物只掷一次骰。begin 在下一刻执行，那时生物还活着，血量停在被打之前。
 // 撑过第二条命的玩家可能得到一缕残魂；死在断生之刃下的生物没有第二条命。
 import { ItemStack, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { alive, beforeHurt, healthOf } from './health.js';
-import { moonLevel } from './moon.js';
+import { eventNow, moonLevel } from './moon.js';
 import { nearestPlayer } from './senses.js';
 
 export const FINAL = ['void', 'selfDestruct', 'suicide', 'override']; // 掉进虚空、被指令杀死，不给第二条命
@@ -22,9 +22,11 @@ export const spend = (mob) => {
 
 const SOUL = CONFIG.soul;
 export function leaveSoul(mob) {
-  if (Math.random() < SOUL.chance && nearestPlayer(mob, SOUL.range)) mob.dimension.spawnItem(new ItemStack('resurge:soul', 1), mob.location);
+  if ((eventNow() === 'soul' || Math.random() < SOUL.chance) && nearestPlayer(mob, SOUL.range)) mob.dimension.spawnItem(new ItemStack('resurge:soul', 1), mob.location);
 }
 
+// 按月相掷一次骰，魂月里必中
+export const revives = (chance) => eventNow() === 'soul' || Math.random() < chance[moonLevel()];
 export const severed = ({ cause, damagingEntity: by }) => cause === 'entityAttack' && by?.typeId === 'minecraft:player'
   && by.getComponent('minecraft:equippable').getEquipment('Mainhand')?.typeId === 'resurge:severing_blade';
 
@@ -34,7 +36,7 @@ beforeHurt((event) => {
   if (healthOf(mob).currentValue > 0 || FINAL.includes(damageSource.cause)) return;
   if (spec.allow && !spec.allow(mob, damageSource)) return;
   spent.add(mob.id);
-  if (severed(damageSource) || Math.random() >= spec.chance[moonLevel()]) return;
+  if (severed(damageSource) || !revives(spec.chance)) return;
   event.cancel = true;
   reborn.add(mob.id);
   const killer = damageSource.damagingEntity;

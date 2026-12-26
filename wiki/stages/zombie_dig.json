@@ -1,0 +1,74 @@
+{
+  "blocks": {
+    "g": "grass_block",
+    "d": "dirt",
+    "b": "crafting_table",
+    "f": "furnace",
+    "t": "torch"
+  },
+  "floors": [
+    [
+      "ggggggg",
+      "ggggggg",
+      "ggggggg",
+      "ggggggg",
+      "ggggggg",
+      "ggggggg"
+    ],
+    [
+      ".dddddd",
+      ".d..b.f",
+      ".d.....",
+      ".d.....",
+      ".......",
+      "......."
+    ],
+    [
+      ".dddddd",
+      ".d.....",
+      ".......",
+      ".d.....",
+      "",
+      ""
+    ],
+    [
+      ".dddddd",
+      ".d.....",
+      ".d.....",
+      ".d.....",
+      "",
+      ""
+    ]
+  ],
+  "mobs": [
+    [
+      "zombie:iron_shovel",
+      2.1,
+      1,
+      2,
+      "east"
+    ],
+    [
+      "zombie",
+      0,
+      1,
+      2.4,
+      "east"
+    ],
+    [
+      "zombie:baby",
+      0,
+      1,
+      4,
+      "east"
+    ],
+    [
+      "zombie",
+      0.6,
+      1,
+      5,
+      "east"
+    ]
+  ],
+  "sparks": []
+}

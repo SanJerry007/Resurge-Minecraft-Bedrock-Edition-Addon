@@ -1,0 +1,16 @@
+{
+  "blocks": {"s": "sand", "b": "sandstone", "c": "cut_sandstone", "m": "smooth_sandstone", "t": "torch"},
+  "floors": [
+    ["sssssss", "sssssss", "sssssss", "sssssss", "sssssss", "sssssss"],
+    [".cccccc", "......b", "......b", "......b", "......b", "......c"],
+    [".cccccc", "......b", ".......", "......b", "......b", "......c"],
+    [".cccccc", "......b", "......b", "......b", "......b", "......c"]
+  ],
+  "mobs": [
+    ["husk_raged:iron_shovel", 5, 1, 2, "east"],
+    ["husk_raged", 4, 1, 3.6, "east"],
+    ["husk_raged", 2.6, 1, 1.8, "east"]
+  ],
+  "sparks": [["dust", 6, 2.5, 2, 0.45, 14]],
+  "yaw": 135
+}

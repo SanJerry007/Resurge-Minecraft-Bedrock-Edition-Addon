@@ -1,0 +1,63 @@
+{
+  "blocks": {
+    "g": "grass_block"
+  },
+  "floors": [
+    [
+      "ggggggggggg",
+      "ggggggggggg",
+      "ggggggggggg",
+      "ggggggggggg"
+    ]
+  ],
+  "mobs": [
+    [
+      "zombie_horse:rider",
+      1.4,
+      1,
+      1.5,
+      "east"
+    ],
+    [
+      "player",
+      8.4,
+      1,
+      1.7,
+      "west"
+    ]
+  ],
+  "sparks": [
+    [
+      "dust",
+      3.4,
+      1.4,
+      1.5,
+      0.7,
+      5
+    ],
+    [
+      "dust",
+      5.4,
+      1.4,
+      1.5,
+      0.7,
+      5
+    ],
+    [
+      "dust",
+      7.4,
+      1.4,
+      1.5,
+      0.7,
+      5
+    ],
+    [
+      "dust",
+      9.4,
+      1.4,
+      1.5,
+      0.7,
+      5
+    ]
+  ]
+}

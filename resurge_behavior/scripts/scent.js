@@ -1,12 +1,12 @@
 // 混进尸群：披上一张尸皮的臭味，所有僵尸都会忽略你一阵子；穿齐尸皮四件，没狂暴的僵尸一直把你当同类。先动手就会露馅。
 import { system, world } from '@minecraft/server';
 import CONFIG from './config.js';
+import { say } from './core/hud.js';
 import { DISGUISE, SCENT } from './core/senses.js';
 
 const { zombie_leather: LEATHER, zombie_suit: SUIT } = CONFIG.items;
 const PARTS = { Head: 'helmet', Chest: 'chestplate', Legs: 'leggings', Feet: 'boots' };
 const exposed = new Map(); // 玩家 id -> 到什么时候为止露着馅
-const say = (p, text) => p.onScreenDisplay.setActionBar(text);
 
 export function smear(p) {
   p.addTag(SCENT);

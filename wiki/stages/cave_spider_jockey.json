@@ -1,0 +1,7 @@
+{
+  "blocks": {"s": "stone", "c": "cobblestone"},
+  "floors": [
+    ["sssss", "scsss", "ssscs", "sssss"]
+  ],
+  "mobs": [["cave_spider", 2, 1, 2, "south"], ["skeleton:bow", 2, 1.1, 1.8, "south"]]
+}

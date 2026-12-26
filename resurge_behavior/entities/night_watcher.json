@@ -123,6 +123,20 @@
 				"height": 1.9
 			},
 			"minecraft:nameable": {},
+			"minecraft:interact": {
+				"interactions": [
+					{
+						"on_interact": {
+							"filters": {
+								"test": "is_family",
+								"subject": "other",
+								"value": "player"
+							}
+						},
+						"interact_text": "action.interact.talk"
+					}
+				]
+			},
 			"minecraft:physics": {},
 			"minecraft:pushable_by_block": {},
 			"minecraft:breathable": {

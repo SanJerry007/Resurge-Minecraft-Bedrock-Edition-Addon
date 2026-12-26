@@ -1,27 +1,49 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
+<!doctype html>
+<html lang="zh-Hans-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>复生 wiki</title>
-<meta name="description" content="复生（Resurge）基岩版附加包的 wiki。查询八种月相的夜晚各来什么怪物，每种生物与原版的数值差异、技能、第二条命、掉落概率和生成规则，以及物品、合成、遗迹和僵尸小队机制。">
-<link rel="icon" href="img/moon-0.png">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=ZCOOL+QingKe+HuangYou&display=swap" media="print" onload="this.media='all'">
+<title>$TITLE</title>
+<meta name="description" content="$DESCRIPTION">
+<link rel="icon" href="img/ui/favicon.png">
+<script>(function(h,g){try{g=localStorage}catch(e){}function v(k){try{return g.getItem("wiki-"+k)}catch(e){}}var t=v("theme");h.dataset.theme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(v("width")==="fixed")h.dataset.width="fixed";if(v("notice")==="$NOTICE")h.classList.add("no-notice");h.classList.add("js")})(document.documentElement)</script>
 <link rel="stylesheet" href="style.css">
+<script defer src="app.js" onerror="document.documentElement.classList.remove('js')"></script>
 </head>
-<body>
-<header>
-<a class="brand" href="#home">复生</a>
-<div class="find"><input id="search" type="search" placeholder="搜索生物、物品、机制" aria-label="搜索" autocomplete="off"><div id="results" hidden></div></div>
-<button id="menu" type="button" aria-expanded="false" aria-controls="nav">目录</button>
+<body class="$KIND">
+<a class="skip" href="#content">跳到正文</a>
+<header class="site-header">
+<button type="button" class="hbtn phone" data-do="drawer" aria-expanded="false" aria-controls="sidebar" aria-label="打开导航菜单"><span class="icon i-menu" aria-hidden="true"></span></button>
+<a class="logo" href="index.html"><img class="logo-full" src="img/ui/logo.png" width="160" height="140" alt="复生Wiki"><img class="logo-word" src="img/ui/wordmark.png" width="98" height="20" alt="复生Wiki"></a>
+<nav aria-label="页面"><ul class="tabs"><li><a href="$SELF" aria-current="page">$FIRST</a></li><li class="of-page"><a href="$TALK">讨论</a></li></ul></nav>
+<nav aria-label="操作"><ul class="tabs"><li><a href="$SELF" aria-current="page">阅读</a></li><li class="only-wide of-page"><a href="$EDIT">编辑</a></li><li class="only-wide of-page"><a href="$SOURCE">编辑源代码</a></li><li class="only-wide of-page"><a href="$HISTORY">查看历史</a></li><li><details class="tab-more"><summary>更多<span class="icon i-fold" aria-hidden="true"></span></summary><ul class="menu-list"><li class="only-narrow of-page"><a href="$EDIT">编辑</a></li><li class="only-narrow of-page"><a href="$SOURCE">编辑源代码</a></li><li class="only-narrow of-page"><a href="$HISTORY">查看历史</a></li><li><button type="button" data-do="print">打印</button></li></ul></details></li></ul></nav>
+<form class="search" role="search">
+<button type="button" class="hbtn phone" data-do="close-search" aria-label="关闭搜索"><span class="icon i-close" aria-hidden="true"></span></button>
+<input type="search" name="q" placeholder="搜索复生Wiki" aria-label="搜索复生Wiki" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="submit" class="go" aria-label="搜索"><span class="icon i-search" aria-hidden="true"></span></button>
+<ul class="suggest" id="suggest" role="listbox" aria-label="搜索建议" hidden></ul>
+</form>
+<button type="button" class="hbtn phone" data-do="search" aria-label="搜索"><span class="icon i-search" aria-hidden="true"></span></button>
+<button type="button" class="hbtn phone" data-do="theme" aria-label="深色模式"><span class="icon i-moon" aria-hidden="true"></span><span class="icon i-sun" aria-hidden="true"></span></button>
+<ul class="personal"><li><button type="button" data-do="width" aria-label="固定页面宽度" title="固定页面宽度"><span class="icon i-width" aria-hidden="true"></span></button></li><li><button type="button" data-do="theme" aria-label="深色模式" title="深色模式"><span class="icon i-moon" aria-hidden="true"></span><span class="icon i-sun" aria-hidden="true"></span></button></li><li><a href="$REPO">GitHub</a></li></ul>
 </header>
-<div class="shell">
-<nav id="nav" aria-label="目录">%NAV%</nav>
-<main>%MAIN%</main>
-</div>
-<footer>复生 %VERSION%，原版数值取自 %VANILLA%。方块硬度数据来自 <a href="https://github.com/EndstoneMC/bedrock-data">EndstoneMC Bedrock Data</a>（CC BY 4.0）。<a href="%SOURCE%/README_CN.md#安装">安装方法</a> <a href="%REPO%">GitHub</a><br>非 Minecraft 官方产品，未经 Mojang 或 Microsoft 批准，也与它们无关。</footer>
-<script type="application/json" id="data">%DATA%</script>
-<script src="app.js"></script>
+<nav class="sidebar" id="sidebar" aria-label="站点导航">$SIDEBAR</nav>
+<div class="shade" data-do="drawer"></div>
+<main class="content" id="content" tabindex="-1">
+<div class="site-notice" data-notice="$NOTICE"><div class="msgbox green"><div>$NOTICE_TEXT</div></div><button type="button" class="icon-btn" data-do="notice" aria-label="关闭公告"><span class="icon i-close" aria-hidden="true"></span></button></div>
+<div class="page-head"><h1 id="firstHeading">$HEADING</h1><a class="feedback of-page" href="$ISSUE"><span class="icon i-horn" aria-hidden="true"></span>发送读者反馈</a></div>
+<div class="page-actions phone"><a class="first" href="index.html">$FIRST</a><a class="of-page" href="$ISSUE" aria-label="发送读者反馈"><span class="icon i-talk" aria-hidden="true"></span></a><a class="of-page" href="$EDIT" aria-label="编辑"><span class="icon i-edit" aria-hidden="true"></span></a></div>
+<article class="article">
+$ARTICLE
+</article>
+$CATEGORIES
+</main>
+<a class="last-mod phone of-page" href="$HISTORY"><span class="icon i-clock" aria-hidden="true"></span>最后编辑于$DATE<span class="icon i-fold" aria-hidden="true"></span></a>
+<footer class="site-footer">
+<p class="of-page">此页面最后编辑于$DATE。</p>
+<p>本站的文字、图表和《复生》的源代码采用<a href="$REPO/blob/main/LICENSE">GPL-3.0</a>授权。生物、物品和方块的图片由Minecraft基岩版的材质渲染而成，材质归Mojang所有。<br>本站不是Minecraft官方产品，未经Mojang或微软批准，也不与Mojang或微软关联。</p>
+<ul><li><a href="about.html">关于复生Wiki</a></li><li><a href="tutorial_install.html">安装</a></li><li><a href="versions.html">版本记录</a></li><li><a href="$REPO">源代码</a></li></ul>
+<div class="badges"><a class="badge" href="$REPO/blob/main/LICENSE"><img src="img/ui/favicon.png" width="20" height="20" alt=""><span>GPL-3.0</span><span>开源协议</span></a><a class="badge" href="$REPO"><img src="img/ui/favicon.png" width="20" height="20" alt=""><span>复生$VERSION</span><span>GitHub</span></a></div>
+</footer>
 </body>
 </html>

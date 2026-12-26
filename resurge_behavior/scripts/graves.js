@@ -1,13 +1,14 @@
 // 墓地：坟里的亡灵夜里听见有人走近，就从土里爬出来。每座坟只醒一次，碑上写着里面是谁。
-// 坟土上压着挖不动的东西，他就出不来；坟上有光照着，走近也不醒；新月叫不醒。
+// 坟土上压着挖不动的东西，他就出不来；坟上有光照着，走近也不醒；新月叫不醒，魂月一走近就醒。
 import { BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from './config.js';
 import { kindAt } from './core/blocks.js';
 import { COLOR, sparkle } from './core/fx.js';
-import { moonLevel } from './core/moon.js';
+import { say } from './core/hud.js';
+import { eventNow, moonLevel } from './core/moon.js';
 import { playersIn } from './core/senses.js';
 import { center, shift } from './core/space.js';
-import { localKind } from './night.js';
+import { localKind } from './raid.js';
 
 const G = CONFIG.grave, SOFT = CONFIG.tiers.normal.max_hardness;
 const STONE = 'resurge:gravestone', ASLEEP = 'resurge:asleep', SOIL = 'minecraft:coarse_dirt';
@@ -56,7 +57,7 @@ function wake(dim, at, stone) {
 }
 
 function listen({ block: { permutation: stone, dimension: dim, location: at } }) {
-  if (!stone.getState(ASLEEP) || Math.random() >= G.chance[moonLevel()]) return;
+  if (!stone.getState(ASLEEP) || Math.random() >= (eventNow() === 'soul' ? 1 : G.chance[moonLevel()])) return;
   if (!playersIn(dim, { location: at, maxDistance: G.range }).length || dim.getLightLevel(shift(soilOf(at, stone)[0], 0, 1, 0)) > G.light) return;
   if (dim.getEntities({ families: ['undead'], location: at, maxDistance: 24 }).length < G.crowd[moonLevel()]) wake(dim, at, stone);
 }
@@ -73,7 +74,7 @@ function disturb(dim, at, stone) {
 system.beforeEvents.startup.subscribe(({ blockComponentRegistry: registry }) => registry.registerCustomComponent(STONE, {
   onTick: listen,
   onBreak: ({ block, brokenBlockPermutation }) => disturb(block.dimension, block.location, brokenBlockPermutation),
-  onPlayerInteract: ({ block, player }) => player.onScreenDisplay.setActionBar(`§7${block.permutation.getState(ASLEEP) ? whoIn(block.location).text : '里面没有人。'}`),
+  onPlayerInteract: ({ block, player }) => say(player, `§7${block.permutation.getState(ASLEEP) ? whoIn(block.location).text : '里面没有人。'}`),
 }));
 
 world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation }) => {

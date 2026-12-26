@@ -1,0 +1,7 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]
+  ],
+  "mobs": [["creeper", 4, 1, 4, "south"], ["player", 4, 1, 6.4, "north"], ["zombie", 0.8, 1, 2.6, -66], ["zombie", 7.4, 1, 1.6, 55], ["skeleton:bow", 7.4, 1, 5.2, 109]]
+}

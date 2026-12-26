@@ -1,0 +1,35 @@
+{
+	"format_version": "1.10.0",
+	"render_controllers": {
+		"controller.render.moon_veil.moon": {
+			"arrays": {
+				"textures": {
+					"Array.looks": ["Texture.blood", "Texture.soul", "Texture.gold"]
+				}
+			},
+			"geometry": "Geometry.moon",
+			"materials": [{ "*": "Material.tint" }],
+			"textures": ["Array.looks[v.look]"],
+			"ignore_lighting": true,
+			"overlay_color": { "r": 1, "g": 1, "b": 1, "a": "1 - v.s" }
+		},
+		"controller.render.moon_veil.glow": {
+			"arrays": {
+				"textures": {
+					"Array.looks": ["Texture.blood", "Texture.soul", "Texture.gold"]
+				}
+			},
+			"geometry": "Geometry.glow",
+			"materials": [{ "*": "Material.glow" }],
+			"textures": ["Array.looks[v.look]"],
+			"ignore_lighting": true,
+			"overlay_color": { "r": 0, "g": 0, "b": 0, "a": "1 - v.s" }
+		},
+		"controller.render.moon_veil.mark": {
+			"geometry": "Geometry.mark",
+			"materials": [{ "*": "Material.mark" }],
+			"textures": ["Texture.blood"],
+			"ignore_lighting": true
+		}
+	}
+}

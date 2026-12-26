@@ -1,0 +1,16 @@
+{
+  "blocks": {"c": "stone_bricks", "m": "mossy_stone_bricks", "g": "grass_block", "a": "stone_brick_wall"},
+  "floors": [
+    ["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"],
+    ["cc.....", "cm....."],
+    ["mc.....", "cc....."],
+    ["cc.....", "cm....."],
+    ["mc.....", "cc....."],
+    ["cc.....", "cm....."],
+    ["mc.....", "cc....."],
+    ["aa", "a"]
+  ],
+  "mobs": [
+    ["player:moon_silk", 3.6, 3.6, 2, "south"]
+  ]
+}

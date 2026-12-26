@@ -1,0 +1,5 @@
+{
+  "night": "",
+  "floors": [],
+  "mobs": [["player:moon_detector_noise", 0, 0, 5, "east"], ["zombie:iron_armor", 3.4, 0, 0.8, -135], ["zombie:baby", 4.8, 0, 2.2, -135], ["zombie", 6.2, 0, 0.6, -135], ["zombie", 4.4, 0, -1.6, -135], ["zombie_horse:rider", 6.4, 0, -2, -135]]
+}

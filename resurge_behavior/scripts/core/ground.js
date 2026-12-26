@@ -50,13 +50,13 @@ function seaAt(dim, x, z) {
   return depth >= 2 ? { x, y: y - 1, z, sea: true } : undefined;
 }
 
-// 从 from 朝 angle 方向走 away 格，在那里挑 count 个互相靠近的暗处。sea 为真时水里也算
-export function darkSpots(dim, from, angle, away, count, sea = false) {
+// 从 from 朝 angle 方向走 away 格，在那里挑 count 个互相靠近、亮度不超过 light 的地方。sea 为真时水里也算
+export function darkSpots(dim, from, angle, away, count, { sea = false, light = 7 } = {}) {
   const middle = around(from, angle, away), spots = [];
   for (let i = 0; i < count * 6 && spots.length < count; i++) {
     const { x, z } = cell(shift(middle, (Math.random() - 0.5) * 10, 0, (Math.random() - 0.5) * 10));
     const feet = groundAt(dim, x, z) ?? (sea ? seaAt(dim, x, z) : undefined);
-    if (feet && Math.abs(feet.y - from.y) < 24 && dim.getLightLevel(feet) <= 7) spots.push(feet);
+    if (feet && Math.abs(feet.y - from.y) < 24 && dim.getLightLevel(feet) <= light) spots.push(feet);
   }
   return spots;
 }

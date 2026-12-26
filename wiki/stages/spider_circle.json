@@ -1,0 +1,7 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]
+  ],
+  "mobs": [["player:iron_sword", 4, 1, 4, "south"], ["spider", 3.4, 1, 0.8, 170], ["spider", 6.9, 1, 2.5, -118], ["spider", 6.4, 1, 6.3, -46], ["spider", 2.6, 1, 7.0, 26], ["spider", 0.7, 1, 3.5, 98]]
+}

@@ -1,0 +1,9 @@
+{
+  "blocks": {"e": "end_stone", "g": "grass_block"},
+  "floors": [
+    ["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"]
+  ],
+  "mobs": [["endermite", 3, 1, 3, "south"], ["player", 5, 1, 1.8, "west"]],
+  "rings": [["void", 3, 1.1, 3, 3]],
+  "sparks": [["void", 3, 1.4, 3, 0.7, 14]]
+}

@@ -1,4 +1,4 @@
-// 末影人：偷墙者。你躲进屋里，它就把墙一块块搬走；残月夜它们会一步步闪到你身边。
+// 末影人：偷墙者。你躲进屋里，它就把墙一块块搬走；血月里，还有来袭的那些，会一步步闪到你身边。
 import { ItemStack, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
@@ -6,9 +6,9 @@ import { COLOR, sparkle } from '../core/fx.js';
 import { footing, spotAround } from '../core/ground.js';
 import { alive, restore } from '../core/health.js';
 import { during, memoryOf, mind } from '../core/mind.js';
-import { WHISPER, isNight, moonLevel } from '../core/moon.js';
+import { eventNow, isNight, moonLevel } from '../core/moon.js';
 import { secondLife } from '../core/second_life.js';
-import { blockBetween, canSee } from '../core/senses.js';
+import { WAVE, blockBetween, canSee } from '../core/senses.js';
 import { SIDES, above, cell, center, distance, shift } from '../core/space.js';
 import { hold } from '../core/walker.js';
 import { squads } from '../horde/state.js';
@@ -83,7 +83,7 @@ mind([TYPE], (mob, { target, gap, own, now }) => {
     return;
   }
   if (!isNight() || target.isInWater) return; // 它怕水
-  const whisper = world.getMoonPhase() === WHISPER;
+  const whisper = mob.hasTag(WAVE) || eventNow() === 'blood';
   const besieged = moonLevel() >= STEAL.level && [...squads.values()].some((q) => q.target?.id === target.id);
   if (!whisper && !besieged) return;
   if (!canSee(mob, target) && blockBetween(mob.dimension, target.getHeadLocation(), { ...mob.getHeadLocation(), y: target.getHeadLocation().y }, STEAL.reach)) {

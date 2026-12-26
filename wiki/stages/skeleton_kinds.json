@@ -1,0 +1,7 @@
+{
+  "blocks": {"g": "grass_block", "s": "stone", "n": "snow", "m": "mud", "d": "sand", "p": "podzol"},
+  "floors": [
+    ["ggnnnmmmmddd", "ggnnnmmmmddd", "ggnnnmmmmddd"]
+  ],
+  "mobs": [["skeleton", 0.8, 1, 1, "south"], ["stray", 3.5, 1, 1, "south"], ["bogged", 7, 1, 1, "south"], ["parched", 10.2, 1, 1, "south"]]
+}

@@ -1,0 +1,14 @@
+{
+  "blocks": {"g": "grass_block", "d": "coarse_dirt"},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "gggddgggg", "ggggddggg", "ggggggggg", "ggggggggg", "ggggggggg"]
+  ],
+  "mobs": [
+    ["zombie", 4, 1, 3, "south"],
+    ["zombie_raged", 6.6, 1, 2, "south"],
+    ["zombie", 1.4, 1, 2.2, 60],
+    ["husk_raged", 7, 1, 4.8, "south"],
+    ["zombie:baby", 2.4, 1, 5, 60]
+  ],
+  "sparks": [["blood", 4, 2.2, 3, 0.8, 26], ["blood", 6.6, 2.2, 2, 0.5, 10], ["blood", 7, 2.2, 4.8, 0.5, 10]]
+}

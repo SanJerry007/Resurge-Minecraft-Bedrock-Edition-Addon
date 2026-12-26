@@ -1,0 +1,10 @@
+{
+  "blocks": {"g": "grass_block", "c": "cobblestone", "p": "oak_planks", "t": "crafting_table"},
+  "floors": [
+    ["ggggccccc", "ggggcpppp", "ggggcpppp", "gg.gcpppp", "ggggggggg"],
+    ["....ccccc", "....c..t.", ".........", ".........", "........."],
+    ["....ccccc", "....c....", ".........", ".........", "........."],
+    ["....ccccc", "....c....", "....c....", ".........", "........."]
+  ],
+  "mobs": [["player", 7, 1, 2.4, "west"], ["creeper", 1.4, 1, 1.8, "east"]]
+}

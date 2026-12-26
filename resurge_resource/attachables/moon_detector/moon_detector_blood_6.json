@@ -1,0 +1,45 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:attachable": {
+		"description": {
+			"identifier": "resurge:moon_detector_blood_6",
+			"materials": {
+				"default": "entity_alphatest"
+			},
+			"textures": {
+				"default": "textures/items/moon_detector/moon_detector_blood_6"
+			},
+			"geometry": {
+				"default": "geometry.moon_detector"
+			},
+			"render_controllers": [
+				"controller.render.moon_detector.case",
+				"controller.render.moon_detector.glow"
+			],
+			"animations": {
+				"first_main": "animation.moon_detector.first_main",
+				"first_off": "animation.moon_detector.first_off",
+				"third_main": "animation.moon_detector.third_main",
+				"third_off": "animation.moon_detector.third_off",
+				"wave": "animation.moon_detector.blood"
+			},
+			"scripts": {
+				"animate": [
+					{
+						"first_main": "c.is_first_person && c.item_slot == 'main_hand'"
+					},
+					{
+						"first_off": "c.is_first_person && c.item_slot != 'main_hand'"
+					},
+					{
+						"third_main": "!c.is_first_person && c.item_slot == 'main_hand'"
+					},
+					{
+						"third_off": "!c.is_first_person && c.item_slot != 'main_hand'"
+					},
+					"wave"
+				]
+			}
+		}
+	}
+}

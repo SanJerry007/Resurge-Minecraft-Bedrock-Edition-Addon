@@ -1,0 +1,18 @@
+{
+  "blocks": {"g": "grass_block", "c": "cobblestone", "o": "spruce_planks", "l": "spruce_log", "v": "spruce_slab"},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"],
+    ["loool....", "ooooo....", "ooooo.c..", "loool.c..", "......c..", ""],
+    ["loool....", "ooooo.c..", "ooooo.c..", "loool.c..", "", ""],
+    ["loool....", "ooooo.c..", "ooooo.c..", "loool....", "", ""],
+    ["vvvvv....", "vvvvvc...", "vvvvv....", "vvvvv....", "", ""]
+  ],
+  "mobs": [
+    ["zombie_raged", 6, 4, 1.4, "west"],
+    ["zombie_raged", 6, 3, 3, "north"],
+    ["zombie_raged", 6, 2, 4, "north"],
+    ["zombie_raged", 7.4, 1, 4.6, "west"],
+    ["player", 1.6, 5, 1.4, "east"]
+  ],
+  "sparks": [["dust", 5, 5.2, 1, 0.4, 8]]
+}

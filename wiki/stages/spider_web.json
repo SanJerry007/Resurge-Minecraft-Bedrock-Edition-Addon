@@ -1,0 +1,8 @@
+{
+  "blocks": {"g": "grass_block", "w": "web"},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"],
+    [".........", ".........", "......w..", ".........", "........."]
+  ],
+  "mobs": [["spider", 1, 1, 2.6, "east"], ["web_ball", 3.6, 1.9, 2.3, "east"], ["player", 6, 1, 2, "east"]]
+}

@@ -6,7 +6,8 @@ import { aim, shoot } from '../core/aim.js';
 import { COLOR, ring, sparkle } from '../core/fx.js';
 import { spotAround } from '../core/ground.js';
 import { beforeHurt, heal, healthOf, restore } from '../core/health.js';
-import { isNight, moonLevel } from '../core/moon.js';
+import { say } from '../core/hud.js';
+import { isNight, levelOn } from '../core/moon.js';
 import { FINAL, severed } from '../core/second_life.js';
 import { playersIn, speedOf } from '../core/senses.js';
 import { above, around, between, center, direction, distance, flat, shift } from '../core/space.js';
@@ -358,7 +359,7 @@ world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
 
 // 用刷怪蛋或指令召唤的也能打；重启前留下的直接清掉
 world.afterEvents.entitySpawn.subscribe(({ entity: mob }) => {
-  if (mob.isValid && mob.typeId === TYPE && !fights.has(mob.id)) descend(mob, mob.location, Math.max(1, moonLevel()));
+  if (mob.isValid && mob.typeId === TYPE && !fights.has(mob.id)) descend(mob, mob.location, Math.max(1, levelOn(world.getDay())));
 });
 world.afterEvents.entityLoad.subscribe(({ entity: mob }) => {
   if ([TYPE, IMAGE, ANCHOR].includes(mob.typeId) && !fights.has(mob.id)) mob.remove();
@@ -377,16 +378,16 @@ export function offer(p) {
   const middle = altarAround(dim, block.location);
   const refuse = !middle ? '祭坛要用月石砖铺成 3×3'
     : dim.id !== 'minecraft:overworld' || !isNight() ? '月神只在主世界的夜里回应'
-      : !moonLevel() ? '今晚没有月亮，祭石没有回应'
+      : !levelOn(world.getDay()) ? '今晚没有月亮，祭石没有回应'
         : dim.getTopmostBlock({ x: middle.x, z: middle.z }).y > middle.y ? '祭坛上方要看得见天空'
           : isFighting(p) || world.getDifficulty() === 'Peaceful' ? '月神没有回应' : undefined;
   if (refuse) {
-    p.onScreenDisplay.setActionBar(`§7${refuse}`);
+    say(p, `§7${refuse}`);
     return false;
   }
   const home = center(middle, 1);
   dim.spawnEntity('minecraft:lightning_bolt', above(home, 1));
   const mob = dim.spawnEntity(TYPE, above(home, 6));
-  if (!fights.has(mob.id)) descend(mob, home, moonLevel());
+  if (!fights.has(mob.id)) descend(mob, home, levelOn(world.getDay()));
   return true;
 }

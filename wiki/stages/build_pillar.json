@@ -1,0 +1,17 @@
+{
+  "blocks": {"g": "grass_block", "c": "cobblestone", "d": "dirt"},
+  "floors": [
+    ["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"],
+    ["", "....c..", "..d...."],
+    ["", "....c..", "..d...."],
+    ["", "....c..", "..d...."],
+    ["", "....c..", ""]
+  ],
+  "mobs": [
+    ["zombie", 2, 4, 2, "east"],
+    ["zombie", 0.8, 1, 3.2, "east"],
+    ["zombie:baby", 3, 1, 3.6, "north"],
+    ["player", 4, 5, 1, "west"]
+  ],
+  "sparks": [["dust", 2, 4, 2, 0.3, 8]]
+}

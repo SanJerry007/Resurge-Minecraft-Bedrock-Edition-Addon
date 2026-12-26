@@ -1,0 +1,7 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["ggggggggggg", "ggggggggggg", "ggggggggggg", "ggggggggggg", "ggggggggggg", "ggggggggggg", "ggggggggggg", "ggggggggggg", "ggggggggggg", "ggggggggggg", "ggggggggggg"]
+  ],
+  "mobs": [["player:iron_sword", 5, 1, 5, "south"], ["skeleton_horse:rider", 1.6, 1, 2.4, 45], ["skeleton_horse:rider", 8.6, 1, 2, 125], ["skeleton_horse:rider", 4.4, 1, 9.2, -90]]
+}

@@ -1,0 +1,14 @@
+{
+  "blocks": {"m": "resurge:moonstone_bricks", "s": "stone_bricks"},
+  "floors": [
+    ["mmmmmm", "m....m", "m....m", "mmmmmm"],
+    ["mmmmmm", "m....m", "m....m", "mmmmmm"],
+    ["s.s.s.", "......", "s....s", ".s.s.s"]
+  ],
+  "mobs": [
+    ["zombie_raged", 2, 0, 5.4, "north"],
+    ["creeper", 7.4, 0, 2, "west"],
+    ["zombie", 4, 0, 5.8, "north"]
+  ],
+  "night": ""
+}

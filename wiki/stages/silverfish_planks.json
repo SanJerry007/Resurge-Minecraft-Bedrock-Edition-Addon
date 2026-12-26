@@ -1,0 +1,10 @@
+{
+  "blocks": {"g": "stone", "s": "stone", "p": "oak_planks"},
+  "floors": [
+    ["gggggggg", "gggggggg", "gggggggg", "gggggggg", "gggggggg"],
+    ["..sps...", "..sps...", "..sps...", "..sps...", "..sps..."],
+    ["..sps...", "..sps...", "..sps...", "..sps...", "........"],
+    ["..sps...", "..sps...", "..sps...", "........", "........"]
+  ],
+  "mobs": [["silverfish", 0.6, 1, 4, "east"], ["player", 6.6, 1, 2, "west"]]
+}

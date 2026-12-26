@@ -1,0 +1,27 @@
+{
+	"format_version": "1.20.10",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "resurge:moon_detector"
+		},
+		"tags": ["crafting_table"],
+		"pattern": [" G ", "GMG", " G "],
+		"key": {
+			"G": {
+				"item": "minecraft:gold_ingot"
+			},
+			"M": {
+				"item": "resurge:moon_debris"
+			}
+		},
+		"unlock": [
+			{
+				"item": "resurge:moon_debris"
+			}
+		],
+		"result": {
+			"item": "resurge:moon_detector",
+			"count": 1
+		}
+	}
+}

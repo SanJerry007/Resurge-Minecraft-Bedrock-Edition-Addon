@@ -1,0 +1,10 @@
+{
+  "blocks": {"s": "stone", "c": "cobblestone", "i": "iron_ore", "k": "coal_ore"},
+  "floors": [
+    ["sssssss", "sssssss", "sscssss", "sssssss", "sssssss"],
+    ["sskssss", "s......", "s......", "i......", "s......"],
+    ["sssssis", "s......", "k......", "s......", "s......"]
+  ],
+  "mobs": [["player:iron_pickaxe", 3, 1, 2, "south"], ["silverfish", 1.4, 1, 2.8, "east"], ["silverfish", 4.8, 1, 1.4, "south"], ["silverfish", 3, 1, 3.8, "south"], ["silverfish", 5.4, 1, 3, "west"]],
+  "sparks": [["dust", 3.4, 3.2, 2, 0.6, 10], ["dust", 4.8, 2.2, 0.6, 0.45, 6], ["dust", 0.6, 1.5, 2.8, 0.45, 6]]
+}

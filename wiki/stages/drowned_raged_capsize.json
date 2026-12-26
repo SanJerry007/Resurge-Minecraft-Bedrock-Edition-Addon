@@ -1,0 +1,15 @@
+{
+  "blocks": {"s": "sand", "g": "gravel", "w": "water"},
+  "floors": [
+    ["sssssss", "ssggsss", "ssgssss", "sssssss", "sssssss"],
+    ["wwwwwww", "wwwwwww", "wwwwwww", "wwwwwww", "wwwwwww"],
+    ["wwwwwww", "wwwwwww", "wwwwwww", "wwwwwww", "wwwwwww"],
+    ["wwwwwww", "wwwwwww", "wwwwwww", "wwwwwww", "wwwwwww"]
+  ],
+  "mobs": [
+    ["drowned_raged", 3, 1.6, 2, "south"],
+    ["drowned_raged", 0.8, 1.2, 3.2, "south"],
+    ["boat", 3, 3.7, 2, "east"],
+    ["player", 3, 3.75, 2, "south"]
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "blocks": {
+    "s": "sand",
+    "b": "sandstone",
+    "c": "cactus"
+  },
+  "floors": [
+    [
+      "bbbbbbb",
+      "bbbbbbb",
+      "bbbbbbb",
+      "bbbbbbb",
+      "bbbbbbb"
+    ],
+    [
+      "sssssss",
+      "sssssss",
+      "sssssss",
+      "sssssss",
+      "sssssss"
+    ],
+    [
+      "c......"
+    ],
+    [
+      "c......"
+    ]
+  ],
+  "mobs": [
+    [
+      "husk",
+      1.6,
+      2,
+      2,
+      "east"
+    ],
+    [
+      "player",
+      4.2,
+      2,
+      2.2,
+      "west"
+    ]
+  ],
+  "rings": []
+}

@@ -1,0 +1,382 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.moon_veil.moon",
+				"texture_width": 128,
+				"texture_height": 128,
+				"visible_bounds_width": 160,
+				"visible_bounds_height": 160,
+				"visible_bounds_offset": [
+					0,
+					0,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "follow",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "orbit",
+					"parent": "follow",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "moon",
+					"parent": "orbit",
+					"pivot": [
+						0,
+						768,
+						0
+					],
+					"rotation": [
+						-90,
+						-90,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-128.0,
+								640.0,
+								0
+							],
+							"size": [
+								256.0,
+								256.0,
+								0
+							],
+							"uv": {
+								"south": {
+									"uv": [
+										0,
+										64
+									],
+									"uv_size": [
+										32,
+										32
+									]
+								}
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"description": {
+				"identifier": "geometry.moon_veil.glow",
+				"texture_width": 128,
+				"texture_height": 128,
+				"visible_bounds_width": 160,
+				"visible_bounds_height": 160,
+				"visible_bounds_offset": [
+					0,
+					0,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "follow",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-448,
+								16,
+								-448
+							],
+							"size": [
+								896,
+								432,
+								0
+							],
+							"uv": {
+								"north": {
+									"uv": [
+										0,
+										0
+									],
+									"uv_size": [
+										128,
+										64
+									]
+								}
+							}
+						},
+						{
+							"origin": [
+								-448,
+								16,
+								448
+							],
+							"size": [
+								896,
+								432,
+								0
+							],
+							"uv": {
+								"south": {
+									"uv": [
+										0,
+										0
+									],
+									"uv_size": [
+										128,
+										64
+									]
+								}
+							}
+						},
+						{
+							"origin": [
+								-448,
+								16,
+								-448
+							],
+							"size": [
+								0,
+								432,
+								896
+							],
+							"uv": {
+								"west": {
+									"uv": [
+										0,
+										0
+									],
+									"uv_size": [
+										128,
+										64
+									]
+								}
+							}
+						},
+						{
+							"origin": [
+								448,
+								16,
+								-448
+							],
+							"size": [
+								0,
+								432,
+								896
+							],
+							"uv": {
+								"east": {
+									"uv": [
+										0,
+										0
+									],
+									"uv_size": [
+										128,
+										64
+									]
+								}
+							}
+						},
+						{
+							"origin": [
+								-448,
+								448,
+								-448
+							],
+							"size": [
+								896,
+								0,
+								896
+							],
+							"uv": {
+								"up": {
+									"uv": [
+										64,
+										0
+									],
+									"uv_size": [
+										1,
+										1
+									]
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "orbit",
+					"parent": "follow",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "corona",
+					"parent": "orbit",
+					"pivot": [
+						0,
+						768,
+						0
+					],
+					"rotation": [
+						-90,
+						-90,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-128.0,
+								640.0,
+								0
+							],
+							"size": [
+								256.0,
+								256.0,
+								0
+							],
+							"uv": {
+								"south": {
+									"uv": [
+										32,
+										64
+									],
+									"uv_size": [
+										32,
+										32
+									]
+								}
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"description": {
+				"identifier": "geometry.moon_veil.mark",
+				"texture_width": 128,
+				"texture_height": 128,
+				"visible_bounds_width": 160,
+				"visible_bounds_height": 160,
+				"visible_bounds_offset": [
+					0,
+					0,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "follow",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-10000,
+								-10000,
+								-10000
+							],
+							"size": [
+								20000,
+								20000,
+								20000
+							],
+							"uv": {
+								"north": {
+									"uv": [
+										64,
+										64
+									],
+									"uv_size": [
+										64,
+										64
+									]
+								},
+								"east": {
+									"uv": [
+										64,
+										64
+									],
+									"uv_size": [
+										64,
+										64
+									]
+								},
+								"south": {
+									"uv": [
+										64,
+										64
+									],
+									"uv_size": [
+										64,
+										64
+									]
+								},
+								"west": {
+									"uv": [
+										64,
+										64
+									],
+									"uv_size": [
+										64,
+										64
+									]
+								},
+								"up": {
+									"uv": [
+										64,
+										64
+									],
+									"uv_size": [
+										64,
+										64
+									]
+								},
+								"down": {
+									"uv": [
+										64,
+										64
+									],
+									"uv_size": [
+										64,
+										64
+									]
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "orbit",
+					"parent": "follow",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				}
+			]
+		}
+	]
+}

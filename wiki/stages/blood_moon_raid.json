@@ -1,0 +1,7 @@
+{
+  "floors": [],
+  "mobs": [["player:iron_sword", 5.6, 1, 5.6, "south"],
+           ["zombie", 10, 1, 1.4, 215], ["zombie", 9, 1, 0, 215], ["skeleton", 12, 1, 0.4, 215], ["creeper", 11.4, 1, 2.4, 215], ["zombie_horse:rider", 11, 1, -1.6, 215],
+           ["zombie", 1.4, 1, 5.6, 110], ["zombie:baby", 2.4, 1, 7.4, 110], ["skeleton", 0, 1, 7.4, 110], ["creeper", 0.4, 1, 9, 110]],
+  "night": "血月"
+}

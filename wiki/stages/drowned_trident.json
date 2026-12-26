@@ -1,0 +1,53 @@
+{
+  "blocks": {
+    "s": "sand",
+    "g": "gravel",
+    "w": "water"
+  },
+  "floors": [
+    [
+      "ssssssss",
+      "ssssssss",
+      "ggssssss",
+      "ssssssss",
+      "ssssssss"
+    ],
+    [
+      "wwwwssss",
+      "wwwwwsss",
+      "wwwwwsss",
+      "wwwwssss",
+      "wwwwssss"
+    ],
+    [
+      "........",
+      "........",
+      "........",
+      "........",
+      "........"
+    ]
+  ],
+  "mobs": [
+    [
+      "drowned:trident",
+      2,
+      1.2,
+      2,
+      "east"
+    ],
+    [
+      "drowned:trident",
+      1,
+      1.2,
+      4,
+      "east"
+    ],
+    [
+      "player",
+      6.6,
+      2,
+      2.4,
+      "west"
+    ]
+  ]
+}

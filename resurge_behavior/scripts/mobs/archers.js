@@ -67,7 +67,7 @@ mind(TYPES, (mob, { target, gap, own, now }) => {
   const group = mob.dimension.getEntities({ families: ['skeleton'], location: target.location, maxDistance: VOLLEY.range })
     .filter((e) => TYPES.includes(e.typeId) && armed(e) && canSee(e, target));
   if (group.length < VOLLEY.size) return;
-  nextVolley.set(target.id, now + VOLLEY.every_seconds * 20);
+  nextVolley.set(target.id, now + VOLLEY.every_seconds[level] * 20);
   volley(group.slice(0, VOLLEY.max), target);
 });
 

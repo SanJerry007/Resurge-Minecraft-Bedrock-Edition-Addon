@@ -1,0 +1,84 @@
+{
+  "blocks": {
+    "g": "grass_block",
+    "o": "oak_planks",
+    "l": "oak_log",
+    "d": "dirt",
+    "t": "torch",
+    "p": "glass",
+    "v": "oak_slab"
+  },
+  "floors": [
+    [
+      "ggggggggg",
+      "ggggggggg",
+      "ggggggggg",
+      "ggggggggg",
+      "ggggggggg",
+      "ggggggggg"
+    ],
+    [
+      "loool....",
+      "ooooo....",
+      "ooooo.d..",
+      "loool.d..",
+      "......d..",
+      ""
+    ],
+    [
+      "loool....",
+      "ooooo.d..",
+      "ooopo.d..",
+      "loool.d..",
+      "",
+      ""
+    ],
+    [
+      "loool....",
+      "ooooo.d..",
+      "ooooo.d..",
+      "loool....",
+      "",
+      ""
+    ],
+    [
+      "vvvvv....",
+      "vvvvvd...",
+      "vvvvv....",
+      "vvvvv....",
+      "",
+      ""
+    ]
+  ],
+  "mobs": [
+    [
+      "zombie",
+      6,
+      4,
+      1.4,
+      "west"
+    ],
+    [
+      "zombie",
+      6,
+      3,
+      3,
+      "north"
+    ],
+    [
+      "zombie:baby",
+      6,
+      2,
+      4,
+      "north"
+    ],
+    [
+      "zombie",
+      7.4,
+      1,
+      4.6,
+      "west"
+    ]
+  ],
+  "sparks": []
+}

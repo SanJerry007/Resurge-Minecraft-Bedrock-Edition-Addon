@@ -1,0 +1,12 @@
+{
+  "blocks": {"g": "grass_block", "p": "podzol", "c": "coarse_dirt", "s": ["resurge:gravestone", {}], "m": "moss_carpet"},
+  "floors": [
+    ["gggggg", "ggppgg", "ggccgg", "ggccgg", "gggggg"],
+    ["......", "..s...", "", "", ""]
+  ],
+  "mobs": [
+    ["zombie_raged", 2.6, 1, 2.8, "south"],
+    ["zombie_raged", 4.2, 1, 2, "south"]
+  ],
+  "sparks": [["dust", 2.4, 1.3, 2.8, 0.8, 14]]
+}

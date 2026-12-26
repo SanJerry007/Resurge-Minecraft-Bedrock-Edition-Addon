@@ -1,0 +1,10 @@
+{
+  "blocks": {"s": "sand", "g": "gravel", "w": "water", "k": "seagrass", "c": "clay"},
+  "floors": [
+    ["sssssss", "sssgsss", "ssgggss", "sssgsss", "sssssss"],
+    ["sssssss", "wwwwwws", "wwwwwws", "wwwwwws", "wwwwwww"],
+    ["sssssss", "wwwwwws", "wwwwwws", "wwwwwws", "wwwwwww"],
+    [".ssssss", "wwwwwws", "wwwwwws", "wwwwwws", "wwwwwww"]
+  ],
+  "mobs": [["zombie", 4.4, 1, 3, "south"], ["drowned", 2, 1, 3.4, "south"], ["zombie:baby", 5, 4, 0, "south"]]
+}

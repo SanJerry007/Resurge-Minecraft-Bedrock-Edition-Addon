@@ -3,6 +3,7 @@ import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { COLOR, sparkle } from '../core/fx.js';
 import { alive, beforeHurt, heal, healthOf } from '../core/health.js';
+import { say } from '../core/hud.js';
 import { isNight } from '../core/moon.js';
 import { FINAL } from '../core/second_life.js';
 import { everywhere } from '../core/senses.js';
@@ -67,6 +68,6 @@ system.runInterval(() => {
     if (health.currentValue >= G.rise_health) { rise(golem); continue; }
     golem.playAnimation('animation.resurge.golem_down', { stopExpression: `query.health >= ${G.rise_health}`, blendOutTime: 0.5 }); // 每秒重放，后来的人也看得到
     dim.spawnParticle('minecraft:basic_smoke_particle', above(at, 2));
-    for (const p of dim.getPlayers({ location: at, maxDistance: 5 })) p.onScreenDisplay.setActionBar('§7它散架了，拿铁锭修一修还能站起来');
+    for (const p of dim.getPlayers({ location: at, maxDistance: 5 })) say(p, '§7它散架了，拿铁锭修一修还能站起来');
   }
 }, 20);

@@ -1,0 +1,11 @@
+{
+  "blocks": {"g": "grass_block", "o": "resurge:watch_lamp"},
+  "floors": [
+    ["gggggg", "gggggg", "gggggg", "gggggg", "gggggg"],
+    ["......", "......", ".o....", "......", "......"]
+  ],
+  "mobs": [
+    ["player:resurge:soul", 3.2, 1, 2, "west"]
+  ],
+  "yaw": 135
+}

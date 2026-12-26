@@ -1,0 +1,69 @@
+{
+ "blocks": {
+  "b": "tuff_bricks",
+  "c": "chiseled_tuff"
+ },
+ "floors": [
+  [
+   "bbbbbbbbb",
+   "bbbbbbbbb",
+   "bbbbbbbbb",
+   "bbbbbbbbb",
+   "bbbbbbbbb",
+   "bbbbbbbbb",
+   "bbbbbbbbb",
+   "bbbbbbbbb",
+   "bbbbbbbbb"
+  ]
+ ],
+ "mobs": [
+  [
+   "breeze",
+   4,
+   1,
+   4,
+   "south"
+  ],
+  [
+   "player",
+   5,
+   4.4,
+   5,
+   "south"
+  ]
+ ],
+ "rings": [
+  [
+   "wind",
+   4,
+   1,
+   4,
+   3.5
+  ],
+  [
+   "wind",
+   4,
+   1.7,
+   4,
+   2
+  ],
+  [
+   "wind",
+   4,
+   2.4,
+   4,
+   1
+  ]
+ ],
+ "sparks": [
+  [
+   "wind",
+   4,
+   2.6,
+   4,
+   1.4,
+   16
+  ]
+ ],
+ "pitch": 34
+}

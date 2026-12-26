@@ -1,0 +1,51 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "resurge:moon_veil",
+			"materials": {
+				"mark": "resurge_sky_mark",
+				"tint": "resurge_sky_tint",
+				"glow": "resurge_sky_glow"
+			},
+			"textures": {
+				"blood": "textures/entity/moon_veil/blood",
+				"soul": "textures/entity/moon_veil/soul",
+				"gold": "textures/entity/moon_veil/gold"
+			},
+			"geometry": {
+				"moon": "geometry.moon_veil.moon",
+				"glow": "geometry.moon_veil.glow",
+				"mark": "geometry.moon_veil.mark"
+			},
+			"animations": {
+				"follow": "animation.moon_veil.follow"
+			},
+			"scripts": {
+				"initialize": [
+					"v.on = 0; v.look = 0; v.k = 0; v.s = 0; v.f = 0; v.theta = 90;",
+					"v.d = 0; v.p = 0; v.y = 0; v.px = 0; v.py = 0; v.pz = 0;"
+				],
+				"pre_animation": [
+					"v.on = q.property('resurge:event') > 0 && !q.graphics_mode_is_any('deferred', 'raytraced');",
+					"v.look = v.on ? q.property('resurge:event') - 1 : v.look;",
+					"v.k = math.clamp(v.k + (v.on ? q.delta_time : -q.delta_time) / 6, 0, 1);",
+					"v.f = math.mod(q.time_of_day + 0.5, 1);",
+					"v.theta = 240 * v.f + 60 - 60 * math.cos(180 * v.f);",
+					"v.s = v.k * math.clamp(0.8 - 3.2 * math.cos(v.theta), 0, 1);",
+					"v.d = q.distance_from_camera; v.p = q.rotation_to_camera(0); v.y = q.rotation_to_camera(1) - q.body_y_rotation;",
+					"v.px = -16 * v.d * math.sin(v.y) * math.cos(v.p); v.py = -16 * v.d * math.sin(v.p); v.pz = -16 * v.d * math.cos(v.y) * math.cos(v.p);"
+				],
+				"animate": [
+					"follow"
+				],
+				"should_update_bones_and_effects_offscreen": true
+			},
+			"render_controllers": [
+				{ "controller.render.moon_veil.moon": "v.s > 0" },
+				{ "controller.render.moon_veil.glow": "v.s > 0" },
+				{ "controller.render.moon_veil.mark": "v.s > 0" }
+			]
+		}
+	}
+}

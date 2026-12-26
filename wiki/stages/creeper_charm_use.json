@@ -1,0 +1,7 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]
+  ],
+  "mobs": [["player", 4, 1, 4, "south"], ["zombie", 1, 1.7, 2, 124], ["zombie", 5, 1.7, 0.6, "south"], ["spider", 7.6, 1.5, 5.6, "west"]]
+}

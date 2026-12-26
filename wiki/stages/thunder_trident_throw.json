@@ -1,0 +1,12 @@
+{
+  "blocks": {"s": "sand", "w": "water"},
+  "floors": [
+    ["ssssssss", "ssssssss", "ssssssss", "ssssssss", "ssssssss", "ssssssss"],
+    ["...wwwww", "...wwwww", "..wwwwww", "..wwwwww", "...wwwww", "....wwww"]
+  ],
+  "mobs": [
+    ["player:thunder_trident", 0.6, 1, 3.4, "east"],
+    ["drowned_raged:trident", 5.4, 1, 1.6, -120],
+    ["drowned_raged:trident", 6.4, 1, 3.8, -100]
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "blocks": {"g": "grass_block", "d": "dirt", "c": "coarse_dirt", "v": "gravel", "s": "sand", "b": "sandstone", "p": "podzol"},
+  "floors": [
+    ["ddddddddd", "ddddddddd", "ddddddddd", "ddddddddd", "ddddddddd"],
+    ["ggggggggg", "ggggdgggg", "ssvvccddg", "gggcgdggg", "ggggggggg"]
+  ],
+  "mobs": [
+    ["husk_raged", 7, 2, 2, "east"],
+    ["husk_raged", 4.2, 2, 2.2, "east"],
+    ["husk_raged", 2, 2, 2.8, "east"]
+  ]
+}
