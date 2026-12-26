@@ -1,0 +1,24 @@
+entity.resurge:zombie_raged.name=§cRaged Zombie§r
+entity.resurge:husk_raged.name=§cRaged Husk§r
+entity.resurge:frostbite_raged.name=§cRaged Frostbite§r
+entity.resurge:drowned_raged.name=§cRaged Drowned§r
+entity.resurge:skeleton_raged.name=§cRaged Skeleton§r
+entity.resurge:skeleton_raged<>.name=§cRaged Skeleton§r
+
+entity.resurge:thrown_thunder_trident.name=Thunder Trident
+entity.resurge:web_ball.name=Cobweb
+entity.resurge:arrow_mob.name=Arrow
+entity.resurge:brew.name=Potion
+entity.resurge:shade.name=Enderman
+entity.resurge:spiderling.name=Spiderling
+entity.resurge:night_watcher.name=Night Watcher
+entity.resurge:figure.name=Figure
+entity.resurge:moon_veil.name=Night Sky
+
+item.spawn_egg.entity.resurge:zombie_raged.name=§cRaged Zombie§r Spawn Egg
+item.spawn_egg.entity.resurge:husk_raged.name=§cRaged Husk§r Spawn Egg
+item.spawn_egg.entity.resurge:frostbite_raged.name=§cRaged Frostbite§r Spawn Egg
+item.spawn_egg.entity.resurge:drowned_raged.name=§cRaged Drowned§r Spawn Egg
+item.spawn_egg.entity.resurge:skeleton_raged.name=§cRaged Skeleton§r Spawn Egg
+item.spawn_egg.entity.resurge:spiderling.name=Spiderling Spawn Egg
+item.spawn_egg.entity.resurge:night_watcher.name=Night Watcher Spawn Egg
