@@ -143,7 +143,7 @@ export default {
     "check_seconds": 60, "chance": 0.02, // 每隔多久掷一次，每次的机会
     "rest_days": 4, // 一次之后至少隔几天
     "event_clear": 11000, // 有月亮活动的日子，过了这个时间就不再有遭遇
-    "warn_seconds": 25, "sign_ticks": 60, "fade_seconds": 20, // 动静持续多久，多久一次；到了以后多久月相检测仪恢复平静
+    "warn_seconds": 25, "sign_ticks": 60, "fade_seconds": 20, // 征兆持续多久，多久一次；它们到了以后多久月相检测仪恢复平静
     "size": [4, 5, 6, 8, 10, 12],
     "depth": 24, "villagers": 3, // 比地面低多少算地底，附近有几位村民算村庄
     "kinds": { // time 是游戏时间，biomes 是群系标签，light 是出现的地方最亮多少
@@ -152,7 +152,12 @@ export default {
       "webs": { "name": "蛛巢", "place": "land", "biomes": ["forest", "jungle", "taiga"], "time": [13000, 21000], "mobs": [["minecraft:spider", 8], ["minecraft:cave_spider", 2]], "captain": "spider_jockey" },
       "march": { "name": "行军", "place": "land", "biomes": ["plains", "savanna", "taiga", "desert"], "time": [1000, 10000], "light": 15, "mobs": [["minecraft:pillager", 6], ["minecraft:vindicator", 3]], "captain": "ravager_rider" },
       "tide": { "name": "暗流", "place": "sea", "time": [0, 22000], "light": 15, "mobs": [["minecraft:drowned", 1]], "captain": "nautilus_rider" },
-      "dark": { "name": "灭灯", "place": "deep", "time": [0, 24000], "mobs": [["minecraft:enderman", 1]] }
+      "dark": { "name": "灭灯", "place": "deep", "time": [0, 24000],
+        "lights": 4, "range": 16, "height": 8, // 身边至少点着几支火把；多远以内的会灭，上下各几格
+        "step_ticks": 30, "hush_ticks": 30, // 隔多久灭一支，火把太多就灭得快些，warn_seconds 之内灭完；全黑以后多久它们才站在那里
+        "count": [2, 2, 3, 3, 4, 5], "distance": [5, 14], "light": 7, // 站着几只，离你多远，站的地方最多多亮
+        "gaze": 0.98, "look_ticks": 8, // 视线离它的眼睛多近算看着，越接近 1 越要正对着；看多久它们就动手
+        "seconds": 10, "back_ticks": 8 } // 站多久就走；走了以后隔多久亮回来一支
     }
   },
   "rebirth": { // 亡灵受到致命一击时死而复生
@@ -221,26 +226,17 @@ export default {
     "dodge_chance": [0, 0.2, 0.35, 0.5, 0.7, 0.85],
     "last": { "chance": [0, 0.1, 0.2, 0.3, 0.4, 0.6], "warn_ticks": 30, "radius": 4, "frost_damage": 4 } // 流浪者、沼骸、焦骷髅的第二条命
   },
+  "lights": { "back_seconds": 60 }, // 被弄灭的火把、蜡烛和营火多久后自己亮回来。和 blocks/dead_torch.json 的 minecraft:tick 一样长
   "enderman": {
-    "steal": { "hardness": 5, "reach": 6, "warn_ticks": 30, "every_seconds": 7, "level": 2 }, // 平时月亮亮到这个等级，才会帮围攻的僵尸偷墙
-    "creep": { "every_seconds": 3, "step": 6, "strike_distance": 4 }, // 低语和血月里，每次靠近多少，多近就动手
-    "blink": { "chance": [0.05, 0.1, 0.15, 0.2, 0.25, 0.4], "cooldown_seconds": 4, "warn_ticks": 8 }, // 每半秒的概率
-    "echo_chance": [0, 0.1, 0.2, 0.3, 0.4, 0.6]
+    "snuff": { "range": 4, "height": 3 }, // 经过时弄灭多远以内的火把，上下各几格
+    "shadow": { "chance": [0, 0.1, 0.2, 0.3, 0.4, 0.6], "distance": 2.5, "wait_ticks": 30, "health": 0.5 } // 倒下的只是影子的机会，它自己站到你身后多远，多久以后动手，还有几成生命
   },
   "witch": {
-    "range": 14, "every_seconds": 5, "keep_distance": 6, "splash": 3,
-    "heal": 10, "heal_below": 0.7, // 亡灵的生命低于这个比例，就扔疗伤药
-    "fury_level": 2, "fury_seconds": 10, // 从弦月起，没人受伤时改扔狂躁药
-    "bats_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8], "bats": 6, "bats_seconds": 10
+    "range": 14, "heal_below": 0.7, "every_seconds": 5, // 多远以内的怪物生命低于这个比例，她就扔药，隔多久一次
+    "warn_ticks": 20, "splash": 3, "heal": 10, // 扔之前咕嘟多久；药瓶碎开时多近的怪物恢复多少生命
+    "bats_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8], "bats": 6, "bats_seconds": 10, "bats_health": 0.5 // 散成几只蝙蝠，多久以后回来，还有几成生命
   },
-  "slime": {
-    "merge_seconds": [0, 10, 8, 6, 5, 3], "merge_range": 4, "stick_seconds": 2, // 0 为不会合并
-    "king": {
-      "distance": [4, 18], "every_seconds": 7, "travel_seconds": 3, "warn_ticks": 24, "fly_ticks": 18, "height": 6, "radius": 4, "damage": 6, // 离得比 18 格远就每 3 秒跳近一次；蓄力多久，飞多久，跳多高，压中多大一圈
-      "hold_seconds": 5, "release_damage": 12, // 吞住多久，打它多少伤害才吐出来
-      "regrow_seconds": 10, "regrow_range": 8, "piece_health": 12 // 碎块多久不清掉就聚回来，每只碎块给它多少生命
-    }
-  },
+  "slime": { "merge_seconds": [0, 10, 8, 6, 5, 3], "merge_range": 6, "warn_ticks": 24 }, // 碎块多久没清掉就去找同样大小的合起来，0 为不会；最远隔几格；粘多久才合成
   "phantom": {
     "cargo_chance": [0, 0, 0.3, 0.6, 0.8, 1], "drop_range": 8, // 带着小僵尸的概率，水平方向离你多近才投
     "knock": 1.4,
@@ -287,8 +283,8 @@ export default {
   "silverfish": {
     "range": 12, "hardness": 3.5, "depth": 5, // 离你多近开始钻墙，钻得动多硬的石头，最厚几格
     "warn_ticks": 24, "ticks_per_block": 5, "rest_ticks": 40, // 钻墙的时间是预兆加上每格的时间，然后歇多久
-    "infest_ticks": 60, // 你躲在地底时，墙里传来声音多久后钻出来
-    "dive_ticks": 70, "dive_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8]
+    "infest_ticks": 60, "gap_ticks": 8, "wall": [2, 8], // 你躲在地底时，墙里传来声音多久后开始出来，隔多久一只；挑离你多远的墙
+    "dive_ticks": 70, "dive_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8] // 致命一击之后在石头里躲多久
   },
   "creaking": {
     "range": 8, "reroot_ticks": 80, // 从多远以内挑新家，多久长好

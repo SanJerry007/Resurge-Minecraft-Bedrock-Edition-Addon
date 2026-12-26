@@ -1,32 +1,33 @@
-// 遭遇：一种怪物在你身边集结。来的是谁，看你在哪、什么时候。
-// 来之前半分钟，附近会有它们自己的动静，月相检测仪也会指出方向。
+// 遭遇：一种怪物在你身边集结。来的是谁，看你在哪、什么时候。每种只有一个征兆。
+// 征兆开始以后，月相检测仪就指着它们来的方向。灭灯写在 dark.js 里，别的到时候都由 raid.js 派来。
 import { BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from './config.js';
 import { kindAt } from './core/blocks.js';
+import { TONE, motes } from './core/fx.js';
 import { eventOn, moonLevel } from './core/moon.js';
 import { placeBlock } from './core/place.js';
 import { playersIn } from './core/senses.js';
-import { SIDES, around, cell, shift } from './core/space.js';
-import { infest } from './mobs/silverfish.js';
-import { FLYING, depthOf, parties, raid, scout, tagsAt } from './raid.js';
+import { SIDES, around, cell, center, shift } from './core/space.js';
+import { darken, ready } from './dark.js';
+import { depthOf, parties, raid, scout, tagsAt } from './raid.js';
 
-const E = CONFIG.encounters, KINDS = E.kinds;
+const E = CONFIG.encounters, KINDS = E.kinds, WARN = E.warn_seconds * 20;
 const MET = 'resurge:met', LAST = 'resurge:met_kind'; // 玩家上一次遭遇是第几天，来的是谁
 const running = new Set(); // { id, party, angle, from, due, until }
 
 const any = (list) => list[Math.floor(Math.random() * list.length)];
 const nearby = (p, min, max) => around(p.location, Math.random() * Math.PI * 2, min + Math.random() * (max - min));
-const call = (dim, at, sound, pitch, volume = 3) => dim.playSound(sound, at, { pitch, volume });
 
-// ---- 来之前的动静。p 是被盯上的玩家，from 是它们来的方向，n 是第几次 ----
+// ---- 征兆。p 是被盯上的玩家，from 是它们来的方向，n 是第几次 ----
 const SIGNS = {
-  horde(p, from, n) { // 村里的钟自己响了
+  horde(p, from, n) { // 没人敲，钟自己响
+    if (n % 2) return;
     const dim = p.dimension, at = cell(p.location);
-    const bell = [...dim.getBlocks(new BlockVolume(shift(at, -40, -12, -40), shift(at, 40, 12, 40)), { includeTypes: ['minecraft:bell'] }, true).getBlockLocationIterator()][0];
-    if (n % 2 === 0) call(dim, bell ?? from, 'block.bell.hit', 0.8);
-    call(dim, from, 'mob.zombie.say', 0.6);
+    const [bell] = dim.getBlocks(new BlockVolume(shift(at, -40, -12, -40), shift(at, 40, 12, 40)), { includeTypes: ['minecraft:bell'] }, true).getBlockLocationIterator();
+    dim.playSound('block.bell.hit', bell ?? from, { pitch: 0.8, volume: 3 });
+    if (bell) motes(dim, center(bell, 0.4), TONE.dust, 8, 0.5);
   },
-  bones(p, from) { // 先落下几支箭，插在周围
+  bones(p) { // 先落几支箭，插在周围
     const dim = p.dimension;
     for (let i = 0; i < 3; i++) {
       const at = nearby(p, 5, 12), top = dim.getTopmostBlock({ x: Math.floor(at.x), z: Math.floor(at.z) });
@@ -35,27 +36,40 @@ const SIGNS = {
       arrow.applyImpulse({ x: 0, y: -1.5, z: 0 });
       system.runTimeout(() => { if (arrow.isValid) arrow.remove(); }, 600);
     }
-    call(dim, from, 'mob.skeleton.say', 0.6);
   },
-  webs(p, from) { // 树上结了网
+  webs(p) { // 树上多出蛛网
     const dim = p.dimension;
     if (world.gameRules.mobGriefing) for (let i = 0; i < 30; i++) {
       const c = shift(cell(nearby(p, 3, 10)), 0, Math.floor(Math.random() * 5), 0);
       const tree = SIDES.some(([dx, dz]) => /_log$|leaves/.test(dim.getBlock(shift(c, dx, 0, dz))?.typeId ?? ''));
       if (tree && kindAt(dim, c).open && placeBlock(dim, c, 'minecraft:web', { seconds: E.warn_seconds * 3 })) break;
     }
-    call(dim, from, 'mob.spider.say', 0.6);
   },
-  march(p, from, n) { // 远处的号角
-    if (n % 4 === 0) call(p.dimension, from, 'raid.horn', 0.8, 5);
+  march(p, from, n) { // 远处的号角，那边扬着土
+    if (n % 4 === 0) p.dimension.playSound('raid.horn', from, { pitch: 0.8, volume: 5 });
+    motes(p.dimension, from, TONE.dust, 16, 2.5);
   },
-  tide(p) { // 船底的敲击声和气泡
+  tide(p) { // 有人敲船底
     const at = shift(p.location, 0, -0.6, 0);
     for (let i = 0; i < 12; i++) p.dimension.spawnParticle('minecraft:basic_bubble_particle', shift(at, Math.random() * 3 - 1.5, 0, Math.random() * 3 - 1.5));
-    call(p.dimension, at, 'hit.wood', 0.5, 2);
+    p.dimension.playSound('hit.wood', at, { pitch: 0.5, volume: 2 });
   },
-  dark() {}, // 火把从最远的开始一支接一支灭
 };
+
+// 从一个方向来的一队。四周没有它们站的地方，就什么也不返回
+function gather(id, party) {
+  const { place, light, mobs: cast, captain: leader } = KINDS[id], [lead] = party, size = E.size[moonLevel()], sea = place === 'sea';
+  const { angle, spots } = scout(lead, size, { light, sea }), due = system.currentTick + WARN;
+  if (!spots.length) return undefined;
+  for (let n = 0; n * E.sign_ticks < WARN; n++) {
+    system.runTimeout(() => { if (lead.isValid) SIGNS[id](lead, around(lead.location, angle, 14, 1), n); }, 1 + n * E.sign_ticks);
+  }
+  system.runTimeout(() => {
+    const here = party.filter((p) => p.isValid && p.dimension.id === 'minecraft:overworld');
+    if (here.length) raid(here, { cast, size, leader, angle, light, sea });
+  }, WARN - CONFIG.raid.warn_seconds * 20);
+  return { angle, due, until: due + E.fade_seconds * 20 };
+}
 
 // ---- 谁会来 ----
 function surroundings(p) {
@@ -64,35 +78,27 @@ function surroundings(p) {
   return { tags, time: world.getTimeOfDay(), place: depth >= E.depth ? 'deep' : depth > 6 ? 'cave' : (boat || p.isInWater) && tags.includes('ocean') ? 'sea' : village ? 'village' : 'land' };
 }
 const fits = ({ time, place, biomes }, here) => here.time >= time[0] && here.time < time[1] && place === here.place && (!biomes || biomes.some((t) => here.tags.includes(t)));
+function possible(p) {
+  const here = surroundings(p);
+  return Object.keys(KINDS).filter((id) => fits(KINDS[id], here) && (id !== 'dark' || ready(p)));
+}
 
+// 开始一次遭遇。这里不适合它，就不开始，返回 false
 export function encounter(id, party) {
-  const kind = KINDS[id], [lead] = party, now = system.currentTick, size = E.size[moonLevel()];
-  const way = scout(lead, size, { light: kind.light }), angle = way?.angle ?? Math.random() * Math.PI * 2;
-  if (kind.place !== 'deep' && !way?.spots.length && !kind.mobs.some(([type]) => FLYING.includes(type))) return; // 四周没有它们站的地方
-  const it = { id, party, angle, due: now + E.warn_seconds * 20, until: now + (E.warn_seconds + E.fade_seconds) * 20 };
-  running.add(it);
+  const it = id === 'dark' ? darken(party[0]) : gather(id, party);
+  if (!it) return false;
+  running.add({ id, party, from: system.currentTick, ...it });
   for (const p of party) {
     p.setDynamicProperty(MET, world.getDay());
     p.setDynamicProperty(LAST, id);
   }
-  for (let n = 0; n * E.sign_ticks < E.warn_seconds * 20; n++) {
-    system.runTimeout(() => { if (lead.isValid) SIGNS[id](lead, around(lead.location, angle, 14, 1), n); }, 1 + n * E.sign_ticks);
-  }
-  system.runTimeout(() => {
-    const here = party.filter((p) => p.isValid && p.dimension.id === 'minecraft:overworld');
-    if (!here.length) return running.delete(it);
-    if (kind.place === 'deep') for (const p of here) infest(p, size);
-    else raid(here, { cast: kind.mobs, size, leader: kind.captain, angle, light: kind.light });
-    return undefined;
-  }, E.warn_seconds * 20);
+  return true;
 }
 // 这位玩家身边的遭遇，给月相检测仪看：strength 从 0 涨到 1
 export function near(p) {
   const it = [...running].find(({ party }) => party.some((q) => q.id === p.id));
-  return it && { id: it.id, angle: it.angle, strength: Math.min(1, 1 - (it.due - system.currentTick) / (E.warn_seconds * 20)) };
+  return it && { id: it.id, angle: it.angle, strength: Math.min(1, (system.currentTick - it.from) / (it.due - it.from)) };
 }
-// 这位玩家现在可能遇到哪些
-export const possible = (p) => Object.keys(KINDS).filter((id) => fits(KINDS[id], surroundings(p)));
 
 system.runInterval(() => {
   const now = system.currentTick, day = world.getDay();

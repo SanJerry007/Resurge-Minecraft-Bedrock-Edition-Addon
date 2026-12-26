@@ -1,127 +1,62 @@
-// 末影人：偷墙者。你躲进屋里，它就把墙一块块搬走；血月里，还有来袭的那些，会一步步闪到你身边。
-import { ItemStack, system, world } from '@minecraft/server';
+// 末影人：走过的地方，火把一支支灭掉，过一会儿自己亮回来。你打倒的可能只是影子，它自己站在你身后。
 import CONFIG from '../config.js';
-import { kindAt } from '../core/blocks.js';
 import { TONE, motes } from '../core/fx.js';
-import { footing, spotAround } from '../core/ground.js';
-import { alive, restore } from '../core/health.js';
-import { during, memoryOf, mind } from '../core/mind.js';
-import { eventNow, isNight, moonLevel } from '../core/moon.js';
+import { spotAround } from '../core/ground.js';
+import { restore } from '../core/health.js';
+import { burning, snuff } from '../core/lights.js';
+import { during, lying, mind } from '../core/mind.js';
 import { secondLife } from '../core/second_life.js';
-import { WAVE, blockBetween, canSee } from '../core/senses.js';
-import { SIDES, above, cell, center, distance, shift } from '../core/space.js';
-import { hold } from '../core/walker.js';
-import { squads } from '../horde/state.js';
+import { blockBetween } from '../core/senses.js';
+import { cell, center, same } from '../core/space.js';
 
-const { steal: STEAL, creep: CREEP, blink: BLINK, echo_chance: ECHO } = CONFIG.enderman;
+const { snuff: SNUFF, shadow: SHADOW } = CONFIG.enderman;
 const TYPE = 'minecraft:enderman';
-const TALL = 3;
-const nextTheft = new Map(); // 玩家 id -> 下一次偷墙的时间
+const atHome = (mob) => mob.dimension.id === 'minecraft:overworld';
 
-function jumpTo(mob, feet, face) {
-  mob.dimension.playSound('mob.endermen.portal', mob.location);
-  motes(mob.dimension, above(mob.location, 1.5), TONE.black, 12, 0.8);
-  mob.teleport(center(feet), { facingLocation: face });
+// 让它认准这个玩家。没有直接指定目标的接口，借用「被谁打了就打谁」。挨打时它会自己闪开，要拉回来
+export function provoke(mob, target) {
+  const at = mob.location;
+  mob.applyDamage(0.1, { cause: 'entityAttack', damagingEntity: target });
+  mob.teleport(at, { facingLocation: target.getHeadLocation() });
 }
 
-// 让它认准这个玩家。没有直接指定目标的接口，借用「被谁打了就打谁」
-const provoke = (mob, target) => mob.applyDamage(0.1, { cause: 'entityAttack', damagingEntity: target });
-
-// ---- 偷墙 ----
-// 玩家四周第一块挡着的墙。墙外要有站的地方
-function weakWall(dim, target) {
-  const from = shift(cell(target.location), 0, 1, 0), found = [];
-  for (const [dx, dz] of SIDES) for (let i = 1; i <= STEAL.reach; i++) {
-    const c = shift(from, dx * i, 0, dz * i), kind = kindAt(dim, c);
-    if (kind.open) continue;
-    if (!kind.dig || kind.dig.hardness > STEAL.hardness) break;
-    const feet = footing(dim, c.x + dx * 2, from.y - 1, c.z + dz * 2, { reach: 3, height: TALL });
-    if (feet && kindAt(dim, shift(c, dx, 0, dz)).open) found.push({ block: c, feet });
-    break;
-  }
-  return found[Math.floor(Math.random() * found.length)];
+// ---- 灭灯。隔着墙的不会灭 ----
+function sees(mob, c) {
+  const wall = blockBetween(mob.dimension, mob.getHeadLocation(), center(c, 0.5));
+  return !wall || same(wall.location, c);
 }
-
-function steal(mob, target, now) {
-  const dim = mob.dimension, wall = weakWall(dim, target);
-  if (!wall) return;
-  nextTheft.set(target.id, now + STEAL.every_seconds * 20);
-  const own = memoryOf(mob), middle = center(wall.block, 0.5);
-  jumpTo(mob, wall.feet, middle);
-  own.busy = true;
-  dim.playSound('mob.endermen.idle', middle, { pitch: 0.5, volume: 2 });
-  during(mob, STEAL.warn_ticks, (n) => {
-    if (own.angry) return false; // 被打断了
-    hold(mob, 6);
-    if (n % 4 === 0) motes(dim, middle, TONE.black, 5, 0.7);
-  }, () => {
-    own.busy = false;
-    const block = dim.getBlock(wall.block);
-    if (own.angry || !block || block.isAir || distance(mob.location, middle) > 5) return;
-    (own.loot ??= []).push(block.typeId);
-    dim.playSound('mob.endermen.portal', middle, { pitch: 0.7 });
-    block.setType('minecraft:air');
-    const away = spotAround(dim, target.location, 12, { height: TALL });
-    if (away) jumpTo(mob, away, target.location);
-  });
-}
-
-// ---- 战斗中闪到背后 ----
-function blinkBehind(mob, target, own, now) {
-  own.blink = now + BLINK.cooldown_seconds * 20;
-  const v = target.getViewDirection(), d = Math.hypot(v.x, v.z) || 1, t = target.location;
-  const feet = footing(mob.dimension, Math.floor(t.x - v.x / d * 2.2), Math.floor(t.y), Math.floor(t.z - v.z / d * 2.2), { reach: 2, height: TALL });
-  if (!feet || distance(center(feet), t) < 1.2) return;
-  mob.dimension.playSound('mob.endermen.portal', center(feet), { pitch: 1.4 });
-  during(mob, BLINK.warn_ticks, () => motes(mob.dimension, center(feet, 1.5), TONE.black, 3, 0.6), () => jumpTo(mob, feet, target.location));
-}
-
-mind([TYPE], (mob, { target, gap, own, now }) => {
-  if (own.busy || mob.dimension.id !== 'minecraft:overworld') return;
-  if (own.angry) {
-    if (gap < 12 && now >= (own.blink ?? 0) && Math.random() < BLINK.chance[moonLevel()]) blinkBehind(mob, target, own, now);
-    return;
-  }
-  if (!isNight() || target.isInWater) return; // 它怕水
-  const whisper = mob.hasTag(WAVE) || eventNow() === 'blood';
-  const besieged = moonLevel() >= STEAL.level && [...squads.values()].some((q) => q.target?.id === target.id);
-  if (!whisper && !besieged) return;
-  if (!canSee(mob, target) && blockBetween(mob.dimension, target.getHeadLocation(), { ...mob.getHeadLocation(), y: target.getHeadLocation().y }, STEAL.reach)) {
-    if (gap < 40 && now >= (nextTheft.get(target.id) ?? 0) && world.gameRules.mobGriefing) steal(mob, target, now);
-    return;
-  }
-  if (!whisper || now < (own.creep ?? 0)) return;
-  own.creep = now + CREEP.every_seconds * 20;
-  if (gap <= CREEP.strike_distance) return provoke(mob, target);
-  const p = mob.location, t = target.location;
-  const feet = spotAround(mob.dimension, t, Math.max(3, gap - CREEP.step), { height: TALL, angle: Math.atan2(p.z - t.z, p.x - t.x) + (Math.random() - 0.5) });
-  if (!feet) return;
-  jumpTo(mob, feet, t);
-  target.playSound('mob.endermen.stare', { pitch: 0.6, volume: 0.4 });
+mind([TYPE], (mob) => {
+  const light = atHome(mob) && burning(mob.dimension, cell(mob.location), SNUFF.range, SNUFF.height).find((c) => sees(mob, c));
+  if (light) snuff(mob.dimension, light);
 });
 
-world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
-  if (entity.typeId !== TYPE) return;
-  if (eventId === 'minecraft:become_angry') memoryOf(entity).angry = true;
-  else if (eventId === 'minecraft:on_calm') memoryOf(entity).angry = false;
-});
+// ---- 影子：倒下的那个化成灰，它站到凶手身后，过一会儿才动手 ----
+// 它自己会乱闪，躺着和站着的时候每刻都要按在原地
+function appear(mob, killer) {
+  const dim = mob.dimension, { x, z } = killer.getViewDirection();
+  const feet = spotAround(dim, killer.location, SHADOW.distance, { angle: Math.atan2(-z, -x), height: 3 }), at = feet ? center(feet) : mob.location;
+  during(mob, SHADOW.wait_ticks, (n) => {
+    if (!killer.isValid) return false;
+    mob.teleport(at, { facingLocation: killer.getHeadLocation() });
+    if (n === 10) dim.playSound('mob.endermen.idle', at, { pitch: 0.6 });
+    return true;
+  }, () => { if (killer.isValid) provoke(mob, killer); });
+}
 
-// ---- 残影：致命一击只打中了影子，本体带着一半生命从远处回来，原地留下一只末影螨 ----
 secondLife(TYPE, {
-  chance: ECHO,
+  chance: SHADOW.chance,
+  allow: (mob, { damagingEntity: killer }) => atHome(mob) && killer?.typeId === 'minecraft:player',
   begin(mob, killer) {
-    const dim = mob.dimension, at = mob.location;
-    restore(mob, 0.5);
-    const away = spotAround(dim, at, 10, { height: TALL });
-    if (away) jumpTo(mob, away, at);
-    if (dim.isChunkLoaded(at)) dim.spawnEntity('minecraft:endermite', at); // 挨打时它自己也会瞬移，可能已经在加载范围外
-    if (killer) system.runTimeout(() => { if (alive(mob) && killer.isValid) provoke(mob, killer); }, 40);
+    const dim = mob.dimension, at = mob.location, rotation = mob.getRotation();
+    lying.add(mob.id);
+    dim.playSound('mob.endermen.death', at);
+    mob.playAnimation('animation.resurge.lie_enderman');
+    during(mob, CONFIG.second_life.still_ticks, () => { mob.teleport(at, { rotation }); }, () => {
+      lying.delete(mob.id);
+      motes(dim, at, TONE.black, 30, 1.2);
+      mob.playAnimation('animation.resurge.stand');
+      restore(mob, SHADOW.health);
+      if (killer?.isValid) appear(mob, killer);
+    });
   },
-});
-
-// 偷走的墙会还给你
-world.beforeEvents.entityRemove.subscribe(({ removedEntity: mob }) => {
-  if (mob.typeId !== TYPE) return;
-  const loot = memoryOf(mob).loot, dim = mob.dimension, at = mob.location;
-  if (loot) system.run(() => { if (dim.isChunkLoaded(at)) for (const type of loot) dim.spawnItem(new ItemStack(type, 1), at); });
 });

@@ -1,24 +1,25 @@
 // 蠹虫：石头里的虫子。隔着石墙能钻进来，墙里夹一层木板就挡住了；躲到地底深处过夜，来找你的就是它们。
-import { system, world } from '@minecraft/server';
+// 墙里先有抓挠声，往下掉灰，然后它从那里出来。这时候挖掉那块石头，或者把口堵上，它就死在里面。
+import { system } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
 import { TONE, motes } from '../core/fx.js';
-import { healthOf } from '../core/health.js';
-import { mind } from '../core/mind.js';
-import { secondLife, spend } from '../core/second_life.js';
-import { canSee } from '../core/senses.js';
+import { restore } from '../core/health.js';
+import { during, lying, mind } from '../core/mind.js';
+import { secondLife } from '../core/second_life.js';
+import { WAVE, canSee } from '../core/senses.js';
 import { above, between, cell, center, distance, same, shift } from '../core/space.js';
 
 const S = CONFIG.silverfish;
 const TYPE = 'minecraft:silverfish';
-// 钻过之后会留下虫卵的石头
-const NESTS = new Set(['stone', 'cobblestone', 'stone_bricks', 'mossy_stone_bricks', 'cracked_stone_bricks', 'chiseled_stone_bricks', 'deepslate'].map((n) => `minecraft:${n}`));
+const FACES = { Up: [0, 1, 0], Down: [0, -1, 0], North: [0, 0, -1], South: [0, 0, 1], East: [1, 0, 0], West: [-1, 0, 0] };
 
 // 用镐挖、又不太硬的方块才钻得动
 function isRock(dim, c) {
   const { dig } = kindAt(dim, c);
   return dig?.sound === 'stone' && dig.hardness <= S.hardness;
 }
+const under = (mob) => shift(cell(mob.location), 0, -1, 0);
 
 // 从 from 到 to 的直线上，第一堵石墙要钻过的方块和出口。中间夹着别的材料就过不去
 function tunnel(dim, from, to) {
@@ -35,66 +36,89 @@ function tunnel(dim, from, to) {
   return undefined;
 }
 
-// 在石头里爬过 cells，从 exit 钻出来。挖掉它正在爬的石头就能碾死它，堵住出口它也出不来
-function crawl(dim, { cells, exit }, ticks, onExit) {
-  const mouth = cells.at(-1), out = center(exit, 0.1);
-  const face = { x: (mouth.x + exit.x + 1) / 2, y: (mouth.y + exit.y + 1) / 2, z: (mouth.z + exit.z + 1) / 2 }; // 石头和空气的交界
-  let n = 0;
-  const run = system.runInterval(() => {
-    if (!dim.isChunkLoaded(out)) return system.clearRun(run);
-    const broken = cells.find((c) => !isRock(dim, c));
-    if (broken) {
-      system.clearRun(run);
-      motes(dim, center(broken), TONE.rust, 8, 0.4);
-      dim.playSound('mob.silverfish.kill', center(broken));
-      dim.spawnEntity('minecraft:xp_orb', center(broken));
-      return undefined;
-    }
-    if (++n % 4 === 0) motes(dim, face, TONE.dust, 3, 0.45);
-    if (n % 10 === 1) dim.playSound('mob.silverfish.step', face, { pitch: 0.6, volume: 2 });
-    if (n < ticks) return undefined;
-    system.clearRun(run);
-    if (!kindAt(dim, exit).open) return undefined;
-    if (world.gameRules.mobGriefing && NESTS.has(dim.getBlock(mouth).typeId)) dim.setBlockType(mouth, dim.getBlock(mouth).typeId.replace(':', ':infested_'));
-    dim.playSound('mob.silverfish.say', out);
-    return onExit(dim.spawnEntity(TYPE, out));
-  }, 1);
+// ---- 石头里的动静和出来的一下。mouth 是最后一块石头，exit 是它外面的空格 ----
+const faceOf = (mouth, exit) => between(center(mouth, 0.5), center(exit, 0.5), 0.5); // 石头和空气的交界
+function scratch(dim, face, n) {
+  if (n % 4 === 0) motes(dim, face, TONE.dust, 3, 0.45);
+  if (n % 10 === 1) dim.playSound('mob.silverfish.step', face, { pitch: 0.6, volume: 2 });
+}
+function burst(dim, face) {
+  motes(dim, face, TONE.dust, 10, 0.4);
+  dim.playSound('dig.stone', face, { pitch: 0.8, volume: 0.7 });
+  dim.playSound('mob.silverfish.say', face);
+}
+
+// 钻进石头，走过 cells，ticks 刻以后从 exit 出来。在里面的时候看不见它，也打不着它
+function burrow(mob, { cells, exit }, ticks) {
+  const dim = mob.dimension, face = faceOf(cells.at(-1), exit);
+  motes(dim, mob.location, TONE.dust, 10, 0.4);
+  lying.add(mob.id);
+  mob.addEffect('invisibility', ticks + 20, { showParticles: false });
+  during(mob, ticks, (n) => {
+    mob.teleport(center(cells[Math.floor((n - 1) / ticks * cells.length)], 0.3));
+    scratch(dim, face, n);
+    if (cells.every((c) => isRock(dim, c)) && kindAt(dim, exit).open) return;
+    motes(dim, face, TONE.rust, 8, 0.4);
+    dim.playSound('mob.silverfish.kill', face);
+    dim.spawnEntity('minecraft:xp_orb', face);
+    mob.kill();
+  }, () => {
+    lying.delete(mob.id);
+    mob.removeEffect('invisibility');
+    mob.teleport(center(exit, 0.1));
+    burst(dim, face);
+  });
 }
 
 mind([TYPE], (mob, { target, gap, own, now }) => {
-  if (gap > S.range || now < (own.crawl ?? 0) || canSee(mob, target)) return;
-  own.crawl = now + S.rest_ticks;
-  const at = above(mob.location, 0.15), way = tunnel(mob.dimension, at, above(target.location, 0.2));
-  if (!way) return;
-  const health = healthOf(mob).currentValue, dim = mob.dimension;
+  if (gap > S.range || now < (own.rest ?? 0) || canSee(mob, target)) return;
+  own.rest = now + S.rest_ticks;
+  const dim = mob.dimension, at = above(mob.location, 0.15), way = tunnel(dim, at, above(target.location, 0.2));
   // 脚下是石头就直接钻下去，不然先走到墙边
-  if (distance(center(way.cells[0]), at) > 2.5 && !isRock(dim, shift(cell(at), 0, -1, 0))) return;
-  mob.remove();
-  crawl(dim, way, S.warn_ticks + distance(at, center(way.exit)) * S.ticks_per_block, (bug) => healthOf(bug).setCurrentValue(health));
+  if (!way || distance(center(way.cells[0]), at) > 2.5 && !isRock(dim, under(mob))) return;
+  const ticks = Math.round(S.warn_ticks + distance(at, center(way.exit)) * S.ticks_per_block);
+  own.rest += ticks;
+  burrow(mob, way, ticks);
 });
 
-// 躲在地底的玩家：从身边的石头里钻出 count 只
-export function infest(target, count) {
-  const dim = target.dimension, head = target.getHeadLocation(), used = [];
-  for (let i = 0; i < count * 8 && used.length < count; i++) {
-    const a = Math.random() * Math.PI * 2, y = Math.random() * 1.4 - 0.9, r = Math.sqrt(1 - y * y);
-    const mouth = dim.getBlockFromRay(head, { x: Math.cos(a) * r, y, z: Math.sin(a) * r }, { maxDistance: S.range });
-    if (!mouth || !isRock(dim, mouth.block.location) || used.some((c) => same(c, mouth.block.location))) continue;
-    const [dx, dy, dz] = { Up: [0, 1, 0], Down: [0, -1, 0], North: [0, 0, -1], South: [0, 0, 1], East: [1, 0, 0], West: [-1, 0, 0] }[mouth.face];
-    used.push(mouth.block.location);
-    crawl(dim, { cells: [mouth.block.location], exit: shift(mouth.block.location, dx, dy, dz) }, S.infest_ticks + used.length * 6, () => {});
-  }
-  return used.length;
-}
-
-// 假死：缩回脚下的石头里养伤，过一会儿带着满血回来
+// 致命一击之后缩回脚下的石头里，过一会儿从原地出来
 secondLife(TYPE, {
   chance: S.dive_chance,
-  allow: (mob) => isRock(mob.dimension, shift(cell(mob.location), 0, -1, 0)),
+  allow: (mob) => isRock(mob.dimension, under(mob)),
   begin(mob) {
-    const feet = cell(mob.location), dim = mob.dimension;
-    motes(dim, mob.location, TONE.dust, 10, 0.4);
-    mob.remove();
-    crawl(dim, { cells: [shift(feet, 0, -1, 0)], exit: feet }, S.dive_ticks, spend);
+    restore(mob, 1);
+    burrow(mob, { cells: [under(mob)], exit: cell(mob.location) }, S.dive_ticks);
   },
 });
+
+// ---- 躲在地底的玩家：同一面石墙里钻出来 count 只，一只接一只 ----
+// 他看得见的一面石墙，太近的留到最后
+function wallNear(target) {
+  const dim = target.dimension, head = target.getHeadLocation(), turn = Math.random() * Math.PI * 2, found = [];
+  for (let i = 0; i < 16; i++) {
+    const a = turn + i * Math.PI / 8, hit = dim.getBlockFromRay(head, { x: Math.cos(a), y: -0.15, z: Math.sin(a) }, { maxDistance: S.wall[1] });
+    if (!hit || !isRock(dim, hit.block.location)) continue;
+    const mouth = hit.block.location, exit = shift(mouth, ...FACES[hit.face]);
+    if (kindAt(dim, exit).open) found.push({ mouth, exit, gap: distance(head, center(mouth, 0.5)) });
+  }
+  return found.find(({ gap }) => gap > S.wall[0]) ?? found[0];
+}
+
+export function infest(target, count) {
+  const wall = wallNear(target);
+  if (!wall) return;
+  const dim = target.dimension, { mouth, exit } = wall, face = faceOf(mouth, exit);
+  let n = 0, left = count;
+  const run = system.runInterval(() => {
+    if (!dim.isChunkLoaded(face)) return system.clearRun(run);
+    if (!isRock(dim, mouth) || !kindAt(dim, exit).open) { // 挖掉了，或者堵上了：剩下的换一面墙
+      system.clearRun(run);
+      return target.isValid && infest(target, left);
+    }
+    scratch(dim, face, ++n);
+    if (n < S.infest_ticks || (n - S.infest_ticks) % S.gap_ticks) return undefined;
+    dim.spawnEntity(TYPE, center(exit, 0.1)).addTag(WAVE);
+    burst(dim, face);
+    return --left || system.clearRun(run);
+  }, 1);
+}

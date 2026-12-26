@@ -15,6 +15,9 @@
 		},
 		"resurge_gravestone": {
 			"textures": "textures/blocks/gravestone"
+		},
+		"resurge_dead_torch": {
+			"textures": "textures/blocks/dead_torch"
 		}
 	}
 }

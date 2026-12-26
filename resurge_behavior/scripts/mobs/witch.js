@@ -1,109 +1,108 @@
-// 女巫：亡灵的军医。给受伤的亡灵疗伤，给完好的壮胆，自己躲在后面。受到致命一击时化成一群蝙蝠。
+// 女巫：谁受伤了，她就给谁扔药，所以先放倒她。第二条命是散成一群蝙蝠，只有一只是真的。
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { aim, shoot } from '../core/aim.js';
 import { TONE, motes } from '../core/fx.js';
-import { groundAt } from '../core/ground.js';
+import { footing } from '../core/ground.js';
 import { alive, heal, healthOf, restore } from '../core/health.js';
-import { march } from '../core/march.js';
-import { mind } from '../core/mind.js';
-import { moonLevel } from '../core/moon.js';
-import { secondLife, spend } from '../core/second_life.js';
-import { canSee } from '../core/senses.js';
+import { during, lying, mind } from '../core/mind.js';
+import { secondLife } from '../core/second_life.js';
+import { canSee, speedOf } from '../core/senses.js';
 import { above, center } from '../core/space.js';
-import { flee } from '../core/walker.js';
 
 const W = CONFIG.witch;
 const TYPE = 'minecraft:witch', BREW = 'resurge:brew';
-const brews = new Map(); // 药瓶 id -> 'heal' | 'fury'
-const swarms = new Map(); // 真身那只蝙蝠的 id -> { bats, due }
-const ratio = (e) => {
-  const health = healthOf(e);
-  return health ? health.currentValue / health.effectiveMax : 1;
-};
+const ARM = 6; // 从抬手到药瓶出手几刻，和动作一样长
+const share = (e) => healthOf(e).currentValue / healthOf(e).effectiveMax;
 
-function toss(mob, ally, kind) {
-  mob.dimension.playSound('mob.witch.throw', mob.location);
-  const bottle = shoot(mob, BREW, aim(mob.getHeadLocation(), ally, { speed: 0.8, gravity: 0.05, lead: 0 }));
-  brews.set(bottle.id, kind);
+// ---- 扔药：先咕嘟一阵，看着那只受伤的，再抡起胳膊扔过去 ----
+function brew(mob, ally) {
+  const dim = mob.dimension, ready = () => alive(ally) && !lying.has(mob.id);
+  dim.playSound('random.potion.brewed', mob.location, { pitch: 0.7, volume: 1.5 });
+  during(mob, W.warn_ticks, (n) => {
+    if (!ready()) return false;
+    speedOf(ally); // 从现在起记着它跑得多快，出手时好预判
+    mob.lookAt(ally.getHeadLocation());
+    if (n % 3 === 0) motes(dim, above(mob.location, 1.2), TONE.mold, 1, 0.35);
+    if (n === W.warn_ticks - ARM) mob.playAnimation('animation.resurge.toss');
+    return true;
+  }, () => {
+    if (!ready()) return;
+    dim.playSound('mob.witch.throw', mob.location);
+    shoot(mob, BREW, aim(mob.getHeadLocation(), ally, { speed: 0.8, gravity: 0.05 }));
+  });
 }
 
-mind([TYPE], (mob, { target, gap, own, now }) => {
-  if (gap < W.keep_distance && now >= (own.flee ?? 0)) {
-    own.flee = now + 60;
-    flee(mob, target.location, 25);
-  }
-  if (gap > W.range + 4 && gap < 40 && now >= (own.follow ?? 0)) { // 跟紧前线
-    own.follow = now + 100;
-    return march([mob], target, W.range);
-  }
+mind([TYPE], (mob, { own, now }) => {
   if (now < (own.brew ?? 0)) return;
-  const allies = mob.dimension.getEntities({ families: ['undead'], location: mob.location, maxDistance: W.range }).filter((e) => alive(e) && canSee(mob, e));
-  const hurt = allies.filter((e) => ratio(e) < W.heal_below).sort((a, b) => ratio(a) - ratio(b))[0];
-  const eager = !hurt && moonLevel() >= W.fury_level && allies.length >= 3 && allies.find((e) => !e.getEffect('strength'));
-  if (!hurt && !eager) return;
+  const [ally] = mob.dimension.getEntities({ families: ['monster'], location: mob.location, maxDistance: W.range })
+    .filter((e) => e.id !== mob.id && alive(e) && !lying.has(e.id) && share(e) < W.heal_below && canSee(mob, e)).sort((a, b) => share(a) - share(b));
+  if (!ally) return;
   own.brew = now + W.every_seconds * 20;
-  toss(mob, hurt ?? eager, hurt ? 'heal' : 'fury');
+  brew(mob, ally);
 });
 
 function splash({ projectile, dimension: dim, location: at }) {
-  const kind = brews.get(projectile.id);
-  if (!kind) return;
-  brews.delete(projectile.id);
+  if (projectile.typeId !== BREW) return;
   dim.playSound('random.glass', at);
-  motes(dim, above(at, 0.6), kind === 'heal' ? TONE.ash : TONE.rust, 24, W.splash);
-  for (const e of dim.getEntities({ families: ['undead'], location: at, maxDistance: W.splash }).filter(alive)) {
-    if (kind === 'heal') heal(e, W.heal);
-    else {
-      e.addEffect('strength', W.fury_seconds * 20, { amplifier: 0 });
-      e.addEffect('speed', W.fury_seconds * 20, { amplifier: 1 });
-    }
-  }
+  motes(dim, above(at, 0.6), TONE.mold, 24, W.splash);
+  for (const e of dim.getEntities({ families: ['monster'], location: at, maxDistance: W.splash })) if (alive(e)) heal(e, W.heal);
 }
 world.afterEvents.projectileHitEntity.subscribe(splash);
 world.afterEvents.projectileHitBlock.subscribe(splash);
 
-// ---- 化蝠：只有冒粉光的那只是真身 ----
+// ---- 蝙蝠：往下掉灰的那只是真的，打死它她就死了；过了时间，她从它那里回来 ----
+// 她自己藏在倒下的那块地底下，等着这群蝙蝠的结果
+const swarms = new Set(); // { mob, at, bats, due }，bats 的第一只是真的
+
 secondLife(TYPE, {
-  chance: W.bats_chance,
+  chance: W.bats_chance, fall: 'creeper', last: true, voice: ['mob.witch.death'],
   begin(mob) {
-    const dim = mob.dimension, at = mob.location, bats = [];
-    dim.playSound('mob.witch.celebrate', at, { pitch: 1.2, volume: 2 });
-    motes(dim, above(at, 1), TONE.black, 30, 1);
-    mob.remove();
-    for (let i = 0; i < W.bats; i++) bats.push(dim.spawnEntity('minecraft:bat', above(at, 1 + Math.random())));
-    swarms.set(bats[0].id, { bats, due: system.currentTick + W.bats_seconds * 20 });
+    const dim = mob.dimension, at = mob.location;
+    dim.playSound('mob.witch.celebrate', at, { pitch: 0.6, volume: 2 });
+    motes(dim, above(at, 0.5), TONE.black, 30, 1);
+    lying.add(mob.id);
+    mob.addEffect('invisibility', W.bats_seconds * 20 + 40, { showParticles: false });
+    swarms.add({ mob, at, bats: Array.from({ length: W.bats }, () => dim.spawnEntity('minecraft:bat', above(at, 0.4 + Math.random()))), due: system.currentTick + W.bats_seconds * 20 });
   },
 });
 
-const scatter = (bats) => {
-  for (const b of bats) if (b.isValid) {
-    motes(b.dimension, b.location, TONE.black, 4, 0.3);
-    b.remove();
+// 蝙蝠散掉，她在 at 现身
+function gather(swarm, at) {
+  swarms.delete(swarm);
+  for (const bat of swarm.bats) if (bat.isValid) {
+    motes(bat.dimension, bat.location, TONE.black, 4, 0.3);
+    bat.remove();
   }
-};
+  if (!alive(swarm.mob)) return;
+  lying.delete(swarm.mob.id);
+  swarm.mob.removeEffect('invisibility');
+  swarm.mob.teleport(at);
+}
+// 真的那只下面能站的地方。下面是水或者站不下，她就回到倒下的地方
+function landing({ at, bats: [real] }) {
+  if (!real.isValid) return at;
+  const floor = real.dimension.getBlockBelow(real.location, { includeLiquidBlocks: true }), feet = floor && footing(real.dimension, floor.x, floor.y + 1, floor.z, { reach: 1 });
+  return feet ? center(feet) : at;
+}
 system.runInterval(() => {
-  for (const [id, { bats, due }] of swarms) {
-    const real = bats[0];
-    if (!real.isValid) { swarms.delete(id); scatter(bats); continue; }
-    motes(real.dimension, real.location, TONE.ash, 3, 0.2);
-    if (system.currentTick < due) continue;
-    swarms.delete(id);
-    const { x, z } = real.location, dim = real.dimension, feet = groundAt(dim, Math.floor(x), Math.floor(z));
-    scatter(bats);
-    if (!feet) continue;
-    const mob = dim.spawnEntity(TYPE, center(feet));
-    restore(mob, 0.5);
-    spend(mob);
-    dim.playSound('mob.witch.ambient', mob.location, { volume: 2 });
+  for (const swarm of swarms) {
+    const { mob, at, bats: [real], due } = swarm;
+    if (!alive(mob)) gather(swarm);
+    else if (real.isValid && system.currentTick < due) {
+      mob.teleport(above(at, -4));
+      motes(real.dimension, real.location, TONE.ash, 2, 0.2);
+    } else {
+      gather(swarm, landing(swarm));
+      restore(mob, W.bats_health);
+      motes(mob.dimension, above(mob.location, 1), TONE.black, 20, 0.8);
+      mob.dimension.playSound('mob.witch.ambient', mob.location, { pitch: 0.6, volume: 2 });
+    }
   }
-}, 8);
-world.afterEvents.entityDie.subscribe(({ deadEntity: bat }) => {
-  const swarm = swarms.get(bat.id);
+}, 4);
+world.afterEvents.entityDie.subscribe(({ deadEntity: bat, damageSource: { damagingEntity: killer } }) => {
+  const swarm = [...swarms].find(({ bats: [real] }) => real.id === bat.id);
   if (!swarm) return;
-  swarms.delete(bat.id);
-  const { x, y, z } = bat.location;
-  bat.dimension.runCommand(`loot spawn ${x} ${y} ${z} loot "entities/witch"`);
-  bat.dimension.playSound('mob.witch.death', bat.location, { volume: 2 });
-  scatter(swarm.bats.slice(1));
+  gather(swarm, bat.location);
+  if (alive(swarm.mob)) swarm.mob.applyDamage(1000, killer?.isValid ? { cause: 'entityAttack', damagingEntity: killer } : undefined);
 }, { entityTypes: ['minecraft:bat'] });

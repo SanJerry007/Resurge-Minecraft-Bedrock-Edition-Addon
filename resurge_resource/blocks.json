@@ -8,5 +8,8 @@
 	},
 	"resurge:gravestone": {
 		"sound": "stone"
+	},
+	"resurge:dead_torch": {
+		"sound": "wood"
 	}
 }

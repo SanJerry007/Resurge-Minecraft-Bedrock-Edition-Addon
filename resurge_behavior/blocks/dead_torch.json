@@ -1,0 +1,196 @@
+{
+	"format_version": "1.21.130",
+	"minecraft:block": {
+		"description": {
+			"identifier": "resurge:dead_torch",
+			"menu_category": {
+				"category": "none"
+			},
+			"states": {
+				"resurge:kind": [
+					"torch",
+					"soul_torch",
+					"copper_torch"
+				],
+				"resurge:side": [
+					"unknown",
+					"top",
+					"north",
+					"west",
+					"south",
+					"east"
+				]
+			}
+		},
+		"components": {
+			"minecraft:display_name": "tile.torch.name",
+			"minecraft:geometry": "geometry.resurge.dead_torch",
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "resurge_dead_torch",
+					"render_method": "opaque"
+				}
+			},
+			"minecraft:collision_box": false,
+			"minecraft:selection_box": {
+				"origin": [
+					-2,
+					0,
+					-2
+				],
+				"size": [
+					4,
+					10,
+					4
+				]
+			},
+			"minecraft:destructible_by_mining": {
+				"seconds_to_destroy": 0
+			},
+			"minecraft:destructible_by_explosion": {
+				"explosion_resistance": 0
+			},
+			"minecraft:light_dampening": 0,
+			"minecraft:liquid_detection": {
+				"detection_rules": [
+					{
+						"liquid_type": "water",
+						"can_contain_liquid": false,
+						"on_liquid_touches": "popped"
+					}
+				]
+			},
+			"minecraft:movable": {
+				"movement_type": "popped"
+			},
+			"minecraft:tick": {
+				"interval_range": [
+					1200,
+					1200
+				],
+				"looping": true
+			},
+			"resurge:dead_torch": {}
+		},
+		"permutations": [
+			{
+				"condition": "q.block_state('resurge:kind') == 'torch'",
+				"components": {
+					"minecraft:loot": "loot_tables/blocks/dead_torch.json"
+				}
+			},
+			{
+				"condition": "q.block_state('resurge:kind') == 'soul_torch'",
+				"components": {
+					"minecraft:loot": "loot_tables/blocks/dead_soul_torch.json"
+				}
+			},
+			{
+				"condition": "q.block_state('resurge:kind') == 'copper_torch'",
+				"components": {
+					"minecraft:loot": "loot_tables/blocks/dead_copper_torch.json"
+				}
+			},
+			{
+				"condition": "q.block_state('resurge:side') == 'north'",
+				"components": {
+					"minecraft:geometry": "geometry.resurge.dead_wall_torch",
+					"minecraft:selection_box": {
+						"origin": [
+							-2,
+							3,
+							-8
+						],
+						"size": [
+							4,
+							10,
+							5
+						]
+					},
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							0,
+							0
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('resurge:side') == 'west'",
+				"components": {
+					"minecraft:geometry": "geometry.resurge.dead_wall_torch",
+					"minecraft:selection_box": {
+						"origin": [
+							-2,
+							3,
+							-8
+						],
+						"size": [
+							4,
+							10,
+							5
+						]
+					},
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							90,
+							0
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('resurge:side') == 'south'",
+				"components": {
+					"minecraft:geometry": "geometry.resurge.dead_wall_torch",
+					"minecraft:selection_box": {
+						"origin": [
+							-2,
+							3,
+							-8
+						],
+						"size": [
+							4,
+							10,
+							5
+						]
+					},
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							180,
+							0
+						]
+					}
+				}
+			},
+			{
+				"condition": "q.block_state('resurge:side') == 'east'",
+				"components": {
+					"minecraft:geometry": "geometry.resurge.dead_wall_torch",
+					"minecraft:selection_box": {
+						"origin": [
+							-2,
+							3,
+							-8
+						],
+						"size": [
+							4,
+							10,
+							5
+						]
+					},
+					"minecraft:transformation": {
+						"rotation": [
+							0,
+							-90,
+							0
+						]
+					}
+				}
+			}
+		]
+	}
+}

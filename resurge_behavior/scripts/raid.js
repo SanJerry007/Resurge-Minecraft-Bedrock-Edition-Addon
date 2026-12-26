@@ -1,15 +1,18 @@
 // 来袭：一队怪物从同一个方向赶到玩家身边。月亮活动和遭遇都用它。
 import { ItemStack, system, world } from '@minecraft/server';
 import CONFIG from './config.js';
+import { turn } from './core/body.js';
+import { TONE, motes } from './core/fx.js';
 import { darkSpots, groundAt } from './core/ground.js';
 import { alive, beforeHurt, fell, healthOf } from './core/health.js';
 import { march } from './core/march.js';
+import { marching } from './core/mind.js';
 import { FINAL, spend } from './core/second_life.js';
-import { WAVE, playersIn } from './core/senses.js';
+import { WAVE, blockBetween, isWatching, playersIn } from './core/senses.js';
 import { above, around, cell, center, distance, shift } from './core/space.js';
 
 const { raid: R, captains: CAPTAINS } = CONFIG;
-export const FLYING = ['minecraft:phantom'];
+const FLYING = ['minecraft:phantom'];
 const SEA = 'minecraft:drowned'; // 从水里来的都是溺尸
 const CAPTAIN = 'resurge:captain';
 const RETINUE = 3; // 一个方向至少来几只。再挤，头领也会到
@@ -53,19 +56,31 @@ export function pick(list) {
   return list.find(([, weight]) => (roll -= weight) < 0)[0];
 }
 
-// 挑一个落脚点最多的方向，避开水面和已经选过的方向
-export function scout(target, count, { taken = [], light } = {}) {
-  const turn = Math.random() * Math.PI * 2, [min, max] = R.distance;
+// 从 target 朝 angle 走 away 格，那里能站的地方。sea 为真时只要水里的，water 为真时水里也行
+const landing = (target, angle, away, count, { light, sea, water }) => darkSpots(target.dimension, target.location, angle, away, count, { sea: sea || water, light }).filter((spot) => spot.sea || !sea);
+// 挑一个落脚点最多的方向，避开水面和已经选过的方向。sea 为真时只从水里来
+export function scout(target, count, { taken = [], light, sea } = {}) {
+  const start = Math.random() * Math.PI * 2, [min, max] = R.distance;
   let best;
   // 先找陆地，四面都是水才从水里来
   for (let i = 0; i < 16 && !(i > 7 && best?.spots.length > count / 2); i++) {
-    const angle = turn + i * Math.PI / 4;
+    const angle = start + i * Math.PI / 4;
     if (taken.some((a) => Math.cos(a - angle) > 0.5)) continue;
-    const spots = darkSpots(target.dimension, target.location, angle, min + Math.random() * (max - min), count, { sea: i > 7, light });
+    const spots = landing(target, angle, min + Math.random() * (max - min), count, { light, sea, water: i > 7 });
     if (!best || spots.length > best.spots.length) best = { angle, spots };
     if (spots.length === count) break;
   }
   return best;
+}
+// 方向已经告诉过玩家了，就从那边来，站不下才往两旁偏一点。那边一处都没有，再另找方向
+function toward(target, angle, count, { light, sea }) {
+  let best;
+  for (const aside of [0, 0.3, -0.3, 0.6, -0.6]) for (const away of [...R.distance].reverse()) {
+    const spots = landing(target, angle + aside, away, count, { light, sea, water: true });
+    if (!best || spots.length > best.spots.length) best = { angle: angle + aside, spots };
+    if (spots.length === count) return best;
+  }
+  return best.spots.length ? best : scout(target, count, { light, sea });
 }
 
 // 头领总是骑着东西来，骑手才是头领。它倒下就是倒下，没有第二条命
@@ -82,11 +97,18 @@ function captain(dim, who, at, { mobs, leaders }) {
     mount.getComponent('minecraft:rideable').addRider(lead);
     for (const [slot, item] of Object.entries(who.gear ?? {})) lead.runCommand(`replaceitem entity @s ${slot} 0 ${item}`);
     crown(lead);
-  } else system.runTimeout(() => { // 自己带着骑手来的，过几刻才坐好
-    const lead = mount.isValid && mount.getComponent('minecraft:rideable')?.getRiders()[0];
-    if (lead) crown(lead);
+  } else system.runTimeout(() => { // 自己带着骑手来的，过几刻才坐好。没有骑手，它自己就是头领
+    if (mount.isValid) crown(mount.getComponent('minecraft:rideable').getRiders()[0] ?? mount);
   }, 5);
   return mount;
+}
+
+// 正被人看着的地方，怪物得从土里扬着灰钻出来，不能凭空出现
+function emerge(dim, at) {
+  const head = above(at, 1);
+  if (!playersIn(dim, { location: at, maxDistance: 48 }).some((p) => isWatching(p, head) && !blockBetween(dim, p.getHeadLocation(), head))) return;
+  motes(dim, head, TONE.dust, 14, 0.8);
+  dim.playSound('dig.gravel', at, { pitch: 0.7 });
 }
 
 // 从一个方向来的一队，leaders 是跟着来的头领
@@ -95,6 +117,7 @@ function arrive(target, cast, spots, leaders, troop) {
   for (const spot of spots) {
     if (distance(spot, target.location) < R.distance[0] / 2) continue; // 你自己走过去了
     const at = center(spot), who = leaders.pop();
+    if (!spot.sea) emerge(dim, at);
     if (who) {
       mobs.push(captain(dim, who, at, troop));
       continue;
@@ -116,9 +139,9 @@ function fromAbove(lead, angle, count) {
   return Array.from({ length: count }, () => cell(shift(middle, Math.random() * 12 - 6, 0, Math.random() * 12 - 6)));
 }
 
-// 向一伙人派出一队怪物。cast 是 [[类型, 权重], ...]，leader 是头领的名字，angle 是已经定好的方向，
+// 向一伙人派出一队怪物。cast 是 [[类型, 权重], ...]，leader 是头领的名字，angle 是已经定好的方向，sea 为真时只从水里来，
 // share 是这一伙人能占全服名额的几分之一。先听见它们从来的方向叫，过几秒才到。返回这一队，打完没有问 beaten；一只都来不了就什么也不返回
-export function raid(party, { cast, size, sides = 1, leader, angle, light, share = 1 }) {
+export function raid(party, { cast, size, sides = 1, leader, angle, light, sea, share = 1 }) {
   const [lead] = party, dim = lead.dimension, crowd = 1 + R.extra_player * (party.length - 1);
   const near = dim.getEntities({ families: ['monster'], location: lead.location, maxDistance: 64 }).length, all = dim.getEntities({ families: ['monster'] }).length;
   const count = Math.max(leader ? RETINUE : 0, Math.min(Math.round(size * crowd), R.mob_cap - near, Math.ceil((R.world_cap - all) * share)));
@@ -128,15 +151,15 @@ export function raid(party, { cast, size, sides = 1, leader, angle, light, share
   troops.add(troop);
   const ways = Math.min(sides, Math.ceil(count / RETINUE)), each = Math.ceil(count / ways), taken = [];
   for (let i = 0; i < ways; i++) {
-    let way = angle !== undefined && !i ? { angle, spots: darkSpots(dim, lead.location, angle, R.distance[1], each, { sea: true, light }) } : undefined;
-    if (!way || way.spots.length < each / 2) way = scout(lead, each, { taken, light }) ?? way;
-    if (!way) break;
+    const way = angle !== undefined && !i ? toward(lead, angle, each, { light, sea }) : scout(lead, each, { taken, light, sea });
+    if (!way || sea && !way.spots.length) break;
     const aloft = !way.spots.length, kinds = aloft ? [[FLYING[0], 1]] : cast, spots = aloft ? fromAbove(lead, way.angle, each) : way.spots;
     const boss = !i && leader && !aloft ? CAPTAINS[spots[0].sea ? R.sea_captain : leader] : [];
     const leaders = boss.flatMap((who) => Array(Math.round(who.count * crowd)).fill(who));
     taken.push(way.angle);
     const from = around(lead.location, way.angle, 16), voices = [...new Set([...boss.map((who) => who.type), ...kinds.map(([type]) => type)].map((type) => R.voices[type]))].filter(Boolean);
     voices.forEach((voice, n) => system.runTimeout(() => dim.playSound(voice, from, { volume: 4, pitch: 0.7 }), 1 + i * 15 + n * 12));
+    if (!spots[0].sea) motes(dim, from, TONE.dust, 24, 3);
     troop.coming++;
     system.runTimeout(() => {
       troop.coming--;
@@ -146,7 +169,40 @@ export function raid(party, { cast, size, sides = 1, leader, angle, light, share
   return troop;
 }
 
+// 狂暴以后是另一只生物，史莱姆散开是好几只，标签也没有了：原地接替它的接着算在队里
+const gone = new Map(); // 刚消失的成员 id -> 位置
+world.beforeEvents.entityRemove.subscribe(({ removedEntity: mob }) => {
+  if (!mob.hasTag(WAVE)) return;
+  const { id, location } = mob;
+  gone.set(id, location);
+  system.runTimeout(() => gone.delete(id), 2);
+});
+world.afterEvents.entitySpawn.subscribe(({ entity: mob, cause }) => {
+  if (!['Event', 'Born'].includes(cause) || !gone.size || !mob.isValid) return;
+  const old = [...gone.keys()].find((id) => distance(gone.get(id), mob.location) < 1);
+  if (!old) return;
+  mob.addTag(WAVE);
+  for (const { mobs } of troops) if (mobs.some(({ id }) => id === old)) mobs.push(mob);
+});
+// 赶路的时候脸朝着走的方向
+system.runInterval(() => {
+  for (const { mobs } of troops) for (const mob of mobs) {
+    if (!marching.has(mob.id) || !mob.isValid) continue;
+    const { x, z } = mob.getVelocity();
+    turn(mob, x, z);
+  }
+}, 1);
+
 // 一队里的头领全倒下，剩下的当场一起倒下
+function lose(troop, id) {
+  if (!troop.leaders.delete(id) || troop.leaders.size) return;
+  troops.delete(troop);
+  system.runTimeout(() => fell(troop.mobs), PAUSE);
+}
+// 头领掉进虚空或者自己消失了，也算倒下，只是没有碎片
+system.runInterval(() => {
+  for (const troop of troops) for (const id of troop.leaders) if (!world.getEntity(id)) lose(troop, id);
+}, 20);
 beforeHurt(({ hurtEntity: mob, damageSource }) => {
   if (!mob.hasTag(CAPTAIN) || healthOf(mob).currentValue > 0 || FINAL.includes(damageSource.cause)) return;
   const { dimension, location, id } = mob;
@@ -154,9 +210,6 @@ beforeHurt(({ hurtEntity: mob, damageSource }) => {
     if (alive(mob) || mob.isValid && !mob.removeTag(CAPTAIN)) return; // 这一下被挡住了；同一刻挨了两下，只算一次
     dimension.spawnItem(new ItemStack('resurge:moon_debris', R.captain_debris), location);
     for (const then of listeners) then(dimension, location);
-    for (const troop of troops) if (troop.leaders.delete(id) && !troop.leaders.size) {
-      troops.delete(troop);
-      system.runTimeout(() => fell(troop.mobs), PAUSE);
-    }
+    for (const troop of troops) lose(troop, id);
   });
 });

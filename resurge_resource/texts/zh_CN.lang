@@ -12,6 +12,7 @@ entity.resurge:arrow_mob.name=箭
 entity.resurge:brew.name=药瓶
 entity.resurge:spiderling.name=小蜘蛛
 entity.resurge:night_watcher.name=守夜人
+entity.resurge:shade.name=末影人
 
 item.spawn_egg.entity.resurge:zombie_raged.name=生成§c狂暴僵尸§r
 item.spawn_egg.entity.resurge:husk_raged.name=生成§c狂暴尸壳§r
