@@ -48,7 +48,7 @@ icon: item:resurge:ritual_stone
 
 每次来袭的怪物数量取决于[[月亮等级]]，并随平台周围的玩家数量增加：
 
-{{Moon table|怪物的数量=config:vigil/size}}
+{{Moon table|怪物的数量=config:vigil/size|blood=no}}
 
 ### 躺下
 

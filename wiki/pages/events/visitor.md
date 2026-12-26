@@ -68,7 +68,7 @@ also: figure
 
 玩家醒来时，周围6至8格处围着一圈背对玩家的怪物。怪物的种类取决于当地的[[mcw:生物群系|生物群系]]，数量取决于[[月亮等级]]：
 
-{{Moon table|怪物的数量=config:moon/events/visitor/ring}}
+{{Moon table|怪物的数量=config:moon/events/visitor/ring|blood=no}}
 
 玩家能够看清周围后约{{config:moon/events/visitor/still_seconds}}秒，怪物开始依次转身并攻击玩家。在此之前，玩家不会受到伤害，被攻击的怪物会提前转身。
 

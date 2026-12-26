@@ -593,9 +593,10 @@ def all_recipes(c):
 
 @template('Moon table')
 def moon_table(c):
-    """{{Moon table|label=reference|label=pct reference}}: a row for every value that follows the moon."""
-    rows = [[c.text(label), *pack.moon_row(ref, c.page.id)] for label, ref in c.kw.items()]
-    head = [f'{pictures.icon("moon", "血月" if i == 5 else PHASES[(4 + i) % 8], size=24)}<br>{c.text(name)}' for i, name in enumerate(LEVELS)]
+    """{{Moon table|label=reference|label=pct reference|blood=no}}: a row for every value that follows the moon. blood=no where a blood moon cannot be."""
+    last = 5 if c.kw.pop('blood', '') == 'no' else 6
+    rows = [[c.text(label), *pack.moon_row(ref, c.page.id)[:last]] for label, ref in c.kw.items()]
+    head = [f'{pictures.icon("moon", "血月" if i == 5 else PHASES[(4 + i) % 8], size=24)}<br>{c.text(name)}' for i, name in enumerate(LEVELS[:last])]
     return table(['', *head], rows, 'moons side center')
 
 
