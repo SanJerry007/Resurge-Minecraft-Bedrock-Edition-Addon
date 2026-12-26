@@ -6,12 +6,13 @@ import { footing } from './core/ground.js';
 import { alive, healthOf } from './core/health.js';
 import { burning, kindle, snuff } from './core/lights.js';
 import { moonLevel } from './core/moon.js';
-import { blockBetween, isWatching, playersIn } from './core/senses.js';
+import { WAVE, blockBetween, isWatching, playersIn } from './core/senses.js';
 import { above, around, cell, center, distance } from './core/space.js';
 import { provoke } from './mobs/enderman.js';
 import { depthOf } from './raid.js';
 
 const { encounters: { warn_seconds: WARN, depth: DEPTH, kinds: { dark: D } } } = CONFIG;
+const SHADE = 'resurge:shade', [[ENDERMAN]] = D.mobs; // 站着的只是影子，动手的那一刻才换成真的
 const EYES = 2.6; // 眼睛离地多高
 const FAST = 4; // 灭得最快时隔几刻一支
 
@@ -47,7 +48,8 @@ function stand(lead, out) {
     system.clearRun(run);
     dim.playSound('mob.endermen.stare', who.location);
     for (const one of shades.filter(alive)) {
-      const mob = dim.spawnEntity('minecraft:enderman', one.location, { initialRotation: one.getRotation().y });
+      const mob = dim.spawnEntity(ENDERMAN, one.location, { initialRotation: one.getRotation().y });
+      mob.addTag(WAVE);
       one.remove();
       system.runTimeout(() => { if (alive(mob) && who.isValid) provoke(mob, who); }, 2);
     }
@@ -62,7 +64,7 @@ function stand(lead, out) {
     for (const c of [...waiting]) {
       if (dim.getLightLevel(c) > D.light || players.some((p) => isWatching(p, center(c, EYES), 0.4))) continue;
       waiting.splice(waiting.indexOf(c), 1);
-      shades.push(dim.spawnEntity('resurge:shade', center(c)));
+      shades.push(dim.spawnEntity(SHADE, center(c)));
     }
     const nearest = (one) => players.reduce((a, b) => (distance(a.location, one.location) < distance(b.location, one.location) ? a : b));
     for (const one of shades) if (alive(one)) one.lookAt(nearest(one).getHeadLocation());

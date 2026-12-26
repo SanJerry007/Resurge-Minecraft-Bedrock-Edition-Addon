@@ -152,7 +152,7 @@ export default {
       "webs": { "name": "蛛巢", "place": "land", "biomes": ["forest", "jungle", "taiga"], "time": [13000, 21000], "mobs": [["minecraft:spider", 8], ["minecraft:cave_spider", 2]], "captain": "spider_jockey" },
       "march": { "name": "行军", "place": "land", "biomes": ["plains", "savanna", "taiga", "desert"], "time": [1000, 10000], "light": 15, "mobs": [["minecraft:pillager", 6], ["minecraft:vindicator", 3]], "captain": "ravager_rider" },
       "tide": { "name": "暗流", "place": "sea", "time": [0, 22000], "light": 15, "mobs": [["minecraft:drowned", 1]], "captain": "nautilus_rider" },
-      "dark": { "name": "灭灯", "place": "deep", "time": [0, 24000],
+      "dark": { "name": "灭灯", "place": "deep", "time": [0, 24000], "mobs": [["minecraft:enderman", 1]],
         "lights": 4, "range": 16, "height": 8, // 身边至少点着几支火把；多远以内的会灭，上下各几格
         "step_ticks": 30, "hush_ticks": 30, // 隔多久灭一支，火把太多就灭得快些，warn_seconds 之内灭完；全黑以后多久它们才站在那里
         "count": [2, 2, 3, 3, 4, 5], "distance": [5, 14], "light": 7, // 站着几只，离你多远，站的地方最多多亮
@@ -243,15 +243,15 @@ export default {
     "dive_chance": [0, 0.1, 0.2, 0.3, 0.4, 0.6], "dive_ticks": 28, "blast": 4
   },
   "illager": {
-    "pillager": { "cover_seconds": 12, "return_distance": 4, "reload_ticks": 28 }, // 木板多久后消失；离旧木板多近就跑回去躲
+    "pillager": { "cover_seconds": 30, "return_distance": 4, "reload_ticks": 28 }, // 木板多久后消失；离旧木板多近就跑回去躲；躲多久
     "vindicator": {
-      "range": 24, "max_hardness": 3, "dig_speed": 3, // 只砍斧头能砍的方块
-      "berserk_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8], "berserk_seconds": 6, "berserk_health": 0.3
+      "range": 24, "max_hardness": 3, "dig_speed": 3, // 只劈斧头能劈的方块
+      "berserk_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8], "berserk_seconds": 6, "berserk_health": 0.5 // 起来时有几成生命，这么久以后正好流光
     },
     "evoker": {
-      "range": 16, "ritual_ticks": 60, "fallen_seconds": 20, "cooldown_seconds": 8, // 叫回多远、倒下多久以内的同伴
-      "guard_range": 8, // 这个距离内有恼鬼时，箭伤不到唤魔者
-      "totem_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8]
+      "range": 16, "fallen_seconds": 15, // 他在这么近的地方，倒下的同伴就先躺着，等这么久
+      "ritual_ticks": 60, "cooldown_seconds": 6, "raised_health": 0.5, // 举手多久他们才起来，隔多久叫下一个，起来时有几成生命
+      "totem_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8], "totem_health": 0.5
     }
   },
   "ravager": {

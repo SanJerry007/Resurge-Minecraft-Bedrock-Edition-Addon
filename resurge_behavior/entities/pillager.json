@@ -8,6 +8,14 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:still": { // 停下手里的事，头和身子都不动，脚本让他看哪他就一直看着哪
+				"minecraft:behavior.timer_flag_1": {
+					"priority": 0,
+					"cooldown_range": { "min": 0, "max": 0 },
+					"duration_range": { "min": 60, "max": 60 },
+					"control_flags": ["move", "look", "jump"]
+				}
+			},
 			"minecraft:celebrate": {
 				"minecraft:behavior.celebrate": {
 					"celebration_sound": "celebrate",
@@ -413,6 +421,8 @@
 			"minecraft:pushable_by_entity": {}
 		},
 		"events": {
+			"resurge:still": { "add": { "component_groups": ["resurge:still"] } },
+			"resurge:stir": { "remove": { "component_groups": ["resurge:still"] } },
 			"minecraft:entity_spawned": {
 				"add": {
 					"component_groups": ["minecraft:ranged_attack"]
