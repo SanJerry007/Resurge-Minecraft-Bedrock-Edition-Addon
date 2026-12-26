@@ -9,13 +9,16 @@
 				"invisible": "frostbite_raged_invisible"
 			},
 			"textures": {
-				"default": "textures/entity/zombie/frostbite_raged"
+				"default": "textures/entity/zombie/frostbite_raged",
+				"baby": "textures/entity/zombie/frostbite_raged_baby"
 			},
 			"geometry": {
-				"default": "geometry.frostbite"
+				"default": "geometry.frostbite",
+				"baby": "geometry.zombie.baby"
 			},
 			"scripts": {
 				"pre_animation": [
+					"v.use_dedicated_baby_armor = true;",
 					"v.tcos0 = (Math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed / v.gliding_speed_value) * 57.3;",
 					"v.riding_y_offset_baby_scaling = query.is_baby ? -0.5 : 0.0;",
 					"v.riding_y_offset_with_respect_to_player = 1.0;",
@@ -53,11 +56,11 @@
 				],
 				"variables": {
 					"variable.item_use_normalized": "public",
-					"variable.tp_melee_spear_use_attachable_rotation_z": "public"
+					"variable.tp_melee_spear_use_attachable_rotation_z": "public",
+					"variable.use_dedicated_baby_armor": "public"
 				},
 				"initialize": ["v.tp_melee_spear_base_arm_rotation_x = -30.0;"],
 				"animate": [
-					"humanoid_big_head_controller",
 					"look_at_target_controller",
 					"move_controller",
 					"riding_controller",
@@ -82,7 +85,8 @@
 						"melee_spear_controller": "v.melee_spear_equipped"
 					}
 				],
-				"should_update_effects_offscreen": "1.0"
+				"should_update_effects_offscreen": "1.0",
+				"scale": "query.is_baby ? 2.0 : 1.0"
 			},
 			"animations": {
 				"humanoid_big_head": "animation.humanoid.big_head",

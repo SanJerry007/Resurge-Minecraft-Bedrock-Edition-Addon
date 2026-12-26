@@ -9,13 +9,16 @@
 				"invisible": "drowned_raged_invisible"
 			},
 			"textures": {
-				"default": "textures/entity/zombie/drowned_raged"
+				"default": "textures/entity/zombie/drowned_raged",
+				"baby": "textures/entity/zombie/drowned_raged_baby"
 			},
 			"geometry": {
-				"default": "geometry.zombie.drowned.v1.16"
+				"default": "geometry.zombie.drowned.v1.16",
+				"baby": "geometry.zombie.baby"
 			},
 			"scripts": {
 				"pre_animation": [
+					"v.use_dedicated_baby_armor = true;",
 					"variable.tcos0 = (Math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed / variable.gliding_speed_value) * 57.3;",
 					"variable.riding_y_offset_baby_scaling = query.is_baby ? -0.5 : 0.0;",
 					"variable.riding_y_offset_with_respect_to_player = 1.0;",
@@ -24,9 +27,6 @@
 					"variable.riding_y_offset = variable.riding_y_offset_baby_scaling * math.abs(variable.unscaled_riding_y_offset) + variable.unscaled_riding_y_offset + variable.riding_y_offset_baby_scaling * 0.2f;"
 				],
 				"animate": [
-					{
-						"humanoid_big_head": "query.is_baby"
-					},
 					"look_at_target",
 					"move",
 					{
@@ -58,8 +58,10 @@
 					}
 				],
 				"should_update_effects_offscreen": "1.0",
+				"scale": "query.is_baby ? 2.0 : 1.0",
 				"variables": {
-					"variable.is_brandishing_spear": "public"
+					"variable.is_brandishing_spear": "public",
+					"variable.use_dedicated_baby_armor": "public"
 				}
 			},
 			"animations": {

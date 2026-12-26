@@ -236,7 +236,7 @@ class Molang:
     """Just enough of the expression language for poses and render controllers. Names nobody set are 0."""
 
     def __init__(self, names=()):
-        self.names = {self.full(k): v for k, v in dict(names).items()}
+        self.names = {'true': 1.0, **{self.full(k): v for k, v in dict(names).items()}}
         self.tokens, self.at, self.live = [], 0, True  # live is off while reading the branch that is not taken
 
     @staticmethod
@@ -899,7 +899,8 @@ def mob_layers(ident, queries=(), variables=(), play=None, also=(), pose=(), hid
                                  c.get('light_color_multiplier', 1.0), alpha))
     if hold:
         out += held(hold, *body, molang)
-    out += [worn(piece, body[1]) for piece in wear]
+    young = molang('query.is_baby && variable.use_dedicated_baby_armor')
+    out += [worn(piece, body[1], young) for piece in wear]
     if cap:  # 10 units wide, 0.5 above the neck, as Java draws the snow golem's pumpkin
         m = body[1]['head'] @ slide(*body[0]['bones']['head']['pivot']) @ slide(0, 0.5, 0) @ matrix(scale=(0.625,) * 3)
         out += [Layer([turned(rows, m)], block_pixels(path), (16, 16)) for path, rows in block_faces(cap, {'minecraft:cardinal_direction': 'north'})]
@@ -1024,10 +1025,14 @@ def held(ident, model, bones, molang):
     return [Layer([turned(sprite(tex), m)], prepare([tex], KINDS['entity_alphatest'])[0])]
 
 
-def worn(ident, bones):
-    """The layer of a piece of armour, whose boxes follow the bones of the same names."""
+def worn(ident, bones, young=False):
+    """The layer of a piece of armour, whose boxes follow the bones of the same names. Young mobs have a model of their own for it."""
     desc = attachable(ident)
-    shape, tex = geometry(desc['geometry']['default']), texture(desc['textures']['default'])
+    shape, tex = desc['geometry']['default'], desc['textures']['default']
+    if young:
+        shape = 'geometry.humanoid.baby.armor.' + ident.rsplit('_', 1)[1]
+        tex = desc['textures'].get('baby') or re.sub(r'_[12]$', '_baby', tex).replace('chain_', 'chainmail_')
+    shape, tex = geometry(shape), texture(tex)
     tex = dyed(tex) if ident.startswith('minecraft:leather_') else tex
     parts = [turned(faces(cube, b.get('mirror', False), b.get('inflate', 0.0)), bones[n])
              for n, b in shape['bones'].items() if n in bones for cube in b.get('cubes', [])]
