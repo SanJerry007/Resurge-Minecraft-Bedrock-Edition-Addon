@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import moon_veil
 import pack
 import render
 from pack import Broken
@@ -149,6 +150,11 @@ def moon_of(name):
 def disc(name):
     """A moon without the night around it: light becomes opacity."""
     phase, event = moon_of(name)
+    if event == ECLIPSE:  # covered by the black disc of tools/moon_veil.py
+        end = moon_veil.RIM
+        r = np.hypot(*np.mgrid[-end + .5:end, -end + .5:end])[..., None]
+        out = np.where(r < moon_veil.DISC, (0, 0, 0, 1), np.where(r < end, moon_veil.RIM_COLOUR, 0))
+        return Image.fromarray((out * 255 + .5).astype(np.uint8), 'RGBA')
     a = np.asarray(sheet()[PHASES.index(phase)]).astype(float) / 255
     light = a.max(2)
     colour = tints()[event] if event else np.ones(3)
@@ -161,6 +167,7 @@ def disc(name):
 
 
 NIGHT = (10, 12, 26, 255)
+ECLIPSE = '日蚀'
 
 
 def small_moon(name):
@@ -174,7 +181,7 @@ def small_moon(name):
 def corona(name, high, wide, x, y, half, step):
     """The light an event adds around a moon with its middle at x, y, as tools/moon_veil.py draws it: up to 3.75 times as far as the disc."""
     event = moon_of(name)[1]
-    if not event:
+    if event in ('', ECLIPSE):
         return 0
     at = np.mgrid[0:high, 0:wide] + .5 - np.array([y, x])[:, None, None]
     near = np.clip((3.75 - np.hypot(*(np.floor(at / step) + .5)) * step / half) / 2.67, 0, 1)
@@ -183,11 +190,15 @@ def corona(name, high, wide, x, y, half, step):
 
 
 def sky(name):
-    """The moon in a piece of night sky."""
+    """The moon in a piece of night sky. An eclipse is shown by day, in front of the sun."""
     moon, event = disc(name), moon_of(name)[1]
     k = 144 // moon.width
     moon = moon.resize((moon.width * k, moon.height * k), Image.NEAREST)
     size, out = 300, np.zeros((300, 300, 4), np.uint8)
+    if event == ECLIPSE:
+        im = Image.new('RGBA', (size, size), (*(int(c) for c in tints()[event] * (120, 166, 255)), 255))
+        im.alpha_composite(moon, ((size - moon.width) // 2,) * 2)
+        return im
     out[:] = NIGHT
     if event:
         out[..., :3] = np.minimum(out[..., :3] + tints()[event] ** 2 * 255 * .1 + corona(name, 300, 300, 150, 150, 72, k), 255)

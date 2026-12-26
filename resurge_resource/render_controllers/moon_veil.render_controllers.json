@@ -2,31 +2,48 @@
 	"format_version": "1.10.0",
 	"render_controllers": {
 		"controller.render.moon_veil.moon": {
-			"arrays": {
-				"textures": {
-					"Array.looks": ["Texture.blood", "Texture.eclipse", "Texture.visitor"]
-				}
-			},
 			"geometry": "Geometry.moon",
 			"materials": [{ "*": "Material.tint" }],
-			"textures": ["Array.looks[v.look]"],
+			"textures": ["Texture.blood"],
 			"ignore_lighting": true,
-			"overlay_color": { "r": 1, "g": 1, "b": 1, "a": "1 - v.s" }
+			"overlay_color": { "r": "v.white", "g": "v.white", "b": "v.white", "a": "1 - v.s" }
+		},
+		"controller.render.moon_veil.shade": {
+			"geometry": "Geometry.shade",
+			"materials": [{ "*": "Material.shade" }],
+			"textures": ["Texture.eclipse"],
+			"ignore_lighting": true,
+			"overlay_color": { "r": "v.white", "g": "v.white", "b": "v.white", "a": "1 - v.s" }
+		},
+		"controller.render.moon_veil.haze": {
+			"geometry": "Geometry.haze",
+			"materials": [{ "*": "Material.haze" }],
+			"textures": ["Texture.visitor"],
+			"ignore_lighting": true,
+			"overlay_color": { "r": 0, "g": 0, "b": 0, "a": "1 - v.s" }
 		},
 		"controller.render.moon_veil.glow": {
 			"arrays": {
+				"geometries": {
+					"Array.shapes": ["Geometry.glow", "Geometry.rim", "Geometry.mist"]
+				},
 				"textures": {
 					"Array.looks": ["Texture.blood", "Texture.eclipse", "Texture.visitor"]
 				}
 			},
-			"geometry": "Geometry.glow",
+			"geometry": "Array.shapes[v.look]",
 			"materials": [{ "*": "Material.glow" }],
 			"textures": ["Array.looks[v.look]"],
 			"ignore_lighting": true,
 			"overlay_color": { "r": 0, "g": 0, "b": 0, "a": "1 - v.s" }
 		},
 		"controller.render.moon_veil.mark": {
-			"geometry": "Geometry.mark",
+			"arrays": {
+				"geometries": {
+					"Array.shapes": ["Geometry.mark", "Geometry.mark", "Geometry.bank"]
+				}
+			},
+			"geometry": "Array.shapes[v.look]",
 			"materials": [{ "*": "Material.mark" }],
 			"textures": ["Texture.blood"],
 			"ignore_lighting": true

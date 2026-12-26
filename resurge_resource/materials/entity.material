@@ -35,6 +35,22 @@
 			"blendSrc": "DestColor",
 			"blendDst": "Zero"
 		},
+		"resurge_sky_shade:entity_alphablend": {
+			"-defines": ["FANCY"],
+			"+states": ["DisableCulling", "DisableDepthWrite", "EnableStencilTest"],
+			"blendSrc": "DestColor",
+			"blendDst": "Zero",
+			"frontFace": { "stencilFunc": "Equal", "stencilFailOp": "Keep", "stencilDepthFailOp": "Keep", "stencilPassOp": "Keep" },
+			"backFace": { "stencilFunc": "Equal", "stencilFailOp": "Keep", "stencilDepthFailOp": "Keep", "stencilPassOp": "Keep" },
+			"stencilRef": 32,
+			"stencilReadMask": 255
+		},
+		"resurge_sky_haze:entity_alphablend": {
+			"-defines": ["FANCY"],
+			"+states": ["DisableCulling", "DisableDepthWrite"],
+			"blendSrc": "SourceAlpha",
+			"blendDst": "One"
+		},
 		"resurge_sky_glow:entity_alphablend": {
 			"-defines": ["FANCY"],
 			"+states": ["DisableCulling", "DisableDepthWrite", "EnableStencilTest"],

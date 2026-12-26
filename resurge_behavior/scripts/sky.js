@@ -1,5 +1,5 @@
-// 月亮活动的天色。月相和月亮还是原版的，只给每位玩家的天空加一层活动的颜色。
-// 主世界的每位玩家头顶有一个看不见的 resurge:moon_veil，颜色只告诉它的主人；画在哪里、怎么变色都在资源包里，跟着镜头走，不会晚一拍。
+// 月亮活动的天色。太阳、月亮和月相还是原版的，只给每位玩家的天空加上活动的颜色和雾，日蚀那天再遮住太阳和月亮。
+// 主世界的每位玩家头顶有一个看不见的 resurge:moon_veil，是哪种活动只告诉它的主人；画在哪里、怎么变色都在资源包里，跟着镜头走，不会晚一拍。
 import { system, world } from '@minecraft/server';
 import CONFIG from './config.js';
 import { eventOn } from './core/moon.js';
@@ -8,12 +8,12 @@ const { events: EVENTS, dusk: DUSK, dawn: DAWN } = CONFIG.moon, LOOKS = Object.k
 const VEIL = 'resurge:moon_veil', EVENT = 'resurge:event', FOG = 'resurge_moon', HOME = 'minecraft:overworld';
 const HIGH = 36; // 在玩家头顶多高。太近会被当成影子的来源，超过 72 格就不画了
 const WALK = 40, CLIMB = 16; // 玩家横着、竖着离开多远才跟上去
-const FADE = 160; // 活动结束后留多久，让颜色褪完（刻）
+const FADE = 160; // 天亮以后留多久，让颜色褪完（刻）
 const skies = new Map(); // 玩家 id -> { fog: 现在的雾, veil, until }
 
 function look() {
-  const time = world.getTimeOfDay(), id = time >= DUSK && time < DAWN ? eventOn(world.getDay()) : undefined;
-  return LOOKS.includes(id) ? id : undefined;
+  const time = world.getTimeOfDay(), id = eventOn(world.getDay());
+  return time >= (EVENTS[id]?.noon ?? DUSK) && time < DAWN ? id : undefined;
 }
 
 // 雾会记在存档里，所以每位玩家进来后的第一次总是先清掉旧的
