@@ -13,3 +13,5 @@
 {{include undying}}
 
 {{include ai}}
+
+{{include kin}}

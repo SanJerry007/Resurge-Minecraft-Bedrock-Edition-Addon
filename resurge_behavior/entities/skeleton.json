@@ -8,6 +8,13 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:calling": {
+				"minecraft:angry": {
+					"duration": -1,
+					"broadcast_anger": true,
+					"broadcast_range": 20
+				}
+			},
 			"in_powder_snow": {
 				"minecraft:environment_sensor": {
 					"triggers": [
@@ -876,6 +883,16 @@
 			}
 		},
 		"events": {
+			"resurge:call": {
+				"add": {
+					"component_groups": ["resurge:calling"]
+				}
+			},
+			"resurge:called": {
+				"remove": {
+					"component_groups": ["resurge:calling"]
+				}
+			},
 			"minecraft:entity_spawned": {},
 			"become_stray_event": {
 				"add": {

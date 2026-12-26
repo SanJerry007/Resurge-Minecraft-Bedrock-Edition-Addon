@@ -17,3 +17,5 @@
 {{include reborn}}
 
 {{include undying}}
+
+{{include kin}}

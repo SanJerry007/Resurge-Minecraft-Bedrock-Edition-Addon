@@ -22,3 +22,5 @@
 
 - 获得{{effects @:events/resurge:has_power/sequence/0/queue_command/command}}。
 - 射箭间隔缩短到 {{@:component_groups/resurge:power_ranged_mode/minecraft:behavior.ranged_attack/attack_interval/min}}–{{@:component_groups/resurge:power_ranged_mode/minecraft:behavior.ranged_attack/attack_interval/max}} 秒。
+
+{{include kin}}

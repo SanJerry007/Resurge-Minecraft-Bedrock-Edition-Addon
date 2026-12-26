@@ -14,3 +14,5 @@
 {{include moon-rage}}
 
 {{include ai}}
+
+{{include kin}}

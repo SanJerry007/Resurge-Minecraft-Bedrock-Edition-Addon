@@ -136,7 +136,7 @@ export default {
     "patience_seconds": 4, // 被盯着时最多忍多久
     "breach_distance": 6, // 隔着墙离你这么近，就炸墙
     "breach_hardness": 10, // 硬度超过它的墙炸不开，不去白费力气
-    "breach_seconds": 4, // 两次爆破之间的间隔
+    "breach_seconds": 4, // 同一只每隔多久重新找一次路
     "retreat": 5 // 引线点燃时，这个距离内的亡灵会退开
   },
   "spider": {

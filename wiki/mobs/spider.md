@@ -2,7 +2,7 @@
 
 ### 吐网
 
-蜘蛛看见你逃跑或站在高处时，会停下抬头嘶叫，然后吐出一团蛛网。被击中会减速 {{config:spider/web/slow_seconds}} 秒，脚下留下一格蛛网，{{config:spider/web/stay_seconds}} 秒后消失。
+蜘蛛看见你逃跑或站在高处时，会停下抬头嘶叫，然后吐出一团蛛网。被击中会减速 {{config:spider/web/slow_seconds}} 秒，脚下留下一格蛛网，{{config:spider/web/stay_seconds}} 秒后消失。你站着不动，它偶尔也会吐一团过来。
 
 月亮越亮，它越会算你下一步跑到哪里。1 是完全预判，0 是只瞄你现在的位置。
 

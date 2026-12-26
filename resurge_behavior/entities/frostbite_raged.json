@@ -16,6 +16,13 @@
 			}
 		},
 		"component_groups": {
+			"resurge:calling": {
+				"minecraft:angry": {
+					"duration": -1,
+					"broadcast_anger": true,
+					"broadcast_range": 20
+				}
+			},
 			"resurge:frostbite_raged_baby": {
 				"minecraft:experience_reward": {
 					"on_death": "query.last_hit_by_player ? 20 + (query.equipment_count * Math.Random(1,12)) : Math.Random(0,1)"
@@ -753,6 +760,16 @@
 			}
 		},
 		"events": {
+			"resurge:call": {
+				"add": {
+					"component_groups": ["resurge:calling"]
+				}
+			},
+			"resurge:called": {
+				"remove": {
+					"component_groups": ["resurge:calling"]
+				}
+			},
 			"minecraft:entity_spawned": {
 				"randomize": [
 					{

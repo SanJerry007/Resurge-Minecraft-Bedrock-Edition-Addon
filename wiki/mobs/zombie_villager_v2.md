@@ -15,3 +15,5 @@
 ### 仇视
 
 每 {{@:components/minecraft:mob_effect/cooldown_time}} 秒对 {{@:components/minecraft:mob_effect/effect_range}} 格内的目标施加 {{@:components/minecraft:mob_effect/effect_time}} 秒缓慢。
+
+{{include kin}}

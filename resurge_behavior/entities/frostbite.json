@@ -629,6 +629,13 @@
 			}
 		},
 		"component_groups": {
+			"resurge:calling": {
+				"minecraft:angry": {
+					"duration": -1,
+					"broadcast_anger": true,
+					"broadcast_range": 20
+				}
+			},
 			"minecraft:adult_frostbite": {
 				"minecraft:collision_box": {
 					"height": 1.9,
@@ -883,6 +890,16 @@
 			}
 		},
 		"events": {
+			"resurge:call": {
+				"add": {
+					"component_groups": ["resurge:calling"]
+				}
+			},
+			"resurge:called": {
+				"remove": {
+					"component_groups": ["resurge:calling"]
+				}
+			},
 			"minecraft:entity_born": {
 				"trigger": "minecraft:as_baby"
 			},

@@ -58,6 +58,14 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: mob }) => {
   mob.dimension.runCommand(`loot spawn ${x} ${y} ${z} loot "specials/moon_loot"`);
 });
 
+// ---- 打了一只，附近的同类都来找你。等它自己先认准是谁打的，再喊 ----
+const KIN = [...CALM, 'minecraft:zombie_villager_v2', ...RAGING];
+world.afterEvents.entityHurt.subscribe(({ hurtEntity: mob, damageSource }) => {
+  if (!KIN.includes(mob.typeId) || damageSource.damagingEntity?.typeId !== 'minecraft:player') return;
+  system.runTimeout(() => { if (alive(mob)) mob.triggerEvent('resurge:call'); }, 3);
+  system.runTimeout(() => { if (mob.isValid) mob.triggerEvent('resurge:called'); }, 23);
+});
+
 // ---- 狂暴骷髅：能量屏障完全挡下伤害，没挡下时可能用闪电反击 ----
 const powered = new Map(); // 生物 id -> { mob, until }
 beforeHurt((event) => {

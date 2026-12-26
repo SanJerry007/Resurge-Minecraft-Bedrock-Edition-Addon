@@ -21,6 +21,13 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:calling": {
+				"minecraft:angry": {
+					"duration": -1,
+					"broadcast_anger": true,
+					"broadcast_range": 20
+				}
+			},
 			"minecraft:start_zombie_transformation": {
 				"minecraft:environment_sensor": {
 					"triggers": [
@@ -1170,6 +1177,16 @@
 			}
 		},
 		"events": {
+			"resurge:call": {
+				"add": {
+					"component_groups": ["resurge:calling"]
+				}
+			},
+			"resurge:called": {
+				"remove": {
+					"component_groups": ["resurge:calling"]
+				}
+			},
 			"minecraft:entity_spawned": {
 				"randomize": [
 					{

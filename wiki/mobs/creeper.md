@@ -6,7 +6,7 @@
 
 ### 爆破
 
-隔着墙进不去时，苦力怕会找到离你最近的位置，走到 {{config:creeper/breach_distance}} 格以内把墙炸开。同一时间只派一只，其余的在后面等，炸出能走的路就一起冲进来。两次爆破至少间隔 {{config:creeper/breach_seconds}} 秒。
+隔着墙进不去时，苦力怕会找到离你最近的位置，走到 {{config:creeper/breach_distance}} 格以内把墙炸开。同一时间只派一只，其余的在后面等，炸出能走的路就一起冲进来，没炸通就换下一只。
 
 引线点燃后，{{config:creeper/retreat}} 格内的亡灵会先退开。
 

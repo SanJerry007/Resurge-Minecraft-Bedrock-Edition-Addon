@@ -3,3 +3,5 @@
 {{include hunt}}
 
 {{include ai}}
+
+{{include kin}}

@@ -8,6 +8,13 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:calling": {
+				"minecraft:angry": {
+					"duration": -1,
+					"broadcast_anger": true,
+					"broadcast_range": 20
+				}
+			},
 			"resurge:dice_low": {
 				"minecraft:attack": {
 					"damage": {
@@ -1054,6 +1061,16 @@
 			"minecraft:spawn_egg_interaction": {}
 		},
 		"events": {
+			"resurge:call": {
+				"add": {
+					"component_groups": ["resurge:calling"]
+				}
+			},
+			"resurge:called": {
+				"remove": {
+					"component_groups": ["resurge:calling"]
+				}
+			},
 			"resurge:dice_low": {
 				"remove": {
 					"component_groups": ["resurge:dice_mid", "resurge:dice_high"]
