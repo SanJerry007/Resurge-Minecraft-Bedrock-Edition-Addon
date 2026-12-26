@@ -16,6 +16,8 @@ const RETINUE = 3; // 一个方向至少来几只。再挤，头领也会到
 const PAUSE = 10; // 头领倒下之后，静多久，剩下的才一起倒下
 const troops = new Set(); // 带着头领来的每一队：{ mobs: 全部成员, leaders: 还站着的头领的 id, coming: 还有几路没到 }
 export const beaten = (troop) => !troop.coming && !troop.mobs.some(alive);
+const listeners = [];
+export const onLeaderDown = (then) => listeners.push(then); // 有头领倒下时调用 then(维度, 位置)
 
 // 同一种怪物在不同群系换成当地的样子：群系标签 -> 换成谁
 const LOCAL = {
@@ -151,6 +153,7 @@ beforeHurt(({ hurtEntity: mob, damageSource }) => {
   system.run(() => {
     if (alive(mob) || mob.isValid && !mob.removeTag(CAPTAIN)) return; // 这一下被挡住了；同一刻挨了两下，只算一次
     dimension.spawnItem(new ItemStack('resurge:moon_debris', R.captain_debris), location);
+    for (const then of listeners) then(dimension, location);
     for (const troop of troops) if (troop.leaders.delete(id) && !troop.leaders.size) {
       troops.delete(troop);
       system.runTimeout(() => fell(troop.mobs), PAUSE);
