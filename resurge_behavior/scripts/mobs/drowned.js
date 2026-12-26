@@ -1,29 +1,51 @@
 // 溺尸：水里的事归它管。船停着，它就在底下敲，敲三下就把船掀翻；人在水里，它从下面抓住脚往下拽。
-// 一直划着，它就敲不着；打它一下，它就松手。三叉戟会预判。
-import { system, world } from '@minecraft/server';
+// 一直划着，它就敲不着；打它一下，它就松手。三叉戟会预判。狂暴溺尸扔的是雷霆三叉戟，会引雷。
+import { BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { leadShots } from '../core/aim.js';
 import { act } from '../core/body.js';
 import { kindAt } from '../core/blocks.js';
+import { ring } from '../core/fx.js';
+import { footing } from '../core/ground.js';
 import { beforeHurt } from '../core/health.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { speedOf } from '../core/senses.js';
-import { above, cell, distance, flat, shift } from '../core/space.js';
+import { above, cell, center, distance, flat, shift } from '../core/space.js';
 import { bubbles, sparks } from '../core/sparks.js';
 
-const { every_seconds: EVERY, reach: REACH, swim: SWIM, capsize: CAPSIZE, grab: GRAB, trident: TRIDENT } = CONFIG.drowned;
+const { every_seconds: EVERY, reach: REACH, swim: SWIM, capsize: CAPSIZE, grab: GRAB, trident: TRIDENT, bolt: BOLT } = CONFIG.drowned;
 const TYPES = ['minecraft:drowned', 'resurge:drowned_raged'];
 const HIT = 5; // 挥手以后第几刻敲到船底
 const spared = new Map(); // 玩家 id -> 到什么时候为止不会再被抓或掀船
 
 leadShots(TYPES, TRIDENT);
-// 狂暴溺尸手里的是雷霆三叉戟，扎中哪里，哪里就噼啪一响
+// 引雷：三叉戟插在哪里，哪里就冒电花，过一会儿落下一道雷，走开就没事。水里和有屋顶的地方引不来。
+// 雷点着的火当场就灭，烧不了房子。一道雷会连闪好几下，每闪一下都可能点着
+const fires = (dim, at) => [...dim.getBlocks(new BlockVolume(shift(at, -2, -2, -2), shift(at, 2, 2, 2)), { includeTypes: ['minecraft:fire'] }, true).getBlockLocationIterator()];
+const precious = (dim, at) => ['minecraft:item', 'minecraft:villager_v2'].some((type) => dim.getEntities({ type, location: at, maxDistance: 4 }).length); // 雷会烧掉地上的东西，把村民变成女巫，有这些就不落
+function strike(dim, at) {
+  if (!dim.isChunkLoaded(at) || precious(dim, at)) return;
+  const name = ({ x, y, z }) => `${x} ${y} ${z}`, old = new Set(fires(dim, at).map(name));
+  dim.spawnEntity('minecraft:lightning_bolt', at);
+  for (let t = 2; t <= 40; t += 2) system.runTimeout(() => {
+    for (const f of fires(dim, at)) if (!old.has(name(f))) dim.setBlockType(f, 'minecraft:air');
+  }, t);
+}
 for (const hit of [world.afterEvents.projectileHitEntity, world.afterEvents.projectileHitBlock]) {
   hit.subscribe(({ source, projectile, dimension: dim, location }) => {
-    if (source?.typeId !== TYPES[1] || !projectile.isValid || !projectile.addTag('resurge_spent')) return; // 弹到地上不再响第二次
-    sparks(dim, location, 20, 0.7);
-    dim.playSound('ambient.weather.lightning.impact', location, { pitch: 1.4 });
+    if (source?.typeId !== TYPES[1] || !projectile.isValid || !projectile.addTag('resurge_spent')) return; // 弹到地上不算第二次
+    const own = memoryOf(source), now = system.currentTick, { x, y, z } = cell(location), feet = footing(dim, x, y, z, { reach: 6 });
+    if (now < (own.bolt ?? 0) || !feet) return;
+    const at = center(feet);
+    if (precious(dim, at) || dim.getBlockFromRay(above(at, 1.5), { x: 0, y: 1, z: 0 }, { maxDistance: 384 })) return;
+    own.bolt = now + BOLT.every_seconds * 20;
+    for (let t = 0; t < BOLT.warn_ticks; t += 8) system.runTimeout(() => {
+      ring(dim, at, BOLT.radius);
+      sparks(dim, above(at, 0.4), 14, 0.5);
+      if (dim.isChunkLoaded(at)) dim.playSound('ambient.weather.lightning.impact', at, { pitch: 1.4 + t / 40 });
+    }, t);
+    system.runTimeout(() => strike(dim, at), BOLT.warn_ticks);
   });
 }
 
