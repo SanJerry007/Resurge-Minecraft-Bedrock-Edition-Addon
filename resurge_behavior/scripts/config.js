@@ -358,14 +358,14 @@ export default {
     "noise": 12, // 开箱子的动静传多远，听见的全会醒
     "warn_ticks": 36, "stare_ticks": 20, // 坟土抖动多久；爬出来站定以后，看着吵醒他的人多久
     "stones": [ // 碑上的字写着里面是谁
-      { "text": "铁匠。盔甲是他自己打的。", "mobs": [{ "type": "minecraft:zombie", "gear": { "slot.weapon.mainhand": "iron_sword", "slot.armor.head": "iron_helmet", "slot.armor.chest": "iron_chestplate" } }] },
+      { "text": "铁匠。盔甲是他自己打的。", "mobs": [{ "type": "minecraft:zombie", "event": "minecraft:as_adult", "gear": { "slot.weapon.mainhand": "iron_sword", "slot.armor.head": "iron_helmet", "slot.armor.chest": "iron_chestplate" } }] },
       { "text": "弓手。箭袋随他下葬。", "mobs": [{ "type": "minecraft:skeleton", "gear": { "slot.armor.head": "leather_helmet" } }] },
-      { "text": "母亲和两个孩子。", "mobs": [{ "type": "minecraft:zombie" }, { "type": "minecraft:zombie", "event": "minecraft:as_baby" }, { "type": "minecraft:zombie", "event": "minecraft:as_baby" }] },
-      { "text": "矿工。手里还攥着镐。", "mobs": [{ "type": "minecraft:zombie", "gear": { "slot.weapon.mainhand": "iron_pickaxe" } }] },
-      { "text": "名字被人刮掉了。", "mobs": [{ "type": "resurge:zombie_raged" }] },
-      { "text": "兄弟俩，生前就爱打架。", "mobs": [{ "type": "minecraft:zombie", "gear": { "slot.weapon.mainhand": "stone_sword" } }, { "type": "minecraft:zombie", "gear": { "slot.weapon.mainhand": "wooden_axe" } }] },
-      { "text": "渔夫。三天后才捞上来。", "mobs": [{ "type": "minecraft:drowned" }] },
-      { "text": "披着尸皮混进尸群，偏偏赶上满月。", "mobs": [{ "type": "resurge:zombie_raged", "gear": { "slot.armor.chest": "resurge:zombie_leather_chestplate" } }] },
+      { "text": "母亲和两个孩子。", "mobs": [{ "type": "minecraft:zombie", "event": "minecraft:as_adult" }, { "type": "minecraft:zombie", "event": "minecraft:as_baby" }, { "type": "minecraft:zombie", "event": "minecraft:as_baby" }] },
+      { "text": "矿工。手里还攥着镐。", "mobs": [{ "type": "minecraft:zombie", "event": "minecraft:as_adult", "gear": { "slot.weapon.mainhand": "iron_pickaxe" } }] },
+      { "text": "名字被人刮掉了。", "mobs": [{ "type": "resurge:zombie_raged", "event": "resurge:as_adult" }] },
+      { "text": "兄弟俩，生前就爱打架。", "mobs": [{ "type": "minecraft:zombie", "event": "minecraft:as_adult", "gear": { "slot.weapon.mainhand": "stone_sword" } }, { "type": "minecraft:zombie", "event": "minecraft:as_adult", "gear": { "slot.weapon.mainhand": "wooden_axe" } }] },
+      { "text": "渔夫。三天后才捞上来。", "mobs": [{ "type": "minecraft:drowned", "event": "minecraft:as_adult" }] },
+      { "text": "披着尸皮混进尸群，偏偏赶上满月。", "mobs": [{ "type": "resurge:zombie_raged", "event": "resurge:as_adult", "gear": { "slot.armor.chest": "resurge:zombie_leather_chestplate" } }] },
       { "text": "{name}\n死过 {deaths} 次。", "mobs": [] } // 看碑的人自己。里面是空的
     ]
   },

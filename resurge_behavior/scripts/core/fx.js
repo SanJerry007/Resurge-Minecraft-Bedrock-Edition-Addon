@@ -14,7 +14,7 @@ export function motes(dim, at, [red, green, blue], count = 6, spread = 0.6) {
   }
 }
 
-// 地上一圈白点：马上有东西落在圈里。全模组只有这一种警告，每隔几刻画一次，直到它落下
+// 地上一圈镶黑边的白点，雪地和沙地上也看得清：马上有东西落在圈里。全模组只有这一种警告，每隔几刻画一次，直到它落下
 export function ring(dim, at, radius) {
   const n = Math.ceil(radius * 5);
   for (let i = 0; i < n; i++) {

@@ -12,10 +12,9 @@ import { darken, ready } from './dark.js';
 import { depthOf, parties, raid, scout, tagsAt } from './raid.js';
 
 const E = CONFIG.encounters, KINDS = E.kinds, WARN = E.warn_seconds * 20;
-const MET = 'resurge:met', LAST = 'resurge:met_kind'; // 玩家上一次遭遇是第几天，来的是谁
+const MET = 'resurge:met'; // 玩家上一次遭遇是第几天
 const running = new Set(); // { id, party, angle, from, due, until }
 
-const any = (list) => list[Math.floor(Math.random() * list.length)];
 const nearby = (p, min, max) => around(p.location, Math.random() * Math.PI * 2, min + Math.random() * (max - min));
 
 // ---- 征兆。p 是被盯上的玩家，from 是它们来的方向，n 是第几次 ----
@@ -80,7 +79,7 @@ function surroundings(p) {
 const fits = ({ time, place, biomes }, here) => here.time >= time[0] && here.time < time[1] && place === here.place && (!biomes || biomes.some((t) => here.tags.includes(t)));
 function possible(p) {
   const here = surroundings(p);
-  return Object.keys(KINDS).filter((id) => fits(KINDS[id], here) && (id !== 'dark' || ready(p)));
+  return Object.keys(KINDS).find((id) => fits(KINDS[id], here) && (id !== 'dark' || ready(p)));
 }
 
 // 开始一次遭遇。这里不适合它，就不开始，返回 false
@@ -88,10 +87,7 @@ export function encounter(id, party) {
   const it = id === 'dark' ? darken(party[0]) : gather(id, party);
   if (!it) return false;
   running.add({ id, party, from: system.currentTick, ...it });
-  for (const p of party) {
-    p.setDynamicProperty(MET, world.getDay());
-    p.setDynamicProperty(LAST, id);
-  }
+  for (const p of party) p.setDynamicProperty(MET, world.getDay());
   return true;
 }
 // 这位玩家身边的遭遇，给月相检测仪看：strength 从 0 涨到 1
@@ -108,7 +104,7 @@ system.runInterval(() => {
   if (event && world.getTimeOfDay() > (event.noon ?? E.event_clear)) return; // 有月亮活动的那一夜，别的都让路
   for (const party of parties()) {
     if (Math.random() >= E.chance || party.some((p) => p.isSleeping || day - (p.getDynamicProperty(MET) ?? -Infinity) < E.rest_days)) continue;
-    const kinds = possible(party[0]), id = any(kinds.length > 1 ? kinds.filter((k) => k !== party[0].getDynamicProperty(LAST)) : kinds); // 不连着来同一种
+    const id = possible(party[0]);
     if (id) encounter(id, party);
   }
 }, 20);

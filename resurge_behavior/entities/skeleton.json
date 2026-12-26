@@ -961,16 +961,8 @@
 					},
 					{
 						"filters": {
-							"any_of": [
-								{
-									"test": "is_underwater",
-									"value": true
-								},
-								{
-									"test": "has_ranged_weapon",
-									"value": false
-								}
-							]
+							"test": "has_ranged_weapon",
+							"value": false
 						},
 						"add": {
 							"component_groups": [
@@ -981,16 +973,8 @@
 					},
 					{
 						"filters": {
-							"all_of": [
-								{
-									"test": "is_underwater",
-									"value": false
-								},
-								{
-									"test": "has_ranged_weapon",
-									"value": true
-								}
-							]
+							"test": "has_ranged_weapon",
+							"value": true
 						},
 						"add": {
 							"component_groups": [

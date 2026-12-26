@@ -20,13 +20,6 @@
 								"min": 1,
 								"max": 3
 							}
-						},
-						{ //不知道通过指令，能否使该函数正常工作
-							"function": "looting_enchant",
-							"count": {
-								"min": 0,
-								"max": 1
-							}
 						}
 					]
 				},
@@ -40,13 +33,6 @@
 							"count": {
 								"min": 1,
 								"max": 3
-							}
-						},
-						{
-							"function": "looting_enchant",
-							"count": {
-								"min": 0,
-								"max": 1
 							}
 						}
 					]

@@ -6,7 +6,7 @@ import { encounter } from './encounters.js';
 import { strike } from './night.js';
 import { parties } from './raid.js';
 
-const { moon: { dusk: DUSK, dawn: DAWN, events: EVENTS }, encounters: { kinds: KINDS } } = CONFIG;
+const { moon: { dusk: DUSK, dawn: DAWN, events: EVENTS }, encounters: { kinds: KINDS, depth: DEEP } } = CONFIG;
 const done = (message) => ({ status: CustomCommandStatus.Success, message });
 const sorry = (message) => ({ status: CustomCommandStatus.Failure, message });
 const byName = (table, name) => Object.keys(table).find((id) => table[id].name === name);
@@ -30,7 +30,9 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
   command('encounter', '半分钟后遭遇一群怪物', { mandatoryParameters: [choice('kind', Object.values(KINDS).map((k) => k.name))] }, unlessPeaceful(({ sourceEntity: who }, name) => {
     const party = parties().find((found) => found.some((p) => p.id === who?.id));
     if (!party) return sorry('要由主世界里的生存玩家使用');
-    system.run(() => who.sendMessage(encounter(byName(KINDS, name), party) === false ? '附近没有它们能站的地方' : '有动静了'));
+    const id = byName(KINDS, name), why = id === 'dark' ? `要在地下${DEEP}格以下，身边至少点着${KINDS.dark.lights}支火把` : '附近没有它们能站的地方';
+    party.sort((a, b) => (b.id === who.id) - (a.id === who.id)); // 冲着用指令的人来
+    system.run(() => who.sendMessage(encounter(id, party) ? '有动静了' : why));
     return done();
   }));
   command('raid', '像血月那样立刻来袭一次，填 true 带上头领', { optionalParameters: [{ name: 'last', type: CustomCommandParamType.Boolean }] }, unlessPeaceful((_, last) => {

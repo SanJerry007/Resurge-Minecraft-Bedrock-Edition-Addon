@@ -32,7 +32,11 @@
 					},
 					{
 						"test": "has_biome_tag",
-						"value": "mountain"
+						"value": "mountains"
+					},
+					{
+						"test": "has_biome_tag",
+						"value": "extreme_hills"
 					},
 					{
 						"test": "has_biome_tag",

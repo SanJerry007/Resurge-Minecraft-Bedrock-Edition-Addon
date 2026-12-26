@@ -23,6 +23,8 @@ const soilOf = (at, stone) => {
   const [x, z] = FRONT[stone.getState('minecraft:cardinal_direction')];
   return [1, 2].map((i) => shift(at, x * i, -1, z * i));
 };
+// 没被压住、打得开的坟土。不许破坏方块时，上面得是空的
+const loose = (dim, soil) => soil.filter((c) => isSoft(dim, c) && (world.gameRules.mobGriefing ? isSoft(dim, shift(c, 0, 1, 0)) : kindAt(dim, shift(c, 0, 1, 0)).open));
 // 同一个地方埋的总是同一位
 const whoIn = ({ x, y, z }) => G.stones[((Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) >>> 0) % G.stones.length];
 
@@ -61,7 +63,7 @@ function wake(dim, at, stone, by) {
   }, t);
   system.runTimeout(() => {
     waking.delete(key);
-    const block = dim.getBlock(at), out = soil.filter((c) => isSoft(dim, c) && isSoft(dim, shift(c, 0, 1, 0)));
+    const block = dim.getBlock(at), out = loose(dim, soil);
     if (!block || !out.length) return; // 被压住了，只能在底下敲
     if (block.typeId === STONE) block.setPermutation(stone.withState(ASLEEP, false));
     rise(dim, out, mobs, by);
@@ -79,9 +81,10 @@ function listen({ block: { permutation: stone, dimension: dim, location: at } })
 function disturb(dim, at, stone, by) {
   if (!stone.getState(ASLEEP) || !whoIn(at).mobs.length) return;
   if (moonLevel()) return wake(dim, at, stone, by);
-  const block = dim.getBlock(at);
+  const block = dim.getBlock(at), out = loose(dim, soilOf(at, stone));
+  if (!out.length) return;
   if (block?.typeId === STONE) block.setPermutation(stone.withState(ASLEEP, false));
-  rise(dim, soilOf(at, stone), []);
+  rise(dim, out, []);
 }
 
 system.beforeEvents.startup.subscribe(({ blockComponentRegistry: registry }) => registry.registerCustomComponent(STONE, {

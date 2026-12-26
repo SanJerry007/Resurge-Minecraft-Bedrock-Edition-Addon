@@ -147,6 +147,6 @@ world.afterEvents.entityLoad.subscribe(({ entity }) => { if (!isNight() && entit
 // 这样的夜里睡不着，床只能用来设重生点
 system.runInterval(() => {
   const id = eventOn(world.getDay());
-  if (!id || EVENTS[id].sleep || world.getTimeOfDay() < DUSK) return;
+  if (!id || EVENTS[id].sleep || world.getTimeOfDay() < DUSK || world.getTimeOfDay() >= DAWN) return;
   for (const p of world.getAllPlayers()) if (p.isSleeping) rouse(p);
 }, 20);

@@ -176,13 +176,15 @@ export function raid(party, { cast, size, sides = 1, leader, angle, light, sea, 
   for (let i = 0; i < ways; i++) {
     const way = angle !== undefined && !i ? toward(lead, angle, each, { light, sea }) : scout(lead, each, { taken, light, sea });
     if (!way || sea && !way.spots.length) break;
-    const aloft = !way.spots.length, kinds = aloft ? [[FLYING[0], 1]] : cast, spots = aloft ? fromAbove(lead, way.angle, each) : way.spots;
-    const boss = !i && leader && !aloft ? CAPTAINS[spots[0].sea ? R.sea_captain : leader] : [];
+    const aloft = !way.spots.length, swims = way.spots.filter((spot) => spot.sea).length > way.spots.length / 2; // 一路来的，要么都在岸上，要么都在水里
+    const kinds = aloft ? [[FLYING[0], 1]] : swims ? [[SEA, 1]] : cast;
+    const spots = aloft ? fromAbove(lead, way.angle, each) : way.spots.filter((spot) => !spot.sea !== swims);
+    const boss = !i && leader && !aloft ? CAPTAINS[swims ? R.sea_captain : leader] : [];
     const leaders = boss.flatMap((who) => Array(Math.round(who.count * crowd)).fill(who));
     taken.push(way.angle);
     const from = around(lead.location, way.angle, 16), voices = [...new Set([...boss.map((who) => who.type), ...kinds.map(([type]) => type)].map((type) => R.voices[type]))].filter(Boolean);
     voices.forEach((voice, n) => system.runTimeout(() => dim.playSound(voice, from, { volume: 4, pitch: 0.7 }), 1 + i * 15 + n * 12));
-    if (!spots[0].sea) motes(dim, from, TONE.dust, 24, 3);
+    if (!swims) motes(dim, from, TONE.dust, 24, 3);
     troop.coming++;
     system.runTimeout(() => {
       troop.coming--;

@@ -31,7 +31,7 @@ const slacken = (mob) => mob.triggerEvent(OWN.includes(mob.typeId) ? 'resurge:no
 const flying = new Map(); // 箭 id -> { round 这一轮 { size, hit }, tip 箭上带的效果 }
 beforeHurt((event) => {
   const foe = event.hurtEntity, shot = flying.get(event.damageSource.damagingProjectile?.id);
-  if (!shot) return;
+  if (!shot || event.cancel) return;
   if (!shot.round.hit) event.damage += VOLLEY.weight * (shot.round.size - 1);
   shot.round.hit = true;
   if (shot.tip) system.run(() => { if (foe.isValid) foe.addEffect(shot.tip[0], shot.tip[1] * 20, { showParticles: false }); });
@@ -39,21 +39,22 @@ beforeHurt((event) => {
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => flying.delete(removedEntityId));
 
 function volley(group, target) {
-  const dim = target.dimension, round = { size: group.length };
+  const dim = target.dimension, round = { size: 0 };
   group.forEach((mob, i) => {
     hold(mob, VOLLEY.draw_ticks);
     mob.playAnimation('animation.resurge.draw');
     dim.playSound('crossbow.loading.start', mob.location, { pitch: 0.5, volume: 3 });
     during(mob, VOLLEY.draw_ticks, (n) => {
-      if (!target.isValid) return false;
+      if (!target.isValid || lying.has(mob.id)) return false;
       if (n % 12 === 1) slacken(mob);
       if (n % 6 === 0) motes(dim, above(mob.getHeadLocation(), -0.3), TONE.ash, 1, 0.4); // 绷紧的弦上落下来的灰
       mob.lookAt(target.getHeadLocation());
     }, () => {
-      if (!target.isValid) return;
+      if (!target.isValid || lying.has(mob.id)) return;
       const kind = kin(mob), aside = VOLLEY.fan * Math.ceil(i / 2) * (i % 2 ? 1 : -1);
       const velocity = aim(mob.getHeadLocation(), target, { speed: VOLLEY.speed[kind], gravity: A.gravity, lead: A.lead[moonLevel()], aside });
       const shot = shoot(mob, 'resurge:arrow_mob', velocity, OWN.includes(mob.typeId) ? `resurge:${kind}_arrow` : 'resurge:light_arrow');
+      round.size++;
       flying.set(shot.id, { round, tip: VOLLEY.tips[kind] });
       dim.playSound('random.bow', mob.location, { pitch: 0.8, volume: 2 });
     });

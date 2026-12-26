@@ -49,9 +49,10 @@ function shock(mob, foe) {
   dim.playSound('conduit.attack', foe.location, { pitch: 1.5 });
   foe.applyDamage(RAGED.shock, { cause: 'lightning', damagingEntity: mob });
 }
-beforeHurt((event) => { // 火、摔落和爆炸照样伤得到它
+beforeHurt((event) => { // 火、摔落和爆炸照样伤得到它。附近没有玩家时没人替它数时间，到点就算灭了
   const { hurtEntity: mob, damageSource: { cause, damagingEntity: foe } } = event;
-  if (mob.typeId !== TYPE || !BLOWS.includes(cause) || !memoryOf(mob).lit) return;
+  const { lit, turn } = memoryOf(mob);
+  if (event.cancel || mob.typeId !== TYPE || !BLOWS.includes(cause) || !lit || system.currentTick > turn + 20) return;
   event.cancel = true;
   system.run(() => { if (mob.isValid && foe?.isValid) shock(mob, foe); });
 });
