@@ -11,7 +11,7 @@ import { lying, marching, memoryOf } from '../core/mind.js';
 import { saddle } from '../core/ride.js';
 import { fooled, playersIn } from '../core/senses.js';
 import { flat, shift } from '../core/space.js';
-import { hold } from '../core/walker.js';
+import { drive, hold } from '../core/walker.js';
 
 const { circle: CIRCLE, charge: CHARGE } = CONFIG.rider;
 const LANCER = 'minecraft:zombie_horse', ARCHER = 'minecraft:skeleton_horse';
@@ -86,6 +86,7 @@ system.runInterval(() => {
     }
     const r = riding.get(horse.id);
     r.target = target;
+    horse.addEffect('slowness', 15, { amplifier: 9, showParticles: false }); // 压住原版 AI，走位全由下面推着走
     if (marching.has(horse.id)) continue;
     const from = horse.location, to = target.location, gap = flat(from, to), [near, far] = CHARGE.distance;
     if (gap > CIRCLE.lost && now >= (own.seek ?? 0)) { // 跟丢了就重新找路过去。没有路，就自己先往那边跑，过一会儿再找
@@ -93,7 +94,6 @@ system.runInterval(() => {
       march([horse], target);
       continue;
     }
-    horse.addEffect('slowness', 15, { amplifier: 9, showParticles: false }); // 压住原版 AI，走位全由下面推着走
     own.rest ??= now + 40;
     if (type !== LANCER || now < own.rest || now < (turns.get(target.id) ?? 0) || gap < near || gap > far || Math.abs(to.y - from.y) > 3) continue;
     if (lane(horse.dimension, from, facing(yawTo(from, to)), gap - 1, BODY).end) continue; // 中间隔着墙或者坑，冲不过去
@@ -121,7 +121,7 @@ system.runInterval(() => {
       r.speed = 0;
       continue;
     }
-    if (marching.has(id)) { // 赶路归 core/ride.js 管。记着它现在的方向和快慢，接手的时候不顿一下
+    if (drive(horse).steps) { // 有路线了，归 core/ride.js 管。记着它现在的方向和快慢，接手的时候不顿一下
       const { x, z } = horse.getVelocity();
       r.yaw = horse.getRotation().y;
       r.speed = Math.min(CIRCLE.speed, Math.hypot(x, z));
