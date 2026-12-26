@@ -8,7 +8,7 @@ icon: moon:日蚀
 ---
 {{for|月亮活动的通用规则|月亮活动}}
 
-{{thumb|moon:日蚀|日蚀当晚的月亮|width=275}}
+{{thumb|stage:eclipse_noon|日蚀期间的下午，余烬从天空落下|width=350}}
 
 **日蚀（Eclipse）**是[[mcw:主世界|主世界]]随机发生的一种[[月亮活动]]。日蚀当天太阳从正午起被遮住，时间加快流逝，[[余烬]]从天空落下，怪物的移动速度提高。
 
@@ -27,6 +27,8 @@ icon: moon:日蚀
 - {{time|config:moon/events/eclipse/warn}}，主世界中的所有玩家会听到一声来自远处的低沉声响。
 
 ### 天空
+
+{{thumb|moon:日蚀|日蚀当晚的月亮|width=180}}
 
 {{time|config:moon/events/eclipse/noon}}起，太阳被一个黑色的圆面遮住，天边首先变暗。入夜后，月亮同样被遮住。
 

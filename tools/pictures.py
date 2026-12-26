@@ -305,6 +305,7 @@ def stage(name):
     floors  from the lowest up; each a list of rows from north to south with a letter for every block from west to east
     blocks  letter -> "stone" or ["oak_stairs", {"weirdo_direction": 0}]
     mobs    [["zombie:baby", x, y, z, "south"]]: where its feet are, counted in blocks from 0 0 0, and where it looks, a side or degrees
+    items   [["resurge:cold_ember", x, y, z]]: lying or falling items
     motes   [["dust", x, y, z, how far they spread, count]]: colours of core/fx.js; rings [[x, y, z, radius]]: where something is about to land
     yaw     another point of view: 135 south-west, 45 north-west, -45 north-east; pitch: 30 is usual, 90 from above
     night   "", an event, a phase or both (残月:血月): hills and a moon behind it, and a meadow to stand on, so that floors may be empty
@@ -333,6 +334,10 @@ def stage(name):
             layers.append(layer)
     yaw, pitch = s.get('yaw', -135), s.get('pitch', 30)
     view, rng = render.camera(yaw, pitch), np.random.default_rng(3)
+    for ident, x, y, z in s.get('items', []):
+        right, up, ahead = view
+        icon = np.asarray(icon_image(render.full(ident)).convert('RGBA'), np.float32) / 255
+        layers.append(render.Layer([np.array([[*(at(x, y, z) - right * 4 + up * 9), *(right * 8), *(up * -8), *-ahead, 0, 0, *icon.shape[1::-1]]], float)], icon, icon.shape[1::-1], flat=True))
     for tone, x, y, z, spread, count in s.get('motes', []):
         layers.append(specks([at(x, y, z) + rng.uniform(-16, 16, 3) * spread for _ in range(count)], colours()[tone], rng.uniform(.9, 1.6, count), view))
     for x, y, z, radius in s.get('rings', []):
