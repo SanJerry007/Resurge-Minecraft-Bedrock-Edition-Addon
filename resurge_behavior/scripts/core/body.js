@@ -78,16 +78,15 @@ export const isBusy = (mob) => busy.get(mob.id)?.until > system.currentTick;
 
 // 让它做一件事：从这一刻起每刻执行一次 step，最多 ticks 刻，返回 false 就是做完了
 export function engage(mob, ticks, step) {
-  const job = { until: system.currentTick + ticks }, go = (n) => {
+  const job = { until: system.currentTick + ticks };
+  busy.set(mob.id, job);
+  during(mob, ticks, (n) => {
     if (busy.get(mob.id) !== job || lying.has(mob.id)) return false;
     take(mob, 4);
-    if (step(n) !== false) return true;
+    if (step(n - 1) !== false) return true;
     busy.delete(mob.id);
     return false;
-  };
-  busy.set(mob.id, job);
-  go(0);
-  during(mob, ticks - 1, go);
+  });
 }
 // 干一下活：转过去看准，停一下，挥手（同时执行 begin），手伸到头的那一刻执行 done，它返回 true 就不等手收回来。手上正有事就不接
 export function work(mob, at, gesture, done, begin) {

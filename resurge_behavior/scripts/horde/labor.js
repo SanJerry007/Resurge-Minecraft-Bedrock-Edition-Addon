@@ -124,7 +124,7 @@ function put(s, target, now, jump) {
     if (squad.plan) squad.plan.busyAt = system.currentTick;
   }, jump && (() => {
     const { x, z } = mob.location, aim = center(target), v = mob.getVelocity();
-    mob.applyImpulse({ x: (aim.x - x) / 6 - v.x, y: 0.46 - v.y, z: (aim.z - z) / 6 - v.z }); // 落地时正好在格子中间
+    mob.applyImpulse({ x: (aim.x - x) / 6 - v.x, y: 0.5, z: (aim.z - z) / 6 - v.z }); // 落地时正好在格子中间
   }));
 }
 
