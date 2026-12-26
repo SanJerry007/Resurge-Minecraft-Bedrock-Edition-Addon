@@ -91,19 +91,13 @@
 				},
 				{
 					"skeleton_attack": "controller.animation.skeleton.attack"
-				},
-				{
-					"skeleton_spell": "controller.animation.skeleton.spell"
 				}
 			],
 			"render_controllers": [
 				"controller.render.zombie_raged",
-				"controller.render.creeper_armor"
+				{ "controller.render.creeper_armor": "query.is_powered" }
 			],
-			"enable_attachables": true,
-			"particle_effects": {
-				"spell": "minecraft:evoker_spell"
-			}
+			"enable_attachables": true
 		}
 	}
 }

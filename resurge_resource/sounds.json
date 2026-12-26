@@ -4,28 +4,6 @@
 	},
 	"entity_sounds": {
 		"entities": {
-			"skeleton": {
-				"volume": 1.0,
-				"pitch": [0.8, 1.2],
-				"events": {
-					"ambient": "mob.skeleton.say",
-					"death": "mob.skeleton.death",
-					"hurt": {
-						"sound": "mob.skeleton.hurt",
-						"volume": 0.7
-					},
-					"step": {
-						"sound": "mob.skeleton.step",
-						"volume": 1.0,
-						"pitch": 1.0
-					},
-					"cast.spell": {
-						"sound": "beacon.power",
-						"volume": 1.0,
-						"pitch": [0.5, 1.0]
-					}
-				}
-			},
 			"resurge:zombie_raged": {
 				"pitch": [0.8, 1.2],
 				"volume": 1.0,
@@ -97,11 +75,6 @@
 						"sound": "mob.skeleton.step",
 						"volume": 1.0,
 						"pitch": 1.0
-					},
-					"cast.spell": {
-						"sound": "beacon.power",
-						"volume": 1.0,
-						"pitch": [0.5, 1.0]
 					}
 				}
 			},

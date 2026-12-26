@@ -1,37 +1,113 @@
-// 苦力怕：爆破手。被盯着就不动，背过身就摸上来；隔着墙进不去时，挑离你最近的地方把墙炸开。
+// 苦力怕：走过的地方草长得很高，它就藏在高草里，等你走近。草地外面的，还是平常的苦力怕。
+// 隔着墙进不去的时候，挑离你最近的地方把墙炸开。
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
 import { alive, healthOf } from '../core/health.js';
-import { mind } from '../core/mind.js';
+import { during, lying, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { findPath } from '../core/path.js';
 import { secondLife } from '../core/second_life.js';
-import { blockBetween, canSee, isWatching } from '../core/senses.js';
-import { cell, distance } from '../core/space.js';
+import { SIDES, between, cell, center, direction, distance, same, shift } from '../core/space.js';
 import { arrived, drive, flee, hold, standing } from '../core/walker.js';
 
-const C = CONFIG.creeper;
+const C = CONFIG.creeper, { grass: GRASS } = C;
 const TYPE = 'minecraft:creeper';
-const EYE = 0.7; // 视线偏离多少还算盯着它，1 是正对
-const sieges = new Map(); // 玩家 id -> { mob: 爆破手, path, due }
-
-// 致命一击后引爆自己。趁引线烧完前补一刀就能打断
-secondLife(TYPE, {
-  chance: C.last_fuse_chance,
-  begin(mob) {
-    healthOf(mob).setCurrentValue(1);
-    mob.triggerEvent('minecraft:start_exploding_forced');
-  },
-});
-
-// 被盯着时站住，忍不住了或你一转身就冲
-function stalk(mob, target, gap, own) {
-  own.stared = gap > 4 && isWatching(target, mob.location, EYE) ? (own.stared ?? 0) + 0.5 : 0;
-  if (own.stared && own.stared <= C.patience_seconds[moonLevel()]) hold(mob, 12);
-  else mob.addEffect('speed', 12, { amplifier: own.stared ? 2 : 1, showParticles: false });
+const TALL = 'minecraft:tall_grass', SHORT = 'minecraft:short_grass', AIR = 'minecraft:air';
+const COVER = [TALL, 'minecraft:large_fern']; // 高得能藏住它的草，野生的也算
+const one = (list) => list[Math.floor(Math.random() * list.length)];
+// 它和你之间的墙。草叶挡不住它的视线
+function wallTo(mob, target) {
+  const from = mob.getHeadLocation(), to = target.getHeadLocation();
+  return mob.dimension.getBlockFromRay(from, direction(from, to), { maxDistance: distance(from, to), includePassableBlocks: false })?.block;
 }
 
+// ---- 长草。它带出来的草都记着账，到时候缩回原样，重启后接着算 ----
+const BOOK = 'resurge:grass';
+const blades = new Map(); // 格子 -> { dim, x, y, z, was 原来是空的还是矮草, until }
+const spotOf = ({ dim, x, y, z }) => [dim, x, y, z].join();
+let changed = false;
+
+function sprout(mob, { x, y, z }) {
+  const c = { x, y, z }, block = mob.dimension.getBlock(c), was = block?.typeId, blade = { dim: mob.dimension.id, ...c, was, until: system.currentTick + GRASS.stay_seconds * 20 };
+  if (blades.size >= GRASS.max || blades.has(spotOf(blade)) || was !== AIR && was !== SHORT) return undefined;
+  if (block.below()?.typeId !== 'minecraft:grass_block' || !block.above()?.isAir) return undefined;
+  blades.set(spotOf(blade), blade);
+  changed = true;
+  block.setType(SHORT);
+  mob.dimension.playSound('dig.grass', c, { pitch: 0.6, volume: 0.5 });
+  system.runTimeout(() => { if (block.isValid && block.typeId === SHORT && block.above()?.isAir) block.setType(TALL); }, 20);
+  return blade;
+}
+// 被人割掉、换掉的就不管了
+function shrink(blade) {
+  const block = world.getDimension(blade.dim).getBlock(blade);
+  blades.delete(spotOf(blade));
+  changed = true;
+  if (block.typeId === TALL) block.above().setType(AIR); // 先去掉上半截，免得掉出东西
+  if (block.typeId === TALL || block.typeId === SHORT) block.setType(blade.was);
+}
+world.afterEvents.worldLoad.subscribe(() => {
+  const latest = system.currentTick + GRASS.stay_seconds * 20; // 重启后游戏刻可能从头计
+  for (const [dim, x, y, z, was, until] of JSON.parse(world.getDynamicProperty(BOOK) ?? '[]')) {
+    const blade = { dim, x, y, z, was, until: Math.min(until, latest) };
+    blades.set(spotOf(blade), blade);
+  }
+});
+system.runInterval(() => {
+  for (const blade of blades.values()) if (system.currentTick >= blade.until && world.getDimension(blade.dim).isChunkLoaded(blade)) shrink(blade);
+  if (changed) world.setDynamicProperty(BOOK, JSON.stringify([...blades.values()].map(({ dim, x, y, z, was, until }) => [dim, x, y, z, was, until])));
+  changed = false;
+}, 20);
+
+// 走过的地方长草；站住的时候，草先从脚下长起来，再往四周爬。多出来的从最早的开始缩回去
+function spread(mob, own, now) {
+  const most = GRASS.cells[moonLevel()], here = cell(mob.location), from = own.here ?? here;
+  own.here = here;
+  own.trail = (own.trail ?? []).filter((blade) => blades.has(spotOf(blade)));
+  for (const blade of own.trail) blade.until = now + GRASS.stay_seconds * 20;
+  if (!most || !mob.isOnGround || !world.gameRules.mobGriefing) return;
+  const spots = [];
+  if (!same(from, here)) {
+    const n = Math.min(4, Math.ceil(distance(from, here)));
+    for (let i = 0; i < n; i++) spots.push(cell(between(center(from), center(here), i / n)));
+  } else if (!own.trail.some((blade) => same(blade, here))) spots.push(here);
+  else if (own.trail.length < most) {
+    const [dx, dz] = one(SIDES), root = one(own.trail);
+    for (const dy of [0, 1, -1]) spots.push(shift(root, dx, dy, dz));
+  }
+  for (const c of spots) {
+    const blade = sprout(mob, c);
+    if (blade) own.trail.push(blade);
+  }
+  while (own.trail.length > most) own.trail.shift().until = now;
+}
+
+// ---- 藏在高草里 ----
+const hidden = new Map(); // 生物 id -> 生物
+const covered = (mob) => COVER.includes(mob.dimension.getBlock(mob.location)?.typeId);
+function hide(mob, own, now) {
+  if (now < (own.seen ?? 0) || !covered(mob)) return false;
+  hidden.set(mob.id, mob);
+  mob.addEffect('invisibility', 30, { showParticles: false });
+  return true;
+}
+function show(mob) {
+  hidden.delete(mob.id);
+  if (mob.isValid) mob.removeEffect('invisibility');
+}
+system.runInterval(() => {
+  for (const mob of hidden.values()) if (!alive(mob) || lying.has(mob.id) || !covered(mob)) show(mob);
+}, 2);
+// 挨了打、点着了引线，一时半会儿就藏不住了
+function expose(mob) {
+  memoryOf(mob).seen = system.currentTick + C.reveal_seconds * 20;
+  show(mob);
+}
+world.afterEvents.entityHurt.subscribe(({ hurtEntity: mob }) => { if (mob.isValid) expose(mob); }, { entityTypes: [TYPE] });
+
+// ---- 围攻 ----
+const sieges = new Map(); // 玩家 id -> { mob: 去炸墙的那只, path, due }
 function plan(siege, target, now) {
   const { mob } = siege, dim = mob.dimension, from = standing(dim, mob.location);
   siege.due = now + C.breach_seconds * 20;
@@ -43,7 +119,7 @@ function plan(siege, target, now) {
 function breakable(mob, target) {
   const a = mob.location, b = target.location;
   if (distance(a, b) > C.breach_distance || Math.abs(a.y - b.y) > 4 || !world.gameRules.mobGriefing) return false;
-  const wall = blockBetween(mob.dimension, mob.getHeadLocation(), target.getHeadLocation());
+  const wall = wallTo(mob, target);
   return !!wall && kindAt(mob.dimension, wall.location).dig?.hardness <= C.breach_hardness;
 }
 
@@ -71,18 +147,37 @@ function besiege(mob, target, gap, own, now) {
 
 mind([TYPE], (mob, { target, gap, own, now }) => {
   if (own.lit) return;
-  if (canSee(mob, target)) {
+  spread(mob, own, now);
+  const safe = hide(mob, own, now);
+  if (!wallTo(mob, target)) {
     drive(mob).release();
-    if (gap < 16) stalk(mob, target, gap, own);
+    if (safe && gap > C.lurk_distance) hold(mob, 12);
   } else if (gap < 24) besiege(mob, target, gap, own, now);
 });
 
+// ---- 引线 ----
 // 引线点燃，附近的亡灵退开
 world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
-  if (entity.typeId !== TYPE || !eventId.startsWith('minecraft:start_exploding')) return;
+  if (!eventId.startsWith('minecraft:start_exploding')) return;
+  expose(entity);
   system.runTimeout(() => {
     if (!entity.isValid) return;
     const from = entity.location;
     for (const ally of entity.dimension.getEntities({ families: ['undead'], location: from, maxDistance: C.retreat })) flee(ally, from, 18);
   }, 10);
+}, { entityTypes: [TYPE] });
+
+// 第二条命：倒下，没了动静，然后躺在那儿又点着了引线。烧完之前补一下，它就真的死了
+secondLife(TYPE, {
+  chance: C.last_fuse_chance, fall: 'creeper', voice: ['mob.creeper.death'], last: true,
+  begin(mob) {
+    const facing = mob.getRotation();
+    memoryOf(mob).lit = true;
+    healthOf(mob).setCurrentValue(1);
+    mob.triggerEvent('minecraft:start_exploding_forced');
+    during(mob, 40, () => {
+      hold(mob, 4);
+      mob.setRotation(facing);
+    });
+  },
 });
