@@ -193,7 +193,7 @@ beforeHurt(({ hurtEntity: mob }) => {
 // 死过一次，这一夜就从头算
 world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
   if (deadEntity.typeId === 'minecraft:player') records.delete(deadEntity.id);
-  else if (records.has(damageSource.damagingEntity?.id) && deadEntity.matches({ families: ['monster'] })) recordOf(damageSource.damagingEntity).kills++;
+  else if (records.has(damageSource.damagingEntity?.id) && deadEntity.isValid && deadEntity.matches({ families: ['monster'] })) recordOf(damageSource.damagingEntity).kills++;
 });
 
 // 月亮太亮的夜晚睡不着，床只能用来设重生点

@@ -83,7 +83,7 @@ const leave = (id, text) => {
 };
 world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
   const id = damageSource.damagingEntity?.id;
-  if (!doors.has(id) || !deadEntity.matches({ families: ['monster'] })) return;
+  if (!doors.has(id) || !deadEntity.isValid || !deadEntity.matches({ families: ['monster'] })) return;
   setHealth(doors.get(id).player, C.skeleton.health);
   leave(id, '§a你从死门里走了回来');
 });

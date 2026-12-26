@@ -27,7 +27,7 @@ function suited(p) {
 }
 
 world.afterEvents.entityHurt.subscribe(({ hurtEntity, damageSource: { damagingEntity: by } }) => {
-  if (by?.typeId !== 'minecraft:player' || !hurtEntity.matches({ families: ['zombie'] })) return;
+  if (by?.typeId !== 'minecraft:player' || !hurtEntity.isValid || !hurtEntity.matches({ families: ['zombie'] })) return;
   if (by.hasTag(SCENT)) washOff(by);
   if (by.removeTag(DISGUISE)) say(by, `§c露馅了！${SUIT.exposed_seconds} 秒不动手，它们才又认不出你`);
   exposed.set(by.id, system.currentTick + SUIT.exposed_seconds * 20);

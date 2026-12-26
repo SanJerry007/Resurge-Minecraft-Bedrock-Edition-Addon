@@ -40,7 +40,7 @@ beforeHurt((event) => {
   const killer = damageSource.damagingEntity;
   system.run(() => { if (alive(mob)) spec.begin(mob, killer?.isValid ? killer : undefined); });
 });
-world.afterEvents.entityDie.subscribe(({ deadEntity: mob }) => { if (reborn.has(mob.id)) leaveSoul(mob); });
+world.afterEvents.entityDie.subscribe(({ deadEntity: mob }) => { if (mob.isValid && reborn.has(mob.id)) leaveSoul(mob); }); // 自爆的苦力怕当场消失，什么都不留下
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => {
   spent.delete(removedEntityId);
   reborn.delete(removedEntityId);
