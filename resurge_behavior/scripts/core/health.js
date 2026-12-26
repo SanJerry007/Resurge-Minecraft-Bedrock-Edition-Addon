@@ -32,6 +32,18 @@ export function fell(mobs) {
 
 const rules = [];
 export const beforeHurt = (rule) => rules.push(rule);
+const doused = new Set(); // 这一刻挡下了一击、正要把火扑灭的
 world.beforeEvents.entityHurt.subscribe((event) => {
-  if (event.hurtEntity?.isValid) for (const rule of rules) rule(event);
+  const { hurtEntity: mob, damageSource: { cause } } = event;
+  if (!mob?.isValid) return;
+  const { id } = mob;
+  if (cause === 'fireTick' && doused.has(id)) { event.cancel = true; return; }
+  for (const rule of rules) rule(event);
+  if (!event.cancel || doused.has(id)) return;
+  // 带火的武器先点着人再算伤害，伤害挡下了，火也得扑灭
+  doused.add(id);
+  system.run(() => {
+    doused.delete(id);
+    if (mob.isValid) mob.extinguishFire(false);
+  });
 });
