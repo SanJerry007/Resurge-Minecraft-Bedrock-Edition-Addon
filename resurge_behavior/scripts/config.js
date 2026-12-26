@@ -259,14 +259,20 @@ export default {
     }
   },
   "ravager": {
-    "distance": [5, 16], "cooldown_seconds": 10, "warn_ticks": 30, "run_ticks": 24, "speed": 0.8,
-    "damage": 8, "knock": 2,
-    "max_hardness": 2, // 硬度不超过它的墙会被撞穿
+    "distance": [5, 16], "every_seconds": 10, // 离你多远时冲，多久冲一次
+    "turn": 10, "warn_ticks": 30, "rest_ticks": 20, // 对准你时每刻转几度，然后刨地扬尘多久；冲完歇多久
+    "speed": 0.6, "past": 6, "damage": 8, "knock": 2, // 每刻跑几格，冲过你身后几格
+    "max_hardness": 3, "mend_seconds": 60, // 一格厚、硬度不超过它的墙会被撞穿；洞多久以后补好
     "last_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8]
   },
   "rider": {
-    "circle": { "radius": [10, 14], "speed": 0.45, "lost": 26 }, // 绕着你跑的半径和速度，离得比 lost 还远就重新找路
-    "charge": { "distance": [7, 18], "every_seconds": 7, "warn_ticks": 26, "run_ticks": 26, "speed": 0.9, "damage": 7, "knock": 2, "fall_seconds": 3 } // 撞墙后被甩下马，晕多久
+    "circle": { "radius": [10, 14], "speed": 0.28, "turn": 8, "lost": 26 }, // 绕着你跑的半径，每刻跑几格、最多转几度，离得比 lost 还远就重新找路
+    "charge": {
+      "distance": [7, 18], "every_seconds": 8, "between_seconds": 3, // 离你多远时冲；同一匹马多久冲一次；几匹马轮流冲，前后至少隔多久
+      "turn": 12, "warn_ticks": 26, // 对准你时每刻转几度，然后刨地扬尘多久
+      "speed": 0.62, "past": 8, "damage": 7, "knock": 1.6, // 每刻跑几格，冲过你身后几格
+      "fall_seconds": 3 // 撞墙后人和马晕多久
+    }
   },
   "drowned": {
     "every_seconds": [16, 12, 10, 8, 6, 4], // 同一位玩家两次被抓或被掀船的间隔

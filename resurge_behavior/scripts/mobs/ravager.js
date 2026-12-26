@@ -1,35 +1,95 @@
-// 劫掠兽：攻城锤。刨地、咆哮，然后沿直线冲过来，撞穿不够硬的墙。撞上任何墙都会晕一会儿。
-import { world } from '@minecraft/server';
+// 劫掠兽：攻城锤。对准你，低头刨地扬尘，然后沿直线冲过来，一格厚的墙挡不住它。冲完要喘一口气，撞上撞不穿的墙会晕过去。
+// 墙上的洞过一阵自己补好。背上骑着掠夺者时，两个都看着冲的方向。
+import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
-import { charge } from '../core/charge.js';
-import { healthOf } from '../core/health.js';
-import { mind } from '../core/mind.js';
+import { breadth, charge, facing, lane, yawTo } from '../core/charge.js';
+import { TONE, motes } from '../core/fx.js';
+import { alive, healthOf } from '../core/health.js';
+import { smash } from '../core/mend.js';
+import { marching, mind } from '../core/mind.js';
 import { secondLife } from '../core/second_life.js';
 import { nearestPlayer } from '../core/senses.js';
+import { center, flat, shift } from '../core/space.js';
+import { hold } from '../core/walker.js';
 
 const R = CONFIG.ravager;
 const TYPE = 'minecraft:ravager';
+const BODY = { half: 1, tall: 3 };
+const RUN_UP = 3; // 前面至少空出几格才冲
+const STAMPS = [5, 15, 25]; // 前蹄落地的那几刻，和 animations/charge 里的动作对上
+const HOLDS = /bed$|shelf$|hive$|nest$|campfire$|cauldron$|jukebox|noteblock|skull|head$|pot$|piston|banner$/; // 装着东西的，补不回原样，不去撞
 
-function crash(mob, wall) {
-  const dim = mob.dimension;
-  dim.playSound('random.explode', mob.location, { pitch: 0.7, volume: 2 });
-  if (world.gameRules.mobGriefing) for (const c of wall) {
-    if (kindAt(dim, c).dig?.hardness <= R.max_hardness) dim.runCommand(`setblock ${c.x} ${c.y} ${c.z} air destroy`);
+const ridersOf = (mob) => mob.getComponent('minecraft:rideable').getRiders();
+
+// at 是墙跟前的落脚点。身子扫过的地方只隔着一层、又不太硬，就返回要撞开的格子。
+// 从脚下这一层看起，不行再抬高一格看：屋里的地板常常比外面高
+function thin(dim, at, dir) {
+  if (!world.gameRules.mobGriefing) return undefined;
+  for (const foot of [at.y, at.y + 1]) {
+    const cells = new Map();
+    const passable = breadth(dir, BODY.half).every((side) => {
+      let depth = 0;
+      for (let d = 0; d < 4; d += 0.25) {
+        const column = [0, 1, 2].map((h) => ({ x: Math.floor(at.x + dir.x * d - dir.z * side), y: foot + h, z: Math.floor(at.z + dir.z * d + dir.x * side) })).filter((c) => !kindAt(dim, c).open);
+        if (!column.length && depth) break;
+        if (column.length) depth += 0.25;
+        if (depth > 1.5 || column.some((c) => !(kindAt(dim, c).dig?.hardness <= R.max_hardness) || HOLDS.test(dim.getBlock(c).typeId))) return false;
+        for (const c of column) cells.set(`${c.x},${c.y},${c.z}`, c);
+      }
+      return true;
+    });
+    if (passable && cells.size) return [...cells.values()];
   }
-  mob.triggerEvent('minecraft:become_stunned');
+  return undefined;
 }
+
 function ram(mob, target, done) {
-  mob.dimension.playSound('mob.ravager.roar', mob.location, { pitch: 0.8, volume: 3 });
-  charge(mob, target, R, { crash: (wall) => crash(mob, wall), done });
+  const dim = mob.dimension;
+  let wall; // 会被撞开的那面墙，尘土从它上面往下掉，屋里的人也看得见
+  charge(mob, target, R, BODY, {
+    done,
+    face(yaw) { for (const one of [mob, ...ridersOf(mob)]) one.setRotation({ x: 0, y: yaw }); },
+    ready(n, { dir, steps, end }) {
+      if (n === 1) {
+        wall = end === 'wall' && steps.length ? thin(dim, steps.at(-1), dir) : undefined;
+        mob.playAnimation('animation.resurge.gore');
+        mob.playAnimation('animation.ravager.roaring', { controller: 'resurge.roar' });
+        dim.playSound('mob.ravager.roar', mob.location, { pitch: 0.8, volume: 3 });
+      }
+      if (n % 5 === 1) for (const c of wall ?? []) motes(dim, center(c, 0.5), TONE.dust, 1, 0.7);
+      if (!STAMPS.includes(n)) return;
+      const hoof = shift(mob.location, dir.x * 1.2, 0.1, dir.z * 1.2);
+      motes(dim, hoof, TONE.dust, 8, 0.5);
+      dim.playSound('mob.ravager.step', hoof, { pitch: 0.6, volume: 3 });
+    },
+    crash(dir, at) {
+      const cells = thin(dim, at, dir), front = shift(mob.location, dir.x * 1.5, 1, dir.z * 1.5);
+      motes(dim, front, TONE.dust, 24, 1.4);
+      dim.playSound('mob.wither.break_block', front, { pitch: 0.7, volume: 2 });
+      if (cells) smash(dim, cells, R.mend_seconds); else mob.triggerEvent('minecraft:become_stunned');
+      return !!cells;
+    },
+  });
 }
 
 mind([TYPE], (mob, { target, gap, own, now }) => {
-  const [min, max] = R.distance;
-  if (own.charging || now < (own.rest ?? 0) || gap < min || gap > max || Math.abs(target.location.y - mob.location.y) > 3) return;
-  own.rest = now + R.cooldown_seconds * 20;
-  ram(mob, target);
+  const [near, far] = R.distance, from = mob.location, to = target.location;
+  if (own.charging || now < (own.rest ?? 0) || gap < near || gap > far || Math.abs(to.y - from.y) > 3) return;
+  const dim = mob.dimension, dir = facing(yawTo(from, to)), { steps, end } = lane(dim, from, dir, flat(from, to) - 1, BODY);
+  if (end && (steps.length < RUN_UP * 2 || end === 'gap' || !thin(dim, steps.at(-1), dir))) return; // 过不去就不冲
+  own.rest = now + R.every_seconds * 20;
+  ram(mob, target, () => { if (alive(mob)) hold(mob, R.rest_ticks); });
 });
+
+// 背上的掠夺者自己不转身，赶路的时候让它跟着坐骑朝前看
+system.runInterval(() => {
+  for (const mob of world.getDimension('overworld').getEntities({ type: TYPE })) {
+    if (!marching.has(mob.id)) continue;
+    const { y } = mob.getRotation();
+    for (const rider of ridersOf(mob)) rider.setRotation({ x: 0, y });
+  }
+}, 2);
 
 // 倒下之前再冲一次
 secondLife(TYPE, {
