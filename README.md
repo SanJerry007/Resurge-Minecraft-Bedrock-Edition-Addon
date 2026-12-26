@@ -2,18 +2,19 @@
 
 English | [简体中文](README_CN.md)
 
-Resurge is a Minecraft Bedrock survival add-on that ties the danger of each night to the moon. Every moon phase has its own attackers, zombies lay siege to your base as a squad, and many mobs take a lethal hit and get up again in a form of their own.
+Resurge is a Minecraft Bedrock survival add-on in which the dead get up again. Zombies come as a squad that digs through walls and builds bridges, and they get smarter as the moon grows fuller. On some days something is wrong with the moon, and nobody can say why.
 
-All in-game text is in Chinese. So is the **[Resurge Wiki](https://sanjerry007.github.io/Resurge-Minecraft-Bedrock-Edition-Addon/)**, which covers every mob, item, ruin and rule with values taken from the pack.
+All in-game text is in Chinese. So is the **[Resurge Wiki](https://sanjerry007.github.io/Resurge-Minecraft-Bedrock-Edition-Addon/)**, which covers every mob, item, structure and rule with values taken from the pack.
 
 ## What Changes in Survival
 
-- **Eight Kinds of Night.** Each moon has its own color, so one look at the sky tells you who is coming. Dusk shows an omen. Three waves follow, and a horn sounds from the side each wave comes from. A full moon brings a zombie horde, a waxing gibbous brings phantoms and creepers, and a new moon brings nobody. Holding out until dawn pays in moon debris.
-- **Zombie Squads.** Zombies chasing the same target plan one route together. They dig at a speed set by block hardness, build bridges and stairs from blocks in their own bags, and break in from several sides at once.
-- **Hide-Outs Under Attack.** Creepers breach stone walls, endermen carry bricks away, spiders web players who run, drowned capsize boats, and silverfish crawl out of the stone around deep shelters. Obsidian walls still hold.
-- **Second Lives.** A lethal hit may push a mob into a second life. Each species has its own, and each one can be countered. Beating it can leave a soul, and souls make charms that save you once.
-- **Ruins and the Moonitar.** Graveyards, watchtowers and moon altars appear in the wild. Repair an altar and offer a ritual stone at night to fight the Moonitar. Its scepter moves the moon one phase ahead.
-- **The Almanac.** Every player starts with a book that shows who comes tonight and explains every mob, item and rule.
+- **Second Lives.** A mob that takes a lethal hit may get up again, and each species has one way of doing it. Creepers light their own fuse, spiders burst into a brood, and frostbites seal themselves in ice. Each one can be countered.
+- **Zombie Squads.** Zombies chasing the same target plan one route together. They dig at a speed set by block hardness, build bridges and stairs from blocks in their own bags, and break in from several sides at once. Obsidian walls hold.
+- **Traces.** Mobs leave something where they walk. Grass turns to sand behind a husk and grows tall behind a creeper. Torches go out near an enderman and light themselves again later. Learn the traces and you know who is around.
+- **The Moon.** Any night can go wrong, and a fuller moon makes it more likely. A blood moon is a siege. On the day of an eclipse, time runs too fast. And on some nights somebody is standing outside.
+- **Encounters.** The village bell rings by itself. There are more cobwebs in the trees than before. The torches go out, the farthest one first. After the first sign you have about half a minute.
+- **The Moon Detector.** Its dial shows tonight's phase next to a number. On a day that is wrong, it knows first.
+- **The Vigil.** Graveyards, watchtowers and moon altars appear in the wild. Each of the three wrong days leaves something behind, and together they make a ritual stone. Take it to an altar and stay the night.
 
 Damage, odds, squad sizes and all other script values are in [config.js](resurge_behavior/scripts/config.js).
 
@@ -34,14 +35,15 @@ These commands need operator rights, or cheats in a single-player world. Phase n
 | Command | Effect |
 | --- | --- |
 | `/resurge:night 满月` | Skips to the dusk of the next full moon. The game suggests the other seven phases. |
-| `/resurge:wave` | Starts a wave right away. It works after dark. |
-| `/resurge:wave true` | Starts a wave led by tonight's captains. |
+| `/resurge:moon 血月` | Makes tonight a blood moon. The game suggests the other events and a calm night. |
+| `/resurge:encounter 尸潮` | Starts one of the six encounters after half a minute of signs. |
+| `/resurge:raid true` | Starts an attack like those of a blood moon, led by its captains. It works after dark. |
 
 ## Compare Bedrock Survival Add-Ons
 
 | Add-On | What Changes in Survival |
 | --- | --- |
-| [Resurge](resurge_behavior/scripts/config.js) | The moon phase decides who attacks at night, how many come, and how well zombies work together. |
+| [Resurge](resurge_behavior/scripts/config.js) | Dead mobs get up again in their own ways. The moon phase decides how many come and how well zombies work together. |
 | [Mutant Creatures Bedrock](https://www.curseforge.com/minecraft-bedrock/addons/mutant-creatures-addon) | Players can brew Chemical X and use it on mobs for a chance to turn them into mutants. |
 | [Sols Apocalypse](https://www.curseforge.com/minecraft-bedrock/addons/sols-apocalypse) | The outbreak advances as days pass. Players defend against waves of infected and use antidotes to treat infection. |
 
@@ -59,7 +61,7 @@ These commands need operator rights, or cheats in a single-player world. Phase n
 
 | Chapter | Gameplay |
 | --- | --- |
-| Anger of Moonitars (Playable on This Branch) | Overworld nights, squad AI, second lives, charms, ruins and the Moonitar. |
+| Anger of Moonitars (Playable on This Branch) | Zombie squads, second lives, moon events, encounters, structures and the vigil in the Overworld. |
 | Fire Walk with Me (Planned) | The moon's influence on the Nether. |
 | End of Days (Planned) | End creatures, ruins and treasure. |
 | Moonless Doom (Planned) | Changes in the Deep Dark. |
@@ -72,7 +74,7 @@ The Chinese wiki and the pages of the in-game almanac are generated from the pac
 
 1. Edit the pack JSON or [scripts/config.js](resurge_behavior/scripts/config.js).
 2. Run `pip install markdown-it-py numpy pillow` once, then `python tools/wiki.py`, and open `site/index.html`. The build stops when a page refers to a value that no longer exists.
-3. Skill descriptions are in [wiki/](wiki/). Write numbers there as `{{placeholders}}`.
+3. The articles are in [wiki/pages/](wiki/pages/). Write numbers there as `{{placeholders}}`. The [editing guide](wiki/pages/main/editing.md) lists them all, in Chinese.
 4. After a push, GitHub Actions rebuilds and deploys the [online wiki](https://sanjerry007.github.io/Resurge-Minecraft-Bedrock-Edition-Addon/).
 
 To follow a new Minecraft version, run `python tools/vanilla.py diff` to list what Mojang changed since the version in [vanilla.json](vanilla.json), then `python tools/vanilla.py update <tag>` to merge it.

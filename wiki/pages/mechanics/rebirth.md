@@ -3,7 +3,7 @@ title: 死而复生
 category: 生物机制, 游戏内容
 alias: Rebirth, 第二条命, 逝者不休, 死门, 冰封
 brief: 怪物受到致命伤害时不死亡的机制
-icon: item:resurge:soul
+icon: item:resurge:ear_knife
 ---
 {{for|僵尸和骷髅狂暴的其他原因|狂暴}}
 

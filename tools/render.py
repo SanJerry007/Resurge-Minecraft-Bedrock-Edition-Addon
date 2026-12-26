@@ -1,6 +1,5 @@
 """Pictures for the wiki, drawn from the game's own models and textures.
 
-    python render.py all out/                      every picture the wiki needs, and a contact sheet
     python render.py mob creeper x.png             a mob by its wiki name or full id (variant=charged)
     python render.py face creeper x.png            the front of its head, a small icon
     python render.py block watch_lamp x.png        a block (resurge:keeper=own)
@@ -12,7 +11,7 @@ As a module: mob(), portrait(), block(), item() and structure() return Pillow im
 Files of our own resource pack win over vanilla ones. Vanilla files come from Mojang/bedrock-samples at the tag in
 vanilla.json and stay in the cache folder. RESURGE_ROOT and RESURGE_CACHE override where the repository and the cache are.
 render_index.json remembers which vanilla files the pictures use, so that a build downloads only those and all at once.
-"all" adds to it; a program that draws other pictures calls remember() at its end.
+A program that draws other pictures calls remember() at its end.
 
 Coordinates are the ones model files use: x to the viewer's right, y up, z away from the viewer, for a viewer the mob is
 facing. The mob's right arm is therefore at negative x, and world x is the negative of model x.
@@ -33,12 +32,12 @@ import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get('RESURGE_ROOT') or next((p for p in HERE.parents if (p / 'vanilla.json').exists()), HERE))
@@ -1586,61 +1585,7 @@ def groups(colors, count, most):
     return out
 
 
-def pictures(mobs=None, items=()):
-    """Everything the wiki shows: file name -> (function, arguments). mobs are the ones in wiki/index.json unless given,
-    items are more item ids, vanilla ones for example."""
-    if mobs is None:
-        mobs = [name for group in json.loads((ROOT / 'wiki/index.json').read_text(encoding='utf-8'))['mobs'].values() for name in group]
-    out = {}
-    for name in mobs:
-        out[f'mob/{name}'] = mob, name
-        out.update({f'mob/{name}_{variant}': (mob, name, variant) for variant in VARIANTS.get(full(name), ())})
-    out['mob/zombie_leather_armor'] = mob, 'armor_stand', 'zombie_leather'
-    out.update({f'face/{name}': (portrait, name) for name in mobs})
-    out.update({'block/' + ident.split(':')[1]: (block, ident) for ident in own_blocks()})
-    out['block/watch_lamp_lit'] = block, 'watch_lamp', {'resurge:keeper': 'own'}
-    out.update({'item/' + re.sub('^(resurge|minecraft):', '', name).replace(':', '_'): (item, name) for name in [*own_items(), *items]})
-    out.update({'structure/' + path.stem: (structure, path.stem) for path in sorted((BEHAVIOR / 'structures').rglob('*.mcstructure'))})
-    return out
-
-
-def make(job):
-    """Draw and save one picture. Returns what it needed, because this may run in a process of its own."""
-    path, (function, *arguments) = job
-    save(function(*arguments), path)
-    return USED, FETCHED
-
-
-def everything(folder, mobs=None, items=(), jobs=None):
-    """All pictures() as files in a folder, drawn by several processes. Returns their paths."""
-    index()  # built here once, not in every process
-    prefetch_remembered()
-    todo = {Path(folder) / f'{name}.png': how for name, how in pictures(mobs, items).items()}
-    with ProcessPoolExecutor(jobs) as pool:
-        done = list(pool.map(make, todo.items(), chunksize=4))
-    remember({k: v for used, _ in done for k, v in used.items()}, {f for _, fetched in done for f in fetched})
-    return list(todo)
-
-
-def sheet(paths, out, columns=10, cell=236):
-    """All pictures on one page, each with its name."""
-    font, rows = ImageFont.load_default(14), math.ceil(len(paths) / columns)
-    page = Image.new('RGB', (columns * cell, rows * (cell + 22)), (238, 238, 238))
-    pen = ImageDraw.Draw(page)
-    for i, path in enumerate(paths):
-        im, x, y = Image.open(path).convert('RGBA'), i % columns * cell, i // columns * (cell + 22)
-        k = min((cell - 16) / max(im.size), 1)
-        im = im.resize([max(round(n * k), 1) for n in im.size], Image.LANCZOS)
-        page.paste(im, (x + (cell - im.width) // 2, y + 8 + (cell - 16 - im.height) // 2), im)
-        pen.text((x + cell // 2, y + cell + 10), f'{path.parent.name}/{path.stem}', (40, 40, 40), font, 'mm')
-    page.save(out, optimize=True)
-
-
 def main(kind, name, *rest):
-    if kind == 'all':
-        done = everything(name)
-        sheet(done, Path(name) / 'contact_sheet.png')
-        return print(len(done), 'pictures in', name)
     options = {k: json.loads(v) if re.fullmatch(r'-?[\d.]+', v) else v for k, _, v in (r.partition('=') for r in rest[1:])}
     draw_it = {'mob': mob, 'face': portrait, 'block': block, 'item': item, 'structure': structure}[kind]
     save(draw_it(name, options) if kind == 'block' else draw_it(name, **options), rest[0])

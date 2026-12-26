@@ -420,15 +420,15 @@ def egg(name):
     return f'<span class="slot"><span class="item" data-tip="{title}" data-note="{full_id(name)}_spawn_egg" tabindex="0">{tag(src, 32, 32, title)}</span></span>'
 
 
-def page_icon(page):
+def page_icon(page, size=None):
     """The picture that stands for a page in the boxes at the foot: `icon: item:minecraft:clock` in its header, or its own."""
     if 'icon' in page.meta:
         kind, _, ident = page.meta['icon'].partition(':')
-        return icon(kind, ident)
+        return icon(kind, ident, size=size)
     if page.kind == 'mobs':
-        return icon('mob', page.id)
+        return icon('mob', page.id, size=size)
     if page.kind in ('items', 'blocks'):
-        return icon('item', f'resurge:{page.id}')
+        return icon('item', f'resurge:{page.id}', size=size)
     return ''
 
 

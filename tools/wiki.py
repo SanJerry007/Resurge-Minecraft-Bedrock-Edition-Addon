@@ -26,7 +26,7 @@ import markup
 import pack
 import pictures
 import templates
-from pack import NAMES, PACK, RES, ROOT, VANILLA, WIKI, Broken, num, pct
+from pack import PACK, ROOT, VANILLA, WIKI, Broken, num, pct
 
 REPO = 'https://github.com/SanJerry007/Resurge-Minecraft-Bedrock-Edition-Addon'
 BRANCH = os.environ.get('GITHUB_REF_NAME', 'main')  # GitHub names the branch it builds the site from
@@ -292,7 +292,7 @@ def build(out, wanted):
         book.add(page)
     book.add(markup.Page('special/links.md', '---\ntitle: 特殊:链入页面\n---\n'))  # filled when all links are known
     for page in articles:
-        page.body = page.body.replace('$repo', REPO)
+        page.body = page.body.replace('$repo', REPO).replace('$branch', BRANCH)
     pack.MOBS.update({i: pack.mob_name(i) if len(p.ids) > 1 else p.title for p in articles if p.kind == 'mobs' for i in p.ids})
     pack.PLACES.update({p.id: {'name': p.title, **{k: markup.listed(p.meta.get(k, '')) for k in ('chests', 'goods', 'blocks')}} for p in articles if p.kind == 'structures'})
     (out / 'img').mkdir(parents=True, exist_ok=True)

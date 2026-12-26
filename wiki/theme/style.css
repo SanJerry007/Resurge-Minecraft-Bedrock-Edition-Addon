@@ -768,6 +768,11 @@ td.none { background: var(--none); color: var(--none-text); }
 .history .era { border-bottom: 0; text-align: center; }
 .history td img { margin-right: 6px; }
 
+.article .faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px 4px; margin: 12px 0 16px; padding: 0; list-style: none; }
+.article .faces > li { margin: 0; text-align: center; }
+.article .faces > li::before { display: none; }
+.face { display: grid; justify-items: center; gap: 4px; }
+.face img { width: 64px; height: 64px; object-fit: contain; image-rendering: pixelated; }
 .gallery { margin: 2px !important; padding: 2px; }
 .gallery > li { display: inline-block; width: 155px; margin-right: 4px; vertical-align: top; }
 .gallery > li::before { display: none; }

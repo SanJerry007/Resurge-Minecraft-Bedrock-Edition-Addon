@@ -28,7 +28,7 @@ class Call:
         self.args, self.kw = [], {}
         for p in parts[1:]:
             key, eq, val = p.partition('=')
-            if eq and re.fullmatch(r'[\w./、（） -]+', key.strip()):
+            if eq and re.fullmatch(r'[\w./、（）： -]+', key.strip()):
                 self.kw[key.strip()] = val.strip()
             else:
                 self.args.append(p.strip())
@@ -988,16 +988,9 @@ def navbox(name, c):
     """The box of links at the foot of a page: wiki/navboxes.json, group -> pages or groups. Pages of the wiki, or moon/满月 for a picture that is not the page's own."""
     data, page, count = BOXES[name], c.page, iter(range(1, 99))
 
-    def entry(x):
-        kind, _, title = ('', '', x) if c.book.find(x) else x.rpartition('/')
-        found = c.book.find(title)
-        if not found:
-            raise Broken(f'wiki/navboxes.json: no page called {title}')
-        return f'<li><span class="sprite">{pictures.icon(kind, title) if kind else pictures.page_icon(found)}{c.book.link(title, here=page)}</span></li>'
-
     def box(title, groups, bar='', inner=False):
         ident = f'nav-{name}-{next(count)}'
-        rows = ''.join(box(esc(k), v, inner=True) if isinstance(v, dict) else f'<div class="navbox-row"><h3 class="group">{esc(k)}</h3><ul class="hlist">{"".join(map(entry, v))}</ul></div>' for k, v in groups.items())
+        rows = ''.join(box(esc(k), v, inner=True) if isinstance(v, dict) else f'<div class="navbox-row"><h3 class="group">{esc(k)}</h3><ul class="hlist">{"".join(f"<li>{entry(x, c)}</li>" for x in v)}</ul></div>' for k, v in groups.items())
         tag = 'div' if inner else 'nav'
         return (f'<{tag} class="navbox"{"" if inner else f""" aria-label="{esc(data["title"])}" """.rstrip()}><div class="navbox-bar">{bar}<b>{title}</b>'
                 f'<button type="button" class="toggle" aria-controls="{ident}" aria-expanded="true">隐藏</button></div><div class="navbox-body" id="{ident}">{rows}</div></{tag}>')
@@ -1009,9 +1002,52 @@ def navbox(name, c):
 BOXES = {}
 
 
+def entry(x, c, size=None):
+    """Picture and link of a title in wiki/navboxes.json."""
+    kind, _, title = ('', '', x) if c.book.find(x) else x.rpartition('/')
+    found = c.book.find(title)
+    if not found:
+        raise Broken(f'wiki/navboxes.json: no page called {title}')
+    picture = pictures.icon(kind, title, size=size) if kind else pictures.page_icon(found, size)
+    return f'<span class="{"face" if size else "sprite"}">{picture}{c.book.link(title, here=c.page)}</span>'
+
+
 @template('Navbox')
 def navbox_template(c):
     return ''.join(navbox(n, c) for n in c.args)
+
+
+def group(c):
+    """The titles in a group of a navigation box: mobs/敌对生物/僵尸类."""
+    name, *keys = c.args[0].split('/')
+    found = BOXES[name]['groups']
+    for k in keys:
+        if k not in found:
+            raise Broken(f'wiki/navboxes.json: no group {k} in {name}')
+        found = found[k]
+    return found
+
+
+@template('Box list')
+def box_list(c):
+    """{{Box list|items/工具}}: the pages of a group of a navigation box, in columns."""
+    return listing([entry(x, c) for x in group(c)])
+
+
+@template('Box grid')
+def box_grid(c):
+    """{{Box grid|mobs/敌对生物/僵尸类}}: the same with large faces."""
+    return f'<ul class="faces">{"".join(f"<li>{entry(x, c, 64)}</li>" for x in group(c))}</ul>'
+
+
+@template('Block table')
+def block_table(c):
+    """Every block of the pack with how hard it is."""
+    rows = []
+    for x in [x for v in BOXES['blocks']['groups'].values() for x in v]:
+        k = pack.items()[f'resurge:{c.book.find(x).id}']['c']
+        rows.append([entry(x, c), num(k['minecraft:destructible_by_mining']['seconds_to_destroy']) + '秒', num(k['minecraft:destructible_by_explosion']['explosion_resistance']), c.text(c.book.find(x).brief)])
+    return table(['方块', '挖掘时间', '爆炸抗性', '描述'], rows)
 
 
 # ---------- the main page ----------
@@ -1080,6 +1116,12 @@ def released(c):
 @template('All versions')
 def all_versions(c):
     return f'<details class="fold"><summary class="btn"><span>所有版本</span><span class="icon i-fold" aria-hidden="true"></span></summary><div class="card"><ul class="hlist">{"".join(f"<li>{c.text(f"[[{p.id}]]")}</li>" for p in released(c))}</ul></div></details>'
+
+
+@template('Version list')
+def version_list(c):
+    """Every version with its day."""
+    return '<ul>' + ''.join(f'<li>{c.text(f"[[{p.id}]]")}（{p.meta["date"]}）</li>' for p in released(c)) + '</ul>'
 
 
 @template('News')
