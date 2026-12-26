@@ -2,7 +2,7 @@
 import { system, world } from '@minecraft/server';
 import { lying, memoryOf } from './mind.js';
 import { moonLevel } from './moon.js';
-import { playersIn, speedOf } from './senses.js';
+import { WAVE, playersIn, speedOf } from './senses.js';
 import { direction, flat } from './space.js';
 
 // 从 from 抛出去，正好落在 at
@@ -27,8 +27,34 @@ export function shoot(mob, type, velocity, spawnEvent) {
   aimed.add(shot.id);
   projectile.owner = mob;
   projectile.shoot(velocity);
+  befriend(shot, mob);
   return shot;
 }
+
+// 一起来袭的不会误伤自己人：箭快碰到同伴时就没了。不然挨了箭的会扑回去，半路上就自己打起来
+const allied = new Map(); // 箭 id -> { shot, mob }
+// 从 at 出发，每刻走 v，接下来 ticks 刻内会不会碰到这个生物。箭有粗细，盒子要放大一圈
+function meets(at, v, { center, extent }, ticks = 1.5) {
+  let from = 0, to = ticks;
+  for (const k of ['x', 'y', 'z']) {
+    const gap = center[k] - at[k], half = extent[k] + 0.4, a = (gap - half) / (v[k] || 1e-9), b = (gap + half) / (v[k] || 1e-9);
+    from = Math.max(from, Math.min(a, b));
+    to = Math.min(to, Math.max(a, b));
+  }
+  return from <= to;
+}
+function spare(shot, mob) {
+  const v = shot.isValid && shot.getVelocity(), speed = v && Math.hypot(v.x, v.y, v.z);
+  if (!speed || speed < 0.3 || !mob.isValid) return void allied.delete(shot.id);
+  const at = shot.location, friends = shot.dimension.getEntities({ tags: [WAVE], location: at, maxDistance: speed * 1.5 + 2 });
+  if (friends.some((e) => e.id !== mob.id && meets(at, v, e.getAABB()))) shot.remove();
+}
+function befriend(shot, mob) {
+  if (!mob.hasTag(WAVE)) return;
+  allied.set(shot.id, { shot, mob });
+  spare(shot, mob);
+}
+system.runInterval(() => { for (const { shot, mob } of allied.values()) spare(shot, mob); }, 1);
 
 // 让这些生物射出的箭和三叉戟都会预判：射出的瞬间重新瞄准。lead 和 spread 随月相变化，prey(mob) 给出它在打谁，没有就是玩家
 const leaders = new Map(); // 类型 -> { gravity, lead, spread, prey }
@@ -40,6 +66,8 @@ world.afterEvents.entitySpawn.subscribe(({ entity: shot }) => {
   if (!spec) return;
   if (lying.has(mob.id)) return void shot.remove(); // 躺在地上的不算数
   memoryOf(mob).shot = system.currentTick;
+  befriend(shot, mob);
+  if (!shot.isValid) return;
   const v = shot.getVelocity(), speed = Math.hypot(v.x, v.y, v.z);
   if (speed < 0.5) return;
   const target = (spec.prey?.(mob) ?? playersIn(shot.dimension, { location: shot.location, maxDistance: 40 })).find((p) => {
