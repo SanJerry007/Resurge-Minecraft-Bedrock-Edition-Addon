@@ -13,7 +13,7 @@
 
 ### 人多的时候
 
-同一处每多一位玩家，来袭的数量增加 {{pct config:night/extra_player}}。周围的怪物达到 {{config:night/mob_cap}} 只后不再增加。
+同一处每多一位玩家，来袭的数量增加 {{pct config:night/extra_player}}。周围的怪物达到 {{config:night/mob_cap}} 只，或者整个世界达到 {{config:night/world_cap}} 只以后不再增加，只有最后一波的头领照样会来。
 
 ### 怎样躲过去
 

@@ -11,6 +11,7 @@ const STUCK = SQUAD.stuck_seconds * 20;
 const HIT = 1.8; // 够得到目标的距离
 const MISS = SQUAD.miss_seconds * 20;
 const CLOSE = 4; // 到了这么近就直接冲
+const ENOUGH = 3, FLURRY = 40; // 目标每秒最多挨两下。FLURRY 刻里有 ENOUGH 只打中过，差不多就到顶了
 const STALL = 60; // 工程这么久没有一点进展就换条路线
 const GAP = 2; // 突破口之间至少隔开的格数
 let nextSquad = 1;
@@ -56,12 +57,6 @@ const recent = (tick) => system.currentTick - (tick ?? -MISS) < MISS;
 const fighting = (s) => recent(s.blow) || (s.dist < HIT && recent(s.close)); // 正在打，或者刚到跟前
 const helpless = (s) => s.dist <= CLOSE && !recent(s.blow) && !recent(s.close); // 就在跟前，却怎么也打不着
 const hitting = (q) => mates(q).flatMap((o) => o.members.filter(fighting));
-
-// 目标躲在窄洞里，身边能站的地方都有同伴了
-function isPacked(q) {
-  const c = standing(q.dim, q.target.pos), at = (x, y, z) => kindAt(q.dim, shift(c, x, y, z));
-  return SIDES.filter(([x, z]) => [-1, 0, 1].some((y) => at(x, y, z).open && at(x, y + 1, z).open && at(x, y - 1, z).floor)).length <= hitting(q).length;
-}
 
 // 除了花的时间，还要避开：同伴死过的地方、已经有同伴在打的位置、别队的突破口、不归自己的方向
 function routeCost(q, goal) {
@@ -149,10 +144,11 @@ export function command(q, now) {
   }
   const nearest = (list) => list.reduce((a, s) => (a && a.dist <= s.dist ? a : s), undefined);
   // 有人已经打上了，就换掉队的里面最近的一只带路，把剩下的也带过去。洞口太窄挤不进去的，另开一个口
-  const contact = members.some(fighting), reach = contact && isPacked(q) ? HIT : CLOSE, behind = members.filter((s) => s.free && !fighting(s) && (s.dist > reach || helpless(s)));
+  const contact = members.some(fighting), behind = members.filter((s) => s.free && !fighting(s) && (s.dist > CLOSE || helpless(s)));
+  const enough = nearest(members).dist <= CLOSE && mates(q).flatMap((o) => o.members).filter((s) => now - s.blow < FLURRY).length >= ENOUGH; // 后面的等着补位就行
   if (q.contact !== contact) q.best = Infinity;
   q.contact = contact;
-  if (contact && !behind.length) { // 都打上了，各打各的。没修完的路留着，有谁够不着了再接着修
+  if (enough || (contact && !behind.length)) { // 都打上了，各打各的。没修完的路留着，有谁够不着了再接着修
     if (q.plan?.frontier < q.plan?.steps.length) q.plan.busyAt = now; else q.plan = undefined;
     q.canWork = false;
     for (const s of members) { s.role = 'charger'; release(s); }

@@ -123,7 +123,11 @@ export function build(s, now) {
     if (reaches(s, walls[0])) dig(s, walls[0], now, last && waitForOthers(s.squad, now));
     return;
   }
-  if (!step.place || kindAt(dim, step.place).floor) { plan.frontier++; s.walker.end = Math.max(s.walker.end, plan.frontier - 1); return; }
+  if (!step.place || kindAt(dim, step.place).floor) {
+    plan.frontier++;
+    if (s.walker.steps === plan.steps) s.walker.end = Math.max(s.walker.end, plan.frontier - 1); // 去拿材料的路上，走的是另一条路
+    return;
+  }
   // 动工前先就近把方块备够，免得铺到半路断货
   if (!plan.stocked) {
     const need = plan.steps.filter((p) => p.place && !kindAt(dim, p.place).floor).length;

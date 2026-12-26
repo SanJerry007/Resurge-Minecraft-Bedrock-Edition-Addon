@@ -14,6 +14,7 @@ const N = CONFIG.night;
 const FLYING = ['minecraft:phantom'];
 const SEA = 'minecraft:drowned'; // 从水里来的都是溺尸
 const NEAR = 48; // 这个距离内的玩家算作一伙，合并成一次来袭
+const RETINUE = 3; // 一个方向至少来几只。再挤，最后一波的头领也会到
 // 同一种怪物在不同群系换成当地的样子：群系标签 -> 换成谁
 const LOCAL = {
   'minecraft:zombie': { frozen: 'minecraft:frostbite', cold: 'minecraft:frostbite', desert: 'minecraft:husk' },
@@ -106,13 +107,18 @@ function herald(star, boss, party) {
 function attack(star, level, last) {
   const dim = overworld(), everyone = playersIn(dim).filter((p) => !isFighting(p)), waiting = everyone.filter(exposed);
   for (const p of everyone) if (!waiting.includes(p) && infest(p, N.wave_size[level])) recordOf(p).waves++;
+  const parties = [];
   while (waiting.length) {
-    const lead = waiting.shift(), party = [lead];
-    for (let i = waiting.length - 1; i >= 0; i--) if (distance(waiting[i].location, lead.location) < NEAR) party.push(...waiting.splice(i, 1));
+    const party = [waiting.shift()];
+    for (let i = waiting.length - 1; i >= 0; i--) if (distance(waiting[i].location, party[0].location) < NEAR) party.push(...waiting.splice(i, 1));
+    parties.push(party);
+  }
+  const share = Math.ceil((N.world_cap - dim.getEntities({ families: ['monster'] }).length) / parties.length); // 剩下的名额各伙人平分
+  for (const party of parties) {
+    const [lead] = party, room = N.mob_cap - dim.getEntities({ families: ['monster'], location: lead.location, maxDistance: 64 }).length;
     for (const p of party) recordOf(p).waves++;
-    const crowd = dim.getEntities({ families: ['monster'], location: lead.location, maxDistance: 64 }).length;
-    const count = Math.min(Math.round(N.wave_size[level] * (1 + N.extra_player * (party.length - 1))), N.mob_cap - crowd);
-    const sides = Math.min(N.sides[level], count), taken = [];
+    const count = Math.max(last ? RETINUE : 0, Math.min(Math.round(N.wave_size[level] * (1 + N.extra_player * (party.length - 1))), room, share));
+    const sides = Math.min(N.sides[level], Math.ceil(count / RETINUE)), taken = [];
     for (let i = 0; i < sides; i++) {
       const { angle, spots } = approach(lead, Math.ceil(count / sides), taken), boss = last && !i && (spots[0]?.sea ? N.sea_last : star.last);
       const captains = boss ? boss.mobs.flatMap((who) => Array(Math.round(who.count * (1 + N.extra_player * (party.length - 1)))).fill(who)) : [];
