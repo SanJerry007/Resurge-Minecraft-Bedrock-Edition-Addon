@@ -8,7 +8,7 @@ brief: 攻击伤害随机变化的亡灵敌对生物
 
 {{Infobox entity|type=[[敌对生物]]
 |images=空闲:mob:zombie_villager_v2=成年+mob:zombie_villager_v2:baby=幼年;武装:mob:zombie_villager_v2:iron_armor+iron_sword
-|damage=<b>近战攻击：</b><br>{{range|{{@:components/minecraft:attack/damage/min}}|{{@:components/minecraft:attack/damage/max}}}}<br>附加虚弱（{{@:components/minecraft:attack/effect_duration}}秒）
+|damage=<b>近战攻击：</b><br>{{@:components/minecraft:attack/damage/min}}–{{@:components/minecraft:attack/damage/max}}（普通难度）<br>附加虚弱（{{@:components/minecraft:attack/effect_duration}}秒）
 |speed=成年：{{@:component_groups/adult/minecraft:movement/value}}<br>幼年：{{@:component_groups/baby/minecraft:movement/value}}
 |equipment={{slink||武装僵尸村民}}}}
 
@@ -51,8 +51,6 @@ brief: 攻击伤害随机变化的亡灵敌对生物
 
 {{Equipment table}}
 
-僵尸村民的近战攻击伤害由{{slink||攻击的强弱}}决定。
-
 ## 掉落物
 
 {{DropTable|loot_tables/entities/zombie.json}}
@@ -83,9 +81,9 @@ brief: 攻击伤害随机变化的亡灵敌对生物
 
 | 光 | 概率 | 伤害 |
 |---|---|---|
-| 暗淡的尘土色 | {{pct config:dice/faces/0/share}} | {{@:component_groups/resurge:dice_low/minecraft:attack/damage/min}}–{{@:component_groups/resurge:dice_low/minecraft:attack/damage/max}} |
-| 金色 | {{pct config:dice/faces/1/share}} | {{@:component_groups/resurge:dice_mid/minecraft:attack/damage/min}}–{{@:component_groups/resurge:dice_mid/minecraft:attack/damage/max}} |
-| 血红色 | {{pct config:dice/faces/2/share}} | {{@:component_groups/resurge:dice_high/minecraft:attack/damage/min}}–{{@:component_groups/resurge:dice_high/minecraft:attack/damage/max}} |
+| 青绿色 | {{pct config:dice/faces/0/share}} | {{@:component_groups/resurge:dice_low/minecraft:attack/damage/min}}–{{@:component_groups/resurge:dice_low/minecraft:attack/damage/max}} |
+| 黄绿色 | {{pct config:dice/faces/1/share}} | {{@:component_groups/resurge:dice_mid/minecraft:attack/damage/min}}–{{@:component_groups/resurge:dice_mid/minecraft:attack/damage/max}} |
+| 红色 | {{pct config:dice/faces/2/share}} | {{@:component_groups/resurge:dice_high/minecraft:attack/damage/min}}–{{@:component_groups/resurge:dice_high/minecraft:attack/damage/max}} |
 
 表中为普通难度下的伤害。以下情况会重新决定强弱：
 
@@ -100,10 +98,11 @@ brief: 攻击伤害随机变化的亡灵敌对生物
 
 ### 移动与抗性
 
-僵尸村民的移动速度约为僵尸的一半，但跳跃高度是僵尸的2倍，并可以攀爬墙壁。
+僵尸村民的移动速度约为僵尸的一半，但跳跃能力更强，并可以攀爬墙壁。
 
 | 属性 | 数值 |
 |---|---|
+| 跳跃强度 | {{@:components/minecraft:jump.static/jump_power}}（僵尸为0.42） |
 | [[mcw:击退抗性|击退抗性]] | {{@:components/minecraft:knockback_resistance/value}} |
 | 受到的伤害 | 减少{{pct_rest @:components/minecraft:damage_sensor/triggers/1/damage_multiplier}} |
 | 受到的[[mcw:伤害#摔落伤害|摔落伤害]] | 先减少4点，再减少{{pct_rest @:components/minecraft:damage_sensor/triggers/0/damage_multiplier}} |
@@ -146,7 +145,7 @@ brief: 攻击伤害随机变化的亡灵敌对生物
 
 ## 你知道吗
 
-- 僵尸村民的最高单次伤害为100，是僵尸类生物中最高的。
+- 僵尸村民的单次近战攻击伤害最高为100，是玩家初始[[mcw:生命值|生命值]]的5倍。
 - 僵尸村民的[[mcw:掉落物|掉落物]]与僵尸相同，因此可能掉落[[僵尸的头]]和僵尸刷怪蛋。
 
 ## 画廊

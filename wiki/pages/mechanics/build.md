@@ -117,7 +117,7 @@ icon: block:minecraft:cobblestone
 
 ## 画廊
 
-{{gallery|stage:zombie_build=绕过木屋屋檐搭建立柱和阶梯的僵尸|stage:build_stair=贴着墙壁搭建的阶梯|height=150}}
+{{gallery|stage:zombie_build=绕过木屋屋檐搭建立柱和阶梯的僵尸|height=150}}
 
 ## 参见
 

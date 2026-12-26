@@ -26,7 +26,7 @@ brief: 会冻结水面并将自己冰封的亡灵敌对生物
 | 生物群系 | 生成权重 |
 |---|---|
 | [[冰洞]] | 50 |
-| [[冰封山峰]]、[[冰刺之地]]、[[冻洋]]、[[冰冻深海]]、[[冻河]] | 45 |
+| [[冰封山峰]]、[[mcw:冰刺之地|冰刺之地]]、[[mcw:冻洋|冻洋]]、[[mcw:冰冻深海|冰冻深海]]、[[mcw:冻河|冻河]] | 45 |
 | [[雪原]]、[[尖峭山峰]]、[[积雪山坡]] | 25 |
 
 [[mcw:难度#和平|和平难度]]下不会生成极寒之噬。自然生成的极寒之噬中，{{weight @:events/minecraft:entity_spawned/randomize 0}}为成年，{{weight @:events/minecraft:entity_spawned/randomize 1}}为幼年，{{weight @:events/minecraft:entity_spawned/randomize 2}}为会寻找坐骑的幼年。
@@ -100,13 +100,13 @@ brief: 会冻结水面并将自己冰封的亡灵敌对生物
 | 普通 | {{@:component_groups/minecraft:ranged_mode_normal/minecraft:behavior.ranged_attack/attack_interval/min}}–{{@:component_groups/minecraft:ranged_mode_normal/minecraft:behavior.ranged_attack/attack_interval/max}}秒 |
 | 困难 | {{@:component_groups/minecraft:ranged_mode_hard/minecraft:behavior.ranged_attack/attack_interval/min}}–{{@:component_groups/minecraft:ranged_mode_hard/minecraft:behavior.ranged_attack/attack_interval/max}}秒 |
 
-被冰球击中的玩家获得{{config:frostbite/ball_seconds/0}}秒的{{EffectLink|霜冻|2}}。
+被冰球击中的玩家获得{{config:frostbite/ball_seconds/0}}秒的[[霜冻]]II效果。
 
 ### 冻结水面
 
 {{thumb|stage:frostbite_path|走过水面的极寒之噬，身后的水面冻结为霜冰}}
 
-在[[mcw:主世界|主世界]]，极寒之噬会使半径{{config:frostbite/path_radius/0}}格内的水面冻结为[[霜冰]]，从而直接走过河流和湖泊。跟随其后的其他生物同样可以在霜冰上行走。霜冰在{{config:frostbite/ice_seconds}}秒后变回[[水]]。
+在[[mcw:主世界|主世界]]，极寒之噬会使半径{{config:frostbite/path_radius/0}}格内的水面冻结为[[mcw:霜冰|霜冰]]，从而直接走过河流和湖泊。跟随其后的其他生物同样可以在霜冰上行走。霜冰在{{config:frostbite/ice_seconds}}秒后变回[[水]]。
 
 以下情况的水不会冻结：
 
@@ -129,7 +129,7 @@ brief: 会冻结水面并将自己冰封的亡灵敌对生物
 | 浮冰 | 结果 |
 |---|---|
 | 任意一块被破坏 | 极寒之噬立即死亡，由破坏浮冰的玩家获得击杀。 |
-| 保持完好 | 极寒之噬转化为[[狂暴极寒之噬]]，并使半径{{config:frostbite/shatter_radius}}格内的玩家获得{{config:frostbite/shatter_seconds}}秒的{{EffectLink|霜冻|2}}。 |
+| 保持完好 | 极寒之噬转化为[[狂暴极寒之噬]]，并使半径{{config:frostbite/shatter_radius}}格内的玩家获得{{config:frostbite/shatter_seconds}}秒的[[霜冻]]II效果。 |
 
 {{thumb|stage:frostbite_shatter|冰封结束后破冰而出的狂暴极寒之噬|width=270}}
 
@@ -182,7 +182,7 @@ brief: 会冻结水面并将自己冰封的亡灵敌对生物
 ## 你知道吗
 
 - 简体中文基岩版将这种生物称为极寒之噬，Java版则称为冻尸。
-- 极寒之噬冻结水面的效果与[[冰霜行者]]魔咒相似，两者都会产生霜冰。
+- 极寒之噬冻结水面的效果与[[mcw:冰霜行者|冰霜行者]]魔咒相似，两者都会产生霜冰。
 
 ## 画廊
 

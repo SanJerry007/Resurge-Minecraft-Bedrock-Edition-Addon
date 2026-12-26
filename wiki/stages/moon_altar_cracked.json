@@ -1,0 +1,10 @@
+{
+  "blocks": {"a": "deepslate_tiles", "b": "cobblestone", "c": "stone_bricks", "d": "polished_diorite", "e": ["stone_brick_stairs", {"upside_down_bit": false, "weirdo_direction": 2}], "f": "chiseled_stone_bricks", "g": ["stone_brick_stairs", {"upside_down_bit": false, "weirdo_direction": 0}], "h": "cracked_stone_bricks", "i": "resurge:moonstone_bricks", "j": ["stone_brick_stairs", {"upside_down_bit": false, "weirdo_direction": 1}], "k": ["white_candle", {"candles": 2, "lit": true}], "l": ["white_candle", {"candles": 0, "lit": true}], "m": ["white_candle", {"candles": 1, "lit": true}], "n": ["white_candle", {"candles": 3, "lit": true}]},
+  "floors": [
+    ["abcccba", "bcccccb", "ccccccc", "ccccccc", "ccccccc", "bcccccb", "dbcccbd"],
+    ["..eee..", ".fcccf.", "gchiicj", "gciiicj", "gciihcj", ".fcccf.", "......."],
+    [".......", ".k...l.", ".......", ".......", ".......", ".m...n.", "......."]
+  ],
+  "mobs": [],
+  "yaw": -45
+}

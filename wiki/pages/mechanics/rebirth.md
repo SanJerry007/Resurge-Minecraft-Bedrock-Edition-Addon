@@ -2,7 +2,7 @@
 title: 死而复生
 category: 生物机制, 游戏内容
 alias: Rebirth, 第二条命, 逝者不休, 死门, 冰封
-brief: 怪物受到致命伤害时以另一种状态继续行动的机制
+brief: 怪物受到致命伤害时不死亡的机制
 icon: item:resurge:soul
 ---
 {{for|僵尸和骷髅狂暴的其他原因|狂暴}}
@@ -19,7 +19,7 @@ icon: item:resurge:soul
 
 - 怪物掉入[[mcw:虚空|虚空]]，或被[[mcw:命令|命令]]杀死。
 - 玩家手持[[断生之刃]]，以[[mcw:近战攻击|近战攻击]]造成致命伤害。
-- [[蠹虫]]脚下没有石质方块。
+- [[蠹虫]]脚下的方块不是石质方块。
 - [[远古守卫者]]半径{{config:elder_guardian/devour_range}}格内没有[[守卫者]]。
 
 ### 概率
@@ -44,10 +44,14 @@ icon: item:resurge:soul
 
 在[[魂月]]期间，判定必定成功。
 
+[[蜘蛛]]和[[洞穴蜘蛛]]的判定在死亡之后进行，因此被命令杀死时仍会生成[[小蜘蛛]]。
+
 ## 第二条命
 
 ### 狂暴
 {{main|狂暴}}
+
+{{thumb|stage:zombie_undying|处于逝者不休状态的僵尸}}
 
 [[僵尸]]、[[尸壳]]、[[溺尸]]和[[骷髅]]的判定成功后，有{{pct config:rebirth/rage_share}}的概率转化为对应的狂暴生物，其余情况下进入逝者不休或死门状态。
 
@@ -59,13 +63,19 @@ icon: item:resurge:soul
 
 ### 死门
 
+{{thumb|stage:skeleton_deaths_door|处于死门状态的骷髅}}
+
 **死门（Death's Door）**是骷髅的一种状态。进入该状态的骷髅获得{{effects skeleton:events/resurge:undying/sequence/2/queue_command/command}}，持弓时每次射击的间隔缩短至{{skeleton:component_groups/resurge:death_door_ranged_mode/minecraft:behavior.ranged_attack/attack_interval}}秒，每{{skeleton:component_groups/resurge:death_door_property/minecraft:damage_over_time/time_between_hurt}}秒受到{{hp|skeleton:component_groups/resurge:death_door_property/minecraft:damage_over_time/damage_per_hurt}}伤害，直至死亡。在此期间攻击该骷髅的生物会受到{{hp|config:death_door_reflect}}伤害。
 
 ### 冰封
 
-[[极寒之噬]]的判定成功后，会将自身封入[[mcw:冰|冰]]中，持续{{config:frostbite/seal_seconds}}秒。在此期间，极寒之噬免疫伤害。若冰块在此期间被破坏，则极寒之噬死亡，并视为由破坏冰块的玩家杀死；否则极寒之噬转化为[[狂暴极寒之噬]]，并使半径{{config:frostbite/shatter_radius}}格内的玩家受到{{config:frostbite/shatter_seconds}}秒的[[mcw:冰冻（状态效果）|霜冻]]效果。
+{{thumb|stage:rebirth_seal|封在冰中的极寒之噬}}
 
-当游戏规则{{gamerule|mobGriefing}}为`false`时，极寒之噬会直接转化为狂暴极寒之噬。
+[[极寒之噬]]的判定成功后，会将自身封入两块[[浮冰]]中，持续{{config:frostbite/seal_seconds}}秒。在此期间，极寒之噬免疫伤害。持续时间结束时，极寒之噬破冰而出，转化为[[狂暴极寒之噬]]，并使半径{{config:frostbite/shatter_radius}}格内的玩家受到{{config:frostbite/shatter_seconds}}秒的[[mcw:冰冻（状态效果）|霜冻]]II效果。
+
+若任意一块浮冰在此期间被破坏，则极寒之噬死亡。浮冰由玩家破坏时，极寒之噬视为被该玩家杀死。
+
+当游戏规则{{gamerule|mobGriefing}}为`false`，或所在位置无法放置浮冰时，极寒之噬会直接转化为狂暴极寒之噬。
 
 ### 其他生物
 
@@ -84,7 +94,7 @@ icon: item:resurge:soul
 | {{EntityLink|唤魔者}} | 生命值变为最大值的50%，并获得速度II（5秒） | 存活 |
 | {{EntityLink|劫掠兽}} | 生命值变为1，向32格内最近的玩家冲撞一次 | 死亡 |
 | {{EntityLink|守卫者}} | {{ticks config:guardian/shock/warn_ticks}}秒后放电，对半径{{config:guardian/shock/radius}}格内处于水中的玩家造成{{hp|config:guardian/shock/damage}}伤害 | 死亡 |
-| {{EntityLink|远古守卫者}} | 吞噬半径{{config:elder_guardian/devour_range}}格内的守卫者，生命值变为最大值的{{pct config:elder_guardian/devour_heal}}乘以吞噬的数量 | 存活 |
+| {{EntityLink|远古守卫者}} | 吞噬半径{{config:elder_guardian/devour_range}}格内的守卫者，生命值变为最大值的{{pct config:elder_guardian/devour_heal}}乘以吞噬的数量，不超过最大值 | 存活 |
 | {{EntityLink|蠹虫}} | 钻入脚下的方块，{{ticks config:silverfish/dive_ticks}}秒后以全部生命值出现 | 存活 |
 | {{EntityLink|旋风人}} | 形成持续{{ticks config:breeze/storm/ticks}}秒的旋风，吸引{{config:breeze/storm/pull_range}}格内的玩家，结束时将{{config:breeze/storm/radius}}格内的玩家抛起 | 死亡 |
 
@@ -107,8 +117,7 @@ icon: item:resurge:soul
 
 ## 画廊
 
-{{gallery|mob:frostbite=极寒之噬|mob:creeper=苦力怕}}
-<!-- 待拍：受到致命伤害后点燃自身的苦力怕；封在冰中的极寒之噬；由女巫化成的蝙蝠；处于死门状态的骷髅；处于逝者不休状态的僵尸 -->
+{{gallery|stage:spider_burst=由蜘蛛生成的小蜘蛛|stage:stray_burst=即将释放寒气的流浪者|stage:rebirth_bats=由女巫化成的蝙蝠|stage:rebirth_rift=末影螨形成的裂隙|stage:rebirth_devour=吞噬守卫者的远古守卫者|stage:silverfish_dive=钻入石头的蠹虫|height=170}}
 
 ## 参见
 

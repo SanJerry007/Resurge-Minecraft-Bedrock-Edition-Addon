@@ -1,0 +1,52 @@
+{
+  "blocks": {
+    "g": "grass_block"
+  },
+  "floors": [
+    [
+      "ggggggg",
+      "ggggggg",
+      "ggggggg",
+      "ggggggg",
+      "ggggggg",
+      "ggggggg"
+    ]
+  ],
+  "mobs": [
+    [
+      "player:zombie_leather",
+      3.4,
+      1,
+      3,
+      "south"
+    ],
+    [
+      "zombie",
+      1.2,
+      1,
+      1.8,
+      "east"
+    ],
+    [
+      "zombie_raged",
+      4.8,
+      1,
+      1,
+      "south"
+    ],
+    [
+      "husk",
+      6,
+      1,
+      4.2,
+      "south"
+    ],
+    [
+      "zombie:baby",
+      1.6,
+      1,
+      4.6,
+      "west"
+    ]
+  ]
+}

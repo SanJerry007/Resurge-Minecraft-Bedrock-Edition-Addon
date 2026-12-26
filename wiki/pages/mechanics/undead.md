@@ -87,6 +87,8 @@ icon: item:minecraft:rotten_flesh
 
 ### 苦力怕
 
+{{thumb|stage:creeper_retreat|从被点燃的苦力怕旁退开的亡灵生物}}
+
 [[苦力怕]]被点燃后，半径{{config:creeper/retreat}}格内的亡灵生物会向远离它的方向退开。
 
 ### 玩家

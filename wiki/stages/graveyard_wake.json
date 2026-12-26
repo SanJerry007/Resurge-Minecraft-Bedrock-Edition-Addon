@@ -1,0 +1,19 @@
+{
+  "blocks": {"a": "cobblestone", "b": "gravel", "c": "grass_block", "d": "podzol", "e": "coarse_dirt", "f": "stone_bricks", "g": "cobblestone_wall", "h": ["resurge:gravestone", {"minecraft:cardinal_direction": "north", "resurge:asleep": false}], "i": ["resurge:gravestone", {"minecraft:cardinal_direction": "north", "resurge:asleep": true}], "j": ["stone_brick_slab", {"minecraft:vertical_half": "bottom"}], "k": ["soul_lantern", {"hanging": false}]},
+  "floors": [
+    ["abaaaaaaaa", "cbacdcdcca", "cbacdcccca", "dbacecceca", "abddecdeca", "bbccdccdca", "cbbccdccca", "abccecceda", "abccecceca", "cbbdcccdca", "dbacdcccca"],
+    ["...f.fgggf", ".........g", ".........g", "..........", ".........f", "....h..i.g", "..........", ".........g", ".........f", "....h..i.g", ".........g"],
+    ["...f.f...f", "..........", "..........", "..........", ".........f", "..........", "..........", "..........", ".........f", "..........", ".........."],
+    ["...f.j...j", "..........", "..........", "..........", ".........j", "..........", "..........", "..........", ".........j", "..........", ".........."],
+    ["...k......", "..........", "..........", "..........", "..........", "..........", "..........", "..........", "..........", "..........", ".........."]
+  ],
+  "mobs": [
+    ["zombie", 4, 1, 3.4, "west"],
+    ["skeleton", 4, 1, 7.6, "west"],
+    ["player:iron_sword", 1.1999999999999993, 1, 5.4, "east"]
+  ],
+  "motes": [
+    ["dust", 7, 1.2, 3.5, 0.7, 14]
+  ],
+  "yaw": -45
+}

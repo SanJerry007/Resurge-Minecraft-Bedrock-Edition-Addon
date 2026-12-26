@@ -1,0 +1,11 @@
+{
+  "blocks": {"a": "cobblestone", "b": "spruce_planks", "c": "stone_bricks", "d": ["iron_door", {"door_hinge_bit": false, "minecraft:cardinal_direction": "west", "open_bit": false, "upper_block_bit": false}], "e": "crafting_table", "f": ["barrel", {"facing_direction": 1, "open_bit": false}], "g": ["furnace", {"minecraft:cardinal_direction": "east"}], "h": ["lantern", {"hanging": false}], "i": ["ladder", {"facing_direction": 2}], "j": ["iron_door", {"door_hinge_bit": false, "minecraft:cardinal_direction": "west", "open_bit": false, "upper_block_bit": true}], "k": ["stone_button", {"button_pressed_bit": false, "facing_direction": 3}], "l": "iron_bars"},
+  "floors": [
+    ["aaaaaa", "abbbbb", "abbbbb", "abbbbb", "abbbbb", "abbbbb"],
+    ["cccdcc", "ce...f", "cg...f", "c.....", "c.....", "ch.i.."],
+    ["caajaa", "a...k.", "a.....", "a.....", "a.....", "a..i.."],
+    ["caaaaa", "a.....", "a.....", "l.....", "a.....", "a..i.."],
+    ["caaaaa", "a.....", "a.....", "a.....", "a.....", "a..i.."]
+  ],
+  "mobs": []
+}

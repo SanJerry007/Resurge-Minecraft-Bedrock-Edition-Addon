@@ -7,7 +7,8 @@ brief: 由极寒之噬狂暴后转化而成的雪地敌对生物
 {{for|狂暴的触发条件和其他狂暴生物|狂暴}}
 
 {{Infobox entity|type=[[敌对生物]]
-|images=:mob:frostbite_raged=成年+mob:frostbite_raged:baby=幼年;持冰球:mob:frostbite_raged:ice_ball=持有冰球}}
+|damage=<b>近战攻击：</b><br>{{AutoDmg|@:components/minecraft:attack/damage}}<br>附加霜冻II（{{@:components/minecraft:attack/effect_duration}}秒）<br><b>远程攻击：</b><br>[[冰球]]，附加霜冻II（{{config:frostbite/ball_seconds/1}}秒）
+|images=空手:mob:frostbite_raged=成年+mob:frostbite_raged:baby=幼年;持冰球:mob:frostbite_raged:ice_ball=持有冰球}}
 
 {{relevant tutorial|教程:防御会破坏方块的僵尸}}
 
@@ -89,15 +90,15 @@ brief: 由极寒之噬狂暴后转化而成的雪地敌对生物
 
 {{thumb|stage:frostbite_raged_ball|向玩家投掷冰球的狂暴极寒之噬}}
 
-手持[[冰球]]的狂暴极寒之噬由持有冰球的极寒之噬转化而来。目标在{{@:components/minecraft:target_nearby_sensor/outside_range}}格外时，它每{{@:component_groups/resurge:thrower/minecraft:behavior.ranged_attack/attack_interval/min}}至{{@:component_groups/resurge:thrower/minecraft:behavior.ranged_attack/attack_interval/max}}秒投掷一个冰球，最远{{@:component_groups/resurge:thrower/minecraft:behavior.ranged_attack/attack_range/max}}格，同时继续接近目标；目标进入{{@:components/minecraft:target_nearby_sensor/inside_range}}格内后，它改用近战攻击。
+持有[[冰球]]的[[极寒之噬]]在转化后保留手中的冰球，并继续投掷。目标在{{@:components/minecraft:target_nearby_sensor/outside_range}}格外时，它每{{@:component_groups/resurge:thrower/minecraft:behavior.ranged_attack/attack_interval/min}}至{{@:component_groups/resurge:thrower/minecraft:behavior.ranged_attack/attack_interval/max}}秒投掷一个冰球，最远{{@:component_groups/resurge:thrower/minecraft:behavior.ranged_attack/attack_range/max}}格，同时继续接近目标；目标进入{{@:components/minecraft:target_nearby_sensor/inside_range}}格内后，它改用近战攻击。
 
 被冰球击中的玩家获得霜冻II，持续{{config:frostbite/ball_seconds/1}}秒。
 
 ### 冻结水面
 
-{{thumb|stage:frostbite_raged_path|狂暴极寒之噬冻结水面，其他狂暴僵尸跟随其后}}
+{{thumb|stage:frostbite_raged_path|狂暴极寒之噬冻结水面，狂暴僵尸跟随其后}}
 
-在主世界中，狂暴极寒之噬会将周围{{config:frostbite/path_radius/1}}格内的水面冻结为[[mcw:霜冰|霜冰]]，范围大于极寒之噬的{{config:frostbite/path_radius/0}}格。[[mcw:僵尸|僵尸]]等其他生物可以沿冰面通过。冰面在{{config:frostbite/ice_seconds}}秒后融化。
+在主世界中，狂暴极寒之噬会将周围{{config:frostbite/path_radius/1}}格内的水面冻结为[[mcw:霜冰|霜冰]]，范围大于极寒之噬的{{config:frostbite/path_radius/0}}格。[[僵尸]]等其他生物可以沿冰面通过。冰面在{{config:frostbite/ice_seconds}}秒后融化。
 
 上方不是空气的水、内部有实体的水不会冻结。整个世界中同时存在的冰面不超过{{config:limits/ice_max}}个方块。当游戏规则{{gamerule|mobGriefing}}为`false`时，水面不会冻结。
 
@@ -135,6 +136,8 @@ brief: 由极寒之噬狂暴后转化而成的雪地敌对生物
 
 ### 恢复
 
+{{thumb|stage:frostbite_raged_night|血月夜晚的狂暴极寒之噬|width=300}}
+
 天亮后，因满月或血月转化的狂暴极寒之噬会在{{config:moon_rage_seconds}}秒内转化为极寒之噬，并保留装备。以其他方式产生的狂暴极寒之噬不会恢复。
 
 ## 音效
@@ -158,7 +161,7 @@ brief: 由极寒之噬狂暴后转化而成的雪地敌对生物
 
 ## 画廊
 
-{{gallery|mob:frostbite_raged=成年狂暴极寒之噬|mob:frostbite_raged:baby=幼年狂暴极寒之噬|mob:frostbite_raged:ice_ball=持有冰球的狂暴极寒之噬|mob:frostbite_raged:iron_spear=持有铁矛的狂暴极寒之噬|mob:frostbite_raged:iron_armor=穿着铁质盔甲的狂暴极寒之噬|stage:frostbite_raged_night=血月夜晚的狂暴极寒之噬}}
+{{gallery|mob:frostbite_raged=成年狂暴极寒之噬|mob:frostbite_raged:baby=幼年狂暴极寒之噬|mob:frostbite_raged:ice_ball=持有冰球的狂暴极寒之噬|mob:frostbite_raged:iron_spear=持有铁矛的狂暴极寒之噬|mob:frostbite_raged:iron_armor=穿着铁质盔甲的狂暴极寒之噬}}
 
 ## 参见
 

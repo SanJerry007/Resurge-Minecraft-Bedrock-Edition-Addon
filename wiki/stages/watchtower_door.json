@@ -1,0 +1,15 @@
+{
+  "blocks": {"a": "cobblestone", "b": "spruce_planks", "c": "cobblestone_wall", "d": "stone_bricks", "e": ["iron_door", {"door_hinge_bit": false, "minecraft:cardinal_direction": "west", "open_bit": false, "upper_block_bit": false}], "f": "crafting_table", "g": ["barrel", {"facing_direction": 1, "open_bit": false}], "h": ["lantern", {"hanging": false}], "i": ["stone_button", {"button_pressed_bit": false, "facing_direction": 2}], "j": ["iron_door", {"door_hinge_bit": false, "minecraft:cardinal_direction": "west", "open_bit": false, "upper_block_bit": true}], "k": ["stone_button", {"button_pressed_bit": false, "facing_direction": 3}]},
+  "floors": [
+    [".........", ".........", ".........", "aaaaaaaaa", "aaaaaaaaa", "aabbbbbaa"],
+    [".........", ".........", ".........", "..c...c..", ".dddeddd.", ".df...gd."],
+    [".........", ".........", ".........", "..h..ih..", ".daajaad.", ".a...k.a."],
+    [".........", ".........", ".........", ".........", ".daaaaad.", ".a.....a."],
+    [".........", ".........", ".........", ".........", ".daaaaad.", ".a.....a."],
+    [".........", ".........", ".........", ".........", ".ddddddd.", ".dbbbbbd."]
+  ],
+  "mobs": [
+    ["player", 4.4, 1, 1.6, "south"]
+  ],
+  "yaw": -45
+}

@@ -1,16 +1,13 @@
 {
   "blocks": {"p": "prismarine_bricks", "r": "dark_prismarine", "s": "sea_lantern", "w": "water"},
   "floors": [
-    ["ppppppppppppp", "ppppppppppppp", "ppppppppppppp", "ppppppppppppp", "ppppppppppppp", "ppppppppppppp", "ppppppppppppp", "ppppppppppppp", "ppppppppppppp", "ppppppppppppp", "ppppppppppppp", "ppppppppppppp", "ppppppppppppp"],
-    ["wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww"],
-    ["wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww"],
-    ["wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww", "wwwwwwwwwwwww"]
+    ["wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww"],
+    ["wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww"],
+    ["wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww", "wwwwwwwww"]
   ],
   "mobs": [
-    ["elder_guardian", 6, 1.6, 6, "south"],
-    ["player", 9.6, 1.6, 8.6, "west"],
-    ["player", 3, 2, 10, "north"]
+    ["elder_guardian", 4, 1.2, 4, "south"]
   ],
-  "rings": [[6, 2.2, 6, 3], [6, 2.2, 6, 3.1], [6, 2.2, 6, 4.6], [6, 2.2, 6, 4.7], [6, 2.2, 6, 6.2]],
+  "rings": [[4, 1.4, 4, 1.6], [4, 1.4, 4, 2.6], [4, 1.4, 4, 2.65], [4, 1.4, 4, 3.7], [4, 1.4, 4, 3.75]],
   "pitch": 40
 }

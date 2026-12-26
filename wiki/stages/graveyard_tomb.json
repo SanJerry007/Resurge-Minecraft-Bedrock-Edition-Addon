@@ -1,0 +1,13 @@
+{
+  "blocks": {"a": "deepslate_tiles", "b": "coarse_dirt", "c": "stone_bricks", "d": ["resurge:gravestone", {"minecraft:cardinal_direction": "north", "resurge:asleep": true}], "e": ["white_candle", {"candles": 2, "lit": false}], "f": ["chest", {"minecraft:cardinal_direction": "north"}], "g": "web"},
+  "floors": [
+    ["......", "aaaaaa", "abaaab", "abaaab", "aaaaaa", "aaaaaa"],
+    ["......", "c.....", "c.....", "c.....", "cdefed", "cccccc"],
+    ["......", "c.....", "c.....", "c.....", "c.....", "cccccc"],
+    ["......", "cg....", "c.....", "c.....", "c....g", "cccccc"]
+  ],
+  "mobs": [
+    ["player", 3, 1, 2, "south"]
+  ],
+  "yaw": -45
+}

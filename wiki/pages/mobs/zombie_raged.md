@@ -60,7 +60,7 @@ brief: 由僵尸狂暴后转化而成的亡灵敌对生物
 
 {{Equipment table}}
 
-在[[mcw:难度|简单难度]]下，狂暴僵尸不会穿着盔甲。
+在[[mcw:难度|简单难度]]下，狂暴僵尸不会持有武器或穿着盔甲。
 
 ## 掉落物
 
@@ -149,7 +149,7 @@ brief: 由僵尸狂暴后转化而成的亡灵敌对生物
 |0.1.8=提高了狂暴僵尸的生成概率和进入猎杀状态的概率。;;狂暴僵尸在满月时会缓慢恢复生命值。
 |0.2.3=将狂暴僵尸的生成权重减半。
 |0.3.0=将狂暴僵尸的生命值由52提高至60，并使其受到的伤害减少8%。;;将近战攻击伤害由7提高至9。;;将击退抗性由0.5降低至0.32。;;将追踪范围由45格缩短至40格。;;将猎杀的持续时间由10秒缩短至8秒，并将恢复生命值改为获得抗性提升I。;;狂暴僵尸不再在满月时恢复生命值。;;加入了会骑乘其他生物的幼年狂暴僵尸。
-|0.4.0=狂暴僵尸不再瞬间破坏方块，改为按方块的硬度逐步破坏。;;将尸皮的掉落数量由0至2个改为1至3个。}}
+|0.4.0=狂暴僵尸不再瞬间破坏方块，改为按方块的硬度逐步破坏。;;将尸皮的掉落数量由0至2个改为1至3个。;;将满月夜晚特有掉落物的概率由10%提高至25%，血月夜晚同样会掉落。}}
 
 ## 你知道吗
 
@@ -157,7 +157,7 @@ brief: 由僵尸狂暴后转化而成的亡灵敌对生物
 
 ## 画廊
 
-{{gallery|mob:zombie_raged=成年狂暴僵尸|mob:zombie_raged:baby=幼年狂暴僵尸|mob:zombie_raged:iron_spear=持有铁矛的狂暴僵尸|mob:zombie_raged:leather_armor=穿着皮革盔甲的狂暴僵尸|mob:zombie_raged:chainmail_armor+iron_sword=穿着锁链盔甲、持有铁剑的狂暴僵尸|mob:zombie_raged:diamond_armor+diamond_sword=穿着钻石盔甲、持有钻石剑的狂暴僵尸}}
+{{gallery|mob:zombie_raged=成年狂暴僵尸|mob:zombie_raged:baby=幼年狂暴僵尸|mob:zombie_raged:iron_spear=持有铁矛的狂暴僵尸|mob:zombie_raged:golden_armor=穿着金质盔甲的狂暴僵尸|mob:zombie_raged:chainmail_armor+iron_sword=穿着锁链盔甲、持有铁剑的狂暴僵尸|mob:zombie_raged:diamond_armor+diamond_sword=穿着钻石盔甲、持有钻石剑的狂暴僵尸}}
 
 ## 参见
 

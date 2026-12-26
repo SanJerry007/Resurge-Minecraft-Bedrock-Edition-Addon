@@ -1,0 +1,60 @@
+{
+ "blocks": {
+  "g": "grass_block"
+ },
+ "floors": [
+  [
+   "gggggggggg",
+   "gggggggggg",
+   "gggggggggg",
+   "gggggggggg",
+   "gggggggggg"
+  ]
+ ],
+ "mobs": [
+  [
+   "ravager",
+   1.8,
+   1,
+   2.5,
+   "east"
+  ],
+  [
+   "player:iron_sword",
+   8.4,
+   1,
+   2.5,
+   90
+  ]
+ ],
+ "motes": [
+  ["dust",
+   3.6,
+   1.4,
+   2.5,
+   0.7,
+   5
+  ],
+  ["dust",
+   4.8,
+   1.4,
+   2.5,
+   0.7,
+   5
+  ],
+  ["dust",
+   6,
+   1.4,
+   2.5,
+   0.7,
+   5
+  ],
+  ["dust",
+   7.2,
+   1.4,
+   2.5,
+   0.7,
+   5
+  ]
+ ]
+}
