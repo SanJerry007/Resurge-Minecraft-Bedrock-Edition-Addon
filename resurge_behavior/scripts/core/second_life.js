@@ -1,6 +1,6 @@
 // 第二条命：受到致命一击时，按月相决定是死去，还是倒在地上，静一会儿，直挺挺地起来，接着做刚才的事。
 //   secondLife('minecraft:zombie', { chance: [0, ...], fall: 'zombie', voice: ['mob.zombie.death', 'mob.zombie.say'], begin(mob, killer) {} })
-//   fall 是哪种体型的倒法（animations/body 里的 fall_ 和 lie_），不写就不倒，马上 begin
+//   fall 是哪种体型的倒法（animations/body 里的 fall_ 和 lie_），不写就不倒，马上 begin。骑着东西的倒不下去，坐在上面垂下头
 //   voice 是倒下和起来时的声音，起来的那声低一截。last: true 表示它不再起来，躺着做完最后一件事
 // 每只生物只掷一次骰。躺着的时候它不动、不出声，打不着它，它也打不着人；血量停在被打之前。死在割耳刀下的没有第二条命。
 import { system, world } from '@minecraft/server';
@@ -8,6 +8,7 @@ import CONFIG from '../config.js';
 import { alive, beforeHurt, healthOf } from './health.js';
 import { during, lying } from './mind.js';
 import { moonLevel } from './moon.js';
+import { mountOf } from './senses.js';
 import { hold } from './walker.js';
 
 const { still_ticks: STILL, rise_ticks: RISE } = CONFIG.second_life;
@@ -24,10 +25,10 @@ export const severed = ({ cause, damagingEntity: by }) => cause === 'entityAttac
   && by.getComponent('minecraft:equippable').getEquipment('Mainhand')?.typeId === 'resurge:ear_knife';
 
 function lie(mob, { fall, voice = [], last }, then) {
-  const dim = mob.dimension, facing = mob.getRotation(), shape = mob.getComponent('minecraft:is_baby') ? 'baby' : fall;
+  const dim = mob.dimension, facing = mob.getRotation(), riding = mountOf(mob), shape = riding ? 'rider' : mob.getComponent('minecraft:is_baby') ? 'baby' : fall;
   lying.add(mob.id);
   if (voice[0]) dim.playSound(voice[0], mob.location);
-  if (!mob.isInWater && !mob.getComponent('minecraft:riding')) mob.playAnimation(`animation.resurge.${last ? 'lie' : 'fall'}_${shape}`);
+  if (riding || !mob.isInWater) mob.playAnimation(`animation.resurge.${last ? 'lie' : 'fall'}_${shape}`, { controller: 'resurge.pose' });
   during(mob, last ? STILL : STILL + RISE, (n) => {
     hold(mob, 4);
     mob.setRotation(facing);

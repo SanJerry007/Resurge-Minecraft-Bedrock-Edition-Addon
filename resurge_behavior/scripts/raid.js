@@ -225,7 +225,7 @@ world.beforeEvents.entityRemove.subscribe(({ removedEntity: mob }) => {
   system.runTimeout(() => gone.delete(id), 2);
 });
 world.afterEvents.entitySpawn.subscribe(({ entity: mob, cause }) => {
-  if (!['Event', 'Born'].includes(cause) || !gone.size || !mob.isValid) return;
+  if (!['Event', 'Born', 'Transformed'].includes(cause) || !gone.size || !mob.isValid) return;
   const old = [...gone.keys()].find((id) => distance(gone.get(id), mob.location) < 1);
   if (!old) return;
   mob.addTag(WAVE);

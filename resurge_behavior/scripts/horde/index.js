@@ -12,7 +12,7 @@ import { lying } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { wallsOf } from '../core/posts.js';
 import { FINAL } from '../core/second_life.js';
-import { fooled, playersIn, speedOf } from '../core/senses.js';
+import { fooled, mountOf, playersIn, speedOf } from '../core/senses.js';
 import { center, distance } from '../core/space.js';
 import { Walker } from '../core/walker.js';
 import { assignSquads, command } from './command.js';
@@ -40,7 +40,7 @@ function enlist(mob, level) {
   }
   s.pos = mob.location;
   // 逝者不休有自己的缓慢效果，不去指挥它
-  const slow = mob.getEffect('slowness'), mount = mob.getComponent('minecraft:riding')?.entityRidingOn.typeId;
+  const slow = mob.getEffect('slowness'), mount = mountOf(mob)?.typeId;
   s.free = !(slow && slow.amplifier < 9) && !mob.isInWater && !mount; // 骑兵自成一队
   s.lunges = LANCERS.has(mob.typeId) && !/horse|camel/.test(mount ?? '');
   s.bagSize = s.tier.bag_size[level];

@@ -3,6 +3,7 @@
 import { HIGH, bend, facing, halt, lane, pace, swing, yawTo } from './charge.js';
 import { beforeHurt } from './health.js';
 import { lying } from './mind.js';
+import { mountOf } from './senses.js';
 import { SIDES, center, distance, flat, shift } from './space.js';
 import { drive } from './walker.js';
 
@@ -14,7 +15,7 @@ const TURN = 10; // 每刻最多转多少度
 beforeHurt((event) => {
   const { cause, damagingEntity: by } = event.damageSource, mob = event.hurtEntity;
   if (cause !== 'projectile' || mob.typeId === 'minecraft:player' || !by?.isValid || !by.matches({ families: ['monster'] })) return;
-  const mount = mob.getComponent('minecraft:riding')?.entityRidingOn, riders = mob.getComponent('minecraft:rideable')?.getRiders() ?? [];
+  const mount = mountOf(mob), riders = mob.getComponent('minecraft:rideable')?.getRiders() ?? [];
   if (mount?.matches({ families: ['mob'] }) || riders.some((r) => r.typeId !== 'minecraft:player')) event.cancel = true;
 });
 

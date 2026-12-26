@@ -5,7 +5,7 @@ import { areaOf, kindAt, quota } from './blocks.js';
 import { TONE, motes } from './fx.js';
 import { center } from './space.js';
 
-const { limits: LIMITS } = CONFIG;
+const { limits: LIMITS } = CONFIG, SOIL = new Set(CONFIG.husk.soil);
 
 // 原来是什么。流动的水不用记，旁边的水自己会补上
 function before({ typeId, permutation }) {
@@ -41,7 +41,7 @@ class Ledger {
   settle() {
     const now = Date.now() / 1000;
     for (const [area, rows] of this.areas) {
-      const dim = world.getDimension(area.split(' ')[0]), left = rows.filter((row) => now < row[4] || !this.undo(dim, row));
+      const dim = world.getDimension(area.split(' ')[0]), left = [...rows].reverse().filter((row) => now < row[4] || !this.undo(dim, row)).reverse(); // 后动的先换回去
       if (left.length === rows.length) continue;
       this.areas.set(area, left);
       this.dirty.add(area);
@@ -68,7 +68,7 @@ class Ledger {
     const at = { x, y, z };
     if (!dim.isChunkLoaded(at)) return false;
     const block = dim.getBlock(at);
-    if (block.typeId !== type) return true;
+    if (block.typeId !== type || (type === 'minecraft:air' && !SOIL.has(block.below().typeId))) return true; // 脚下的土地没回来，草也不回来
     this.ending?.(dim, at);
     block.setPermutation(BlockPermutation.resolve(back, states));
     return true;

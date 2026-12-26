@@ -10,7 +10,7 @@ import { footing } from '../core/ground.js';
 import { beforeHurt } from '../core/health.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
-import { speedOf } from '../core/senses.js';
+import { mountOf, speedOf } from '../core/senses.js';
 import { above, cell, center, distance, flat, shift } from '../core/space.js';
 import { bubbles, sparks } from '../core/sparks.js';
 
@@ -114,7 +114,7 @@ function grab(mob, target) {
 const deep = (e) => [1, 2].every((h) => !kindAt(e.dimension, cell(above(e.location, -h))).floor); // 底下两格都没有东西挡着，它钻得进去
 mind(TYPES, (mob, { target, own, now }) => {
   if (own.handsFull || !mob.isInWater || mob.getComponent('minecraft:riding') || now < (spared.get(target.id) ?? 0)) return;
-  const boat = target.getComponent('minecraft:riding')?.entityRidingOn, { x, z } = speedOf(target), at = (boat ?? target).location;
+  const boat = mountOf(target), { x, z } = speedOf(target), at = (boat ?? target).location;
   if (distance(mob.location, under(mob, at)) > REACH || !deep(boat ?? target)) return;
   if (boat?.typeId.includes('boat') && Math.hypot(x, z) < CAPSIZE.still_speed) capsize(mob, boat);
   else if (!boat && target.isInWater) grab(mob, target);

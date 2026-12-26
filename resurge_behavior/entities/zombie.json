@@ -231,6 +231,12 @@
 										"subject": "other",
 										"operator": "!=",
 										"value": "zombie_villager"
+									},
+									{
+										"test": "has_tag",
+										"subject": "other",
+										"operator": "!=",
+										"value": "resurge:captain"
 									}
 								]
 							},
@@ -1257,40 +1263,49 @@
 				"sequence": [
 					{
 						"filters": {
-							"test": "has_component",
+							"test": "has_tag",
 							"operator": "!=",
-							"value": "minecraft:is_baby"
-						},
-						"add": {
-							"component_groups": ["resurge:adult_rage"]
-						}
-					},
-					{
-						"filters": {
-							"test": "has_component",
-							"value": "minecraft:is_baby"
+							"value": "resurge:captain" // 头领不会狂暴，不然整队都散了
 						},
 						"sequence": [
 							{
 								"filters": {
 									"test": "has_component",
 									"operator": "!=",
-									"value": "minecraft:behavior.find_mount"
+									"value": "minecraft:is_baby"
 								},
 								"add": {
-									"component_groups": ["resurge:baby_rage"]
+									"component_groups": ["resurge:adult_rage"]
 								}
 							},
 							{
 								"filters": {
 									"test": "has_component",
-									"value": "minecraft:behavior.find_mount"
+									"value": "minecraft:is_baby"
 								},
-								"add": {
-									"component_groups": [
-										"resurge:baby_jockey_rage"
-									]
-								}
+								"sequence": [
+									{
+										"filters": {
+											"test": "has_component",
+											"operator": "!=",
+											"value": "minecraft:behavior.find_mount"
+										},
+										"add": {
+											"component_groups": ["resurge:baby_rage"]
+										}
+									},
+									{
+										"filters": {
+											"test": "has_component",
+											"value": "minecraft:behavior.find_mount"
+										},
+										"add": {
+											"component_groups": [
+												"resurge:baby_jockey_rage"
+											]
+										}
+									}
+								]
 							}
 						]
 					}

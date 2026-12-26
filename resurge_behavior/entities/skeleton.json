@@ -938,9 +938,18 @@
 				}
 			},
 			"resurge:rage": {
-				"add": {
-					"component_groups": ["resurge:rage"]
-				}
+				"sequence": [
+					{
+						"filters": {
+							"test": "has_tag",
+							"operator": "!=",
+							"value": "resurge:captain" // 头领不会狂暴，不然整队都散了
+						},
+						"add": {
+							"component_groups": ["resurge:rage"]
+						}
+					}
+				]
 			},
 			"resurge:moon_rage": {
 				"add": {

@@ -9,7 +9,7 @@ import { alive, beforeHurt } from '../core/health.js';
 import { march } from '../core/march.js';
 import { lying, marching, memoryOf } from '../core/mind.js';
 import { room, saddle } from '../core/ride.js';
-import { fooled, playersIn } from '../core/senses.js';
+import { fooled, mountOf, playersIn } from '../core/senses.js';
 import { flat, shift } from '../core/space.js';
 import { drive, hold } from '../core/walker.js';
 
@@ -32,14 +32,14 @@ const reins = (horse) => (yaw) => (riderOf(horse) ?? horse).setRotation({ x: 0, 
 function gaze(r, side) {
   if (r.look === side) return;
   const pose = side ? (r.horse.typeId === ARCHER ? 'aim' : 'look') : 'back';
-  r.rider.playAnimation(`animation.resurge.${pose}_${(side || r.look) > 0 ? 'right' : 'left'}`, { controller: 'resurge.gaze', stopExpression: side ? '!query.is_riding' : undefined });
+  r.rider.playAnimation(`animation.resurge.${pose}_${(side || r.look) > 0 ? 'right' : 'left'}`, { controller: 'resurge.pose', stopExpression: side ? '!query.is_riding' : undefined });
   r.look = side;
 }
 
 // 原版的长矛按速度算伤害，骑着马一下就能刺死人，隔着几格也够得到。马背上的骑手只有冲锋撞得着人
 beforeHurt((event) => {
   const { cause, damagingEntity: by } = event.damageSource;
-  if (cause === 'entityAttack' && by?.getComponent('minecraft:riding')?.entityRidingOn.typeId === LANCER) event.cancel = true;
+  if (cause === 'entityAttack' && by && by.typeId !== 'minecraft:player' && mountOf(by)?.typeId === LANCER) event.cancel = true;
 });
 
 function lance(r) {
@@ -129,6 +129,7 @@ system.runInterval(() => {
     }
     if (lying.has(rider.id)) { // 慢慢停下来，等骑手缓过来
       pace(horse, facing(r.yaw), r.speed = Math.max(0, r.speed - 0.05));
+      r.look = 0; // 垂头的动作已经顶掉了扭身的
       continue;
     }
     const p = horse.location, t = target.location, face = reins(horse), toward = yawTo(p, t);

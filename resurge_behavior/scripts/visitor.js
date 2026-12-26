@@ -14,7 +14,7 @@ import { during, lying } from './core/mind.js';
 import { eventNow, moonLevel } from './core/moon.js';
 import { keepOut } from './core/quiet.js';
 import { FINAL } from './core/second_life.js';
-import { WAVE, isWatching } from './core/senses.js';
+import { WAVE, isWatching, mountOf } from './core/senses.js';
 import { SIDES, above, around, between, cell, center, direction, distance, flat, shift } from './core/space.js';
 import { hold } from './core/walker.js';
 import { depthOf, localKind, parties } from './raid.js';
@@ -347,7 +347,7 @@ async function take(v, p) {
   const place = await found;
   if (p.isValid) {
     const at = place?.at ?? from, still = DARK + (1 + V.still_seconds) * 20;
-    p.getComponent('minecraft:riding')?.entityRidingOn.getComponent('minecraft:rideable').ejectRider(p);
+    mountOf(p)?.getComponent('minecraft:rideable').ejectRider(p);
     p.teleport(at, { dimension: dim });
     black(p, 0, DARK / 20);
     safe.set(p.id, system.currentTick + still);

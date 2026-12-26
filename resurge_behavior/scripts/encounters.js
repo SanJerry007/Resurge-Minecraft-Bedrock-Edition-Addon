@@ -7,7 +7,7 @@ import { TONE, motes } from './core/fx.js';
 import { alive } from './core/health.js';
 import { eventOn, moonLevel } from './core/moon.js';
 import { placeBlock } from './core/place.js';
-import { playersIn } from './core/senses.js';
+import { mountOf, playersIn } from './core/senses.js';
 import { SIDES, around, cell, center, shift } from './core/space.js';
 import { darken, ready } from './dark.js';
 import { depthOf, parties, raid, scout, summon, tagsAt } from './raid.js';
@@ -75,7 +75,7 @@ function gather(id, party) {
 // ---- 谁会来 ----
 function surroundings(p) {
   const { dimension: dim, location: at } = p, tags = tagsAt(dim, at), depth = depthOf(p), village = dim.getEntities({ type: 'minecraft:villager_v2', location: at, maxDistance: 40 }).length >= E.villagers;
-  const boat = p.getComponent('minecraft:riding')?.entityRidingOn.typeId.includes('boat');
+  const boat = mountOf(p)?.typeId.includes('boat');
   return { tags, time: world.getTimeOfDay(), place: depth >= E.depth ? 'deep' : depth > 6 ? 'cave' : (boat || p.isInWater) && tags.includes('ocean') ? 'sea' : village ? 'village' : 'land' };
 }
 const fits = ({ time, place, biomes }, here) => here.time >= time[0] && here.time < time[1] && place === here.place && (!biomes || biomes.some((t) => here.tags.includes(t)));

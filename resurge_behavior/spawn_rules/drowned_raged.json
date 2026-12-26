@@ -63,7 +63,7 @@
 				}
 			},
 			{
-				"minecraft:spawns_on_surface": {},
+				"minecraft:spawns_underground": {},
 				"minecraft:spawns_underwater": {},
 				"minecraft:brightness_filter": {
 					"min": 0,
@@ -78,7 +78,7 @@
 					"default": 5
 				},
 				"minecraft:density_limit": {
-					"surface": 3
+					"underground": 3
 				},
 				"minecraft:herd": {
 					"min_size": 1,

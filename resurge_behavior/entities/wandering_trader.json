@@ -16,6 +16,7 @@
 					"family": [
 						"wandering_trader",
 						"wandering_trader_despawning",
+						"human",
 						"mob"
 					]
 				}

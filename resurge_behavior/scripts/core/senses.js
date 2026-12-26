@@ -29,6 +29,11 @@ export const fooled = (mob, player) => (player.hasTag(SCENT) || (player.hasTag(D
 export const everywhere = (type) => ['overworld', 'nether', 'the_end'].flatMap((id) => world.getDimension(id).getEntities({ type }));
 export const nearestPlayer = (mob, range) => playersIn(mob.dimension, { location: mob.location, maxDistance: range, closest: 1 })[0];
 
+// 骑着谁。坐骑刚没了的那一刻，去读它会报错
+export function mountOf(entity) {
+  try { return entity.getComponent('minecraft:riding')?.entityRidingOn; } catch { return undefined; }
+}
+
 // 两点之间第一个挡住视线的方块，没有则返回 undefined。草和花挡不住
 export function blockBetween(dim, from, to, reach = Infinity) {
   const d = distance(from, to);

@@ -9,8 +9,6 @@ import { between, center, distance, shift } from '../core/space.js';
 const C = CONFIG.creaking;
 const HEART = 'minecraft:creaking_heart', LOG = 'minecraft:pale_oak_log';
 const ALONG = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
-const second = new Set(); // 后来长出来的心在哪些格子
-const key = ({ x, y, z }) => `${x},${y},${z}`;
 
 // 两头都连着原木的原木，才养得活一颗心
 function nextHome(dim, heart) {
@@ -25,7 +23,7 @@ function nextHome(dim, heart) {
 }
 
 world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, dimension: dim }) => {
-  if (brokenBlockPermutation.type.id !== HEART || second.delete(key(block.location))) return;
+  if (brokenBlockPermutation.type.id !== HEART || !brokenBlockPermutation.getState('natural')) return; // 只有天生的心才会再长，后来长出来的和玩家放的都不会
   if (!isNight() || !world.gameRules.mobGriefing || Math.random() >= C.reroot_chance[moonLevel()]) return;
   const home = nextHome(dim, block.location);
   if (!home) return;
@@ -48,7 +46,6 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, d
     if (n < C.reroot_ticks) return;
     system.clearRun(run);
     log.setPermutation(BlockPermutation.resolve(HEART, { pillar_axis: log.permutation.getState('pillar_axis') }));
-    second.add(key(home));
     motes(dim, to, TONE.rust, 30, 1);
     dim.playSound('block.creaking_heart.spawn_mob', to, { pitch: 0.7, volume: 2 });
   }, 1);

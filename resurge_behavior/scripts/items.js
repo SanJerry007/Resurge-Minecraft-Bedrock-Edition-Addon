@@ -1,5 +1,5 @@
 // 物品的作用。数值在 config.js 的 items 里。
-import { system, world } from '@minecraft/server';
+import { EnchantmentType, ItemStack, system, world } from '@minecraft/server';
 import CONFIG from './config.js';
 import { isNight, moonLevel } from './core/moon.js';
 import { smear } from './scent.js';
@@ -110,10 +110,43 @@ world.afterEvents.entitySpawn.subscribe(({ entity }) => {
 });
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => nightArrows.delete(removedEntityId));
 
-// ---- 雷霆三叉戟：投掷后回到手中 ----
-const thrown = new Map(); // 玩家 id -> { player, stack, due }
-world.afterEvents.itemReleaseUse.subscribe(({ source, itemStack }) => {
-  if (itemStack?.typeId === TRIDENT && source.getGameMode() !== 'Creative') thrown.set(source.id, { player: source, stack: itemStack, due: system.currentTick + 200 });
+// ---- 雷霆三叉戟：投掷后回到手中。没等它回来就退出了的，记在人身上，下次进来时还给他 ----
+const OWED = 'resurge:tridents';
+const flying = new Map(); // 弹射物 id -> { player, stack, projectile, due }
+const hands = new Map(); // 玩家 id -> 刚刚松手扔出去的那一把
+world.afterEvents.itemReleaseUse.subscribe(({ source: { id }, itemStack }) => {
+  if (itemStack?.typeId !== TRIDENT) return;
+  hands.set(id, itemStack);
+  system.runTimeout(() => { if (hands.get(id) === itemStack) hands.delete(id); }, 2);
+});
+world.afterEvents.entitySpawn.subscribe(({ entity: projectile }) => {
+  if (!projectile.isValid || projectile.typeId !== 'resurge:thrown_thunder_trident') return;
+  const player = projectile.getComponent('minecraft:projectile')?.owner;
+  system.run(() => { // 出手和飞出来是同一刻的两件事，谁先谁后不一定
+    const stack = hands.get(player?.id);
+    if (!stack || !player.isValid || player.getGameMode() === 'Creative') return;
+    hands.delete(player.id);
+    flying.set(projectile.id, { player, stack, projectile, due: system.currentTick + 200 });
+    owe(player);
+  });
+});
+function owe(player) {
+  const list = [...flying.values()].filter((t) => t.player.id === player.id).map(({ stack }) => ({
+    wear: stack.getComponent('minecraft:durability').damage, name: stack.nameTag,
+    magic: stack.getComponent('minecraft:enchantable').getEnchantments().map(({ type, level }) => [type.id, level]),
+  }));
+  player.setDynamicProperty(OWED, list.length ? JSON.stringify(list) : undefined);
+}
+world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+  if (!initialSpawn) return;
+  for (const { wear, name, magic } of JSON.parse(player.getDynamicProperty(OWED) ?? '[]')) {
+    const stack = new ItemStack(TRIDENT);
+    stack.getComponent('minecraft:durability').damage = wear;
+    stack.nameTag = name;
+    stack.getComponent('minecraft:enchantable').addEnchantments(magic.map(([id, level]) => ({ type: new EnchantmentType(id), level })));
+    giveBack({ player, stack });
+  }
+  player.setDynamicProperty(OWED);
 });
 
 world.afterEvents.projectileHitEntity.subscribe((event) => {
@@ -124,32 +157,31 @@ world.afterEvents.projectileHitEntity.subscribe((event) => {
     system.runTimeout(() => { if (target.isValid) target.applyDamage(bonus, { cause: 'magic', damagingEntity: source?.isValid ? source : undefined }); }, 10);
     target.addEffect('slowness', I.night_watcher.slow_seconds * 20, { amplifier: 1, showParticles: false });
   }
-  recall(projectile, source);
+  recall(projectile);
 });
-world.afterEvents.projectileHitBlock.subscribe(({ projectile, source }) => recall(projectile, source));
+world.afterEvents.projectileHitBlock.subscribe(({ projectile }) => recall(projectile));
 
-function recall(projectile, source) {
-  const t = projectile.typeId === 'resurge:thrown_thunder_trident' && thrown.get(source?.id);
-  if (!t) return;
-  t.due = system.currentTick + I.thunder_trident.return_seconds * 20;
-  t.projectile = projectile;
+function recall({ id }) {
+  const t = flying.get(id);
+  if (t) t.due = Math.min(t.due, system.currentTick + I.thunder_trident.return_seconds * 20);
 }
 
-function giveBack({ player, stack, projectile }) {
-  if (projectile?.isValid) projectile.remove();
-  const box = player.getComponent('minecraft:inventory').container, wear = stack.getComponent('minecraft:durability');
-  if (wear && ++wear.damage >= wear.maxDurability) return;
-  const rest = box.addItem(stack);
+function giveBack({ player, stack }) {
+  const wear = stack.getComponent('minecraft:durability'), tough = stack.getComponent('minecraft:enchantable').getEnchantment('unbreaking')?.level ?? 0;
+  if (Math.random() * 100 < wear.getDamageChance(tough) && ++wear.damage >= wear.maxDurability) return player.dimension.playSound('random.break', player.location);
+  const rest = player.getComponent('minecraft:inventory').container.addItem(stack);
   if (rest) player.dimension.spawnItem(rest, player.location);
   player.dimension.playSound('item.trident.return', player.location);
 }
 
 system.runInterval(() => {
-  const now = system.currentTick;
-  for (const [id, t] of thrown) {
-    if (now < t.due) continue;
-    thrown.delete(id);
-    if (t.player.isValid) giveBack(t);
+  for (const [id, t] of flying) {
+    if (system.currentTick < t.due) continue;
+    flying.delete(id);
+    if (t.projectile.isValid) t.projectile.remove();
+    if (!t.player.isValid) continue;
+    giveBack(t);
+    owe(t.player);
   }
 }, 4);
 system.runInterval(() => {
