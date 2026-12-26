@@ -2,10 +2,10 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { alive } from '../core/health.js';
+import { lying } from '../core/mind.js';
 import { isRageNight } from '../core/moon.js';
 import { secondLife, spend } from '../core/second_life.js';
 import { everywhere } from '../core/senses.js';
-import { isSealed } from './frostbite.js';
 
 const REBIRTH = CONFIG.rebirth;
 const CALM = ['minecraft:zombie', 'minecraft:husk', 'minecraft:frostbite', 'minecraft:drowned', 'minecraft:skeleton'];
@@ -42,13 +42,22 @@ system.runInterval(() => {
     for (const type of CALM) for (const mob of everywhere(type)) {
       if (!waiting.has(mob.id) && !mark(mob) && !mob.getComponent('minecraft:riding') && !mob.hasTag('resurge:captain')) { // 变身会从马上掉下来，骑兵不变
         mob.triggerEvent('resurge:moon_touched');
-        schedule(mob, 'resurge:moon_rage', () => isRageNight() && !mark(mob) && !isSealed(mob));
+        schedule(mob, 'resurge:moon_rage', () => isRageNight() && !mark(mob) && !lying.has(mob.id));
       }
     }
   } else {
     for (const type of RAGING) for (const mob of everywhere(type)) if (variant(mob) === 1) schedule(mob, 'resurge:calm', () => !isRageNight());
   }
 }, 40);
+
+// 狂暴的从海龟蛋上踩过去，蛋就碎了。实体里的 break_blocks 只管撞上侧面，抬脚踩上去的不算
+system.runInterval(() => {
+  if (!world.gameRules.mobGriefing) return;
+  const dim = world.getDimension('overworld');
+  for (const { location: { x, y, z } } of dim.getEntities({ families: ['raged'] })) {
+    if (dim.getBlock({ x, y, z })?.typeId === 'minecraft:turtle_egg') dim.runCommand(`setblock ${Math.floor(x)} ${Math.floor(y)} ${Math.floor(z)} air destroy`);
+  }
+}, 3);
 
 // 这样的夜里死去的狂暴亡灵，可能留下月亮的馈赠
 world.afterEvents.entityDie.subscribe(({ deadEntity: mob }) => {
@@ -65,4 +74,10 @@ world.afterEvents.entityHurt.subscribe(({ hurtEntity: mob, damageSource }) => {
   system.runTimeout(() => { if (mob.isValid) mob.triggerEvent('resurge:called'); }, 23);
 });
 
-world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => { if (eventId === 'resurge:undying') spend(entity); });
+const HUNTING = { // 猎杀开始的那一声，压得很低
+  'resurge:zombie_raged': 'mob.zombie_raged.say', 'resurge:husk_raged': 'mob.husk_raged.ambient', 'resurge:frostbite_raged': 'mob.frostbite.ambient', 'resurge:drowned_raged': 'mob.drowned_raged.say',
+};
+world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
+  if (eventId === 'resurge:undying') spend(entity);
+  if (eventId === 'resurge:hunt_mode') entity.dimension.playSound(HUNTING[entity.typeId], entity.location, { pitch: 0.6, volume: 2 });
+});

@@ -16,6 +16,40 @@
 			}
 		},
 		"component_groups": {
+			"resurge:own_way": { // 和 components 里的一样。身子借给脚本时拿走，还的时候放回来
+				"minecraft:navigation.climb": {
+					"is_amphibious": true,
+					"can_pass_doors": true,
+					"can_walk": true,
+					"can_break_doors": true
+				},
+				"minecraft:target_nearby_sensor": {
+					"inside_range": 3,
+					"outside_range": 5,
+					"on_inside_range": {
+						"event": "resurge:fists",
+						"target": "self"
+					},
+					"on_outside_range": {
+						"event": "resurge:throw",
+						"target": "self"
+					}
+				}
+			},
+			"resurge:still": {
+				"minecraft:behavior.timer_flag_1": {
+					"priority": 0,
+					"cooldown_range": {
+						"min": 0,
+						"max": 0
+					},
+					"duration_range": {
+						"min": 60,
+						"max": 60
+					},
+					"control_flags": ["move", "look", "jump"]
+				}
+			},
 			"resurge:calling": {
 				"minecraft:angry": {
 					"duration": -1,
@@ -760,6 +794,48 @@
 			}
 		},
 		"events": {
+			"resurge:still": {
+				"sequence": [
+					{
+						"add": {
+							"component_groups": ["resurge:own_way"]
+						}
+					},
+					{
+						"add": {
+							"component_groups": ["resurge:still"]
+						},
+						"remove": {
+							"component_groups": [
+								"resurge:own_way",
+								"resurge:thrower"
+							]
+						}
+					}
+				]
+			},
+			"resurge:stir": {
+				"sequence": [
+					{
+						"add": {
+							"component_groups": ["resurge:own_way"]
+						},
+						"remove": {
+							"component_groups": ["resurge:still"]
+						}
+					},
+					{
+						"filters": {
+							"domain": "resurge:throwing",
+							"test": "bool_property",
+							"value": true
+						},
+						"add": {
+							"component_groups": ["resurge:thrower"]
+						}
+					}
+				]
+			},
 			"resurge:call": {
 				"add": {
 					"component_groups": ["resurge:calling"]
@@ -875,8 +951,8 @@
 						},
 						"queue_command": {
 							"command": [
-								"effect @s absorption 8 3 false",
-								"effect @s resistance 8 0 false"
+								"effect @s absorption 8 3 true",
+								"effect @s resistance 8 0 true"
 							]
 						}
 					}

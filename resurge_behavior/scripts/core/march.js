@@ -25,7 +25,7 @@ export function march(mobs, target, until = 14) {
 // 卡在树中间两秒，就跨到路线的下一格
 function unstick(unit) {
   const pos = unit.mob.location;
-  unit.stuck = unit.steps && unit.spot && distance(pos, unit.spot) < 0.3 ? unit.stuck + 1 : 0;
+  unit.stuck = unit.steps && !unit.done && unit.spot && distance(pos, unit.spot) < 0.3 ? unit.stuck + 1 : 0;
   unit.spot = pos;
   if (unit.stuck < 4) return;
   unit.stuck = 0;
@@ -39,7 +39,8 @@ function plan(column, now) {
   const extraCost = column.units.some((unit) => unit.half > 0.5)
     ? (x, y, z, _, at) => SIDES.reduce((cost, [dx, dz]) => cost + (at(x + dx, y + 1, z + dz).open ? 0 : 0.5), 0) : undefined;
   findPath({ dim, from: standing(dim, lead.location), to: cell(column.target.location), near: 3, extraCost }).then((path) => {
-    if (path) for (const unit of column.units) if (alive(unit.mob)) unit.follow(path.steps);
+    column.lost = !path;
+    if (path) for (const unit of column.units) if (alive(unit.mob) && unit.follow(path.steps)) unit.watch = () => (column.target.isValid ? column.target.getHeadLocation() : undefined);
   });
 }
 
@@ -50,7 +51,7 @@ system.runInterval(() => {
     column.units = column.units.filter((unit) => {
       if (!alive(unit.mob)) return false;
       const near = !target.isValid || target.dimension.id !== unit.mob.dimension.id || distance(unit.mob.location, target.location) < column.until;
-      if (near) {
+      if (near || (column.lost && (!unit.steps || unit.done))) { // 到了，或者再也走不近了
         unit.release();
         unit.boost = 1;
         marching.delete(unit.mob.id);

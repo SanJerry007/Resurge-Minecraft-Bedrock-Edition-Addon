@@ -6,14 +6,16 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { bagCount, dropBag, openBag } from '../core/bag.js';
-import { alive } from '../core/health.js';
+import { isBusy } from '../core/body.js';
+import { alive, beforeHurt } from '../core/health.js';
 import { lying } from '../core/mind.js';
-import { FULL, moonLevel } from '../core/moon.js';
+import { moonLevel } from '../core/moon.js';
 import { fooled, playersIn, speedOf } from '../core/senses.js';
 import { distance } from '../core/space.js';
 import { Walker } from '../core/walker.js';
 import { assignSquads, command } from './command.js';
-import { build, finishJump, gather, guardEdge } from './labor.js';
+import { build, gather, guardEdge } from './labor.js';
+import { gaze } from './posts.js';
 import { DANGER, MOBS, SQUAD, THINK, TIERS, WORK, ants, deaths, release, squads } from './state.js';
 
 const DIMENSIONS = ['overworld', 'nether', 'the_end'];
@@ -24,28 +26,23 @@ function enlist(mob, level) {
   if (!s) {
     const tierName = MOBS[mob.typeId];
     ants.set(mob.id, s = { mob, tierName, tier: TIERS[tierName], bag: openBag(mob, tierName), walker: new Walker(mob), role: 'charger', hunt: 0, ready: 0 });
+    s.icy = mob.matches({ families: ['frostbite'] }); // 会把水面冻住
+    s.gaze = () => gaze(s);
   }
   s.pos = mob.location;
   // 逝者不休有自己的缓慢效果，不去指挥它
   const slow = mob.getEffect('slowness');
   s.free = !(slow && slow.amplifier < 9) && !mob.isInWater && !mob.getComponent('minecraft:riding'); // 骑兵自成一队
-  equip(s, level);
+  s.bagSize = s.tier.bag_size[level];
+  s.able = s.free && s.bagSize > 0;
   return s;
 }
 
-function equip(s, level) {
-  s.bagSize = s.tier.bag_size[level];
-  s.able = s.free && s.bagSize > 0;
-}
-
 // 小队只追玩家和友善生物。撞见村民会咬，那是实体 JSON 里的索敌规则，不值得为他们拆墙
-const targetsIn = (dim) => [...playersIn(dim), ...dim.getEntities({ families: ['friend'] })].map((e) => ({
-  id: e.id, entity: e, pos: e.location, speed: speedOf(e),
-  hunted: e.typeId === 'minecraft:player' && (e.getDynamicProperty('resurge:hunted_until') ?? 0) > Date.now(), // 用过祭石
-}));
+const targetsIn = (dim) => [...playersIn(dim), ...dim.getEntities({ families: ['friend'] })].map((e) => ({ id: e.id, entity: e, pos: e.location, speed: speedOf(e) }));
 
 system.runInterval(() => {
-  const now = system.currentTick, moon = moonLevel(), types = Object.keys(MOBS);
+  const now = system.currentTick, level = moonLevel(), types = Object.keys(MOBS);
   while (deaths.length && deaths[0].until < now) deaths.shift();
   for (const q of squads.values()) q.members = [];
   for (const id of DIMENSIONS) {
@@ -53,7 +50,7 @@ system.runInterval(() => {
     if (!mobs.length) continue;
     const targets = targetsIn(dim), groups = new Map();
     for (const mob of mobs) {
-      const s = enlist(mob, moon);
+      const s = enlist(mob, level);
       let best, bestDist = SQUAD.range;
       for (const t of targets) {
         const d = distance(s.pos, t.pos);
@@ -63,14 +60,9 @@ system.runInterval(() => {
       let group = groups.get(best.id);
       if (!group) groups.set(best.id, group = { target: best, members: [] });
       group.members.push(s);
-      if (s.tierName === 'raged' && now >= s.hunt && Math.random() < HUNT.chance_per_second[moon] * SQUAD.think_seconds) mob.triggerEvent('resurge:hunt_mode');
+      if (s.tierName === 'raged' && now >= s.hunt && Math.random() < HUNT.chance_per_second[level] * SQUAD.think_seconds) mob.triggerEvent('resurge:hunt_mode');
     }
-    for (const { target, members } of groups.values()) {
-      const level = target.hunted ? FULL : moon;
-      if (target.hunted) for (const s of members) equip(s, level);
-      assignSquads(dim, members, target, level);
-      for (const s of members) s.squad.level = level;
-    }
+    for (const { target, members } of groups.values()) assignSquads(dim, members, target, level);
   }
   for (const [id, q] of squads) {
     if (q.members.length) command(q, now);
@@ -83,10 +75,9 @@ system.runInterval(() => {
   for (const [id, s] of ants) {
     if (!s.mob.isValid) { ants.delete(id); continue; }
     if (!s.squad || lying.has(id)) continue;
-    if (s.jump) { finishJump(s, now); continue; }
     s.walker.tick(now);
     s.pos = s.mob.location;
-    if (!work || !s.squad.canWork) continue;
+    if (!work || !s.squad.canWork || isBusy(s.mob)) continue;
     if (s.role === 'engineer' && s.walker.steps) build(s, now);
     else if (s.role === 'hauler' && bagCount(s.bag) < Math.min(s.bagSize, 4)) gather(s, now);
     else if (s.trip) release(s);
@@ -99,9 +90,15 @@ world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
   if (s) s.hunt = system.currentTick + HUNT.seconds * 20;
 });
 
-world.afterEvents.entityHitEntity.subscribe(({ damagingEntity }) => {
-  const s = ants.get(damagingEntity.id);
+world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
+  const s = ants.get(damagingEntity.id), t = ants.get(hitEntity.id);
   if (s) s.blow = system.currentTick;
+  if (t) t.hurt = system.currentTick;
+});
+
+// 矛一下捅穿一串，别伤着挤在前面的同伴
+beforeHurt((event) => {
+  if (ants.has(event.hurtEntity.id) && ants.has(event.damageSource.damagingEntity?.id)) event.cancel = true;
 });
 
 world.afterEvents.entityDie.subscribe(({ deadEntity }) => {

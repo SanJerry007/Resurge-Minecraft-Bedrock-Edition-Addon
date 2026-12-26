@@ -1,30 +1,26 @@
-// 尸壳：沙漠和沙滩是它的主场，在那里打得更疼，还会让人虚弱。走过的土地一点点变成沙漠。
+// 尸壳：脚下的土地变成沙，走过的地方留下一溜沙，过一阵才长回来。站在沙上，它打得更疼，也更难打死，离它近的人会虚弱。
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
+import { kindAt } from '../core/blocks.js';
+import { dryLand } from '../core/place.js';
 
-const { barren_seconds: EVERY, barren: BARREN } = CONFIG.husk;
-const TYPES = ['minecraft:husk', 'resurge:husk_raged'];
-const atHome = new Map(); // 生物 id -> 在不在主场
+const { soil: SOIL, plants: PLANTS, sand_seconds: SECONDS } = CONFIG.husk;
+const SAND = ['minecraft:sand', 'minecraft:red_sand', 'minecraft:suspicious_sand'];
+const onSand = new Map(); // 生物 id -> 是不是站在沙上
 
-const husks = function* () {
-  const dim = world.getDimension('overworld');
-  for (const type of TYPES) yield* dim.getEntities({ type });
-};
-
-system.runInterval(() => {
-  for (const mob of husks()) {
-    const home = ['desert', 'beach'].some((tag) => mob.dimension.getBiome(mob.location).hasTags([tag]));
-    if (atHome.get(mob.id) === home) continue;
-    atHome.set(mob.id, home);
-    mob.triggerEvent(home ? 'resurge:in_biome' : 'resurge:out_biome');
-  }
-}, 40);
-world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => atHome.delete(removedEntityId));
+// 只动野地：上面空着或者长着野草，下面有东西托住，沙子掉不下去
+const canDry = (dim, ground, over) => SOIL.includes(ground.typeId) && (over.isAir || PLANTS.includes(over.typeId)) && kindAt(dim, ground.below()).floor;
 
 system.runInterval(() => {
-  if (!world.gameRules.mobGriefing) return;
-  for (const mob of husks()) {
-    const { x, y, z } = mob.location, ground = mob.dimension.getBlock({ x, y: y - 0.5, z }), next = BARREN[ground?.typeId];
-    if (next) ground.setType(next);
+  const dim = world.getDimension('overworld'), griefing = world.gameRules.mobGriefing;
+  for (const type of ['minecraft:husk', 'resurge:husk_raged']) for (const mob of dim.getEntities({ type })) {
+    const { x, y, z } = mob.location, ground = mob.isOnGround && dim.getBlock({ x, y: y - 0.5, z });
+    if (!ground) continue;
+    if (griefing && canDry(dim, ground, ground.above())) dryLand(ground, SECONDS);
+    const sandy = SAND.includes(ground.typeId);
+    if (onSand.get(mob.id) === sandy) continue;
+    onSand.set(mob.id, sandy);
+    mob.triggerEvent(sandy ? 'resurge:on_sand' : 'resurge:off_sand');
   }
-}, EVERY * 20);
+}, 5);
+world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => onSand.delete(removedEntityId));

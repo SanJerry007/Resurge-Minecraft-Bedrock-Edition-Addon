@@ -3,14 +3,18 @@ import { system, world } from '@minecraft/server';
 import { bagCount } from '../core/bag.js';
 import { kindAt } from '../core/blocks.js';
 import { findPath } from '../core/path.js';
+import { canSee } from '../core/senses.js';
 import { SIDES, cell, center, distance, flat, shift } from '../core/space.js';
 import { isNearPath, standing } from '../core/walker.js';
+import { takePosts, wallsOf } from './posts.js';
 import { DANGER, DIG, SQUAD, THINK, deaths, keyOf, release, squads } from './state.js';
 
 const STUCK = SQUAD.stuck_seconds * 20;
 const HIT = 1.8; // 够得到目标的距离
-const MISS = SQUAD.miss_seconds * 20;
+const TOUCH = 2.5; // 看得见目标时，一步就能够到
 const CLOSE = 4; // 到了这么近就直接冲
+const SIGHT = 8; // 路通了，又看得见目标，这么远就开始冲
+const MISS = SQUAD.miss_seconds * 20;
 const ENOUGH = 3, FLURRY = 40; // 目标每秒最多挨两下。FLURRY 刻里有 ENOUGH 只打中过，差不多就到顶了
 const STALL = 60; // 工程这么久没有一点进展就换条路线
 const GAP = 2; // 突破口之间至少隔开的格数
@@ -25,7 +29,7 @@ export function assignSquads(dim, members, target, level) {
   for (const s of members) if (s.squad?.target.id === target.id) s.squad.count++;
   mine.sort((a, b) => b.count - a.count);
   for (const q of mine.splice(want)) squads.delete(q.id); // 队伍太多，解散最小的
-  for (const q of mine) { q.members = []; q.target = target; q.dim = dim; }
+  for (const q of mine) Object.assign(q, { members: [], target, dim, level });
 
   let loose = [];
   for (const s of members) (mine.includes(s.squad) && s.squad.members.length <= share && s.squad.members.length < cap ? s.squad.members : loose).push(s);
@@ -34,7 +38,7 @@ export function assignSquads(dim, members, target, level) {
     let q = mine.length < want ? undefined : mine.filter((o) => o.members.length < cap).sort((a, b) => (a.members[0] && b.members[0] ? near(a.members[0], b.members[0]) : a.members.length - b.members.length))[0];
     if (!q) {
       const used = mine.map((o) => o.slot), slot = SIDES.findIndex((_, i) => i < routes && !used.includes(i));
-      q = { id: nextSquad++, dim, target, members: [], slot: slot < 0 ? mine.length % routes : slot, best: Infinity, bestAt: system.currentTick, nextPlan: 0 };
+      q = { id: nextSquad++, dim, target, level, members: [], slot: slot < 0 ? mine.length % routes : slot, best: Infinity, bestAt: system.currentTick, nextPlan: 0 };
       squads.set(q.id, q);
       mine.push(q);
       loose.sort(near);
@@ -54,7 +58,8 @@ export function assignSquads(dim, members, target, level) {
 const mates = (q) => [...squads.values()].filter((o) => o.target.id === q.target.id);
 export const rivalsOf = (q) => mates(q).filter((o) => o !== q && o.slot !== q.slot);
 const recent = (tick) => system.currentTick - (tick ?? -MISS) < MISS;
-const fighting = (s) => recent(s.blow) || (s.dist < HIT && recent(s.close)); // 正在打，或者刚到跟前
+// 正在打，或者刚到跟前，或者隔着一点距离被打了：先放开它自己打
+const fighting = (s) => recent(s.blow) || (recent(s.close) && (s.dist < HIT || (s.sees && (s.dist < TOUCH || recent(s.hurt)))));
 const helpless = (s) => s.dist <= CLOSE && !recent(s.blow) && !recent(s.close); // 就在跟前，却怎么也打不着
 const hitting = (q) => mates(q).flatMap((o) => o.members.filter(fighting));
 
@@ -106,7 +111,7 @@ function requestPlan(q, lead, crew, work, level) {
   q.planning = true;
   findPath({
     dim: q.dim, from: lead.feet, to: goal, beside: true, alone: crew.length < 2, fall: SQUAD.drop, extraCost: routeCost(q, goal),
-    icy: q.members.some((s) => s.mob.matches({ families: ['frostbite'] })), // 它会把水面冻住
+    icy: q.members.some((s) => s.icy),
     ...(work && {
       maxHardness: strong.tier.max_hardness, digSpeed: strong.tier.dig_speed * hands,
       placeSeconds: strong.tier.place_seconds, blocks: able.reduce((n, s) => n + bagCount(s.bag), 0),
@@ -141,6 +146,7 @@ export function command(q, now) {
     s.dist = distance(s.pos, target.pos);
     s.close = s.dist <= CLOSE ? Math.max(s.close ?? now, q.spotAt) : undefined; // 从什么时候起就在跟前
     s.feet = footing(dim, s.pos, target.pos);
+    s.sees = (s.dist < SIGHT || s.icy) && canSee(s.mob, target.entity);
   }
   const nearest = (list) => list.reduce((a, s) => (a && a.dist <= s.dist ? a : s), undefined);
   // 有人已经打上了，就换掉队的里面最近的一只带路，把剩下的也带过去。洞口太窄挤不进去的，另开一个口
@@ -182,7 +188,8 @@ export function command(q, now) {
     if (frontier !== q.plan.frontier) { q.plan.busyAt = now; q.plan.left = Infinity; }
     q.plan.frontier = frontier;
     if (frontier < steps.length) q.plan.doneAt = undefined;
-    else if (now - (q.plan.doneAt ??= now) > 60) { q.plan = undefined; q.nextPlan = now; } // 路走完了还没碰到目标，重新算
+    else if (!q.plan.doneAt) q.plan.doneAt = q.spotAt = now; // 刚打通，跟前的几只也重新计时，先让它们自己打
+    else if (now - q.plan.doneAt > 60) { q.plan = undefined; q.nextPlan = now; } // 路走完了还没碰到目标，重新算
     for (const p of steps) if (p.place && !kindAt(dim, p.place).floor) places++;
   }
   const working = frontier < steps.length && q.canWork;
@@ -208,18 +215,22 @@ export function command(q, now) {
 
   q.lastWork = steps.findLastIndex((p) => !isReady(dim, p));
 
-  const tower = steps.findIndex((p) => p.pillar);
+  const workers = ranked.slice(0, working && wallsOf(dim, steps[frontier]).length ? undefined : 1); // 挖可以一起挖，放只要一只
+  const tower = steps.findIndex((p) => p.pillar), waiting = [], away = (s) => s.trip?.steps.length;
   for (const s of members) {
-    s.role = ranked.includes(s) ? 'engineer' : working && places > stock && s.able && crew.includes(s) ? 'hauler' : 'charger';
-    if (s.trip?.steps.length && s.role !== 'charger') s.walker.follow(s.trip.steps);
-    else if (s.role === 'engineer') s.walker.follow(steps, Math.max(0, frontier - 1));
-    else if (q.plan && s.free && (s.dist > (working ? HIT + 0.7 : CLOSE) || helpless(s))) {
-      // 其余的跟在后面，不进只能站一只的柱子
-      const end = Math.min(working ? frontier - 2 : steps.length - 1, tower < 0 ? Infinity : tower - 1);
-      const there = !working && distance(s.pos, center(steps.at(-1))) < 1; // 走到头了，被牵着的僵尸不会出手，放开它自己打
-      if (end >= 0 && !there) s.walker.follow(steps, end); else release(s);
-    } else release(s);
+    s.role = workers.includes(s) ? 'engineer' : working && places > stock && s.able && crew.includes(s) ? 'hauler' : 'charger';
+    s.post = undefined;
+    if (s.role !== 'charger' && away(s)) s.walker.follow(s.trip.steps);
+    else if (s.role === 'engineer') continue;
+    else if (!q.plan || !s.free || (s.dist < (working ? TOUCH : s.sees ? SIGHT : CLOSE) && !helpless(s))) release(s); // 到跟前了，放开它自己打
+    else if (working && s.icy && s.sees) release(s); // 看得见就扔冰球，不用干等
+    else if (working || tower >= 0) waiting.push(s);
+    else if (distance(s.pos, center(steps.at(-1))) < 1) release(s); // 走到头了
+    else s.walker.follow(steps);
   }
+  const last = Math.min(working ? frontier - 2 : steps.length - 1, tower < 0 ? Infinity : tower - 1); // 其余的跟在后面，不进只能站一只的柱子
+  if (q.plan) takePosts(q, workers.filter((s) => !away(s)), waiting, last, mates(q).flatMap((o) => (o === q ? [] : o.members)));
+  for (const s of members) s.walker.watch = s.gaze;
 }
 
 function hardest(dim, step) {

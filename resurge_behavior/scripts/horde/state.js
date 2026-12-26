@@ -13,5 +13,5 @@ export const keyOf = (c) => `${c.x},${c.y},${c.z}`;
 
 export function release(s) {
   s.walker.release();
-  s.trip = s.quarry = undefined;
+  s.trip = s.quarry = s.post = undefined;
 }

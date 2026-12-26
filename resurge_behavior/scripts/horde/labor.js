@@ -2,12 +2,14 @@
 import { system } from '@minecraft/server';
 import { bagCount, giveBlocks, putInBag } from '../core/bag.js';
 import { hardnessOf, kindAt, materialOf } from '../core/blocks.js';
-import { digBlock } from '../core/dig.js';
+import { face, isBusy, work } from '../core/body.js';
+import { chop } from '../core/dig.js';
 import { findPath } from '../core/path.js';
-import { placeBlock } from '../core/place.js';
-import { SIDES, above, center, distance, flat, shift } from '../core/space.js';
+import { isClear, placeBlock } from '../core/place.js';
+import { SIDES, center, distance, shift } from '../core/space.js';
 import { arrived, hold, standing } from '../core/walker.js';
 import { rivalsOf } from './command.js';
+import { reaches, wallsOf } from './posts.js';
 import { DIG, SQUAD, THINK, WORK, keyOf, release } from './state.js';
 
 const DEEP = 5; // 前面有这么深，就先在边缘停下，等小队决定跳下去、绕路还是铺路
@@ -40,12 +42,11 @@ export function guardEdge(s, now) {
     if (!kindAt(dim, front).open) continue;
     for (let d = 1; d <= DEEP; d++) if (!kindAt(dim, shift(front, 0, -d, 0)).open) return;
     q.edgeAt = now;
-    hold(s.mob, WORK * 3);
+    hold(mob, WORK * 3);
+    if (q.target.entity.isValid) face(mob, q.target.entity.getHeadLocation());
     return;
   }
 }
-
-const reaches = (s, c) => distance(above(s.pos, 1), center(c, 0.5)) <= DIG.reach;
 
 // 只差最后一块时先别挖穿，等其他几路也就位，一起破墙
 function waitForOthers(q, now) {
@@ -56,10 +57,9 @@ function waitForOthers(q, now) {
   return now - q.holdSince < limit;
 }
 
-function dig(s, target, now, hold = false) {
+function dig(s, target, now, wait = false) {
   if (s.squad.plan) s.squad.plan.busyAt = now;
-  s.mob.lookAt(center(target, 0.5));
-  return digBlock(s.mob, { bag: s.bag, bagSize: s.bagSize, speed: s.tier.dig_speed * (s.hunt > now ? DIG.hunt_speed : 1), target, ticks: WORK, hold });
+  chop(s.mob, { bag: s.bag, bagSize: s.bagSize, speed: s.tier.dig_speed * (s.hunt > now ? DIG.hunt_speed : 1), target, hold: wait });
 }
 
 // 就近挖一块材料，够不着就先走过去。附近没有可挖的返回 false
@@ -74,7 +74,7 @@ export function gather(s, now) {
     s.barren = !s.quarry;
   }
   if (!s.quarry) return false;
-  if (reaches(s, s.quarry)) dig(s, s.quarry, now);
+  if (reaches(s.pos, s.quarry)) dig(s, s.quarry, now);
   else if (!s.trip) {
     const { quarry } = s;
     s.trip = { steps: [] };
@@ -93,39 +93,56 @@ function abandon(q, now) {
   for (const m of q.members) release(m);
 }
 
+// 没有方块了：和旁边有方块的同伴面对面，递过来几块。身边谁也没有就自己去挖
 function supply(s, now) {
-  const giver = s.squad.members.filter((m) => m !== s && m.mob.isValid && bagCount(m.bag) > (m.role === 'engineer' ? 2 : 0) && distance(m.pos, s.pos) <= SQUAD.share_range)
-    .sort((a, b) => bagCount(b.bag) - bagCount(a.bag))[0];
+  const { mob, pos, squad } = s;
+  const giver = squad.members.filter((m) => m !== s && m.mob.isValid && bagCount(m.bag) > (m.role === 'engineer' ? 2 : 0) && distance(m.pos, pos) <= SQUAD.share_range)
+    .sort((a, b) => distance(a.pos, pos) - distance(b.pos, pos))[0];
   if (giver) {
-    giveBlocks(giver.mob, giver.bag, s.mob, s.bag, 4);
-    s.mob.dimension.playSound('random.pop', s.pos);
+    if (isBusy(giver.mob)) return;
+    work(mob, giver.mob.getHeadLocation(), 'give', () => {});
+    work(giver.mob, mob.getHeadLocation(), 'give', () => {
+      if (!mob.isValid) return;
+      giveBlocks(giver.mob, giver.bag, mob, s.bag, 4);
+      mob.dimension.playSound('random.pop', mob.location);
+    });
   } else if (!gather(s, now) && s.barren) {
     s.dry = now + 100; // 身边什么都没有，换一只来
-    if (s.squad.members.every((m) => !m.able || m.dry > now)) abandon(s.squad, now);
+    if (squad.members.every((m) => !m.able || m.dry > now)) abandon(squad, now);
   }
 }
 
-// 放一块背包里最硬的方块，不容易被玩家挖断
-function put(s, target) {
-  const type = Object.keys(s.bag).sort((a, b) => hardnessOf.get(b) - hardnessOf.get(a))[0];
-  if (!type || !placeBlock(s.mob.dimension, target, type, { by: s.mob })) return false;
-  putInBag(s.mob, s.bag, type, -1);
-  if (s.squad.plan) s.squad.plan.busyAt = system.currentTick;
-  return true;
+// 放一块背包里最硬的方块，不容易被玩家挖断。jump 为真时先跳起来，趁身子在半空垫到脚下
+function put(s, target, now, jump) {
+  const { mob, bag, squad } = s;
+  if (!isClear(mob.dimension, target, mob)) return;
+  s.ready = now + s.tier.place_seconds * 20;
+  work(mob, center(target, 0.5), 'place', () => {
+    const [type] = Object.keys(bag).sort((a, b) => hardnessOf.get(b) - hardnessOf.get(a));
+    if ((jump && mob.location.y < target.y + 0.95) || !placeBlock(mob.dimension, target, type, { by: mob })) return;
+    putInBag(mob, bag, type, -1);
+    if (squad.plan) squad.plan.busyAt = system.currentTick;
+  }, jump && (() => {
+    const { x, z } = mob.location, aim = center(target), v = mob.getVelocity();
+    mob.applyImpulse({ x: (aim.x - x) / 6 - v.x, y: 0.46 - v.y, z: (aim.z - z) / 6 - v.z }); // 落地时正好在格子中间
+  }));
 }
 
 export function build(s, now) {
   const plan = s.squad.plan, step = plan?.steps[plan.frontier], dim = s.mob.dimension;
-  if (!step || !s.walker.done || s.jump) return;
-  const walls = step.dig.filter((c) => !kindAt(dim, c).open);
+  if (!step) return;
+  const here = plan.steps[Math.max(0, plan.frontier - 1)], atFront = arrived(s.pos, here);
+  if (!atFront && !s.walker.settled) return;
+  const walls = wallsOf(dim, step);
   if (walls.length) {
     const last = walls.length === 1 && s.squad.lastWork === plan.frontier && !step.place;
-    if (reaches(s, walls[0])) dig(s, walls[0], now, last && waitForOthers(s.squad, now));
+    if (reaches(s.pos, walls[0])) dig(s, walls[0], now, last && waitForOthers(s.squad, now));
     return;
   }
   if (!step.place || kindAt(dim, step.place).floor) {
     plan.frontier++;
-    if (s.walker.steps === plan.steps) s.walker.end = Math.max(s.walker.end, plan.frontier - 1); // 去拿材料的路上，走的是另一条路
+    if (plan.frontier === plan.steps.length) release(s); // 打通了，马上冲进去
+    else if (s.walker.steps === plan.steps && !s.walker.post) s.walker.end = Math.max(s.walker.end, plan.frontier - 1); // 去拿材料的路上，走的是另一条路
     return;
   }
   // 动工前先就近把方块备够，免得铺到半路断货
@@ -139,24 +156,6 @@ export function build(s, now) {
     plan.stocked = true;
     s.trip = s.quarry = undefined;
   }
-  if (!bagCount(s.bag)) return supply(s, now);
-  const here = plan.steps[Math.max(0, plan.frontier - 1)];
-  if (now < s.ready) return;
-  if (step.pillar) {
-    if (flat(s.pos, center(here)) > 0.4 || s.pos.y < here.y - 0.1) return;
-    s.jump = { base: step.place, until: now + 20 };
-    // 僵尸会贴着柱子悬空，所以不看有没有落地，直接给足起跳速度
-    s.mob.applyImpulse({ x: 0, y: 0.46 - s.mob.getVelocity().y, z: 0 });
-    s.ready = now + s.tier.place_seconds * 20;
-  } else if (arrived(s.pos, here) && put(s, step.place)) s.ready = now + s.tier.place_seconds * 20;
-}
-
-// 跳到一格高时把方块垫到脚下
-export function finishJump(s, now) {
-  const pos = s.mob.location, aim = center(s.jump.base), v = s.mob.getVelocity();
-  s.pos = pos;
-  s.mob.applyImpulse({ x: (aim.x - pos.x) * 0.3 - v.x, y: 0, z: (aim.z - pos.z) * 0.3 - v.z });
-  const up = pos.y >= s.jump.base.y + 1;
-  if (up) put(s, s.jump.base);
-  if (up || now > s.jump.until) s.jump = undefined;
+  if (!bagCount(s.bag)) supply(s, now);
+  else if (atFront && now >= s.ready && (!step.pillar || s.mob.isOnGround)) put(s, step.place, now, step.pillar);
 }
