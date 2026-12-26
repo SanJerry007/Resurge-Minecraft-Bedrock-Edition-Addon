@@ -14,9 +14,9 @@
 			},
 			"minecraft:max_stack_size": 1,
 			"minecraft:hand_equipped": true,
-			"minecraft:damage": 8,
+			"minecraft:damage": 7,
 			"minecraft:durability": {
-				"max_durability": 1200
+				"max_durability": 1561
 			},
 			"minecraft:enchantable": {
 				"slot": "sword",
