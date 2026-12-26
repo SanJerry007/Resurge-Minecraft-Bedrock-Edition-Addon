@@ -1,0 +1,17 @@
+{
+ "blocks": {"g": "grass_block", "o": "obsidian"},
+ "floors": [
+  ["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"],
+  ["......o", "......o", "......o", "......o", "......o"],
+  ["......o", "......o", "......o", "......o", "......o"],
+  ["......o", "......o", "......o", "......o", "......o"]
+ ],
+ "yaw": 160,
+ "mobs": [
+  ["ravager:gore@0.5", 3.9, 1, 2.6, "east"],
+  ["player:iron_sword", 1.6, 1, 0.9, 120]
+ ],
+ "motes": [
+  ["dust", 5.5, 2, 2.9, 0.9, 30]
+ ]
+}

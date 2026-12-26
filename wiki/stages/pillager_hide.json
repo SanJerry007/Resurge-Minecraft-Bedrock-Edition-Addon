@@ -1,0 +1,10 @@
+{
+  "blocks": {"g": "grass_block", "p": "dark_oak_planks", "s": "short_grass", "y": "dandelion"},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"],
+    ["....s....", ".......y.", "..p......", "s........", ".....s..."],
+    [".........", ".........", "..p......", ".........", "........."]
+  ],
+  "mobs": [["pillager:crossbow", 1.25, 1, 2.6, "east"], ["player:bow", 7.2, 1, 2.6, "west"]],
+  "yaw": 135
+}

@@ -1,0 +1,8 @@
+{
+  "blocks": {"g": "grass_block", "s": "short_grass"},
+  "floors": [
+    ["gggggg", "gggggg", "gggggg", "gggggg", "gggggg"],
+    ["...s..", "......", "......", "s.....", "....s."]
+  ],
+  "mobs": [["zombie:fallen", 2.6, 1, 2.7, "east"], ["player:iron_sword", 3.6, 1, 0.9, 214]]
+}

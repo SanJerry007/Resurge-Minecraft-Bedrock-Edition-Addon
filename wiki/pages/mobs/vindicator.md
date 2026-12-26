@@ -2,42 +2,44 @@
 title: 卫道士
 category: 实体, 敌对生物, 灾厄村民
 alias: Vindicator
-brief: 使用斧攻击并劈开木质方块的灾厄村民
-almanac: 门上有斧痕，地上有木屑。木墙木门他都劈得开，石头劈不开。倒下后他会再疯几秒，血自己会流光，躲过去就行。
+brief: 会劈开木质方块的近战灾厄村民
+almanac: 木墙木门他都劈得开，石头劈不开。倒下以后他有时会再疯一阵，血自己会流光，躲过去就行。
 ---
 {{vanilla page}}
 
 {{Infobox entity|type=[[敌对生物]]
-|spawn=[[mcw:林地府邸|林地府邸]]<br>[[mcw:袭击|袭击]]<br>[[遭遇]]“行军”
-|equipment={{ItemLink|铁斧}}（可能带有[[mcw:魔咒|魔咒]]）
-|second=狂怒，{{slink||狂怒}}}}
+|images=平时:mob:vindicator;劈砍:mob:vindicator:iron_axe+swing@0.1;倒地:mob:vindicator:fallen
+|spawn=[[mcw:林地府邸|林地府邸]]<br>[[mcw:袭击|袭击]]<br>[[行军]]
+|equipment={{ItemLink|铁斧}}（可能附有[[mcw:魔咒|魔咒]]）
+|second=陷入[[#狂怒|狂怒]]，或由附近的[[唤魔者]]唤醒}}
 
-**卫道士（Vindicator）**是一种使用[[铁斧]]进行近战攻击的[[mcw:灾厄村民|灾厄村民]]。卫道士会劈开阻挡它的木质方块，受到致命伤害时可能陷入狂怒。
+**卫道士（Vindicator）**是一种使用[[铁斧]]进行近战攻击的[[mcw:灾厄村民|灾厄村民]]。卫道士会劈开自己与玩家之间的木质方块，受到[[mcw:伤害|致命伤害]]后可能重新站起并陷入狂怒。
 
 ## 生成
 
 ### 自然生成
+{{main|mcw:林地府邸|mcw:袭击}}
 
-卫道士在[[mcw:林地府邸|林地府邸]]生成时于部分房间内生成，此后不会再次生成。卫道士还会参与[[mcw:袭击|袭击]]。
+卫道士随林地府邸一同生成于部分房间内，此后不会再次生成。卫道士还会参与袭击。
 
-### 遭遇
-{{main|遭遇}}
+### 行军
+{{main|行军}}
 
-玩家于白天位于[[mcw:平原|平原]]、[[mcw:热带草原|热带草原]]、[[沙漠]]或[[mcw:针叶林|针叶林]]时，可能发生由[[掠夺者]]和卫道士组成的遭遇“行军”，由[[唤魔者]]和[[劫掠兽]]带领。
+{{thumb|stage:encounter_march|平原上的行军队伍，手持铁斧的为卫道士|width=300}}
 
-[[血月]]期间，卫道士获得[[抗性提升]]I。
+卫道士会在[[遭遇]]“行军”中与[[掠夺者]]一同来袭，数量约为掠夺者的一半。行军发生在白天的[[mcw:平原|平原]]、[[mcw:热带草原|热带草原]]、[[沙漠]]和[[mcw:针叶林|针叶林]]，由{{config:captains/ravager_rider/0/count}}只骑着[[劫掠兽]]的掠夺者带领。
 
 ### 装备
 
-卫道士生成时手持一把铁斧，这把斧有25%的概率带有随机魔咒。卫道士平时不会显示手中的斧，发现目标后才会将其举起。
+卫道士生成时持有一把铁斧，铁斧有概率附有随机魔咒，概率随[[mcw:区域难度|区域难度]]提高，最高为25%。卫道士平时不会显示手中的铁斧，发现目标后才会将其举起。
 
 ## 掉落物
 
 {{DropTable|loot_tables/entities/vindication_illager.json}}
 
-在袭击中生成的卫道士还可能掉落额外的绿宝石、[[附魔书]]、[[mcw:铁|铁]]制工具或铁制盔甲。卫道士死亡时有概率掉落手中的铁斧。
+在袭击中生成的卫道士还可能掉落额外的绿宝石、[[附魔书]]、[[mcw:铁|铁]]制工具或铁制盔甲。
 
-夜间被玩家杀死的卫道士有概率掉落1个[[月亮碎片]]。处于第二条命的卫道士死亡时，可能掉落[[残魂]]，{{slink||狂怒}}。
+卫道士死亡时有概率掉落手中的铁斧。卫道士在夜间被玩家杀死时还可能掉落1个[[月亮碎片]]。
 
 ### 经验值
 
@@ -45,78 +47,81 @@ almanac: 门上有斧痕，地上有木屑。木墙木门他都劈得开，石�
 
 ## 行为
 
-### 攻击
-
-卫道士会追赶并攻击目标。普通难度下，卫道士的基础[[mcw:近战攻击|近战攻击]]伤害为{{hp|@:components/minecraft:attack/damage}}。
-
-卫道士会主动攻击32格内的以下目标：
-
-| 目标 | 条件 |
-|---|---|
-| 玩家、[[村民]]和[[流浪商人]] | 无需看见目标 |
-| [[铁傀儡]]、[[雪傀儡]]、[[守夜人]]和[[生物关系|僵尸族]] | 需要看见目标 |
-
-受到攻击时，卫道士会反击除灾厄村民以外的攻击者。卫道士与其他生物的敌对关系见[[生物关系]]。
-
 ### 劈开木质方块
 
-{{thumb|stage:vindicator_chop|卫道士劈开木墙}}
+{{thumb|stage:vindicator_chop|正在劈开木墙的卫道士|width=300}}
 
-玩家位于{{config:illager/vindicator/range}}格内，但卫道士无法看见玩家时，卫道士会寻找通往玩家的路线，并劈开路线上的木质方块。卫道士可以劈开的方块需要满足以下条件：
+当卫道士与最近的玩家相距不超过{{config:illager/vindicator/range}}格，且视线被方块阻隔时，卫道士会寻找通往玩家的路线，并用斧劈开路线上的木质方块。可以劈开的方块需要同时满足以下条件：
 
-- 适合使用[[mcw:斧|斧]]破坏，例如[[木板]]、[[原木]]和[[木门]]。
+- 适合用[[mcw:斧|斧]]破坏，例如[[木板]]、[[原木]]和[[木门]]。
 - [[mcw:硬度|硬度]]不超过{{config:illager/vindicator/max_hardness}}。
-- 不是[[箱子]]、[[木桶]]等[[mcw:容器|容器]]。
+- 没有[[mcw:物品栏|物品栏]]。[[箱子]]和[[木桶]]等方块不会被劈开。
 
-单只卫道士劈开方块所需的时间取决于方块的硬度：
+石头、泥土和金属等其他方块不会被劈开，卫道士会绕过它们，或在木质方块处开出通道。
 
-| 方块 | 硬度 | 时间（秒） |
+劈开一个方块所需的时间（秒）为硬度 × {{config:dig/seconds_per_hardness}} ÷ {{config:illager/vindicator/dig_speed}}，以下是部分方块的时间：
+
+{{wikitable|center}}
+| 方块 | 硬度 | 时间 |
 |---|---|---|
-| {{BlockLink|书架}} | 1.5 | 1.25 |
-| {{BlockLink|橡木木板}} | 2 | 1.67 |
-| {{BlockLink|橡木原木|id=oak_log}} | 2 | 1.67 |
-| {{BlockLink|工作台}} | 2.5 | 2.08 |
-| {{BlockLink|橡木门|id=wooden_door}} | 3 | 2.5 |
+| {{BlockLink|书架}} | 1.5 | 约1.25秒 |
+| {{BlockLink|橡木木板}}<br>{{BlockLink|橡木原木|id=oak_log}} | 2 | 约1.67秒 |
+| {{BlockLink|工作台}} | 2.5 | 约2.08秒 |
+| {{BlockLink|橡木门|id=wooden_door}} | 3 | 约2.5秒 |
 
-多只生物可以同时破坏同一个方块，进度由它们共享。被劈开的方块会作为[[mcw:物品（实体）|物品]]掉落。
+至多{{config:dig/workers}}只卫道士可以同时劈砍一个方块，进度累加；5秒内没有卫道士劈砍时，进度清零。被劈开的方块会正常掉落。每秒可以劈开的方块数量受到限制，参见[[挖掘]]。
 
-石质、金属和泥土类方块不会被卫道士破坏。看见玩家，或玩家离开范围后，卫道士会停止劈砍。当游戏规则{{gamerule|mobGriefing}}为`false`时，卫道士不会破坏方块。
+出现以下任意一种情况时，卫道士停止劈砍：
 
-### 破门
-
-在袭击中生成的卫道士会在追赶目标时破坏木门，这一行为仅发生在普通和困难难度。破坏一扇门需要{{@:component_groups/minecraft:raid_configuration/minecraft:annotation.break_door/break_time}}秒，与劈开木质方块的行为相互独立。
+- 卫道士能够看见玩家。
+- 玩家与卫道士的距离超过{{config:illager/vindicator/range}}格。
+- 游戏规则{{gamerule|mobGriefing}}变为`false`。
 
 ### 狂怒
 {{main|死而复生}}
 
-{{thumb|stage:vindicator_berserk|陷入狂怒的卫道士，周围出现红色光点}}
+{{thumb|stage:vindicator_berserk|玩家用盾牌抵挡陷入狂怒的卫道士|width=300}}
 
-卫道士受到[[mcw:伤害|致命伤害]]时，有概率陷入狂怒：
+卫道士受到致命伤害时，有概率不死亡，而是倒在地上：
 
-{{Moon table|陷入狂怒的概率=pct config:illager/vindicator/berserk_chance}}
+{{Moon table|触发概率=pct config:illager/vindicator/berserk_chance}}
 
-狂怒持续{{config:illager/vindicator/berserk_seconds}}秒，在此期间卫道士发生以下变化：
+倒地的卫道士在{{convert|config:second_life/still_ticks}}内静止不动，随后用{{convert|config:second_life/rise_ticks}}起身，在此期间不会受到伤害，也不会造成伤害。起身后，卫道士陷入**狂怒**，持续{{config:illager/vindicator/berserk_seconds}}秒：
 
-- [[mcw:生命值|生命值]]变为最大生命值的{{pct config:illager/vindicator/berserk_health}}。
-- 获得[[力量]]I和[[速度]]II。
-- 攻击32格内除灾厄村民以外的所有生物，无需看见目标。
-- 不再劈开木质方块。
+- 生命值变为最大值的{{pct config:illager/vindicator/berserk_health}}，并在{{config:illager/vindicator/berserk_seconds}}秒内均匀流失，耗尽时卫道士死亡。
+- 获得[[力量]]I和[[速度]]II效果。
+- 身上不断落下铁锈色的尘土。
 
-狂怒的卫道士周围持续出现红色光点。时间结束后，卫道士死亡。卫道士在狂怒期间仍可被杀死。
+卫道士在狂怒期间仍会受到伤害，可以提前被杀死。因生命值耗尽而死亡时，掉落的物品和经验与被直接杀死时相同。每只卫道士只进行一次判定。
 
-被[[断生之刃]]杀死的卫道士不会陷入狂怒。
+以下情况下，卫道士不会陷入狂怒：
+
+- 掉入[[mcw:虚空|虚空]]或被[[mcw:命令|命令]]杀死。
+- 被主手持有[[割耳刀]]的玩家以[[mcw:近战攻击|近战攻击]]杀死。
+
+### 被唤魔者唤醒
+{{main|唤魔者}}
+
+没有触发狂怒的卫道士受到致命伤害时，若{{config:illager/evoker/range}}格内有存活的[[唤魔者]]，则会倒地等待唤醒。被唤醒的卫道士重新站起，生命值为最大值的{{pct config:illager/evoker/raised_health}}，再次受到致命伤害时直接死亡。陷入过狂怒的卫道士不能被唤醒。
+
+### 攻击
+
+卫道士会追赶目标，并以近战攻击造成伤害，在普通难度下的基础伤害为{{hp|@:components/minecraft:attack/damage}}。卫道士的攻击目标、反击规则以及对[[嘎枝]]的躲避与[[掠夺者]]相同，参见[[灾厄村民]]。
+
+在袭击中生成的卫道士还会破坏挡住去路的木门，仅限普通和困难难度。以这种方式破坏一扇门需要{{@:component_groups/minecraft:raid_configuration/minecraft:annotation.break_door/break_time}}秒。
 
 ### 命名
 
-使用[[命名牌]]将卫道士命名为“Johnny”后，它会攻击32格内除灾厄村民以外的所有生物。将其改为其他名称后，这一行为停止。
+使用[[命名牌]]将卫道士命名为“Johnny”后，它会主动攻击{{@:component_groups/minecraft:vindicator_johnny/minecraft:behavior.nearest_attackable_target/entity_types/0/max_dist}}格内除灾厄村民以外的所有生物，且不需要看见目标。改为其他名称后，卫道士恢复原有的攻击目标。
 
-### 其他行为
+### 月亮活动
+{{main|月亮活动}}
 
-卫道士会远离8格内的[[嘎枝]]。卫道士死亡后，附近的唤魔者可能将其唤回。
+在[[血月]]的夜晚，[[mcw:主世界|主世界]]中的卫道士获得持续至夜晚结束的[[抗性提升]]I效果，在[[日蚀]]的夜晚则获得[[速度]]I效果。
 
 ## 音效
 
-{{Sound table|空闲时随机播放=mob.vindicator.idle 1 0.8–1.2|在袭击中获胜=mob.vindicator.celebrate 1 0.8–1.2|受伤=mob.vindicator.hurt 1 0.8–1.2|死亡=mob.vindicator.death 1 0.8–1.2|陷入狂怒=mob.vindicator.celebrate 2 0.6|方块/正在劈开木质方块=hit.wood}}
+{{Sound table|空闲时随机播放=mob.vindicator.idle 1.0 0.8–1.2|在袭击中获胜=mob.vindicator.celebrate 1.0 0.8–1.2|受伤=mob.vindicator.hurt 1.0 0.8–1.2|死亡=mob.vindicator.death 1.0 0.8–1.2|倒地=mob.vindicator.death 1.0 1.0|起身并陷入狂怒=mob.vindicator.celebrate 1.0 0.6|被唤魔者唤醒=mob.vindicator.idle 1.5 0.6|方块/劈砍木质方块=hit.wood 1.0 1.0}}
 
 ## 数据值
 
@@ -126,24 +131,24 @@ almanac: 门上有斧痕，地上有木屑。木墙木门他都劈得开，石�
 
 ## 历史
 
-{{HistoryTable|0.3.0=卫道士与僵尸族现在会互相主动攻击。;;卫道士的索敌范围现在为32格。;;卫道士现在会攻击幼年村民。
-|0.4.0=卫道士现在会劈开阻挡它的木质方块。;;卫道士死亡时可能陷入狂怒。;;卫道士现在会在遭遇中出现。}}
+{{HistoryTable|0.3.0=卫道士与僵尸族现在会互相主动攻击。;;将索敌范围由16格增加至32格。;;袭击中的卫道士现在会攻击幼年村民。
+|0.4.0=卫道士现在会劈开自己与玩家之间的木质方块。;;卫道士受到致命伤害后，现在可能重新站起并陷入狂怒。;;倒地的卫道士现在可以被唤魔者唤醒。;;卫道士现在会在行军中出现。}}
 
 ## 你知道吗
 
-- 狂怒结束后死亡的卫道士同样可以被唤魔者唤回，被唤回的卫道士会重新判定是否陷入狂怒。
-- 陷入狂怒与命名为“Johnny”使用相同的攻击目标。
+- 木门的硬度高于木板，因此卫道士劈开木墙比劈开木门更快。
+- 卫道士从地上起身时的叫声，是它在袭击中获胜时发出的叫声，音高较低。
 
 ## 画廊
 
-{{gallery|mob:vindicator:iron_axe=卫道士|stage:vindicator_chop=劈开木墙|stage:vindicator_berserk=狂怒|stage:pillager_march=行军}}
+{{gallery|stage:pillager_march=沙漠中的行军队伍|stage:dig_vindicator=劈开木墙的两只卫道士|stage:relations_illager=互相攻击的僵尸族与灾厄村民|height=170}}
 
 ## 参见
 
 - {{EntityLink|掠夺者}}
 - {{EntityLink|唤魔者}}
 - [[挖掘]]
-- [[遭遇]]
+- [[死而复生]]
 
 ## 导航
 

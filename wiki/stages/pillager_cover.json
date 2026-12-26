@@ -1,45 +1,8 @@
 {
- "blocks": {
-  "g": "grass_block",
-  "p": "dark_oak_planks"
- },
- "floors": [
-  [
-   "ggggggg",
-   "ggggggg",
-   "ggggggg",
-   "ggggggg",
-   "ggggggg"
+  "blocks": {"g": "grass_block", "p": "dark_oak_planks", "s": "short_grass", "y": "dandelion"},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"],
+    ["....s....", ".......y.", "..p......", "s........", ".....s..."]
   ],
-  [
-   ".......",
-   ".......",
-   "..p....",
-   ".......",
-   "......."
-  ],
-  [
-   ".......",
-   ".......",
-   "..p....",
-   ".......",
-   "......."
-  ]
- ],
- "mobs": [
-  [
-   "pillager:crossbow",
-   1.2,
-   1,
-   2.6,
-   "east"
-  ],
-  [
-   "player:iron_sword",
-   5.6,
-   1,
-   2.4,
-   90
-  ]
- ]
+  "mobs": [["pillager:crossbow+place@0.2", 1.5, 1, 2.5, "east"], ["player:iron_sword", 7.2, 1, 2.6, "west"]]
 }

@@ -1,67 +1,11 @@
 {
- "blocks": {
-  "g": "grass_block",
-  "o": "oak_planks",
-  "l": [
-   "oak_log",
-   {
-    "pillar_axis": "y"
-   }
-  ]
- },
- "floors": [
-  [
-   "ggggggg",
-   "ggggggg",
-   "ggggggg",
-   "ggggggg",
-   "ggggggg"
+  "blocks": {"g": "grass_block", "f": "spruce_planks", "o": "oak_planks", "l": ["oak_log", {"pillar_axis": "y"}], "s": "short_grass"},
+  "floors": [
+    ["ggggffff", "ggggffff", "ggggffff", "ggggffff", "gggggggg"],
+    ["...llooo", "s..o....", "...o....", "........", ".s......"],
+    ["...llooo", "...o....", "...o....", "...o....", "........"],
+    ["...llooo", "...o....", "...o....", "...o....", "........"]
   ],
-  [
-   "...l...",
-   "...o...",
-   "...o...",
-   ".......",
-   "......."
-  ],
-  [
-   "...l...",
-   "...o...",
-   "...o...",
-   ".......",
-   "......."
-  ],
-  [
-   "...l...",
-   "...o...",
-   "...o...",
-   "...o...",
-   "......."
-  ]
- ],
- "mobs": [
-  [
-   "vindicator:iron_axe",
-   1.9,
-   1,
-   3.5,
-   "east"
-  ],
-  [
-   "player:iron_sword",
-   5.6,
-   1,
-   3.2,
-   90
-  ]
- ],
- "motes": [
-  ["dust",
-   3.5,
-   2,
-   3.5,
-   0.6,
-   10
-  ]
- ]
+  "mobs": [["vindicator:iron_axe+swing@0.1", 2.1, 1, 3.5, "east"], ["player:iron_sword", 6.3, 1, 3.1, "west"]],
+  "items": [["minecraft:oak_planks", 4.4, 1, 3.6]]
 }

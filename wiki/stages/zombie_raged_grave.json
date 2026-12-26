@@ -1,12 +1,10 @@
 {
-  "blocks": {"g": "grass_block", "p": "podzol", "c": "coarse_dirt", "s": ["resurge:gravestone", {}], "m": "moss_carpet"},
+  "blocks": {"s": ["resurge:gravestone", {"minecraft:cardinal_direction": "south", "resurge:asleep": false}], "g": "grass_block", "e": "dirt", "p": "podzol", "c": "coarse_dirt", "f": "fern"},
   "floors": [
-    ["gggggg", "ggppgg", "ggccgg", "ggccgg", "gggggg"],
-    ["......", "..s...", "", "", ""]
+    ["......", "......", "..e...", "..e...", "......"],
+    ["gggpgg", "gpgggg", "gg.ggg", "gg.gpg", "ggggcg"],
+    ["f.....", "..s...", "....f.", "", ""]
   ],
-  "mobs": [
-    ["zombie_raged", 2.6, 1, 2.8, "south"],
-    ["zombie_raged", 4.2, 1, 2, "south"]
-  ],
-  "motes": [["dust", 2.4, 1.3, 2.8, 0.8, 14]]
+  "mobs": [["zombie_raged:zombie_leather_chestplate", 2.5, 0.9, 3, 140], ["player", 4.2, 2, 4.4, 310]],
+  "motes": [["dust", 2.5, 2.2, 3, 0.7, 22]]
 }

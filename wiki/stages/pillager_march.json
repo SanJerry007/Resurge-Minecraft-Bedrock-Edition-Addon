@@ -1,68 +1,18 @@
 {
- "blocks": {
-  "g": "grass_block"
- },
- "floors": [
-  [
-   "gggggggg",
-   "gggggggg",
-   "gggggggg",
-   "gggggggg",
-   "gggggggg",
-   "gggggggg",
-   "gggggggg",
-   "gggggggg"
+  "blocks": {"s": "sand", "c": "cactus", "d": "deadbush"},
+  "floors": [
+    ["sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss"],
+    [".......d.", "c........", ".........", ".........", "d........", "........d", ".........", "........."],
+    [".........", "c........", ".........", ".........", ".........", ".........", "........."]
+  ],
+  "mobs": [
+    ["ravager", 3.95, 1, 2.35, 120],
+    ["pillager:crossbow", 3.7, 2.75, 2.5, 120],
+    ["pillager:crossbow", 4.4, 1, 5.5, 118],
+    ["pillager:crossbow", 6.7, 1, 2.7, 122],
+    ["pillager:crossbow", 2.3, 1, 4.8, 116],
+    ["pillager:crossbow", 5.4, 1, 0.9, 125],
+    ["vindicator", 6.5, 1, 5, 120],
+    ["vindicator", 1.6, 1, 3, 115]
   ]
- ],
- "mobs": [
-  [
-   "pillager:crossbow",
-   2,
-   1,
-   5.6,
-   "south"
-  ],
-  [
-   "pillager:crossbow",
-   4,
-   1,
-   6.2,
-   "south"
-  ],
-  [
-   "pillager:crossbow",
-   6.2,
-   1,
-   5.4,
-   "south"
-  ],
-  [
-   "vindicator:iron_axe",
-   1.6,
-   1,
-   3.4,
-   "south"
-  ],
-  [
-   "vindicator:iron_axe",
-   6,
-   1,
-   3,
-   "south"
-  ],
-  [
-   "ravager",
-   4,
-   1,
-   3.4,
-   "south"
-  ],
-  [
-   "evocation_illager",
-   3,
-   1,
-   1,
-   "south"
-  ]
- ]
 }

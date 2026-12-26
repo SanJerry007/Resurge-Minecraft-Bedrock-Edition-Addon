@@ -1,60 +1,18 @@
 {
- "blocks": {
-  "g": "grass_block"
- },
+ "blocks": {"g": "grass_block"},
  "floors": [
-  [
-   "gggggggggg",
-   "gggggggggg",
-   "gggggggggg",
-   "gggggggggg",
-   "gggggggggg"
-  ]
+  ["gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg"]
  ],
  "mobs": [
-  [
-   "ravager",
-   1.8,
-   1,
-   2.5,
-   "east"
-  ],
-  [
-   "player:iron_sword",
-   8.4,
-   1,
-   2.5,
-   90
-  ]
+  ["ravager:gore@0.25", 1.9, 1, 2.5, "east"],
+  ["player:iron_sword", 7.6, 1, 2.5, "west"]
  ],
  "motes": [
-  ["dust",
-   3.6,
-   1.4,
-   2.5,
-   0.7,
-   5
-  ],
-  ["dust",
-   4.8,
-   1.4,
-   2.5,
-   0.7,
-   5
-  ],
-  ["dust",
-   6,
-   1.4,
-   2.5,
-   0.7,
-   5
-  ],
-  ["dust",
-   7.2,
-   1.4,
-   2.5,
-   0.7,
-   5
-  ]
+  ["dust", 2.9, 1.2, 3.1, 0.5, 16],
+  ["dust", 3.9, 1.25, 2.5, 0.35, 9],
+  ["dust", 5.4, 1.25, 2.5, 0.35, 9],
+  ["dust", 6.9, 1.25, 2.5, 0.35, 9],
+  ["dust", 8.4, 1.25, 2.5, 0.35, 9],
+  ["dust", 9.6, 1.25, 2.5, 0.35, 9]
  ]
 }

@@ -2,37 +2,39 @@
 title: 掠夺者
 category: 实体, 敌对生物, 灾厄村民
 alias: Pillager, 灾厄村民#灾厄村民
-brief: 使用弩攻击并放置木板作为掩体的灾厄村民
-almanac: 地上立着木板，是它们留下的。它们就地立块木板挡箭，绕到侧面打。
+brief: 射箭后竖起木板躲避的灾厄村民
+almanac: 地上立着木板，是它们留下的。它们放完箭就立起木板，躲在后面装填，绕到侧面打。
 ---
 {{vanilla page}}
 
 {{Infobox entity|type=[[敌对生物]]
-|spawn=[[mcw:掠夺者前哨站|掠夺者前哨站]]<br>[[mcw:灾厄巡逻队|灾厄巡逻队]]<br>[[mcw:袭击|袭击]]<br>[[遭遇]]“行军”
-|equipment={{ItemLink|弩}}（可能带有[[mcw:魔咒|魔咒]]）}}
+|images=平时:mob:pillager;放置木板:mob:pillager:crossbow+place@0.2;倒地:mob:pillager:fallen
+|damage=**远程攻击：**<br>{{hp|3|4}}（普通难度）<br>{{@:component_groups/minecraft:ranged_attack/minecraft:behavior.ranged_attack/attack_range/max}}格内<br>**近战攻击（水下）：**<br>{{AutoDmg|@:component_groups/minecraft:melee_attack/minecraft:attack/damage}}
+|spawn=[[mcw:灾厄巡逻队|灾厄巡逻队]]<br>[[mcw:掠夺者前哨站|掠夺者前哨站]]<br>[[mcw:袭击|袭击]]<br>[[行军]]
+|equipment={{ItemLink|弩}}（可能附有[[mcw:魔咒|魔咒]]）
+|second=由附近的[[唤魔者]]唤醒}}
 
-**掠夺者（Pillager）**是一种使用[[弩]]进行远程攻击的[[mcw:灾厄村民|灾厄村民]]。掠夺者射箭后会在身前放置[[mcw:深色橡木木板|深色橡木木板]]，并在其后方装填。
+**掠夺者（Pillager）**是一种使用[[弩]]的[[mcw:灾厄村民|灾厄村民]]。掠夺者射箭后会竖起木板并躲在后方装填，倒下后可能被附近的[[唤魔者]]唤醒。
 
 ## 生成
 
 ### 自然生成
+{{main|mcw:灾厄巡逻队|mcw:掠夺者前哨站|mcw:袭击}}
 
-掠夺者以[[mcw:灾厄巡逻队|灾厄巡逻队]]的形式在[[mcw:主世界|主世界]]地表生成。每支巡逻队由2至5只掠夺者组成，其中一只为[[mcw:袭击队长|袭击队长]]。巡逻队生成于距离玩家24至48格处，不会在[[mcw:蘑菇岛|蘑菇岛]]生成。
+掠夺者以灾厄巡逻队的形式生成于[[mcw:主世界|主世界]]的地表。每支巡逻队由2至5只掠夺者组成，其中1只为[[mcw:袭击队长|袭击队长]]，生成在距离玩家24至48格、亮度不高于7的位置。巡逻队不会在[[mcw:蘑菇岛|蘑菇岛]]生成。
 
-掠夺者还会在[[mcw:掠夺者前哨站|掠夺者前哨站]]内持续生成，并参与[[mcw:袭击|袭击]]。
+掠夺者也会在掠夺者前哨站中不断生成，并参与袭击。在袭击中，部分[[劫掠兽]]由掠夺者骑乘。
 
-### 遭遇
-{{main|遭遇}}
+### 行军
+{{main|行军}}
 
-{{thumb|stage:pillager_march|由唤魔者和劫掠兽带领的行军队伍}}
+{{thumb|stage:pillager_march|沙漠中的行军队伍，由骑着劫掠兽的掠夺者带领|width=300}}
 
-玩家于白天位于[[mcw:平原|平原]]、[[mcw:热带草原|热带草原]]、[[沙漠]]或[[mcw:针叶林|针叶林]]时，可能发生由掠夺者和[[卫道士]]组成的遭遇“行军”，由[[唤魔者]]和[[劫掠兽]]带领。队伍中的掠夺者约为卫道士的两倍。来袭之前，玩家会听到号角声。
-
-[[血月]]期间，掠夺者获得[[抗性提升]]I。
+掠夺者会在[[遭遇]]“行军”中来袭。行军发生在白天的[[mcw:平原|平原]]、[[mcw:热带草原|热带草原]]、[[沙漠]]和[[mcw:针叶林|针叶林]]，来袭之前，玩家会听到号角声。队伍由{{config:captains/ravager_rider/0/count}}只[[头领|劫掠兽骑士]]带领，即骑着劫掠兽的掠夺者。除头领外，掠夺者的数量约为[[卫道士]]的两倍。
 
 ### 装备
 
-掠夺者生成时手持一把弩，这把弩有概率带有随机魔咒。袭击队长额外佩戴一面[[mcw:不祥旗帜|不祥旗帜]]。
+掠夺者生成时持有一把弩，弩有概率附有随机魔咒，概率随[[mcw:区域难度|区域难度]]提高，最高为10%。袭击队长还佩戴着一面[[mcw:不祥旗帜|不祥旗帜]]。
 
 ## 掉落物
 
@@ -46,7 +48,7 @@ almanac: 地上立着木板，是它们留下的。它们就地立块木板挡�
 | 袭击 | 除上表中的物品外，还可能掉落[[绿宝石]]、[[附魔书]]、[[mcw:铁|铁]]制工具或铁制盔甲 |
 | 袭击队长 | 被玩家杀死时掉落1个[[不祥之瓶]]，佩戴的不祥旗帜必定掉落 |
 
-掠夺者死亡时有概率掉落手中的弩。夜间被玩家杀死的掠夺者有概率掉落1个[[月亮碎片]]。
+掠夺者死亡时有概率掉落手中的弩。掠夺者在夜间被玩家杀死时还可能掉落1个[[月亮碎片]]。
 
 ### 经验值
 
@@ -54,56 +56,64 @@ almanac: 地上立着木板，是它们留下的。它们就地立块木板挡�
 
 ## 行为
 
+### 掩体
+
+{{thumb|stage:pillager_cover|掠夺者射箭后在身前放置木板|width=300}}
+
+{{thumb|stage:pillager_hide|躲在木板后方的掠夺者|side=left}}
+
+掠夺者射出箭后，会在身前朝向最近玩家的一侧放置2块[[mcw:深色橡木木板|深色橡木木板]]，上下叠放成2格高的掩体，并在其后方停留{{convert|config:illager/pillager/reload_ticks}}。木板可以挡住箭。附有[[mcw:多重射击|多重射击]]的弩一次射出多支箭时，掠夺者只会躲避一次。
+
+若上一次放置的木板仍然存在，且与掠夺者的距离不足{{config:illager/pillager/return_distance}}格，则掠夺者不会放置新的木板，而是跑到原有木板背对玩家的一侧，并停留同样长的时间；若没有可以到达该处的路线，则不会躲避。每只掠夺者只会记住最近一次放置的木板。
+
+木板在放置{{config:illager/pillager/cover_seconds}}秒后碎裂，不会掉落物品，原先位于该处的草和花随之恢复。在此之前，玩家可以将其破坏并获得木板。
+
+以下情况下，掠夺者射箭后不会放置木板：
+
+- 最近的玩家与掠夺者的距离不足3格，或始终超过48格。
+- 掠夺者正在[[mcw:骑乘|骑乘]]其他生物。
+- 身前的位置已有方块，上方没有空间，或下方没有可供支撑的方块。
+- 身前的位置有玩家或其他生物。
+- 附近由怪物放置的方块已达到上限，参见[[搭建]]。
+- 游戏规则{{gamerule|mobGriefing}}为`false`。
+
+### 第二条命
+{{main|唤魔者}}
+
+{{thumb|stage:evocation_illager_raise|唤魔者举起双手，唤醒倒地的掠夺者|width=300}}
+
+掠夺者自身没有[[死而复生|第二条命]]，但可以被[[唤魔者]]唤醒。{{config:illager/evoker/range}}格内有存活的唤魔者时，受到[[mcw:伤害|致命伤害]]的掠夺者会倒在地上，在被唤醒之前不会受到伤害，也不会行动。被唤醒的掠夺者重新站起，生命值为最大值的{{pct config:illager/evoker/raised_health}}。
+
+若掠夺者在{{config:illager/evoker/fallen_seconds}}秒内没有被唤醒，或附近不再有存活的唤魔者，则倒地的掠夺者死亡。每只掠夺者只能倒地一次，被唤醒后再次受到致命伤害时直接死亡。
+
 ### 攻击
 
-掠夺者向{{@:component_groups/minecraft:ranged_attack/minecraft:behavior.ranged_attack/attack_range/max}}格内的目标射箭，目标超出这一距离时会先向其靠近。掠夺者完全位于[[水]]中时改用[[mcw:近战攻击|近战攻击]]，普通难度下每次造成{{hp|@:component_groups/minecraft:melee_attack/minecraft:attack/damage}}伤害。
+掠夺者会靠近目标，并向{{@:component_groups/minecraft:ranged_attack/minecraft:behavior.ranged_attack/attack_range/max}}格内的目标射箭，在普通难度下每支[[箭]]造成{{hp|3|4}}伤害。完全没入[[水]]中的掠夺者改用[[mcw:近战攻击|近战攻击]]，在普通难度下每次造成{{hp|@:component_groups/minecraft:melee_attack/minecraft:attack/damage}}伤害，离开水后恢复射箭。
+
+掠夺者向玩家射击时，会根据玩家当时的移动速度提前瞄准。预判的程度和箭的散布由[[月亮等级]]决定，与[[骷髅]]相同。预判为100%时，箭瞄准匀速移动的玩家将要到达的位置；散布越小，箭偏离瞄准位置的程度越低：
+
+{{Moon table|预判=pct config:archer/lead|散布=config:archer/spread}}
+
+掠夺者向玩家以外的目标射击时不会预判。
 
 ### 灾厄村民
 
-掠夺者、[[卫道士]]和[[唤魔者]]具有以下共同的行为。它们会主动攻击32格内的目标：
+掠夺者、[[卫道士]]和[[唤魔者]]有以下共同的行为：
 
-| 目标 | 条件 |
-|---|---|
-| 玩家、[[村民]]和[[流浪商人]] | 无需看见目标 |
-| [[铁傀儡]]、[[雪傀儡]]、[[守夜人]]和[[生物关系|僵尸族]] | 需要看见目标 |
+- 主动攻击{{@:components/minecraft:behavior.nearest_attackable_target/entity_types/0/max_dist}}格内的玩家、[[村民]]和[[流浪商人]]，且不需要看见目标。对于同样距离内的[[铁傀儡]]、[[雪傀儡]]、[[守夜人]]和[[生物关系|僵尸族]]，只有在看见时才会攻击。
+- 在{{@:components/minecraft:follow_range/value}}格内追踪目标。
+- 受到攻击时，反击{{@:components/minecraft:behavior.hurt_by_target/entity_types/max_dist}}格内的攻击者，其他灾厄村民除外。
+- 远离{{@:components/minecraft:behavior.avoid_mob_type/entity_types/0/max_dist}}格内的[[嘎枝]]。
+- 游戏规则{{gamerule|mobGriefing}}为`true`时，拾取{{@:components/minecraft:behavior.pickup_items/max_dist}}格内的不祥旗帜。
 
-受到攻击时，它们会反击64格内的攻击者，但不会反击其他灾厄村民。它们会远离8格内的[[嘎枝]]，并会捡起附近的[[mcw:不祥旗帜|不祥旗帜]]。
+### 月亮活动
+{{main|月亮活动}}
 
-### 预判射击
-
-掠夺者射出的[[箭]]会瞄准玩家将要到达的位置。[[月亮|月亮等级]]越高，对玩家移动的预判越准确，箭的散布越小：
-
-{{Moon table|预判的准度=pct config:archer/lead|箭的散布=config:archer/spread}}
-
-准度为100%时，箭会射向匀速移动的玩家在箭抵达时所处的位置。玩家在箭射出后改变方向即可避开。箭的瞄准方式与[[骷髅]]相同。
-
-### 放置掩体
-
-{{thumb|stage:pillager_cover|掠夺者躲在深色橡木木板后方}}
-
-掠夺者射箭后，若与玩家的距离不小于3格，会在身前朝向玩家的一侧放置2块深色橡木木板，上下叠放，形成2格高的掩体。木板可以阻挡箭和玩家的视线。
-
-若掠夺者先前放置的木板仍然存在，且距离不超过{{config:illager/pillager/return_distance}}格，则掠夺者不会放置新的木板，而是跑到原有木板背对玩家的一侧，并停留{{convert|config:illager/pillager/reload_ticks}}装填。
-
-放置木板需要满足以下条件：
-
-- 身前的位置下方有可供支撑的方块，且上方有空间。
-- 没有其他生物或玩家占据该位置。
-- 游戏规则{{gamerule|mobGriefing}}为`true`。
-
-木板在放置{{config:illager/pillager/cover_seconds}}秒后消失，不会掉落物品。在此之前，玩家可以将其破坏并获得木板。
-
-### 与同伴配合
-
-掠夺者死亡后，附近的[[唤魔者]]可能将其唤回。被唤回的掠夺者拥有一半的最大生命值，再次死亡后无法再被唤回。
-
-掠夺者可以骑乘劫掠兽。在袭击中，部分劫掠兽生成时由掠夺者骑乘。
-
-掠夺者没有[[死而复生|第二条命]]，不会在受到致命伤害后继续行动。
+在[[血月]]的夜晚，主世界中的掠夺者获得持续至夜晚结束的[[抗性提升]]I效果，在[[日蚀]]的夜晚则获得[[速度]]I效果。
 
 ## 音效
 
-{{Sound table|空闲时随机播放=mob.pillager.idle 1 0.8–1.2|在袭击中获胜=mob.pillager.celebrate 1 0.8–1.2|受伤=mob.pillager.hurt 1 0.8–1.2|死亡=mob.pillager.death 1 0.8–1.2|方块/放置或移除木板=dig.gravel|遭遇行军即将发生=raid.horn 5 0.8}}
+{{Sound table|空闲时随机播放=mob.pillager.idle 1.0 0.8–1.2|在袭击中获胜=mob.pillager.celebrate 1.0 0.8–1.2|受伤=mob.pillager.hurt 1.0 0.8–1.2|死亡=mob.pillager.death 1.0 0.8–1.2|倒地=mob.pillager.death 1.0 1.0|被唤魔者唤醒=mob.pillager.idle 1.5 0.6|方块/放置木板=dig.wood 1.0 1.0|方块/木板碎裂=dig.wood 0.5 1.0}}
 
 ## 数据值
 
@@ -113,17 +123,17 @@ almanac: 地上立着木板，是它们留下的。它们就地立块木板挡�
 
 ## 历史
 
-{{HistoryTable|0.3.0=掠夺者与僵尸族现在会互相主动攻击。;;掠夺者的索敌范围现在为32格。;;掠夺者现在会攻击幼年村民。
-|0.4.0=掠夺者现在会在射箭后放置木板作为掩体。;;掠夺者的箭现在会预判玩家的移动。;;掠夺者现在会在遭遇中出现。}}
+{{HistoryTable|0.3.0=掠夺者与僵尸族现在会互相主动攻击。;;将索敌范围由16格增加至32格。;;袭击中的掠夺者现在会攻击幼年村民。
+|0.4.0=掠夺者现在会在射箭后放置木板作为掩体。;;掠夺者现在会预判玩家的移动。;;倒地的掠夺者现在可以被唤魔者唤醒。;;掠夺者现在会在行军中出现，并骑着劫掠兽带领队伍。}}
 
 ## 你知道吗
 
-- 掠夺者每次只会记住最近放置的一处掩体。
-- 掠夺者放置的木板消失前若被替换为其他方块，则替换后的方块不会消失。
+- 木板碎裂前，若该处已被换成其他方块，则换上的方块不受影响。
+- 即使游戏规则{{gamerule|mobGriefing}}为`false`，掠夺者仍会跑到先前放置的木板后方。
 
 ## 画廊
 
-{{gallery|mob:pillager:crossbow=掠夺者|stage:pillager_cover=放置掩体|stage:pillager_march=行军|stage:ravager_rider=骑乘劫掠兽的掠夺者}}
+{{gallery|stage:ravager_rider=骑着劫掠兽的掠夺者|stage:relations_illager=互相攻击的僵尸族与灾厄村民|stage:encounter_march=平原上的行军队伍|height=170}}
 
 ## 参见
 

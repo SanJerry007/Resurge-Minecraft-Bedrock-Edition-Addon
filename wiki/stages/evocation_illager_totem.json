@@ -1,0 +1,9 @@
+{
+  "blocks": {"g": "grass_block", "s": "short_grass", "f": "fern"},
+  "floors": [
+    ["gggggg", "gggggg", "gggggg", "gggggg", "gggggg"],
+    ["...s..", "s.....", ".....f", "......", ".s...."]
+  ],
+  "mobs": [["evocation_illager", 2, 1, 2, 115], ["player:iron_sword+swing@0.2", 4.3, 1, 2.9, 291]],
+  "motes": [["dust", 2, 2, 2, 0.7, 26]]
+}

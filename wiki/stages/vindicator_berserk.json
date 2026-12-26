@@ -1,47 +1,9 @@
 {
- "blocks": {
-  "g": "grass_block"
- },
- "floors": [
-  [
-   "gggggg",
-   "gggggg",
-   "gggggg",
-   "gggggg",
-   "gggggg",
-   "gggggg"
-  ]
- ],
- "mobs": [
-  [
-   "vindicator:iron_axe",
-   2.8,
-   1,
-   2.8,
-   "south"
+  "blocks": {"g": "grass_block", "s": "short_grass", "f": "fern"},
+  "floors": [
+    ["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"],
+    ["....s..", "s......", "......f", ".......", "..s...."]
   ],
-  [
-   "player:iron_sword",
-   2.8,
-   1,
-   5,
-   180
-  ],
-  [
-   "zombie",
-   4.8,
-   1,
-   2.6,
-   90
-  ]
- ],
- "motes": [
-  ["rust",
-   2.8,
-   2,
-   2.8,
-   0.8,
-   16
-  ]
- ]
+  "mobs": [["vindicator:iron_axe+swing@0.1", 2, 1, 1.9, 110], ["player:shield+blocking", 4.6, 1, 2.8, 290]],
+  "motes": [["rust", 2.1, 1.9, 2, 0.6, 26]]
 }

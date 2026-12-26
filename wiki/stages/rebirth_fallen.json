@@ -1,0 +1,8 @@
+{
+  "blocks": {"g": "grass_block", "d": "coarse_dirt", "s": "short_grass", "f": "fern"},
+  "floors": [
+    ["ggggggggg", "ggdgggggg", "ggggggdgg", "ggggggggg"],
+    ["s.......s", ".........", ".........", "....f...."]
+  ],
+  "mobs": [["zombie:fallen", 1.2, 1, 2.6, "south"], ["skeleton:bow+fallen", 3.2, 1, 2.6, "south"], ["creeper:fallen", 5.1, 1, 2.6, "south"], ["spider:fallen", 7.3, 1, 1.9, "south"]]
+}
