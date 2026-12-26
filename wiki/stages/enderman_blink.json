@@ -4,5 +4,5 @@
     ["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"]
   ],
   "mobs": [["player:iron_sword", 4, 1, 4, "east"], ["enderman", 1.8, 1, 4, "east"]],
-  "sparks": [["void", 1.8, 2.5, 4, 0.9, 16]]
+  "motes": [["black", 1.8, 2.5, 4, 0.9, 16]]
 }

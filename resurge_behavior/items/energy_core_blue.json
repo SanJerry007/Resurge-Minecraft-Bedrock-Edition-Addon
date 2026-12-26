@@ -10,7 +10,7 @@
 		"components": {
 			"minecraft:icon": "blue_energy_core",
 			"minecraft:display_name": {
-				"value": "§b蓝色能量核心§r\n§7使用后展开能量屏障§r"
+				"value": "蓝色能量核心\n§7凑近了，头发会竖起来。§r"
 			},
 			"minecraft:glint": true,
 			"minecraft:cooldown": {

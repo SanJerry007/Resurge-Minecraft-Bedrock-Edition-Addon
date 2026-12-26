@@ -12,10 +12,6 @@ entity.resurge:arrow_mob.name=箭
 entity.resurge:brew.name=药瓶
 entity.resurge:spiderling.name=小蜘蛛
 entity.resurge:night_watcher.name=守夜人
-entity.resurge:moonitar.name=§b月神§r
-entity.resurge:moonitar_image.name=月神幻影
-entity.resurge:moon_anchor.name=月之锚
-entity.resurge:moon_bolt.name=月光箭
 
 item.spawn_egg.entity.resurge:zombie_raged.name=生成§c狂暴僵尸§r
 item.spawn_egg.entity.resurge:husk_raged.name=生成§c狂暴尸壳§r
@@ -24,4 +20,3 @@ item.spawn_egg.entity.resurge:drowned_raged.name=生成§c狂暴溺尸§r
 item.spawn_egg.entity.resurge:skeleton_raged.name=生成§c狂暴骷髅§r
 item.spawn_egg.entity.resurge:spiderling.name=生成小蜘蛛
 item.spawn_egg.entity.resurge:night_watcher.name=生成守夜人
-item.spawn_egg.entity.resurge:moonitar.name=生成§b月神§r

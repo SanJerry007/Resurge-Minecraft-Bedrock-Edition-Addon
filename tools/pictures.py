@@ -1,6 +1,6 @@
 """The pictures of the wiki, drawn while it is built. Nothing of the vanilla game is stored in the repository.
 
-A picture has a name: mob:zombie_raged, mob:zombie:baby, mob:zombie:iron_armor+iron_sword, block:resurge:gravestone, item:resurge:soul,
+A picture has a name: mob:zombie_raged, mob:zombie:baby, mob:zombie:iron_armor+iron_sword, block:resurge:gravestone, item:resurge:tooth,
 structure:graveyard, structure:graveyard:back, moon:满月, moon:血月, stage:dig_wall (blocks and mobs of wiki/stages/dig_wall.json).
 The same name is drawn once per build.
 """
@@ -264,18 +264,19 @@ def scene(ref):
 
 @pack.cached
 def colours():
-    """The colours the scripts give their sparks."""
+    """The colours the scripts give their dust."""
     text = (pack.PACK / 'scripts/core/fx.js').read_text(encoding='utf-8')
-    return {k: [float(x) for x in v.split(',')] for k, v in re.findall(r'(\w+): \[([\d., ]+)\]', text.split('COLOR = {')[1].split('}')[0])}
+    return {k: [float(x) for x in v.split(',')] for k, v in re.findall(r'(\w+): \[([\d., ]+)\]', text.split('TONE = {')[1].split('}')[0])}
 
 
-def sparks(points, colour, view):
-    """The particle of core/fx.js at some places, turned to the viewer."""
+MARK = .82, .82, .8  # the dots of a warning ring, as in particles/mark.json
+
+
+def specks(points, colour, sizes, view):
+    """The particles of core/fx.js at some places, turned to the viewer. sizes are halves of their sides in pixels of a block."""
     right, up, ahead = view
-    rng = np.random.default_rng(len(points))
-    rows = [[*(p - right * h + up * h), *(right * 2 * h), *(up * -2 * h), *-ahead, 16, 24, 8, 8] for p, h in zip(points, rng.uniform(1.6, 3.2, len(points)))]
-    tex = render.texture('textures/particle/particles') * np.array([*colours()[colour], 1], np.float32)
-    return render.Layer([np.array(rows, float)], tex, (128, 128), flat=True)
+    rows = [[*(p - right * h + up * h), *(right * 2 * h), *(up * -2 * h), *-ahead, 4 * (i % 4), 0, 4, 4] for i, (p, h) in enumerate(zip(points, sizes))]
+    return render.Layer([np.array(rows, float)], render.texture('textures/particle/resurge_mote') * np.array([*colour, 1], np.float32), (16, 4), flat=True)
 
 
 def stage(name):
@@ -284,7 +285,7 @@ def stage(name):
     floors  from the lowest up; each a list of rows from north to south with a letter for every block from west to east
     blocks  letter -> "stone" or ["oak_stairs", {"weirdo_direction": 0}]
     mobs    [["zombie:baby", x, y, z, "south"]]: where its feet are, counted in blocks from 0 0 0, and where it looks, a side or degrees
-    sparks  [["soul", x, y, z, how far they spread, count]], rings [["moon", x, y, z, radius]]: colours of core/fx.js
+    motes   [["dust", x, y, z, how far they spread, count]]: colours of core/fx.js; rings [[x, y, z, radius]]: where something is about to land
     yaw     another point of view: 135 south-west, 45 north-west, -45 north-east; pitch: 30 is usual, 90 from above
     night   "", an event, a phase or both (残月:血月): hills and a moon behind it, and a meadow to stand on, so that floors may be empty
     """
@@ -311,11 +312,11 @@ def stage(name):
             layers.append(layer)
     yaw, pitch = s.get('yaw', -135), s.get('pitch', 30)
     view, rng = render.camera(yaw, pitch), np.random.default_rng(3)
-    for colour, x, y, z, spread, count in s.get('sparks', []):
-        layers.append(sparks([at(x, y, z) + rng.uniform(-16, 16, 3) * spread for _ in range(count)], colour, view))
-    for colour, x, y, z, radius in s.get('rings', []):
-        n = int(radius * 6) + 1
-        layers.append(sparks([at(x + radius * np.cos(i / n * 2 * np.pi), y + .2, z + radius * np.sin(i / n * 2 * np.pi)) for i in range(n)], colour, view))
+    for tone, x, y, z, spread, count in s.get('motes', []):
+        layers.append(specks([at(x, y, z) + rng.uniform(-16, 16, 3) * spread for _ in range(count)], colours()[tone], rng.uniform(.9, 1.6, count), view))
+    for x, y, z, radius in s.get('rings', []):
+        n = int(np.ceil(radius * 5))
+        layers.append(specks([at(x + radius * np.cos(i / n * 2 * np.pi), y + .15, z + radius * np.sin(i / n * 2 * np.pi)) for i in range(n)], MARK, [1.5] * n, view))
     box = (500, 250) if 'night' in s else (640, 480)
     front = render.draw(layers, box, yaw=yaw, pitch=pitch, light=render.mob_light if s.get('mobs') else render.block_light)
     if 'night' not in s:

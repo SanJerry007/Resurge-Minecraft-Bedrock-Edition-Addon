@@ -3,7 +3,7 @@
 import { system } from '@minecraft/server';
 import { kindAt } from './blocks.js';
 import { alive } from './health.js';
-import { during } from './mind.js';
+import { during, lying } from './mind.js';
 import { cell, center, distance, flat, shift } from './space.js';
 
 const JOIN = 8; // 离路线这么近才跟着走
@@ -75,7 +75,7 @@ export class Walker {
   // 每刻调用一次
   tick(now) {
     const { mob, steps } = this, pos = mob.location;
-    if (!steps || now < (fleeing.get(mob.id) ?? 0)) return;
+    if (!steps || lying.has(mob.id) || now < (fleeing.get(mob.id) ?? 0)) return;
     if (now % 8 === 0 || !this.held) {
       mob.addEffect('slowness', 12, { amplifier: 9, showParticles: false });
       this.held = true;

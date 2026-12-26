@@ -4,7 +4,7 @@
 		"controller.render.moon_veil.moon": {
 			"arrays": {
 				"textures": {
-					"Array.looks": ["Texture.blood", "Texture.soul", "Texture.gold"]
+					"Array.looks": ["Texture.blood", "Texture.eclipse", "Texture.visitor"]
 				}
 			},
 			"geometry": "Geometry.moon",
@@ -16,7 +16,7 @@
 		"controller.render.moon_veil.glow": {
 			"arrays": {
 				"textures": {
-					"Array.looks": ["Texture.blood", "Texture.soul", "Texture.gold"]
+					"Array.looks": ["Texture.blood", "Texture.eclipse", "Texture.visitor"]
 				}
 			},
 			"geometry": "Geometry.glow",

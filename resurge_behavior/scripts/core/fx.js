@@ -1,23 +1,24 @@
-// 提示特效：出手前的光点和声音，让人看得懂接下来会发生什么。
+// 看得见的预告：扬起的灰尘，和地上的一圈白点。粒子和颜色都是自己的，写在资源包的 particles 里。
 import { MolangVariableMap } from '@minecraft/server';
 import { around, shift } from './space.js';
 
-export const COLOR = { ice: [0.6, 0.9, 1], poison: [0.35, 0.75, 0.2], dust: [0.85, 0.7, 0.4], blood: [0.85, 0.1, 0.1], moon: [0.75, 0.7, 1], heal: [1, 0.4, 0.7], void: [0.6, 0.2, 0.9], gold: [1, 0.8, 0.2], soul: [0.25, 0.85, 0.9], resin: [1, 0.45, 0.1], wind: [0.8, 0.9, 1] };
+export const TONE = { dust: [0.62, 0.55, 0.42], ash: [0.68, 0.68, 0.7], frost: [0.74, 0.82, 0.88], mold: [0.36, 0.42, 0.22], rust: [0.4, 0.09, 0.07], black: [0.06, 0.05, 0.07] };
 
-function light(dim, [red, green, blue], points) {
-  const map = new MolangVariableMap();
+// 在 at 周围 spread 格内扬起 count 粒灰，慢慢落下
+export function motes(dim, at, [red, green, blue], count = 6, spread = 0.6) {
+  const map = new MolangVariableMap(), r = () => (Math.random() - 0.5) * 2 * spread;
   map.setColorRGB('variable.color', { red, green, blue });
-  for (const p of points) if (dim.isChunkLoaded(p)) dim.spawnParticle('minecraft:colored_flame_particle', p, map);
+  for (let i = 0; i < count; i++) {
+    const p = shift(at, r(), r() * 0.6, r());
+    if (dim.isChunkLoaded(p)) dim.spawnParticle('resurge:mote', p, map);
+  }
 }
 
-// 在 at 周围 spread 格内撒 count 个光点
-export function sparkle(dim, at, color, count = 6, spread = 0.6) {
-  const r = () => (Math.random() - 0.5) * 2 * spread;
-  light(dim, color, Array.from({ length: count }, () => shift(at, r(), r() * 0.6, r())));
-}
-
-// 地上一圈光点，标出范围
-export function ring(dim, at, color, radius) {
-  const n = Math.ceil(radius * 6);
-  light(dim, color, Array.from({ length: n }, (_, i) => around(at, i / n * Math.PI * 2, radius, 0.2)));
+// 地上一圈白点：马上有东西落在圈里。全模组只有这一种警告，每隔几刻画一次，直到它落下
+export function ring(dim, at, radius) {
+  const n = Math.ceil(radius * 5);
+  for (let i = 0; i < n; i++) {
+    const p = around(at, i / n * Math.PI * 2, radius, 0.15);
+    if (dim.isChunkLoaded(p)) dim.spawnParticle('resurge:mark', p);
+  }
 }

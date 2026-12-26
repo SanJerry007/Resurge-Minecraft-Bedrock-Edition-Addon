@@ -7,6 +7,7 @@ import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { bagCount, dropBag, openBag } from '../core/bag.js';
 import { alive } from '../core/health.js';
+import { lying } from '../core/mind.js';
 import { FULL, moonLevel } from '../core/moon.js';
 import { fooled, playersIn, speedOf } from '../core/senses.js';
 import { distance } from '../core/space.js';
@@ -81,7 +82,7 @@ system.runInterval(() => {
   const now = system.currentTick, work = now % WORK === 0;
   for (const [id, s] of ants) {
     if (!s.mob.isValid) { ants.delete(id); continue; }
-    if (!s.squad) continue;
+    if (!s.squad || lying.has(id)) continue;
     if (s.jump) { finishJump(s, now); continue; }
     s.walker.tick(now);
     s.pos = s.mob.location;

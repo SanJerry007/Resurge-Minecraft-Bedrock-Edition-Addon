@@ -1,9 +1,9 @@
 // 守夜人：灯亮着，他就站在灯旁射怪物。跟他说话，他会看一眼月亮，告诉你今晚有没有不对劲。
-// 哨塔里那盏灯是他自己的，谁动他就跟谁打；你用残魂点亮的灯，他替你守。
+// 哨塔里那盏灯是他自己的，谁动他就跟谁打；你用月亮碎片点亮的灯，他替你守。
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { leadShots } from '../core/aim.js';
-import { COLOR, sparkle } from '../core/fx.js';
+import { TONE, motes } from '../core/fx.js';
 import { footing } from '../core/ground.js';
 import { beforeHurt, heal, healthOf, restore } from '../core/health.js';
 import { say } from '../core/hud.js';
@@ -22,7 +22,7 @@ const AROUND = Array.from({ length: W.step * 8 }, (_, i) => { // 灯周围一圈
 });
 const FOES = { families: ['monster'], excludeFamilies: ['enderman'], maxDistance: W.range };
 
-const glow = (dim, at) => sparkle(dim, above(at, 1), COLOR.ice, 14, 0.6);
+const glow = (dim, at) => motes(dim, above(at, 1), TONE.frost, 14, 0.6);
 const keepersOf = ({ dimension, location: at }) => dimension.getEntities({ type: TYPE, location: at, maxDistance: 64 }).filter((e) => {
   const home = e.getDynamicProperty(HOME);
   return home && distance(home, at) < 1;
@@ -83,7 +83,7 @@ function watch({ block }) {
 
 function light({ block, player: p }) {
   if (block.permutation.getState(KEEPER) !== 'none') return say(p, '§7灯亮着，他在守夜');
-  if (mainhand(p)?.typeId !== 'resurge:soul') return say(p, '§7灯是冷的，要一缕残魂才点得着');
+  if (mainhand(p)?.typeId !== 'resurge:moon_debris') return say(p, '§7灯是冷的。');
   consume(p);
   block.setPermutation(block.permutation.withState(KEEPER, 'hired'));
 }
@@ -115,7 +115,7 @@ beforeHurt((event) => {
 });
 
 // 跟他说话：他先看看月亮
-const WORDS = { blood: '月亮要流血了。今晚谁都别睡。', soul: '今晚的月亮是冷的。打倒的，要打两次。', gold: '好月色。值钱的东西今晚会自己走出来。' };
+const WORDS = { blood: '今晚别躺下。', eclipse: '吃早饭了吗？快吃，天要黑了。', visitor: '今天来过一个你。' };
 world.afterEvents.playerInteractWithEntity.subscribe(({ player: p, target: mob }) => {
   if (mob.typeId !== TYPE || mob.hasTag(ANGRY)) return;
   p.sendMessage(`§7守夜人：§r${WORDS[eventOn(world.getDay())] ?? `${PHASES[world.getMoonPhase()]}。今晚的月亮很安静。`}`);

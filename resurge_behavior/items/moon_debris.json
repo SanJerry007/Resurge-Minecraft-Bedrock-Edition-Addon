@@ -10,7 +10,7 @@
 		"components": {
 			"minecraft:icon": "moon_debris",
 			"minecraft:display_name": {
-				"value": "月亮碎片\n§7夜里的怪物身上带着，月亮越亮越多§r"
+				"value": "月亮碎片\n§7不像是掉下来的，像是有人放在那儿的。§r"
 			}
 		}
 	}

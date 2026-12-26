@@ -1,6 +1,6 @@
 // 冲锋：先扬起尘土标出路线，再沿直线冲过去，撞飞路上的玩家。劫掠兽和僵尸骑士共用。
 import { kindAt } from './blocks.js';
-import { COLOR, sparkle } from './fx.js';
+import { TONE, motes } from './fx.js';
 import { during, memoryOf } from './mind.js';
 import { playersIn } from './senses.js';
 import { cell, flat } from './space.js';
@@ -29,7 +29,7 @@ export function charge(mob, target, c, { attacker = mob, crash, done } = {}) {
   during(mob, c.warn_ticks, (n) => { // 地上扬起的尘土就是它要冲的路线
     hold(mob, 4);
     mob.lookAt(to);
-    if (n % 5 === 0) for (let i = 2; i <= c.run_ticks * c.speed; i += 2) sparkle(dim, at(from, dir, i, 0, 0.4), COLOR.dust, 2, 0.7);
+    if (n % 5 === 0) for (let i = 2; i <= c.run_ticks * c.speed; i += 2) motes(dim, at(from, dir, i, 0, 0.4), TONE.dust, 2, 0.7);
   }, () => during(mob, c.run_ticks, () => {
     const v = mob.getVelocity(), p = mob.location;
     mob.applyImpulse({ x: dir.x * c.speed - v.x, y: 0, z: dir.z * c.speed - v.z });

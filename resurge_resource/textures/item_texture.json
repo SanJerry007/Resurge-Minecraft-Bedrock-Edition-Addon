@@ -47,30 +47,6 @@
 		"ritual_stone": {
 			"textures": "textures/items/ritual_stone"
 		},
-		"soul": {
-			"textures": "textures/items/soul"
-		},
-		"severing_blade": {
-			"textures": "textures/items/weapon/severing_blade"
-		},
-		"creeper_charm": {
-			"textures": "textures/items/charm/creeper_charm"
-		},
-		"enderman_charm": {
-			"textures": "textures/items/charm/enderman_charm"
-		},
-		"spider_charm": {
-			"textures": "textures/items/charm/spider_charm"
-		},
-		"skeleton_charm": {
-			"textures": "textures/items/charm/skeleton_charm"
-		},
-		"phantom_charm": {
-			"textures": "textures/items/charm/phantom_charm"
-		},
-		"moon_scepter": {
-			"textures": "textures/items/weapon/moon_scepter"
-		},
 		"almanac": {
 			"textures": "textures/items/almanac"
 		},
@@ -85,6 +61,21 @@
 		},
 		"zombie_leather_boots": {
 			"textures": "textures/items/zombie_leather_boots"
+		},
+		"cold_ember": {
+			"textures": "textures/items/cold_ember"
+		},
+		"ear_knife": {
+			"textures": "textures/items/weapon/ear_knife"
+		},
+		"scarlet_crystal": {
+			"textures": "textures/items/scarlet_crystal"
+		},
+		"door_latch": {
+			"textures": "textures/items/door_latch"
+		},
+		"tooth": {
+			"textures": "textures/items/tooth"
 		},
 		"moon_detector": {
 			"textures": "textures/items/moon_detector/moon_detector"
@@ -134,53 +125,53 @@
 		"moon_detector_blood_7": {
 			"textures": "textures/items/moon_detector/moon_detector_blood_7"
 		},
-		"moon_detector_soul": {
-			"textures": "textures/items/moon_detector/moon_detector_soul"
+		"moon_detector_eclipse": {
+			"textures": "textures/items/moon_detector/moon_detector_eclipse"
 		},
-		"moon_detector_soul_1": {
-			"textures": "textures/items/moon_detector/moon_detector_soul_1"
+		"moon_detector_eclipse_1": {
+			"textures": "textures/items/moon_detector/moon_detector_eclipse_1"
 		},
-		"moon_detector_soul_2": {
-			"textures": "textures/items/moon_detector/moon_detector_soul_2"
+		"moon_detector_eclipse_2": {
+			"textures": "textures/items/moon_detector/moon_detector_eclipse_2"
 		},
-		"moon_detector_soul_3": {
-			"textures": "textures/items/moon_detector/moon_detector_soul_3"
+		"moon_detector_eclipse_3": {
+			"textures": "textures/items/moon_detector/moon_detector_eclipse_3"
 		},
-		"moon_detector_soul_4": {
-			"textures": "textures/items/moon_detector/moon_detector_soul_4"
+		"moon_detector_eclipse_4": {
+			"textures": "textures/items/moon_detector/moon_detector_eclipse_4"
 		},
-		"moon_detector_soul_5": {
-			"textures": "textures/items/moon_detector/moon_detector_soul_5"
+		"moon_detector_eclipse_5": {
+			"textures": "textures/items/moon_detector/moon_detector_eclipse_5"
 		},
-		"moon_detector_soul_6": {
-			"textures": "textures/items/moon_detector/moon_detector_soul_6"
+		"moon_detector_eclipse_6": {
+			"textures": "textures/items/moon_detector/moon_detector_eclipse_6"
 		},
-		"moon_detector_soul_7": {
-			"textures": "textures/items/moon_detector/moon_detector_soul_7"
+		"moon_detector_eclipse_7": {
+			"textures": "textures/items/moon_detector/moon_detector_eclipse_7"
 		},
-		"moon_detector_gold": {
-			"textures": "textures/items/moon_detector/moon_detector_gold"
+		"moon_detector_visitor": {
+			"textures": "textures/items/moon_detector/moon_detector_visitor"
 		},
-		"moon_detector_gold_1": {
-			"textures": "textures/items/moon_detector/moon_detector_gold_1"
+		"moon_detector_visitor_1": {
+			"textures": "textures/items/moon_detector/moon_detector_visitor_1"
 		},
-		"moon_detector_gold_2": {
-			"textures": "textures/items/moon_detector/moon_detector_gold_2"
+		"moon_detector_visitor_2": {
+			"textures": "textures/items/moon_detector/moon_detector_visitor_2"
 		},
-		"moon_detector_gold_3": {
-			"textures": "textures/items/moon_detector/moon_detector_gold_3"
+		"moon_detector_visitor_3": {
+			"textures": "textures/items/moon_detector/moon_detector_visitor_3"
 		},
-		"moon_detector_gold_4": {
-			"textures": "textures/items/moon_detector/moon_detector_gold_4"
+		"moon_detector_visitor_4": {
+			"textures": "textures/items/moon_detector/moon_detector_visitor_4"
 		},
-		"moon_detector_gold_5": {
-			"textures": "textures/items/moon_detector/moon_detector_gold_5"
+		"moon_detector_visitor_5": {
+			"textures": "textures/items/moon_detector/moon_detector_visitor_5"
 		},
-		"moon_detector_gold_6": {
-			"textures": "textures/items/moon_detector/moon_detector_gold_6"
+		"moon_detector_visitor_6": {
+			"textures": "textures/items/moon_detector/moon_detector_visitor_6"
 		},
-		"moon_detector_gold_7": {
-			"textures": "textures/items/moon_detector/moon_detector_gold_7"
+		"moon_detector_visitor_7": {
+			"textures": "textures/items/moon_detector/moon_detector_visitor_7"
 		},
 		"moon_detector_noise": {
 			"textures": "textures/items/moon_detector/moon_detector_noise"

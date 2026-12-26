@@ -133,33 +133,6 @@
 					}
 				}
 			},
-			"resurge:moonitar": {
-				"volume": 2.0,
-				"pitch": [0.45, 0.6],
-				"events": {
-					"ambient": "mob.allay.idle",
-					"hurt": "hit.amethyst_block",
-					"death": "mob.allay.death"
-				}
-			},
-			"resurge:moonitar_image": {
-				"volume": 1.0,
-				"pitch": [0.6, 0.8],
-				"events": {
-					"ambient": "",
-					"hurt": "random.glass",
-					"death": "random.glass"
-				}
-			},
-			"resurge:moon_anchor": {
-				"volume": 1.5,
-				"pitch": [0.8, 1.0],
-				"events": {
-					"ambient": "",
-					"hurt": "hit.amethyst_block",
-					"death": "break.amethyst_block"
-				}
-			},
 			"resurge:night_watcher": {
 				"volume": 0.7,
 				"pitch": [0.6, 0.75],

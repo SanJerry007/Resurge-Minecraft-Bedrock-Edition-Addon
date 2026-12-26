@@ -1,9 +1,7 @@
 // 物品的作用。数值在 config.js 的 items 里。
 import { system, world } from '@minecraft/server';
 import CONFIG from './config.js';
-import { say } from './core/hud.js';
-import { PHASES, isNight, moonLevel, phaseOn } from './core/moon.js';
-import { offer } from './mobs/moonitar.js';
+import { isNight, moonLevel } from './core/moon.js';
 import { smear } from './scent.js';
 
 const I = CONFIG.items;
@@ -61,34 +59,6 @@ const USE = {
   'resurge:moon_gift'(p) {
     p.runCommand('loot spawn ~~1~ loot "specials/moon_gift"');
     p.dimension.playSound('random.levelup', p.location);
-  },
-  // 白天举起权杖，月相往前走一天
-  'resurge:moon_scepter'(p) {
-    const wait = (world.getDynamicProperty('resurge:scepter_ready') ?? 0) - world.getDay(), late = world.getTimeOfDay() >= CONFIG.moon.dusk;
-    if (wait > 0 || late) {
-      say(p, late ? '§7太阳落山以后，今晚的月亮已经定了' : `§7权杖还在积攒月光，${wait} 天后才能再用`);
-      return false;
-    }
-    world.setAbsoluteTime(world.getAbsoluteTime() + 24000);
-    world.setDynamicProperty('resurge:scepter_ready', world.getDay() + I.moon_scepter.rest_days);
-    say(p, `§b今晚是${PHASES[phaseOn(world.getDay())]}`);
-    for (const q of world.getAllPlayers()) q.playSound('beacon.power', { pitch: 0.6 });
-    return false;
-  },
-  // 对着月石砖祭坛献出，召唤月神；否则延续自己的生命
-  'resurge:ritual_stone'(p) {
-    const offered = offer(p);
-    if (offered !== undefined) return offered;
-    const uses = (p.getDynamicProperty('resurge:life') ?? 0) + 1;
-    if (uses > I.ritual_stone.max_uses) {
-      say(p, '§7祭石没有回应');
-      return false;
-    }
-    p.setDynamicProperty('resurge:life', uses);
-    p.setDynamicProperty('resurge:hunted_until', Date.now() + I.ritual_stone.hunted_minutes * 60000);
-    p.triggerEvent(`resurge:life_${uses}`);
-    p.dimension.playSound('mob.wither.spawn', p.location, { volume: 0.5 });
-    say(p, '§4生命得到延续，亡灵循声而来');
   },
 };
 

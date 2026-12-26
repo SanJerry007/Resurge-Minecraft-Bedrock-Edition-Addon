@@ -4,5 +4,5 @@
     ["pppppppp", "pppppppp", "pppppppp", "pppppppp", "pppppppp", "pppppppp", "pppppppp"]
   ],
   "mobs": [["elder_guardian", 2.4, 1.4, 2.4, "south"], ["guardian", 6.4, 1.4, 2, "west"], ["guardian", 5, 1.4, 5.4, "west"]],
-  "sparks": [["heal", 2.4, 2.6, 2.4, 1.2, 14]]
+  "motes": [["ash", 2.4, 2.6, 2.4, 1.2, 14]]
 }

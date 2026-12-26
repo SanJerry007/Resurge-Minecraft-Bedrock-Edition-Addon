@@ -57,11 +57,6 @@
 					"type": "item",
 					"name": "resurge:moon_debris",
 					"weight": 2
-				},
-				{
-					"type": "item",
-					"name": "resurge:soul",
-					"weight": 1
 				}
 			]
 		}

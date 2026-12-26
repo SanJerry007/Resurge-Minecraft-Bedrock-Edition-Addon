@@ -10,7 +10,7 @@
 		"components": {
 			"minecraft:icon": "red_energy_core",
 			"minecraft:display_name": {
-				"value": "§c红色能量核心§r\n§7使用后进入狂暴，结束后虚弱§r"
+				"value": "红色能量核心\n§7还在跳。用过以后手会停不下来。§r"
 			},
 			"minecraft:glint": true,
 			"minecraft:cooldown": {

@@ -197,7 +197,7 @@
 				}
 			}
 		},
-		"animation.moon_detector.soul": {
+		"animation.moon_detector.eclipse": {
 			"loop": true,
 			"bones": {
 				"bar0": {
@@ -261,7 +261,7 @@
 				}
 			}
 		},
-		"animation.moon_detector.gold": {
+		"animation.moon_detector.visitor": {
 			"loop": true,
 			"bones": {
 				"bar0": {

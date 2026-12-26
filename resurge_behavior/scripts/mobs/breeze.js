@@ -1,7 +1,7 @@
 // 旋风人：点再多火把也没用，一阵风全吹灭。被打散时化成一阵旋风，把靠近的人卷上天。
 import { ItemStack, BlockVolume, world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { COLOR, ring, sparkle } from '../core/fx.js';
+import { TONE, motes, ring } from '../core/fx.js';
 import { during, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { secondLife } from '../core/second_life.js';
@@ -15,7 +15,7 @@ const TORCHES = ['torch', 'soul_torch', 'copper_torch', 'colored_torch_red', 'co
 // 绕着 at 转上去的一股风
 function spiral(dim, at, n, radius) {
   for (let i = 0; i < 3; i++) {
-    sparkle(dim, around(at, n * 0.5 + i * 2.1, radius, (n * 0.12 + i * 0.8) % 2.6), COLOR.wind, 1, 0.05);
+    motes(dim, around(at, n * 0.5 + i * 2.1, radius, (n * 0.12 + i * 0.8) % 2.6), TONE.ash, 1, 0.05);
   }
 }
 
@@ -38,8 +38,8 @@ mind([TYPE], (mob, { gap, own, now }) => {
   during(mob, GUST.warn_ticks, (n) => spiral(dim, mob.location, n, 1.2), () => {
     const at = mob.location;
     dim.playSound('mob.breeze.whirl', at, { volume: 3 });
-    ring(dim, at, COLOR.wind, GUST.radius * 0.5);
-    ring(dim, at, COLOR.wind, GUST.radius);
+    ring(dim, at, GUST.radius * 0.5);
+    ring(dim, at, GUST.radius);
     for (const p of playersIn(dim, { location: at, maxDistance: GUST.radius })) {
       if (!canSee(mob, p)) continue; // 站在墙后吹不到
       const d = direction(at, p.location);
@@ -57,7 +57,7 @@ secondLife(TYPE, {
     during(mob, STORM.ticks, (n) => {
       mob.teleport(at);
       for (const r of [1, 2, STORM.radius]) spiral(dim, at, n + r * 7, r);
-      if (n % 10 === 0) ring(dim, at, COLOR.wind, STORM.radius);
+      if (n % 10 === 0) ring(dim, at, STORM.radius);
       if (n % 2) return;
       for (const p of playersIn(dim, { location: at, maxDistance: STORM.pull_range })) {
         const d = direction(p.location, at);

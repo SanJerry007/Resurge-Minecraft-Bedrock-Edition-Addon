@@ -1,25 +1,6 @@
 {
 	"pools": [
 		{
-			"rolls": 1,
-			"entries": [
-				{
-					"type": "item",
-					"name": "resurge:soul",
-					"weight": 1,
-					"functions": [
-						{
-							"function": "set_count",
-							"count": {
-								"min": 1,
-								"max": 2
-							}
-						}
-					]
-				}
-			]
-		},
-		{
 			"rolls": {
 				"min": 3,
 				"max": 5
@@ -108,36 +89,18 @@
 			]
 		},
 		{
+			"conditions": [
+				{
+					"condition": "random_chance",
+					"chance": 0.3
+				}
+			],
 			"rolls": 1,
 			"entries": [
 				{
 					"type": "item",
-					"name": "resurge:creeper_charm",
-					"weight": 6
-				},
-				{
-					"type": "item",
-					"name": "resurge:enderman_charm",
-					"weight": 6
-				},
-				{
-					"type": "item",
-					"name": "resurge:spider_charm",
-					"weight": 6
-				},
-				{
-					"type": "item",
-					"name": "resurge:skeleton_charm",
-					"weight": 6
-				},
-				{
-					"type": "item",
-					"name": "resurge:phantom_charm",
-					"weight": 6
-				},
-				{
-					"type": "empty",
-					"weight": 70
+					"name": "resurge:door_latch",
+					"weight": 1
 				}
 			]
 		},

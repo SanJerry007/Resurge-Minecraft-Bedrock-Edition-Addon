@@ -2,7 +2,7 @@
 import { world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
-import { COLOR, ring, sparkle } from '../core/fx.js';
+import { TONE, motes, ring } from '../core/fx.js';
 import { during, mind } from '../core/mind.js';
 import { isNight, moonLevel } from '../core/moon.js';
 import { secondLife } from '../core/second_life.js';
@@ -22,7 +22,7 @@ mind([TYPE], (mob, { target, own }) => {
   const baby = dim.spawnEntity('minecraft:zombie', { x: p.x, y: p.y - 1, z: p.z }, { spawnEvent: 'minecraft:as_baby' });
   baby.addEffect('slow_falling', 400, { showParticles: false });
   baby.addEffect('fire_resistance', 100, { showParticles: false });
-  sparkle(dim, p, COLOR.void, 10, 0.8);
+  motes(dim, p, TONE.black, 10, 0.8);
 });
 
 // 脚下四周都是空的，算站在柱子或悬崖边
@@ -46,7 +46,7 @@ secondLife(TYPE, {
     const aim = target.location;
     dim.playSound('mob.phantom.death', aim, { pitch: 0.5, volume: 3 });
     during(mob, P.dive_ticks, (n) => {
-      if (n % 6 === 1) ring(dim, aim, COLOR.blood, P.blast);
+      if (n % 6 === 1) ring(dim, aim, P.blast);
       dim.spawnParticle('minecraft:basic_smoke_particle', mob.location);
       const p = mob.location, left = Math.max(1, P.dive_ticks - n), v = mob.getVelocity();
       mob.applyImpulse({ x: (aim.x - p.x) / left - v.x, y: (aim.y + 0.5 - p.y) / left - v.y, z: (aim.z - p.z) / left - v.z });

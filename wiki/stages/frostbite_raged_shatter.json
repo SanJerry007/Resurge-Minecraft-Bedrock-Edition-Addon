@@ -7,6 +7,6 @@
     ["frostbite_raged", 4, 1, 4, "south"],
     ["player", 6.6, 1, 2.6, "west"]
   ],
-  "rings": [["ice", 4, 1, 4, 4]],
-  "sparks": [["ice", 4, 2, 4, 2.8, 30]]
+  "rings": [[4, 1, 4, 4]],
+  "motes": [["frost", 4, 2, 4, 2.8, 30]]
 }

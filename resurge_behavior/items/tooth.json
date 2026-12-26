@@ -1,0 +1,17 @@
+{
+	"format_version": "1.21.90",
+	"minecraft:item": {
+		"description": {
+			"identifier": "resurge:tooth",
+			"menu_category": {
+				"category": "items"
+			}
+		},
+		"components": {
+			"minecraft:icon": "tooth",
+			"minecraft:display_name": {
+				"value": "一颗牙\n§7数了数，你自己的都在。§r"
+			}
+		}
+	}
+}

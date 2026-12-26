@@ -4,5 +4,5 @@
     ["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"]
   ],
   "mobs": [["bat", 1, 2.4, 1, "south"], ["bat", 3, 3.4, 0.6, "east"], ["bat", 5.4, 2.6, 1, "south"], ["bat", 1.4, 1.8, 3.4, "south"], ["bat", 3.4, 2.2, 2.4, "south"], ["bat", 5.6, 3.2, 3, "west"]],
-  "sparks": [["heal", 3.4, 2.4, 2.4, 0.4, 8]]
+  "motes": [["ash", 3.4, 2.4, 2.4, 0.4, 8]]
 }

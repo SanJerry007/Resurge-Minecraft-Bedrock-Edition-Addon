@@ -1,0 +1,35 @@
+{
+	"format_version": "1.20.10",
+	"minecraft:recipe_shaped": {
+		"description": {
+			"identifier": "resurge:ear_knife"
+		},
+		"tags": [
+			"crafting_table"
+		],
+		"pattern": [
+			" C ",
+			"RSR"
+		],
+		"key": {
+			"C": {
+				"item": "resurge:scarlet_crystal"
+			},
+			"R": {
+				"item": "resurge:moon_rock"
+			},
+			"S": {
+				"item": "minecraft:diamond_sword"
+			}
+		},
+		"unlock": [
+			{
+				"item": "resurge:scarlet_crystal"
+			}
+		],
+		"result": {
+			"item": "resurge:ear_knife",
+			"count": 1
+		}
+	}
+}

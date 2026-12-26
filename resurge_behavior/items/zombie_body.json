@@ -10,7 +10,7 @@
 		"components": {
 			"minecraft:icon": "zombie_body",
 			"minecraft:display_name": {
-				"value": "僵尸骨架"
+				"value": "僵尸骨架\n§7吃得很饱。别问。§r"
 			},
 			"minecraft:food": {
 				"nutrition": 12,

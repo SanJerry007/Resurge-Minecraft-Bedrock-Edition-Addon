@@ -14,5 +14,5 @@
     ["zombie_raged", 7.4, 1, 4.6, "west"],
     ["player", 1.6, 5, 1.4, "east"]
   ],
-  "sparks": [["dust", 5, 5.2, 1, 0.4, 8]]
+  "motes": [["dust", 5, 5.2, 1, 0.4, 8]]
 }

@@ -919,7 +919,6 @@ MOBS = {  # the state each mob is shown in, as arguments of mob_layers; mobs tha
     'minecraft:snow_golem': dict(older='entity/snow_golem.v1.0.entity.json', cap='minecraft:carved_pumpkin'),
     'minecraft:creaking': dict(queries={'property': {'minecraft:creaking_state': 'hostile_observed'}}),
     'minecraft:iron_golem': dict(skip=('controller.render.iron_golem_cracks',)),
-    'resurge:moonitar': dict(queries={'property': {'resurge:moons': 4}}),
 }
 BABY = {'baby': dict(queries={'is_baby': 1})}
 VARIANTS = {  # more pictures of a mob: what replaces its usual state; "rider" names who sits on it
@@ -930,7 +929,6 @@ VARIANTS = {  # more pictures of a mob: what replaces its usual state; "rider" n
     'minecraft:creeper': {'charged': dict(queries={'is_powered': 1})},
     'minecraft:zombie_horse': {**BABY, 'rider': dict(rider=('minecraft:zombie', dict(variables={'melee_spear_equipped': 1}, hold='minecraft:iron_spear')))},
     'minecraft:skeleton_horse': {**BABY, 'rider': dict(rider=('minecraft:skeleton', {**BOW, 'queries': {'has_target': 1}}))},
-    'resurge:moonitar': {'casting': dict(queries={'property': {'resurge:moons': 4, 'resurge:casting': 1}})},
     'minecraft:armor_stand': {'zombie_leather': dict(wear=tuple(f'resurge:zombie_leather_{p}' for p in ('leggings', 'boots', 'chestplate', 'helmet')))},
 }
 SEAT = 0, 8, 3.2  # where the feet of a rider would be on a horse: its seat (0, 1.1, -0.2) in blocks less 0.6 for the legs

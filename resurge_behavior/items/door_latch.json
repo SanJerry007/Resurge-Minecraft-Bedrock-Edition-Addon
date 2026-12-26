@@ -1,0 +1,19 @@
+{
+	"format_version": "1.21.90",
+	"minecraft:item": {
+		"description": {
+			"identifier": "resurge:door_latch",
+			"menu_category": {
+				"category": "equipment"
+			}
+		},
+		"components": {
+			"minecraft:icon": "door_latch",
+			"minecraft:display_name": {
+				"value": "门闩\n§7攥在另一只手里。死的时候别松开。§r"
+			},
+			"minecraft:max_stack_size": 1,
+			"minecraft:allow_off_hand": true
+		}
+	}
+}

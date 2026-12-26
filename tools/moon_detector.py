@@ -20,7 +20,7 @@ import jsonc
 ROOT = Path(__file__).resolve().parent.parent
 PACK, RES = ROOT / 'resurge_behavior', ROOT / 'resurge_resource'
 NAME = 'moon_detector'
-SIGNS = ['calm', 'blood', 'soul', 'gold', 'noise']
+SIGNS = ['calm', 'blood', 'eclipse', 'visitor', 'noise']
 FACES = [(phase, sign, '_'.join([NAME, *([sign] if sign != 'calm' else []), *([str(phase)] if phase else [])])) for sign in SIGNS for phase in range(8)]
 
 
@@ -35,8 +35,8 @@ RIM = [colour(c) for c in ('6b3a0e', 'b26411', 'e3a51a', 'fad64a', 'fff3a6')]  #
 TONES = {sign: [colour(c) for c in tones.split()] for sign, tones in {  # lit, shade, crater, dark side, dial, edge of the dial, lamp
     'calm': 'fbf8e6 e9e1c8 bfb497 3d3370 191430 2c2452 c9d4ff',
     'blood': 'ff5a4a e0322b a3161f 4a0f1c 22060d 3d0b16 ff3b30',
-    'soul': 'd8fffb 6fe9e4 2f9fae 0f4756 04202a 0a3340 4ff2ea',
-    'gold': 'fff6b8 ffd84a d99a18 5c3d08 2a1b03 443009 ffd23f',
+    'eclipse': 'd8fffb 6fe9e4 2f9fae 0f4756 04202a 0a3340 4ff2ea',
+    'visitor': 'fff6b8 ffd84a d99a18 5c3d08 2a1b03 443009 ffd23f',
     'noise': 'fbf8e6 e9e1c8 bfb497 3d3370 191430 2c2452 ffffff',
 }.items()}
 # The square moon of the sky in the order of getMoonPhase: L lit, S shade, C crater, . dark side, o rim of the new moon
@@ -48,7 +48,7 @@ MOONS = [
     ['oooooo', 'o....o', 'o....o', 'o....o', 'o....o', 'oooooo'],
 ]
 MOONS += [[row[::-1] for row in MOONS[8 - phase]] for phase in (5, 6, 7)]
-STRIPS = {'calm': '........', 'blood': '.##..##.', 'soul': '.##..+..', 'gold': '#.#.#.#.', 'noise': '#.##+.#+'}  # the wave under the moon
+STRIPS = {'calm': '........', 'blood': '.##..##.', 'eclipse': '.##..+..', 'visitor': '#.#.#.#.', 'noise': '#.##+.#+'}  # the wave under the moon
 LAMP = (7, 1)  # this pixel always has the colour of the sign; the lamp and the bars of the held model take it from here
 
 
@@ -107,8 +107,8 @@ def bump(x, at, half, high):
 WAVES = {
     'calm': lambda x: 2 * math.sin(math.radians(x * 360 / WAVE)),
     'blood': lambda x: bump(x, 2, 2.2, 6) - bump(x, 5, 1.6, 3) + bump(x, 11, 2, 4) - bump(x, 13.5, 1.5, 2),
-    'soul': lambda x: math.sin(math.radians(x * 90)) * (bump(x, 5, 7, 6) + bump(x, 21, 6, 2.4)),
-    'gold': lambda x: bump(x % 8 + 8, 9, 2.5, 6) - 0.5,
+    'eclipse': lambda x: math.sin(math.radians(x * 90)) * (bump(x, 5, 7, 6) + bump(x, 21, 6, 2.4)),
+    'visitor': lambda x: bump(x % 8 + 8, 9, 2.5, 6) - 0.5,
 }
 
 
@@ -256,9 +256,9 @@ def height(sign, i):
         return f'0.45 + 0.2 * math.sin(q.life_time * 200 + {i * 45})'
     if sign == 'blood':
         return f'0.12 + {spike(time(0.05), 0.8, 0.08, 14, 0.88)} + {spike(time(0.05), 0.8, 0.32, 14, 0.55)}'
-    if sign == 'soul':
+    if sign == 'eclipse':
         return f'0.12 + {spike(time(0.1), 1.6, 0.2, 6, 0.88)} + {spike(time(0.1), 1.6, 0.9, 6, 0.35)}'
-    if sign == 'gold':
+    if sign == 'visitor':
         return f'0.12 + {spike(time(0.05), 0.25, 0.06, 18, 0.88)}'
     return f'0.2 + 0.4 * math.abs(math.sin(q.life_time * {611 + i * 97})) + 0.4 * math.abs(math.sin(q.life_time * {1733 - i * 59}))'
 
@@ -278,7 +278,7 @@ def item(phase, sign, name):
     return {'format_version': '1.21.90', 'minecraft:item': {
         'description': {'identifier': f'resurge:{name}', 'menu_category': {'category': 'equipment'} if shown else {'category': 'none', 'is_hidden_in_commands': True}},
         'components': {
-            'minecraft:icon': name, 'minecraft:display_name': {'value': '月相检测仪\n§7盘上是今晚的月亮，响声不对就要小心§r'}, 'minecraft:max_stack_size': 1,
+            'minecraft:icon': name, 'minecraft:display_name': {'value': '月相检测仪\n§7读数正常。§r'}, 'minecraft:max_stack_size': 1,
             'minecraft:allow_off_hand': True, 'minecraft:hand_equipped': False, 'minecraft:tags': {'tags': [f'resurge:{NAME}']},
         },
     }}

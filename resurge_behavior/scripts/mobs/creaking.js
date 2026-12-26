@@ -1,7 +1,7 @@
 // 嘎枝：挖掉它的心还没完。附近一根苍白橡木会渗出树脂，几秒后长成新的心；趁它发光时砍掉那根原木才算赢。
 import { BlockPermutation, BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { COLOR, sparkle } from '../core/fx.js';
+import { TONE, motes } from '../core/fx.js';
 import { mind } from '../core/mind.js';
 import { isNight, moonLevel } from '../core/moon.js';
 import { between, center, distance, shift } from '../core/space.js';
@@ -44,7 +44,7 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, d
     }
     // 树脂从旧的心一路流向新家
     const t = Math.min(1, ++n / (C.reroot_ticks * 0.4));
-    if (n % 2 === 0) sparkle(dim, between(a, b, t), COLOR.resin, t < 1 ? 2 : 6, t < 1 ? 0.2 : 0.8);
+    if (n % 2 === 0) motes(dim, between(a, b, t), TONE.rust, t < 1 ? 2 : 6, t < 1 ? 0.2 : 0.8);
     if (n % 20 === 1) dim.playSound('block.creaking_heart.trail', b, { volume: 2 });
     if (n < C.reroot_ticks) return;
     system.clearRun(run);

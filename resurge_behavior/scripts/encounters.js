@@ -3,7 +3,6 @@
 import { BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from './config.js';
 import { kindAt } from './core/blocks.js';
-import { COLOR, sparkle } from './core/fx.js';
 import { eventOn, moonLevel } from './core/moon.js';
 import { placeBlock } from './core/place.js';
 import { playersIn } from './core/senses.js';
@@ -47,32 +46,13 @@ const SIGNS = {
     }
     call(dim, from, 'mob.spider.say', 0.6);
   },
-  whispers(p) { // 身后有东西一闪
-    const v = p.getViewDirection(), at = shift(p.location, -v.x * 6 + Math.random() * 4 - 2, 1.5, -v.z * 6 + Math.random() * 4 - 2);
-    sparkle(p.dimension, at, COLOR.void, 14, 0.8);
-    call(p.dimension, at, any(['mob.endermen.portal', 'mob.endermen.stare']), 0.5, 0.6);
-  },
-  brew(p, from) { // 绿烟和笑声
-    for (let i = 0; i < 4; i++) sparkle(p.dimension, shift(from, Math.random() * 8 - 4, i * 1.5, Math.random() * 8 - 4), COLOR.poison, 10, 1.4);
-    call(p.dimension, from, 'mob.witch.ambient', 0.7);
-  },
   march(p, from, n) { // 远处的号角
     if (n % 4 === 0) call(p.dimension, from, 'raid.horn', 0.8, 5);
-  },
-  wings(p) { // 头顶的影子和尖叫
-    const at = shift(nearby(p, 0, 8), 0, 16, 0);
-    sparkle(p.dimension, at, COLOR.void, 12, 2);
-    call(p.dimension, at, any(['mob.phantom.idle', 'mob.phantom.swoop']), 0.6, 4);
   },
   tide(p) { // 船底的敲击声和气泡
     const at = shift(p.location, 0, -0.6, 0);
     for (let i = 0; i < 12; i++) p.dimension.spawnParticle('minecraft:basic_bubble_particle', shift(at, Math.random() * 3 - 1.5, 0, Math.random() * 3 - 1.5));
     call(p.dimension, at, 'hit.wood', 0.5, 2);
-  },
-  gnaw(p) { // 墙里的抓挠声，头上掉灰
-    const at = shift(p.location, Math.random() * 4 - 2, 2.4, Math.random() * 4 - 2);
-    sparkle(p.dimension, at, COLOR.dust, 8, 0.8);
-    call(p.dimension, at, 'mob.silverfish.step', 0.5, 2);
   },
 };
 

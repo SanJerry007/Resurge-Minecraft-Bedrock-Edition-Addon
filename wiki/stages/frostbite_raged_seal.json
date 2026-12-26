@@ -9,5 +9,5 @@
     ["frostbite", 4, 1, 4, "south"],
     ["player:iron_pickaxe", 6.4, 1, 2.6, "west"]
   ],
-  "rings": [["ice", 4, 1, 4, 4]]
+  "rings": [[4, 1, 4, 4]]
 }

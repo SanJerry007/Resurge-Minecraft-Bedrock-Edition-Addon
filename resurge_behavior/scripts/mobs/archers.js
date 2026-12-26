@@ -2,7 +2,7 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { aim, leadShots, shoot } from '../core/aim.js';
-import { COLOR, ring, sparkle } from '../core/fx.js';
+import { TONE, motes, ring } from '../core/fx.js';
 import { groundAt } from '../core/ground.js';
 import { alive, restore } from '../core/health.js';
 import { during, memoryOf, mind } from '../core/mind.js';
@@ -37,7 +37,7 @@ function volley(group, target) {
     dim.playSound('crossbow.loading.start', mob.location, { pitch: 0.6, volume: 1.5 });
     during(mob, VOLLEY.warn_ticks, (n) => {
       if (n % 5 !== 0) return;
-      sparkle(dim, above(mob.getHeadLocation(), 0.8), COLOR.ice, 2, 0.2);
+      motes(dim, above(mob.getHeadLocation(), 0.8), TONE.frost, 2, 0.2);
     });
   }
   system.runTimeout(() => {
@@ -92,22 +92,22 @@ function burst(mob, color, sound, effect) {
   hold(mob, LAST.warn_ticks);
   dim.playSound(sound, mob.location, { pitch: 0.7, volume: 1.5 });
   during(mob, LAST.warn_ticks, (n) => {
-    if (n % 8 === 0) ring(dim, mob.location, color, LAST.radius);
+    if (n % 8 === 0) ring(dim, mob.location, LAST.radius);
   }, () => {
     const at = mob.location;
-    sparkle(dim, above(at, 1), color, 40, LAST.radius * 0.7);
+    motes(dim, above(at, 1), color, 40, LAST.radius * 0.7);
     for (const p of playersIn(dim, { location: at, maxDistance: LAST.radius })) effect(p, mob);
     if (mob.isValid && mob.typeId !== 'minecraft:parched') mob.kill();
   });
 }
-secondLife('minecraft:stray', { chance: LAST.chance, begin: (mob) => burst(mob, COLOR.ice, 'random.glass', (p) => {
+secondLife('minecraft:stray', { chance: LAST.chance, begin: (mob) => burst(mob, TONE.frost, 'random.glass', (p) => {
   p.addEffect('slowness', 100, { amplifier: 3 });
   p.applyDamage(LAST.frost_damage, { cause: 'freezing' });
 }) });
-secondLife('minecraft:bogged', { chance: LAST.chance, begin: (mob) => burst(mob, COLOR.poison, 'mob.slime.squish', (p) => p.addEffect('poison', 160, { amplifier: 1 })) });
+secondLife('minecraft:bogged', { chance: LAST.chance, begin: (mob) => burst(mob, TONE.mold, 'mob.slime.squish', (p) => p.addEffect('poison', 160, { amplifier: 1 })) });
 secondLife('minecraft:parched', { chance: LAST.chance, begin: (mob, killer) => {
   restore(mob, 0.5);
-  burst(mob, COLOR.dust, 'dig.sand', (p) => p.addEffect('blindness', 60, {}));
+  burst(mob, TONE.dust, 'dig.sand', (p) => p.addEffect('blindness', 60, {}));
   // 化成沙尘，在另一头重新聚起来
   system.runTimeout(() => {
     if (!alive(mob)) return;

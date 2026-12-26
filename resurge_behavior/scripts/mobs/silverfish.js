@@ -2,7 +2,7 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
-import { COLOR, sparkle } from '../core/fx.js';
+import { TONE, motes } from '../core/fx.js';
 import { healthOf } from '../core/health.js';
 import { mind } from '../core/mind.js';
 import { secondLife, spend } from '../core/second_life.js';
@@ -45,12 +45,12 @@ function crawl(dim, { cells, exit }, ticks, onExit) {
     const broken = cells.find((c) => !isRock(dim, c));
     if (broken) {
       system.clearRun(run);
-      sparkle(dim, center(broken), COLOR.blood, 8, 0.4);
+      motes(dim, center(broken), TONE.rust, 8, 0.4);
       dim.playSound('mob.silverfish.kill', center(broken));
       dim.spawnEntity('minecraft:xp_orb', center(broken));
       return undefined;
     }
-    if (++n % 4 === 0) sparkle(dim, face, COLOR.dust, 3, 0.45);
+    if (++n % 4 === 0) motes(dim, face, TONE.dust, 3, 0.45);
     if (n % 10 === 1) dim.playSound('mob.silverfish.step', face, { pitch: 0.6, volume: 2 });
     if (n < ticks) return undefined;
     system.clearRun(run);
@@ -93,7 +93,7 @@ secondLife(TYPE, {
   allow: (mob) => isRock(mob.dimension, shift(cell(mob.location), 0, -1, 0)),
   begin(mob) {
     const feet = cell(mob.location), dim = mob.dimension;
-    sparkle(dim, mob.location, COLOR.dust, 10, 0.4);
+    motes(dim, mob.location, TONE.dust, 10, 0.4);
     mob.remove();
     crawl(dim, { cells: [shift(feet, 0, -1, 0)], exit: feet }, S.dive_ticks, spend);
   },

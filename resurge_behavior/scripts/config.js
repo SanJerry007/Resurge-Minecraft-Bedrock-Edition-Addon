@@ -58,35 +58,48 @@ export default {
     "ice_max": 400, // 全服同时冻住的水面
     "path_nodes": 2400 // 一次寻路最多展开的格子
   },
-  "moon": { // 月亮活动：全世界一起的一夜，月亮换上活动的颜色。时间用游戏时间表示，13000 入夜，23000 天亮
+  "moon": { // 月亮活动：全世界一起的一天，月亮换上活动的颜色。时间用游戏时间表示，6000 正午，13000 入夜，23000 天亮
     "first_day": 3, // 新世界的前几天不会有
     "gap": 3, // 一次活动之后，至少安静几夜
-    "chance": [0.03, 0.05, 0.08, 0.15, 0.35], "rise": 0.125, // 这一夜有活动的机会；上一次活动之后每安静一夜，机会增加基础值的这么多
-    "hum": 11000, "dusk": 12400, "dawn": 23000, // 下午听见低鸣、月亮变色和变回来的时间
-    "events": { // tint 是月亮的颜色，share 是一袋签里有几支，level 是怪物至少有多聪明，sleep 是能不能睡觉。hum 是下午的低鸣，call 是月亮升起时东边传来的一声：[声音, 音高, 音量]。count 是来袭几次，从 from 起每隔 every 一次，各自再晚 0 到 jitter
-      "blood": { "name": "血月", "tint": [1, 0.24, 0.2], "share": 3, "level": 5, "sleep": false,
-        "hum": ["mob.warden.heartbeat", 0.7, 0.5], "call": ["ambient.weather.thunder", 0.6, 0.8],
-        "count": 4, "from": 13600, "every": 1900, "jitter": 900, "size": 10, "sides": 2,
+    "chance": [0.03, 0.05, 0.08, 0.15, 0.35], "rise": 0.125, // 这一天有活动的机会；上一次活动之后每安静一夜，机会增加基础值的这么多
+    "dusk": 12400, "dawn": 23000, // 月亮变色和变回来的时间
+    "events": { // tint 是月亮的颜色，share 是一袋签里有几支，level 是怪物至少有多聪明，sleep 是能不能睡觉，gifts 是整夜的药水效果，没写到的用 other
+      "blood": { "name": "血月", "tint": [1, 0.24, 0.2], "share": 2, "level": 5, "sleep": false,
+        "count": 4, "from": 13600, "every": 1900, "jitter": 900, "size": 10, "sides": 2, // 来袭几次，从 from 起每隔 every 一次，各自再晚 0 到 jitter
         "cast": [["minecraft:zombie", 6], ["minecraft:skeleton", 5], ["minecraft:spider", 4], ["minecraft:creeper", 4], ["minecraft:witch", 2], ["minecraft:enderman", 2], ["minecraft:phantom", 2], ["minecraft:cave_spider", 1], ["minecraft:slime", 1]], "mix": 3, // 每次从里面抽几种，凑成一队
-        "leaders": ["zombie_knight", "skeleton_rider", "spider_jockey", "creaking", "slime_king", "breeze"], // 最后一次带一个头领，抽到谁是谁
+        "leaders": ["zombie_knight", "skeleton_rider", "spider_jockey"], // 最后一次带一个头领，抽到谁是谁
         "stand": 2, "reward": "resurge:moon_gift", // 至少撑过几次，天亮时得到什么
-        "gifts": { // 整夜的药水效果，谁得到什么。没写到的用 other
+        "crystal_chance": 0.25, // 被玩家杀死的狂暴亡灵留下猩红结晶的机会，头领必留一个
+        "gifts": {
           "zombie": [["strength", 0]], "skeleton": [["speed", 0]], "creeper": [["speed", 0]], "arthropod": [["speed", 0], ["jump_boost", 1]],
           "enderman": [["strength", 0]], "witch": [["regeneration", 0]], "slime": [["jump_boost", 1]], "phantom": [["strength", 0]],
           "illager": [["resistance", 0]], "ravager": [["resistance", 0]], "guardian": [["strength", 0]], "warden": [], "other": [["speed", 0]]
         } },
-      "soul": { "name": "魂月", "tint": [0.4, 0.92, 0.95], "share": 1, "level": 3, "sleep": false,
-        "hum": ["ambient.soulsand_valley.mood", 1, 0.5], "call": ["ambient.soulsand_valley.additions", 0.8, 0.9],
-        "count": 2, "from": 14000, "every": 2500, "jitter": 1000, "size": 6, "sides": 1,
-        "cast": [["minecraft:zombie", 6], ["minecraft:skeleton", 5], ["minecraft:spider", 4], ["minecraft:creeper", 4], ["minecraft:witch", 2], ["minecraft:enderman", 2]], "mix": 3,
-        "leaders": ["zombie_knight", "skeleton_rider", "spider_jockey"],
-        "rise": 20000, "light": 7, "fallen_max": 40 }, // 倒下的怪物什么时候再站起来，那里最亮多少，最多记住几只
-      "gold": { "name": "金月", "tint": [1, 0.78, 0.28], "share": 1, "level": 2, "sleep": true,
-        "hum": ["chime.amethyst_block", 0.8, 0.6], "call": ["beacon.activate", 0.8, 0.7],
-        "gilded": { "minecraft:zombie": 0.25, "minecraft:skeleton": 0.25, "minecraft:spider": 0.25, "minecraft:creeper": 0.2, "minecraft:witch": 0.5, "minecraft:enderman": 0.5, "other": 0.3 }, // 镀金的机会
-        "effects": [["health_boost", 4], ["resistance", 0], ["speed", 0]], "bonus": 2, "debris": 2 } // 镀金后的效果；倒下时按自己的掉落表多掉几份，再加几个月亮碎片
+      "eclipse": { "name": "日蚀", "tint": [0.32, 0.3, 0.36], "share": 1, "level": 3, "sleep": false,
+        "warn": 4000, "noon": 6000, "rush_seconds": 75, // 远处响一声的时间；正午起用多少秒冲到入夜
+        "night_speed": 2, // 入夜以后时间快几倍
+        "embers": { "every_ticks": 30, "radius": 14 }, // 冲到入夜的这段时间里，露天的玩家身边多久落下一颗余烬，多大一圈
+        "gifts": {
+          "zombie": [["speed", 0]], "skeleton": [["speed", 1]], "creeper": [["speed", 0]], "arthropod": [["speed", 1]],
+          "enderman": [["speed", 0]], "witch": [["speed", 1]], "slime": [["jump_boost", 2]], "phantom": [["speed", 1]],
+          "illager": [["speed", 0]], "ravager": [["speed", 0]], "guardian": [["speed", 1]], "warden": [], "other": [["speed", 0]]
+        } },
+      "visitor": { "name": "现身", "tint": [0.84, 0.87, 0.88], "share": 1, "level": 0, "sleep": true,
+        "distance": 40, "step": 8, "unseen_seconds": 4, // 一开始站多远；这么久没人看，就近这么多
+        "outside": [4, 6], "knock_seconds": 25, // 隔着墙时停在屋外几格，多久敲一次门
+        "leave": 3, "take": 2.5, // 看着他走到几格内他就不见了；没看住时他走到几格内
+        "away": [60, 90], "ring": [4, 5, 6, 7, 8, 10], "still_seconds": 3 } // 醒来在多远以外，身边围着几只，多久以后它们才动
     }
   },
+  "vigil": { // 守灵
+    "range": 24, "waves": 3, "size": [6, 7, 8, 9, 10, 12], "wave_seconds": 75, // 祭坛周围多远算在场；来袭几次，每次几只，最多等多久来下一次
+    "silence_seconds": 5, "lie_seconds": 40, // 打完以后静多久；要躺多久
+    "health": 2, "max_uses": 10, // 躺过去的人多几点生命上限，最多几次
+    "alone_seconds": 60 // 祭坛旁边没人这么久，就作罢
+  },
+  "risen": { "after_seconds": 6, "range": 24 }, // 守过灵的人死后，那里多久站起来一个他，走开多远就回头
+  "odd": { "hours": 3, "again_hours": 20, "max": 3, "settle_minutes": 10 }, // 没有来由的小事：平均玩多久才有一件，同一件至少隔多久，最多几次；刚进世界多久之内没有
+  "second_life": { "still_ticks": 25, "rise_ticks": 9 }, // 倒下以后躺多久，起来用多久。和 animations/body 里的动作一样长
   "debris_chance": [0.03, 0.05, 0.08, 0.12, 0.16, 0.2], // 夜里被玩家杀死的怪物掉落月亮碎片的机会
   "raid": { // 一队怪物从同一个方向赶来
     "distance": [22, 30],
@@ -101,18 +114,15 @@ export default {
       "minecraft:zombie": "mob.zombie.say", "minecraft:skeleton": "mob.skeleton.say", "minecraft:spider": "mob.spider.say", "minecraft:cave_spider": "mob.spider.say",
       "minecraft:creeper": "mob.creeper.say", "minecraft:enderman": "mob.endermen.idle", "minecraft:witch": "mob.witch.ambient", "minecraft:slime": "mob.slime.big",
       "minecraft:phantom": "mob.phantom.idle", "minecraft:pillager": "raid.horn", "minecraft:vindicator": "mob.vindicator.idle", "minecraft:drowned": "mob.drowned.say",
-      "minecraft:zombie_horse": "mob.horse.zombie.idle", "minecraft:skeleton_horse": "mob.horse.skeleton.idle", "minecraft:creaking": "mob.creaking.activate",
-      "minecraft:evocation_illager": "mob.evocation_illager.ambient", "minecraft:ravager": "mob.ravager.roar", "minecraft:breeze": "mob.breeze.idle_ground"
+      "minecraft:zombie_horse": "mob.horse.zombie.idle", "minecraft:skeleton_horse": "mob.horse.skeleton.idle",
+      "minecraft:ravager": "mob.ravager.roar"
     }
   },
-  "captains": { // 头领，倒下时掉落月亮碎片。alone 表示自己会赶路
+  "captains": { // 头领，总是骑着东西来。倒下时掉落月亮碎片，它这一队剩下的也一起倒下。count 是来几个
     "zombie_knight": [{ "name": "僵尸骑士", "type": "minecraft:zombie_horse", "event": "minecraft:spawn_adult", "count": 2, "rider": "minecraft:zombie", "rider_event": "minecraft:spawn_as_rider", "gear": { "slot.weapon.mainhand": "iron_spear", "slot.armor.head": "iron_helmet" } }],
     "skeleton_rider": [{ "name": "骷髅骑兵", "type": "minecraft:skeleton_horse", "event": "minecraft:spring_trap", "count": 3, "rider": "minecraft:skeleton", "gear": { "slot.armor.head": "iron_helmet" } }],
     "spider_jockey": [{ "name": "蜘蛛骑士", "type": "minecraft:spider", "event": "minecraft:entity_spawned_with_biome_specific_jockey", "count": 3 }],
-    "creaking": [{ "name": "嘎枝", "type": "minecraft:creaking", "count": 2 }],
-    "slime_king": [{ "name": "史莱姆王", "type": "minecraft:slime", "event": "resurge:spawn_king", "count": 1, "alone": true }],
-    "warlord": [{ "name": "唤魔者", "type": "minecraft:evocation_illager", "count": 1 }, { "name": "劫掠兽", "type": "minecraft:ravager", "count": 1 }],
-    "breeze": [{ "name": "旋风人", "type": "minecraft:breeze", "count": 2 }],
+    "ravager_rider": [{ "name": "劫掠兽骑士", "type": "minecraft:ravager", "count": 1, "rider": "minecraft:pillager" }],
     "nautilus_rider": [{ "name": "鹦鹉螺骑士", "type": "minecraft:zombie_nautilus", "count": 2, "rider": "minecraft:drowned" }]
   },
   "detector": { // 月相检测仪
@@ -123,8 +133,8 @@ export default {
     "signs": {
       "calm": { "row": 0, "color": "§7", "hz": ["0.4", "0.8", "1.2", "1.6", "2.0"], "speed": [0.25, 0.3, 0.35, 0.4, 0.5], "beats": [[4, "note.hat", 0.7, 0.2]] },
       "blood": { "row": 1, "color": "§c", "hz": ["6.6"], "speed": [1], "beats": [[1, "mob.warden.heartbeat", 1.2, 0.7], [1, "note.hat", 0.5, 0.35], [6, "note.hat", 0.45, 0.25]] },
-      "soul": { "row": 2, "color": "§b", "hz": ["4.4"], "speed": [0.5], "beats": [[2, "note.chime", 0.6, 0.5], [10, "note.chime", 0.6, 0.15]] },
-      "gold": { "row": 3, "color": "§6", "hz": ["8.8"], "speed": [0.8], "beats": [[0, "note.bell", 1.5, 0.3], [4, "note.bell", 1.5, 0.15], [8, "note.bell", 1.5, 0.3], [12, "note.bell", 1.5, 0.15]] }
+      "eclipse": { "row": 2, "color": "§7", "hz": ["3.2"], "speed": [0.9], "beats": [[4, "note.hat", 0.7, 0.2]] },
+      "visitor": { "row": 3, "color": "§f", "hz": ["0.0"], "speed": [0.25], "beats": [] }
     },
     "noise": { "row": 4, "beats": [[0, "power.on.sculk_sensor", 1.3, 0.6]] } // 遭遇的杂波：从第几行起是三种强弱，表盘刚变样时响的一声
   },
@@ -135,17 +145,14 @@ export default {
     "event_clear": 11000, // 有月亮活动的日子，过了这个时间就不再有遭遇
     "warn_seconds": 25, "sign_ticks": 60, "fade_seconds": 20, // 动静持续多久，多久一次；到了以后多久月相检测仪恢复平静
     "size": [4, 5, 6, 8, 10, 12],
-    "depth": 24, "height": 110, "villagers": 3, // 比地面低多少算地底，多高算高处，附近有几位村民算村庄
+    "depth": 24, "villagers": 3, // 比地面低多少算地底，附近有几位村民算村庄
     "kinds": { // time 是游戏时间，biomes 是群系标签，light 是出现的地方最亮多少
       "horde": { "name": "尸潮", "place": "village", "time": [13000, 21000], "mobs": [["minecraft:zombie", 1]], "captain": "zombie_knight" },
       "bones": { "name": "骨雨", "place": "land", "biomes": ["plains", "savanna", "desert", "frozen", "mesa"], "time": [13000, 21000], "mobs": [["minecraft:skeleton", 1]], "captain": "skeleton_rider" },
       "webs": { "name": "蛛巢", "place": "land", "biomes": ["forest", "jungle", "taiga"], "time": [13000, 21000], "mobs": [["minecraft:spider", 8], ["minecraft:cave_spider", 2]], "captain": "spider_jockey" },
-      "whispers": { "name": "低语", "place": "land", "alone": true, "time": [18000, 22000], "mobs": [["minecraft:enderman", 1]], "captain": "creaking" },
-      "brew": { "name": "炼药", "place": "land", "biomes": ["swamp", "mangrove_swamp"], "time": [13000, 21000], "mobs": [["minecraft:witch", 3], ["minecraft:slime", 5]], "captain": "slime_king" },
-      "march": { "name": "行军", "place": "land", "biomes": ["plains", "savanna", "taiga", "desert"], "time": [1000, 10000], "light": 15, "mobs": [["minecraft:pillager", 6], ["minecraft:vindicator", 3]], "captain": "warlord" },
-      "wings": { "name": "空袭", "place": "high", "time": [13000, 21000], "mobs": [["minecraft:phantom", 5], ["minecraft:creeper", 4]], "captain": "breeze" },
+      "march": { "name": "行军", "place": "land", "biomes": ["plains", "savanna", "taiga", "desert"], "time": [1000, 10000], "light": 15, "mobs": [["minecraft:pillager", 6], ["minecraft:vindicator", 3]], "captain": "ravager_rider" },
       "tide": { "name": "暗流", "place": "sea", "time": [0, 22000], "light": 15, "mobs": [["minecraft:drowned", 1]], "captain": "nautilus_rider" },
-      "gnaw": { "name": "蛀空", "place": "deep", "time": [0, 24000], "mobs": [["minecraft:silverfish", 1]] }
+      "dark": { "name": "灭灯", "place": "deep", "time": [0, 24000], "mobs": [["minecraft:enderman", 1]] }
     }
   },
   "rebirth": { // 亡灵受到致命一击时死而复生
@@ -159,8 +166,8 @@ export default {
     "range": 20, // 离你多近时看得见光
     "faces": [ // share 是掷到的机会，伤害范围写在实体文件的同名组件组里
       { "event": "resurge:dice_low", "share": 0.2, "color": "dust" },
-      { "event": "resurge:dice_mid", "share": 0.3, "color": "gold" },
-      { "event": "resurge:dice_high", "share": 0.5, "color": "blood" }
+      { "event": "resurge:dice_mid", "share": 0.3, "color": "ash" },
+      { "event": "resurge:dice_high", "share": 0.5, "color": "rust" }
     ]
   },
   "husk": {
@@ -283,11 +290,6 @@ export default {
     "infest_ticks": 60, // 你躲在地底时，墙里传来声音多久后钻出来
     "dive_ticks": 70, "dive_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8]
   },
-  "endermite": {
-    "chase_range": 24, "warn_ticks": 24, // 扔珍珠时离你这么近的会跟过去
-    "spawn_chance": [0, 0.08, 0.16, 0.24, 0.32, 0.5], // 珍珠落地时带出一只末影螨的概率，另算原版的 5%
-    "rift_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8], "rift_ticks": 30, "rift_radius": 3, "throw_distance": 8
-  },
   "creaking": {
     "range": 8, "reroot_ticks": 80, // 从多远以内挑新家，多久长好
     "reroot_chance": [0, 0.25, 0.5, 0.75, 1, 1]
@@ -296,28 +298,6 @@ export default {
     "gust": { "radius": 9, "every_seconds": [14, 12, 10, 8, 7, 5], "warn_ticks": 26, "power": 1.6, "lift": 0.5 },
     "storm_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8],
     "storm": { "ticks": 50, "pull_range": 9, "pull": 0.09, "radius": 3.5, "lift": 1.1 }
-  },
-  "moonitar": {
-    "arena": 40, "patience_seconds": 20, // 祭坛周围多大算战场，没人应战多久后离开
-    "speed": 0.5, "hit_cap": 15, // 移动速度（格/刻），一下最多受到的伤害
-    "rest_ticks": 40, "pause_ticks": 60, "stun_ticks": 70, // 两招之间歇多久，换命时无敌多久，被打晕多久
-    "experience": 300, // 每级月亮的经验奖励
-    "first_reward": "resurge:moon_scepter", // 每个玩家首次击败时得到
-    "rewards": { "resurge:moon_gift": 1, "resurge:moon_rock": 2, "resurge:soul": 2 }, // 每个参战的玩家，每级月亮得到几个
-    "lives": [ // 亮度等级加一就是命数，从第一条开始
-      { "name": "月刃", "hint": "光弧亮起时，绕到它背后。", "moves": ["bolts", "slash"] },
-      { "name": "月潮", "hint": "浪贴着地面来，跳起来。", "moves": ["tide", "slash", "bolts"] },
-      { "name": "月影", "hint": "背后有月亮的才是真身。", "moves": ["shades", "slash", "tide"] },
-      { "name": "月锚", "hint": "先打碎光柱下的锚。", "moves": ["anchors", "slash", "bolts"] },
-      { "name": "满月", "hint": "不要停下脚步。", "moves": ["meteors", "slash", "tide", "bolts"] }
-    ],
-    "bolts": { "count": 4, "warn_ticks": 24, "gap_ticks": 7, "speed": 1.1, "lead": [0, 0.4, 0.6, 0.8, 1] },
-    "slash": { "reach": 8, "half_degrees": 55, "approach_ticks": 16, "warn_ticks": 24, "damage": 9 },
-    "tide": { "warn_ticks": 30, "radius": 20, "speed": 0.5, "damage": 7 },
-    "shades": { "count": 3, "seconds": 14, "every_ticks": 28, "warn_ticks": 14, "break_damage": 25 },
-    "anchors": { "count": 3, "distance": 9, "health": 12, "seconds": 30, "heal_per_second": 1 },
-    "meteors": { "seconds": 7, "every_ticks": 16, "warn_ticks": 30, "radius": 3, "damage": 10 },
-    "eclipse": { "seconds": 12, "heart_health": 20, "distance": [7, 11] }
   },
   "watcher": { "range": 28, "step": 4, "heal": 1, "forgive": 32 }, // 守夜人：看多远，离开灯多远，夜里每秒恢复多少生命，天亮后你离他多远才消气
   "golem": { // 铁傀儡
@@ -354,15 +334,7 @@ export default {
   },
   "death_drop": 0.5, // 死亡时掉落背包里的比例
   "respawn": [["resistance", 10, 4], ["strength", 10, 0], ["absorption", 30, 1], ["night_vision", 30, 1]], // 复活后的保护：效果、秒、等级（0 为 1 级）
-  "soul": { "chance": 0.5, "range": 16 }, // 死过一次的怪物倒下时，附近有玩家才会留下残魂
-  "charms": {
-    "health": 10, // 触发后恢复到多少生命
-    "creeper": { "radius": 5, "damage": 24 },
-    "enderman": { "distance": 14, "hidden_seconds": 6 },
-    "spider": { "radius": 7, "seconds": 6 },
-    "phantom": { "lift": 1.6, "seconds": 10 },
-    "skeleton": { "seconds": 8, "health": 12 } // 死门持续多久，走出来时有多少生命
-  },
+  "latch": { "seconds": 5, "health": 10 }, // 门闩：受到致命一击后有多久去杀一只怪物，杀到了恢复到多少生命
   "items": {
     "red_core": { "seconds": 16, "after_seconds": 10 }, // 狂暴多久，之后虚弱多久
     "blue_core": { "seconds": 16 },
@@ -372,8 +344,6 @@ export default {
     "zombie_suit": { "exposed_seconds": 20 }, // 尸皮套装：动手之后多久，僵尸才又认不出你
     "zombie_brain": { "experience": [30, 60] },
     "night_watcher": { "bonus_damage": [2, 4, 6, 8, 10, 12], "slow_seconds": 3 }, // 随月相变化
-    "thunder_trident": { "return_seconds": 1 },
-    "moon_scepter": { "rest_days": 2 },
-    "ritual_stone": { "health": 2, "max_uses": 10, "hunted_minutes": 20 }
+    "thunder_trident": { "return_seconds": 1 }
   }
 };

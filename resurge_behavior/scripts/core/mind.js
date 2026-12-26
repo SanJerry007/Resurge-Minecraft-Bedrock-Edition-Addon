@@ -10,6 +10,7 @@ const EVERY = 10, RANGE = 48;
 const minds = new Map(); // 类型 -> 函数
 const memories = new Map(); // 生物 id -> 记忆
 export const marching = new Set(); // 正在行军的生物 id，到地方之前不思考
+export const lying = new Set(); // 倒在地上、还会起来的生物 id，不思考也不走路
 
 export const mind = (types, think) => types.forEach((type) => minds.set(type, think));
 export function memoryOf(mob) {
@@ -34,7 +35,7 @@ system.runInterval(() => {
   for (const target of world.getAllPlayers()) {
     if (['Creative', 'Spectator'].includes(target.getGameMode())) continue;
     for (const mob of target.dimension.getEntities({ families: ['monster'], location: target.location, maxDistance: RANGE })) {
-      if (!minds.has(mob.typeId) || marching.has(mob.id) || fooled(mob, target)) continue;
+      if (!minds.has(mob.typeId) || marching.has(mob.id) || lying.has(mob.id) || fooled(mob, target)) continue;
       const gap = distance(mob.location, target.location), old = near.get(mob.id);
       if (!old || gap < old.gap) near.set(mob.id, { mob, target, gap });
     }
@@ -48,4 +49,5 @@ world.afterEvents.entityHurt.subscribe(({ hurtEntity: mob }) => {
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => {
   memories.delete(removedEntityId);
   marching.delete(removedEntityId);
+  lying.delete(removedEntityId);
 });

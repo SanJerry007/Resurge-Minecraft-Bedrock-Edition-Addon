@@ -7,4 +7,9 @@ export function say(p, text, seconds = 2.5) {
   until.set(p.id, system.currentTick + seconds * 20);
   p.onScreenDisplay.setActionBar(text);
 }
+// 从床上叫起来，用游戏自己的那句“周围有怪物在游荡”
+export function rouse(p) {
+  p.teleport(p.location);
+  say(p, { translate: 'tile.bed.notSafe' });
+}
 export const isQuiet = (p) => system.currentTick < (until.get(p.id) ?? 0);

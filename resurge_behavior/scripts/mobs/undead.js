@@ -5,7 +5,7 @@ import { kindAt } from '../core/blocks.js';
 import { digBlock } from '../core/dig.js';
 import { alive, beforeHurt, healthOf } from '../core/health.js';
 import { isRageNight, moonLevel } from '../core/moon.js';
-import { leaveSoul, secondLife, spend } from '../core/second_life.js';
+import { secondLife, spend } from '../core/second_life.js';
 import { blockBetween, everywhere, playersIn } from '../core/senses.js';
 import { isSealed } from './frostbite.js';
 
@@ -13,12 +13,16 @@ const { rebirth: REBIRTH, raged_skeleton: RAGED, tiers: TIERS } = CONFIG;
 const CALM = ['minecraft:zombie', 'minecraft:husk', 'minecraft:frostbite', 'minecraft:drowned', 'minecraft:skeleton'];
 const RAGING = ['resurge:zombie_raged', 'resurge:husk_raged', 'resurge:frostbite_raged', 'resurge:drowned_raged', 'resurge:skeleton_raged'];
 const OWN_WAY = ['minecraft:frostbite']; // 有自己的第二条命
+const VOICES = { // 倒下和起来的声音
+  'minecraft:zombie': ['mob.zombie.death', 'mob.zombie.say'], 'minecraft:husk': ['mob.husk.death', 'mob.husk.ambient'],
+  'minecraft:drowned': ['mob.drowned.death', 'mob.drowned.say'], 'minecraft:skeleton': ['mob.skeleton.death', 'mob.skeleton.say'],
+};
 const WEAPONS = ['entityAttack', 'projectile', 'magic', 'sonicBoom'];
 
 // ---- 死而复生：大多直接狂暴，其余进入逝者不休（僵尸族）或死门（骷髅） ----
 for (const type of CALM.filter((t) => !OWN_WAY.includes(t))) {
   secondLife(type, {
-    chance: REBIRTH.chance,
+    chance: REBIRTH.chance, fall: type === 'minecraft:drowned' ? 'drowned' : 'zombie', voice: VOICES[type],
     begin: (mob) => mob.triggerEvent(Math.random() < REBIRTH.rage_share ? 'resurge:rage' : 'resurge:undying'),
   });
 }
@@ -49,11 +53,9 @@ system.runInterval(() => {
   }
 }, 40);
 
-// 狂暴亡灵已经死过一次，除非是被月亮催出来的。这样的夜里死亡，还可能留下月亮的馈赠
+// 这样的夜里死去的狂暴亡灵，可能留下月亮的馈赠
 world.afterEvents.entityDie.subscribe(({ deadEntity: mob }) => {
-  if (!RAGING.includes(mob.typeId)) return;
-  if (variant(mob) !== 1) leaveSoul(mob);
-  if (!isRageNight()) return;
+  if (!RAGING.includes(mob.typeId) || !isRageNight()) return;
   const { x, y, z } = mob.location;
   mob.dimension.runCommand(`loot spawn ${x} ${y} ${z} loot "specials/moon_loot"`);
 });

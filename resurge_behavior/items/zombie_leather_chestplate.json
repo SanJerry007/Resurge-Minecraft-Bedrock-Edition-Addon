@@ -11,7 +11,7 @@
 		"components": {
 			"minecraft:icon": "zombie_leather_chestplate",
 			"minecraft:display_name": {
-				"value": "尸皮胸甲\n§7穿齐四件，没狂暴的僵尸会把你当同类§r"
+				"value": "尸皮胸甲\n§7穿齐一套，它们当你是自己人。§r"
 			},
 			"minecraft:max_stack_size": 1,
 			"minecraft:wearable": {

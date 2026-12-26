@@ -4,6 +4,6 @@
     ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]
   ],
   "mobs": [["player:iron_sword", 4, 1, 4, "south"]],
-  "rings": [["poison", 4, 1, 4, 4]],
+  "rings": [[4, 1, 4, 4]],
   "pitch": 38
 }

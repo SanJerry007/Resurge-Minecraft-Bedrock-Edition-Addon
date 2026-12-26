@@ -10,7 +10,7 @@
 		"components": {
 			"minecraft:icon": "zombie_leather",
 			"minecraft:display_name": {
-				"value": "尸皮\n§7使用后披上尸臭，僵尸会忽略你§r"
+				"value": "尸皮\n§7抹在身上，它们会认错人。§r"
 			},
 			"minecraft:cooldown": {
 				"category": "resurge_zombie_leather",

@@ -10,7 +10,7 @@
 		"components": {
 			"minecraft:icon": "skeleton_body",
 			"minecraft:display_name": {
-				"value": "骷髅骨架"
+				"value": "骷髅骨架\n§7吃得很饱。别问。§r"
 			},
 			"minecraft:food": {
 				"nutrition": 12,

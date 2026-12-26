@@ -13,5 +13,5 @@
     ["zombie:baby", 3, 1, 3.6, "north"],
     ["player", 4, 5, 1, "west"]
   ],
-  "sparks": [["dust", 2, 4, 2, 0.3, 8]]
+  "motes": [["dust", 2, 4, 2, 0.3, 8]]
 }

@@ -11,6 +11,6 @@
     ["husk_raged", 3.7, 1, 0.9, "east"],
     ["frostbite_raged", 3.7, 1, 3.2, "east"]
   ],
-  "sparks": [["dust", 4.5, 2.3, 2, 0.4, 14]],
+  "motes": [["dust", 4.5, 2.3, 2, 0.4, 14]],
   "yaw": 135
 }

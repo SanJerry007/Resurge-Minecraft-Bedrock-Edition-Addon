@@ -10,8 +10,8 @@
 			},
 			"textures": {
 				"blood": "textures/entity/moon_veil/blood",
-				"soul": "textures/entity/moon_veil/soul",
-				"gold": "textures/entity/moon_veil/gold"
+				"eclipse": "textures/entity/moon_veil/eclipse",
+				"visitor": "textures/entity/moon_veil/visitor"
 			},
 			"geometry": {
 				"moon": "geometry.moon_veil.moon",

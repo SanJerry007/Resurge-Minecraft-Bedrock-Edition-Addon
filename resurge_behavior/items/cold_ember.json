@@ -1,0 +1,17 @@
+{
+	"format_version": "1.21.90",
+	"minecraft:item": {
+		"description": {
+			"identifier": "resurge:cold_ember",
+			"menu_category": {
+				"category": "items"
+			}
+		},
+		"components": {
+			"minecraft:icon": "cold_ember",
+			"minecraft:display_name": {
+				"value": "余烬\n§7从天上掉下来的，摸着是凉的。§r"
+			}
+		}
+	}
+}

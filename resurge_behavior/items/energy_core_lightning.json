@@ -10,7 +10,7 @@
 		"components": {
 			"minecraft:icon": "lightning_energy_core",
 			"minecraft:display_name": {
-				"value": "§e雷电内核§r\n§7使用后召唤闪电劈向准星处§r"
+				"value": "雷电内核\n§7对着要打的地方捏碎。§r"
 			},
 			"minecraft:glint": true,
 			"minecraft:cooldown": {

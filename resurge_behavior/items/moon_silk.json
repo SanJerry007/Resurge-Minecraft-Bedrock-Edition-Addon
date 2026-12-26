@@ -10,7 +10,7 @@
 		"components": {
 			"minecraft:icon": "moon_silk",
 			"minecraft:display_name": {
-				"value": "月之轻纱\n§7使用后轻盈如纱，可从高处脱身§r"
+				"value": "月之轻纱\n§7披上它，落地没有声音。§r"
 			},
 			"minecraft:cooldown": {
 				"category": "resurge_moon_silk",

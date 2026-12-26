@@ -3,7 +3,7 @@
 import { BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
-import { COLOR, ring, sparkle } from '../core/fx.js';
+import { TONE, motes, ring } from '../core/fx.js';
 import { groundAt, spotAround } from '../core/ground.js';
 import { alive, healthOf } from '../core/health.js';
 import { say } from '../core/hud.js';
@@ -32,7 +32,7 @@ mind([TYPE], (mob, { target, gap, own, now }) => {
   if (n < (royal ? 2 : 3)) return;
   const at = group.map((e) => e.location).reduce((a, b) => ({ x: a.x + b.x / n, y: Math.max(a.y, b.y), z: a.z + b.z / n }), { x: 0, y: -1e4, z: 0 });
   for (const e of group) {
-    sparkle(dim, e.location, COLOR.poison, 6, 0.4);
+    motes(dim, e.location, TONE.mold, 6, 0.4);
     e.remove();
   }
   dim.playSound('mob.slime.squish', at, { pitch: 0.6, volume: 1.5 });
@@ -83,8 +83,8 @@ function melt(mob, target, own) {
   during(mob, K.warn_ticks, (n) => {
     hold(mob, 4);
     if (n % 5 !== 1) return;
-    sparkle(dim, mob.location, COLOR.poison, 10, 2);
-    ring(dim, to, COLOR.poison, K.radius * n / K.warn_ticks);
+    motes(dim, mob.location, TONE.mold, 10, 2);
+    ring(dim, to, K.radius * n / K.warn_ticks);
   }, () => {
     own.busy = false;
     mob.teleport(to);
@@ -99,13 +99,13 @@ function slam(mob, to, own, height = K.height) {
   dim.playSound('mob.slime.big', mob.location, { pitch: 0.4, volume: 3 });
   during(mob, K.warn_ticks, (n) => {
     hold(mob, 4);
-    if (n % 5 === 1) ring(dim, to, COLOR.poison, K.radius);
+    if (n % 5 === 1) ring(dim, to, K.radius);
   }, () => {
     const from = mob.location;
     dim.playSound('mob.slime.jump', from, { pitch: 0.4, volume: 3 });
     during(mob, K.fly_ticks, (n) => {
       const t = n / K.fly_ticks, p = mob.location, v = mob.getVelocity();
-      if (n % 5 === 1) ring(dim, to, COLOR.poison, K.radius);
+      if (n % 5 === 1) ring(dim, to, K.radius);
       if (n % 2 && world.gameRules.mobGriefing) crush(dim, p);
       mob.applyImpulse({ x: from.x + (to.x - from.x) * t - p.x - v.x, y: from.y + (to.y - from.y) * t + 4 * height * t * (1 - t) - p.y - v.y, z: from.z + (to.z - from.z) * t - p.z - v.z });
     }, () => {
@@ -124,7 +124,7 @@ function crush(dim, { x, y, z }) {
 function land(mob, own) {
   const dim = mob.dimension, at = mob.location;
   dim.playSound('mob.slime.squish', at, { pitch: 0.3, volume: 4 });
-  for (let i = 1; i <= 3; i++) system.runTimeout(() => ring(dim, at, COLOR.poison, K.radius * i / 3), i * 2);
+  for (let i = 1; i <= 3; i++) system.runTimeout(() => ring(dim, at, K.radius * i / 3), i * 2);
   for (const p of playersIn(dim, { location: at, maxDistance: K.radius })) {
     p.applyDamage(K.damage, { cause: 'entityAttack', damagingEntity: mob });
     if (flat(p.location, at) < K.radius / 2 && !own.prey) swallow(mob, p, own);

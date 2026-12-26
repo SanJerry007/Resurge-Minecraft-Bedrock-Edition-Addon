@@ -201,7 +201,7 @@ VERSION = '.'.join(num(x) for x in jsonc.load(PACK / 'manifest.json').data['head
 
 ICON = 'textures/items/'
 EGGS = {'evocation_illager': 'evoker', 'zombie_villager_v2': 'zombie_villager'}  # the file of an egg, where it is not the entity's id
-OWN_ICONS = {'moonitar': 'moon_scepter', 'night_watcher': 'night_watcher_bow_standby'}  # they have no egg
+OWN_ICONS = {'night_watcher': 'night_watcher_bow_standby'}  # they have no egg
 
 
 def almanac_pages(book, boxes):

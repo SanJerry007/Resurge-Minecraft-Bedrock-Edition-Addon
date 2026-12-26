@@ -2,7 +2,7 @@
 import { ItemStack, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
-import { COLOR, sparkle } from '../core/fx.js';
+import { TONE, motes } from '../core/fx.js';
 import { footing, spotAround } from '../core/ground.js';
 import { alive, restore } from '../core/health.js';
 import { during, memoryOf, mind } from '../core/mind.js';
@@ -20,7 +20,7 @@ const nextTheft = new Map(); // 玩家 id -> 下一次偷墙的时间
 
 function jumpTo(mob, feet, face) {
   mob.dimension.playSound('mob.endermen.portal', mob.location);
-  sparkle(mob.dimension, above(mob.location, 1.5), COLOR.void, 12, 0.8);
+  motes(mob.dimension, above(mob.location, 1.5), TONE.black, 12, 0.8);
   mob.teleport(center(feet), { facingLocation: face });
 }
 
@@ -53,7 +53,7 @@ function steal(mob, target, now) {
   during(mob, STEAL.warn_ticks, (n) => {
     if (own.angry) return false; // 被打断了
     hold(mob, 6);
-    if (n % 4 === 0) sparkle(dim, middle, COLOR.void, 5, 0.7);
+    if (n % 4 === 0) motes(dim, middle, TONE.black, 5, 0.7);
   }, () => {
     own.busy = false;
     const block = dim.getBlock(wall.block);
@@ -73,7 +73,7 @@ function blinkBehind(mob, target, own, now) {
   const feet = footing(mob.dimension, Math.floor(t.x - v.x / d * 2.2), Math.floor(t.y), Math.floor(t.z - v.z / d * 2.2), { reach: 2, height: TALL });
   if (!feet || distance(center(feet), t) < 1.2) return;
   mob.dimension.playSound('mob.endermen.portal', center(feet), { pitch: 1.4 });
-  during(mob, BLINK.warn_ticks, () => sparkle(mob.dimension, center(feet, 1.5), COLOR.void, 3, 0.6), () => jumpTo(mob, feet, target.location));
+  during(mob, BLINK.warn_ticks, () => motes(mob.dimension, center(feet, 1.5), TONE.black, 3, 0.6), () => jumpTo(mob, feet, target.location));
 }
 
 mind([TYPE], (mob, { target, gap, own, now }) => {

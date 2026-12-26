@@ -4,5 +4,5 @@
     ["gggwg", "ggggg", "ggggg", "gwggg", "ggggg"]
   ],
   "mobs": [["slime", 1.6, 1, 1, "south"], ["slime", 3, 1, 1.8, 215], ["slime", 1.8, 1, 2.6, "east"]],
-  "sparks": [["poison", 2.1, 1.5, 1.8, 0.9, 18]]
+  "motes": [["mold", 2.1, 1.5, 1.8, 0.9, 18]]
 }

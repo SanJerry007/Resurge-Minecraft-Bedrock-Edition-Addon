@@ -1,7 +1,7 @@
 // 铁傀儡：守村的人。一拳扫倒一片；被怪物打倒只是散了架，拿铁锭能修好，白天村民也会来修。
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { COLOR, sparkle } from '../core/fx.js';
+import { TONE, motes } from '../core/fx.js';
 import { alive, beforeHurt, heal, healthOf } from '../core/health.js';
 import { say } from '../core/hud.js';
 import { isNight } from '../core/moon.js';
@@ -30,14 +30,14 @@ function collapse(golem) {
   golem.triggerEvent('resurge:collapse');
   healthOf(golem).setCurrentValue(1);
   golem.dimension.playSound('mob.irongolem.death', golem.location);
-  sparkle(golem.dimension, above(golem.location, 1.2), COLOR.dust, 16, 1);
+  motes(golem.dimension, above(golem.location, 1.2), TONE.dust, 16, 1);
 }
 
 function rise(golem) {
   golem.removeTag(DOWN);
   golem.triggerEvent('resurge:rise');
   golem.dimension.playSound('mob.irongolem.repair', golem.location, { pitch: 0.7 });
-  sparkle(golem.dimension, above(golem.location, 1.5), COLOR.gold, 16, 1);
+  motes(golem.dimension, above(golem.location, 1.5), TONE.ash, 16, 1);
 }
 
 // 只有怪物打不死它，连同怪物引来的闪电和火；散架以后更是啃不坏。玩家和岩浆照旧能拆掉它，刷铁机不受影响
@@ -62,7 +62,7 @@ system.runInterval(() => {
     const { dimension: dim, location: at } = golem, down = golem.hasTag(DOWN), health = healthOf(golem);
     if (day && health.currentValue < health.effectiveMax && dim.getEntities({ families: ['villager'], location: at, maxDistance: G.mend.range, closest: 1 }).length) {
       heal(golem, G.mend.per_second);
-      sparkle(dim, above(at, 1.5), COLOR.heal, 3, 1);
+      motes(dim, above(at, 1.5), TONE.ash, 3, 1);
     }
     if (!down) continue;
     if (health.currentValue >= G.rise_health) { rise(golem); continue; }

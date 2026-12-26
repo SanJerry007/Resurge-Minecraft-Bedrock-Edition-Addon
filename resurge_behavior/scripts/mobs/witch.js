@@ -2,13 +2,13 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { aim, shoot } from '../core/aim.js';
-import { COLOR, sparkle } from '../core/fx.js';
+import { TONE, motes } from '../core/fx.js';
 import { groundAt } from '../core/ground.js';
 import { alive, heal, healthOf, restore } from '../core/health.js';
 import { march } from '../core/march.js';
 import { mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
-import { leaveSoul, secondLife, spend } from '../core/second_life.js';
+import { secondLife, spend } from '../core/second_life.js';
 import { canSee } from '../core/senses.js';
 import { above, center } from '../core/space.js';
 import { flee } from '../core/walker.js';
@@ -51,7 +51,7 @@ function splash({ projectile, dimension: dim, location: at }) {
   if (!kind) return;
   brews.delete(projectile.id);
   dim.playSound('random.glass', at);
-  sparkle(dim, above(at, 0.6), kind === 'heal' ? COLOR.heal : COLOR.blood, 24, W.splash);
+  motes(dim, above(at, 0.6), kind === 'heal' ? TONE.ash : TONE.rust, 24, W.splash);
   for (const e of dim.getEntities({ families: ['undead'], location: at, maxDistance: W.splash }).filter(alive)) {
     if (kind === 'heal') heal(e, W.heal);
     else {
@@ -69,7 +69,7 @@ secondLife(TYPE, {
   begin(mob) {
     const dim = mob.dimension, at = mob.location, bats = [];
     dim.playSound('mob.witch.celebrate', at, { pitch: 1.2, volume: 2 });
-    sparkle(dim, above(at, 1), COLOR.void, 30, 1);
+    motes(dim, above(at, 1), TONE.black, 30, 1);
     mob.remove();
     for (let i = 0; i < W.bats; i++) bats.push(dim.spawnEntity('minecraft:bat', above(at, 1 + Math.random())));
     swarms.set(bats[0].id, { bats, due: system.currentTick + W.bats_seconds * 20 });
@@ -78,7 +78,7 @@ secondLife(TYPE, {
 
 const scatter = (bats) => {
   for (const b of bats) if (b.isValid) {
-    sparkle(b.dimension, b.location, COLOR.void, 4, 0.3);
+    motes(b.dimension, b.location, TONE.black, 4, 0.3);
     b.remove();
   }
 };
@@ -86,7 +86,7 @@ system.runInterval(() => {
   for (const [id, { bats, due }] of swarms) {
     const real = bats[0];
     if (!real.isValid) { swarms.delete(id); scatter(bats); continue; }
-    sparkle(real.dimension, real.location, COLOR.heal, 3, 0.2);
+    motes(real.dimension, real.location, TONE.ash, 3, 0.2);
     if (system.currentTick < due) continue;
     swarms.delete(id);
     const { x, z } = real.location, dim = real.dimension, feet = groundAt(dim, Math.floor(x), Math.floor(z));
@@ -102,7 +102,6 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: bat }) => {
   const swarm = swarms.get(bat.id);
   if (!swarm) return;
   swarms.delete(bat.id);
-  leaveSoul(bat);
   const { x, y, z } = bat.location;
   bat.dimension.runCommand(`loot spawn ${x} ${y} ${z} loot "entities/witch"`);
   bat.dimension.playSound('mob.witch.death', bat.location, { volume: 2 });

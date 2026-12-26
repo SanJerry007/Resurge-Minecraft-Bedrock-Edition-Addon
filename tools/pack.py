@@ -806,11 +806,6 @@ def sources(ident):
             out += [f'{link(it["name"])}的陪葬品，{pct(p)}' for n, _, p, *_ in loot_rows(f'loot_tables/{goods}.json') if n == ident]
         if ident in it.get('blocks', []):
             out.append(f'从{link(it["name"])}挖走')
-    if ident == 'resurge:soul':
-        out.append('怪物的第二条命')
-    boss = config()['moonitar']
-    if ident == boss['first_reward'] or ident in boss['rewards']:
-        out.append(('首次' if ident == boss['first_reward'] else '') + '击败' + link('月神'))
     out += [link('合成') for r in recipes() if r['result'] == ident]
     return out
 

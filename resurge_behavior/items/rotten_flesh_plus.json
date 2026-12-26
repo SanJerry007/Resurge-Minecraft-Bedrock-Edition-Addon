@@ -10,7 +10,7 @@
 		"components": {
 			"minecraft:icon": "rotten_flesh_plus",
 			"minecraft:display_name": {
-				"value": "强化腐肉"
+				"value": "强化腐肉\n§7放了很久，也没有更坏。§r"
 			},
 			"minecraft:food": {
 				"nutrition": 5,

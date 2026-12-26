@@ -5,16 +5,6 @@
 			"entries": [
 				{
 					"type": "item",
-					"name": "resurge:soul",
-					"weight": 1
-				}
-			]
-		},
-		{
-			"rolls": 1,
-			"entries": [
-				{
-					"type": "item",
 					"name": "resurge:moon_debris",
 					"weight": 1,
 					"functions": [

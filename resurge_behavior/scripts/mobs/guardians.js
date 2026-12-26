@@ -1,7 +1,7 @@
 // 守卫者：两只之间会拉起电网，濒死时放电，水里的人都会被电到。
 // 远古守卫者：掀起漩涡把你吸过去，快死时吞掉身边的守卫者。
 import CONFIG from '../config.js';
-import { COLOR, ring, sparkle } from '../core/fx.js';
+import { TONE, motes, ring } from '../core/fx.js';
 import { alive, restore } from '../core/health.js';
 import { during, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
@@ -24,7 +24,7 @@ mind([GUARDIAN], (mob, { gap }) => {
   const mate = dim.getEntities({ type: GUARDIAN, location: a, maxDistance: G.net.length, closest: 4 }).find((e) => e.id > mob.id); // 每一对只算一次
   if (!mate || blockBetween(dim, a, mate.location)) return;
   const b = mate.location, n = Math.ceil(distance(a, b) * 1.5);
-  for (let i = 1; i < n; i++) sparkle(dim, above(between(a, b, i / n), 0.4), COLOR.ice, 1, 0.1);
+  for (let i = 1; i < n; i++) motes(dim, above(between(a, b, i / n), 0.4), TONE.frost, 1, 0.1);
   for (const p of playersIn(dim, { location: a, maxDistance: G.net.length + 2 })) {
     if (!p.isInWater || toLine(p.location, a, b) > G.net.width) continue;
     p.applyDamage(G.net.damage[moonLevel()], { cause: 'lightning' });
@@ -36,9 +36,9 @@ mind([GUARDIAN], (mob, { gap }) => {
 function shock(mob, { warn_ticks, radius, damage }, end) {
   const dim = mob.dimension;
   dim.playSound('conduit.activate', mob.location, { pitch: 1.4, volume: 2 });
-  during(mob, warn_ticks, (n) => { if (n % 6 === 0) ring(dim, mob.location, COLOR.ice, radius); }, () => {
+  during(mob, warn_ticks, (n) => { if (n % 6 === 0) ring(dim, mob.location, radius); }, () => {
     const at = mob.location;
-    sparkle(dim, at, COLOR.ice, 40, radius * 0.7);
+    motes(dim, at, TONE.frost, 40, radius * 0.7);
     dim.playSound('conduit.attack', at, { volume: 3 });
     for (const p of playersIn(dim, { location: at, maxDistance: radius })) if (p.isInWater) p.applyDamage(damage, { cause: 'lightning' });
     end?.();
@@ -51,7 +51,7 @@ mind([ELDER], (mob, { gap, own, now }) => {
   own.vortex = now + E.every_seconds[moonLevel()] * 20;
   const dim = mob.dimension;
   dim.playSound('mob.elderguardian.curse', mob.location, { pitch: 0.6, volume: 2 });
-  during(mob, E.warn_ticks, (n) => { if (n % 5 === 0) ring(dim, mob.location, COLOR.void, E.range * (1 - n / E.warn_ticks) + 1); }, () => {
+  during(mob, E.warn_ticks, (n) => { if (n % 5 === 0) ring(dim, mob.location, E.range * (1 - n / E.warn_ticks) + 1); }, () => {
     during(mob, E.pull_ticks, () => {
       for (const p of playersIn(dim, { location: mob.location, maxDistance: E.range })) {
         if (!p.isInWater || !canSee(mob, p) || distance(p.location, mob.location) < 2.5) continue; // 躲到墙后就吸不动
@@ -69,7 +69,7 @@ secondLife(ELDER, {
   begin(mob) {
     const dim = mob.dimension, meals = mealsNear(mob);
     for (const meal of meals) {
-      sparkle(dim, meal.location, COLOR.blood, 12, 0.6);
+      motes(dim, meal.location, TONE.rust, 12, 0.6);
       meal.remove();
     }
     restore(mob, Math.min(1, E.devour_heal * meals.length));

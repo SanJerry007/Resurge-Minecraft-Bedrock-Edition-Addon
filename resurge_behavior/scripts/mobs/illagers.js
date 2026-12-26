@@ -4,7 +4,7 @@ import CONFIG from '../config.js';
 import { leadShots } from '../core/aim.js';
 import { kindAt } from '../core/blocks.js';
 import { breach, endBreach } from '../core/breach.js';
-import { COLOR, ring, sparkle } from '../core/fx.js';
+import { TONE, motes, ring } from '../core/fx.js';
 import { alive, beforeHurt, restore } from '../core/health.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { findPath } from '../core/path.js';
@@ -67,7 +67,7 @@ secondLife(VINDICATOR, {
     mob.addEffect('strength', ticks, { amplifier: 0, showParticles: false });
     mob.addEffect('speed', ticks, { amplifier: 1, showParticles: false });
     mob.dimension.playSound('mob.vindicator.celebrate', mob.location, { pitch: 0.6, volume: 2 });
-    during(mob, ticks, (n) => { if (n % 6 === 0) sparkle(mob.dimension, above(mob.location, 1), COLOR.blood, 3, 0.5); }, () => mob.kill());
+    during(mob, ticks, (n) => { if (n % 6 === 0) motes(mob.dimension, above(mob.location, 1), TONE.rust, 3, 0.5); }, () => mob.kill());
   },
 });
 
@@ -86,8 +86,8 @@ function revive(mob, own, soul) {
     if (own.hurt > started) return false;
     hold(mob, 4);
     if (n % 6 !== 0) return true;
-    ring(dim, soul.at, COLOR.void, 1.2);
-    sparkle(dim, above(mob.location, 2.2), COLOR.void, 4, 0.5);
+    ring(dim, soul.at, 1.2);
+    motes(dim, above(mob.location, 2.2), TONE.black, 4, 0.5);
     return true;
   }, () => {
     own.casting = false;
@@ -96,7 +96,7 @@ function revive(mob, own, soul) {
     const back = dim.spawnEntity(soul.type, soul.at);
     memoryOf(back).revived = true;
     restore(back, 0.5);
-    sparkle(dim, above(soul.at, 1), COLOR.void, 20, 0.8);
+    motes(dim, above(soul.at, 1), TONE.black, 20, 0.8);
     dim.playSound('mob.evocation_illager.cast_spell', soul.at, { volume: 2 });
   });
 }
@@ -137,7 +137,7 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: mob }) => {
   const dim = mob.dimension, near = { location: mob.location, maxDistance: 32 };
   if (dim.getEntities({ type: EVOKER, ...near }).some((e) => e.id !== mob.id && alive(e))) return; // 还有别的唤魔者
   for (const vex of dim.getEntities({ type: VEX, ...near })) {
-    sparkle(dim, vex.location, COLOR.ice, 6, 0.3);
+    motes(dim, vex.location, TONE.frost, 6, 0.3);
     vex.remove();
   }
 }, { entityTypes: [EVOKER] });

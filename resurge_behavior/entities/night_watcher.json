@@ -48,12 +48,6 @@
 										"subject": "other",
 										"operator": "!=",
 										"value": "creaking"
-									},
-									{
-										"test": "is_family",
-										"subject": "other",
-										"operator": "!=",
-										"value": "moonitar"
 									}
 								]
 							},

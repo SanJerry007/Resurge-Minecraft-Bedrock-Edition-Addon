@@ -1,11 +1,11 @@
 // 墓地：坟里的亡灵夜里听见有人走近，就从土里爬出来。每座坟只醒一次，碑上写着里面是谁。
-// 坟土上压着挖不动的东西，他就出不来；坟上有光照着，走近也不醒；新月叫不醒，魂月一走近就醒。
+// 坟土上压着挖不动的东西，他就出不来；坟上有光照着，走近也不醒；新月叫不醒。
 import { BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from './config.js';
 import { kindAt } from './core/blocks.js';
-import { COLOR, sparkle } from './core/fx.js';
+import { TONE, motes } from './core/fx.js';
 import { say } from './core/hud.js';
-import { eventNow, moonLevel } from './core/moon.js';
+import { moonLevel } from './core/moon.js';
 import { playersIn } from './core/senses.js';
 import { center, shift } from './core/space.js';
 import { localKind } from './raid.js';
@@ -44,7 +44,7 @@ function wake(dim, at, stone) {
   if (waking.has(key)) return;
   waking.add(key);
   for (let t = 1; t < G.warn_ticks; t += 5) system.runTimeout(() => {
-    for (const c of soil) sparkle(dim, center(c, 1.1), COLOR.dust, 4, 0.4);
+    for (const c of soil) motes(dim, center(c, 1.1), TONE.dust, 4, 0.4);
     dim.playSound(t % 3 ? 'dig.gravel' : 'mob.zombie.woodbreak', soil[0], { pitch: 0.6, volume: 0.7 });
   }, t);
   system.runTimeout(() => {
@@ -57,7 +57,7 @@ function wake(dim, at, stone) {
 }
 
 function listen({ block: { permutation: stone, dimension: dim, location: at } }) {
-  if (!stone.getState(ASLEEP) || Math.random() >= (eventNow() === 'soul' ? 1 : G.chance[moonLevel()])) return;
+  if (!stone.getState(ASLEEP) || Math.random() >= G.chance[moonLevel()]) return;
   if (!playersIn(dim, { location: at, maxDistance: G.range }).length || dim.getLightLevel(shift(soilOf(at, stone)[0], 0, 1, 0)) > G.light) return;
   if (dim.getEntities({ families: ['undead'], location: at, maxDistance: 24 }).length < G.crowd[moonLevel()]) wake(dim, at, stone);
 }

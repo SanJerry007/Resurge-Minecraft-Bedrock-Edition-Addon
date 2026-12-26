@@ -10,7 +10,7 @@
 		"components": {
 			"minecraft:icon": "moon_rock",
 			"minecraft:display_name": {
-				"value": "月之石\n§7合成与修复守夜人之弓的材料§r"
+				"value": "月之石\n§7背面总是凉的。§r"
 			}
 		}
 	}

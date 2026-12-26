@@ -3,7 +3,7 @@
 //   冰封     受到致命一击时把自己封进冰里。冰先被砸开，它就真的死了；没人去砸，它就带着狂暴破冰而出
 import { BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { COLOR, ring, sparkle } from '../core/fx.js';
+import { TONE, motes, ring } from '../core/fx.js';
 import { beforeHurt } from '../core/health.js';
 import { during } from '../core/mind.js';
 import { freezeWater, placeBlock } from '../core/place.js';
@@ -54,7 +54,7 @@ function seal(mob) {
     if (own.broken < n - 1) return false; // 等到知道是谁砸的
     mob.teleport(at);
     if (n % 10 === 0) {
-      ring(dim, at, COLOR.ice, F.shatter_radius);
+      ring(dim, at, F.shatter_radius);
       dim.playSound('random.glass', at, { pitch: 0.6 + n / ticks, volume: 0.6 });
     }
   }, () => shatter(own, at));
@@ -65,7 +65,7 @@ function shatter({ mob, cells, breaker }, at) {
   sealed.delete(mob.id);
   for (const c of cells) if (dim.getBlock(c)?.typeId === SHELL) dim.getBlock(c).setType('minecraft:air');
   dim.playSound('random.glass', at, { pitch: 0.8, volume: 2 });
-  sparkle(dim, above(at, 1), COLOR.ice, 30, whole ? F.shatter_radius * 0.7 : 1);
+  motes(dim, above(at, 1), TONE.frost, 30, whole ? F.shatter_radius * 0.7 : 1);
   if (!whole) return mob.applyDamage(1000, { cause: 'entityAttack', damagingEntity: breaker?.isValid ? breaker : undefined });
   for (const p of playersIn(dim, { location: at, maxDistance: F.shatter_radius })) chill(p, F.shatter_seconds);
   mob.triggerEvent('resurge:rage');

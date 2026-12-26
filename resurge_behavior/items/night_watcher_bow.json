@@ -10,7 +10,7 @@
 		"components": {
 			"minecraft:icon": "night_watcher_bow_standby",
 			"minecraft:display_name": {
-				"value": "§b守夜人之弓§r\n§7夜晚射出的箭对亡灵造成额外伤害，月亮越亮越强§r"
+				"value": "守夜人之弓\n§7夜里更好拉。§r"
 			},
 			"minecraft:max_stack_size": 1,
 			"minecraft:hand_equipped": true,

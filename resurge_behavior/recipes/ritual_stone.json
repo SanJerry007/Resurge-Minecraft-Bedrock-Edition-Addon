@@ -1,28 +1,29 @@
 {
 	"format_version": "1.20.10",
-	"minecraft:recipe_shaped": {
+	"minecraft:recipe_shapeless": {
 		"description": {
 			"identifier": "resurge:ritual_stone"
 		},
-		"tags": ["crafting_table"],
-		"pattern": ["MBM", "RZR", "MBM"],
-		"key": {
-			"M": {
-				"item": "resurge:moon_rock"
+		"tags": [
+			"crafting_table"
+		],
+		"ingredients": [
+			{
+				"item": "resurge:scarlet_crystal"
 			},
-			"B": {
-				"item": "resurge:blue_energy_core"
+			{
+				"item": "resurge:cold_ember"
 			},
-			"R": {
-				"item": "resurge:red_energy_core"
+			{
+				"item": "resurge:tooth"
 			},
-			"Z": {
-				"item": "resurge:zombie_brain"
-			}
-		},
-		"unlock": [
 			{
 				"item": "resurge:moon_rock"
+			}
+		],
+		"unlock": [
+			{
+				"item": "resurge:tooth"
 			}
 		],
 		"result": {

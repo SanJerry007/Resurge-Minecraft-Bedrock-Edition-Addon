@@ -10,7 +10,7 @@
 		"components": {
 			"minecraft:icon": "almanac",
 			"minecraft:display_name": {
-				"value": "§b月历§r\n§7看看接下来几夜的月亮§r"
+				"value": "月历\n§7前几页被人撕掉了。§r"
 			},
 			"minecraft:max_stack_size": 1
 		}
