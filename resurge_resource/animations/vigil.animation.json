@@ -1,0 +1,90 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.resurge.vigil_down": {
+			"animation_length": 1.5,
+			"loop": "hold_on_last_frame",
+			"override_previous_animation": true,
+			"bones": {
+				"root": {
+					"rotation": {
+						"0.0": [0, "270.0 - query.body_y_rotation", 0],
+						"0.5": [-90, "270.0 - query.body_y_rotation", 0]
+					},
+					"position": {
+						"0.0": [0, 0, 0],
+						"0.5": ["16.0 * math.cos(query.body_y_rotation)", 2, "16.0 * math.sin(query.body_y_rotation)"]
+					}
+				},
+				"waist": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.5": [90, 0, 0],
+						"0.8": [90, 0, 0],
+						"1.5": [0, 0, 0]
+					}
+				},
+				"body": { "rotation": [0, 0, 0] },
+				"head": { "rotation": [0, 0, 0], "position": { "0.8": [0, 0, 0], "1.5": [0, 0, -2] } },
+				"rightarm": { "rotation": [0, 0, 5] },
+				"leftarm": { "rotation": [0, 0, -5] },
+				"rightleg": { "rotation": [0, 0, 0] },
+				"leftleg": { "rotation": [0, 0, 0] }
+			}
+		},
+		"animation.resurge.vigil_lie": {
+			"animation_length": 4,
+			"loop": true,
+			"override_previous_animation": true,
+			"bones": {
+				"root": {
+					"rotation": [-90, "270.0 - query.body_y_rotation", 0],
+					"position": ["16.0 * math.cos(query.body_y_rotation)", 2, "16.0 * math.sin(query.body_y_rotation)"]
+				},
+				"waist": { "rotation": [0, 0, 0] },
+				"body": { "rotation": [0, 0, 0] },
+				"head": { "rotation": [0, 0, 0], "position": [0, 0, -2] },
+				"rightarm": { "rotation": [0, 0, 5] },
+				"leftarm": { "rotation": [0, 0, -5] },
+				"rightleg": { "rotation": [0, 0, 0] },
+				"leftleg": { "rotation": [0, 0, 0] }
+			}
+		},
+		"animation.resurge.vigil_up": {
+			"animation_length": 0.45,
+			"override_previous_animation": true,
+			"bones": {
+				"root": {
+					"rotation": {
+						"0.0": [-90, "270.0 - query.body_y_rotation", 0],
+						"0.45": [0, "270.0 - query.body_y_rotation", 0]
+					},
+					"position": {
+						"0.0": ["16.0 * math.cos(query.body_y_rotation)", 2, "16.0 * math.sin(query.body_y_rotation)"],
+						"0.45": [0, 0, 0]
+					}
+				},
+				"waist": { "rotation": [0, 0, 0] },
+				"body": { "rotation": [0, 0, 0] },
+				"head": { "rotation": [0, 0, 0] },
+				"rightarm": { "rotation": [0, 0, 5] },
+				"leftarm": { "rotation": [0, 0, -5] },
+				"rightleg": { "rotation": [0, 0, 0] },
+				"leftleg": { "rotation": [0, 0, 0] }
+			}
+		},
+		"animation.resurge.vigil_unseen": {
+			"animation_length": 4,
+			"loop": true,
+			"bones": {
+				"root": { "scale": 0 }
+			}
+		},
+		"animation.resurge.vigil_seen": {
+			"animation_length": 0.05,
+			"bones": {
+				"root": { "scale": 1 }
+			}
+		}
+	}
+}

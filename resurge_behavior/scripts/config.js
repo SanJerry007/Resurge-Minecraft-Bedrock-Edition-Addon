@@ -92,10 +92,18 @@ export default {
     }
   },
   "vigil": { // 守灵
-    "range": 24, "waves": 3, "size": [6, 7, 8, 9, 10, 12], "wave_seconds": 75, // 祭坛周围多远算在场；来袭几次，每次几只，最多等多久来下一次
-    "silence_seconds": 5, "lie_seconds": 40, // 打完以后静多久；要躺多久
-    "health": 2, "max_uses": 10, // 躺过去的人多几点生命上限，最多几次
-    "alone_seconds": 60 // 祭坛旁边没人这么久，就作罢
+    "range": 24, "alone_seconds": 60, // 祭坛周围多远算在场；没人在场这么久，就作罢
+    "waves": [ // 依次来袭的都有谁，写几行就来几次。起来得太早，再来的也是最后一行
+      [["minecraft:zombie", 1]],
+      [["minecraft:skeleton", 3], ["minecraft:spider", 2]],
+      [["minecraft:zombie", 3], ["minecraft:skeleton", 2], ["minecraft:spider", 1]]
+    ],
+    "leaders": ["zombie_knight", "skeleton_rider", "spider_jockey"], // 最后一次带一个头领，抽到谁是谁
+    "size": [6, 7, 8, 9, 10, 12], "wave_seconds": 75, // 每次几只，最多等多久来下一次
+    "area": 64, "clear": 16, // 周围这么大一片，守灵的时候不再自己冒出怪物，来袭的停下时也都倒在这一片里；静下来以后，走到离祭坛这么近的怪物就倒下
+    "silence_seconds": 5, "wait_seconds": 60, // 打完以后静多久；多久没人躺下，就再来一次
+    "pause_seconds": [1.5, 3], "last_seconds": 8, // 躺着的时候，两件事之间静多久；最后那段安静有多久，比别的都长
+    "health": 2, "max_uses": 10 // 躺过去的人多几点生命上限，最多几次。和 entities/player.json 里写的一样
   },
   "risen": { "after_seconds": 6, "range": 24 }, // 守过灵的人死后，那里多久站起来一个他，走开多远就回头
   "odd": { "hours": 3, "again_hours": 20, "max": 3, "settle_minutes": 10 }, // 没有来由的小事：平均玩多久才有一件，同一件至少隔多久，最多几次；刚进世界多久之内没有
