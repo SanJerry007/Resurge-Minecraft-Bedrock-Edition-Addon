@@ -58,17 +58,18 @@ export default {
     "ice_max": 400, // 全服同时冻住的水面
     "path_nodes": 2400 // 一次寻路最多展开的格子
   },
-  "moon": { // 月亮活动：全世界一起的一天，月亮换上活动的颜色。时间用游戏时间表示，6000 正午，13000 入夜，23000 天亮
+  "moon": { // 月亮活动：全世界一起的一天，天空换上活动的颜色。时间用游戏时间表示，6000 正午，13000 入夜，23000 天亮
     "first_day": 3, // 新世界的前几天不会有
     "gap": 3, // 一次活动之后，至少安静几夜
     "chance": [0.03, 0.05, 0.08, 0.15, 0.35], "rise": 0.125, // 这一天有活动的机会；上一次活动之后每安静一夜，机会增加基础值的这么多
-    "dusk": 12400, "dawn": 23000, // 月亮变色和变回来的时间
-    "events": { // tint 是月亮的颜色，share 是一袋签里有几支，level 是怪物至少有多聪明，sleep 是能不能睡觉，gifts 是整夜的药水效果，没写到的用 other
+    "dusk": 12400, "dawn": 23000, // 天空变色和变回来的时间，日蚀从它自己的 noon 开始
+    "events": { // tint 是天空的颜色，share 是一袋签里有几支，level 是怪物至少有多聪明，sleep 是能不能睡觉，gifts 是整夜的药水效果，没写到的用 other
       "blood": { "name": "血月", "tint": [1, 0.24, 0.2], "share": 2, "level": 5, "sleep": false,
         "count": 4, "from": 13600, "every": 1900, "jitter": 900, "size": 10, "sides": 2, // 来袭几次，从 from 起每隔 every 一次，各自再晚 0 到 jitter
         "cast": [["minecraft:zombie", 6], ["minecraft:skeleton", 5], ["minecraft:spider", 4], ["minecraft:creeper", 4], ["minecraft:witch", 2], ["minecraft:enderman", 2], ["minecraft:phantom", 2], ["minecraft:cave_spider", 1], ["minecraft:slime", 1]], "mix": 3, // 每次从里面抽几种，凑成一队
         "leaders": ["zombie_knight", "skeleton_rider", "spider_jockey"], // 最后一次带一个头领，抽到谁是谁
-        "stand": 2, "reward": "resurge:moon_gift", // 至少撑过几次，天亮时得到什么
+        "gaze": { "at": 13200, "range": 48, "seconds": 6 }, // 月亮刚升起来的时候，离玩家这么近、又在露天的村民一起停下，抬头看它几秒
+        "stand": 2, "reward": "resurge:moon_gift", "bed_range": 24, "behind": [3, 5], // 至少撑过几次，天亮后得到什么；离自己的床这么近就放在床边，不然放在身后几格
         "crystal_chance": 0.25, // 被玩家杀死的狂暴亡灵留下猩红结晶的机会，头领必留一个
         "gifts": {
           "zombie": [["strength", 0]], "skeleton": [["speed", 0]], "creeper": [["speed", 0]], "arthropod": [["speed", 0], ["jump_boost", 1]],
@@ -78,7 +79,7 @@ export default {
       "eclipse": { "name": "日蚀", "tint": [0.32, 0.3, 0.36], "share": 1, "level": 3, "sleep": false,
         "warn": 4000, "noon": 6000, "rush_seconds": 75, // 远处响一声的时间；正午起用多少秒冲到入夜
         "night_speed": 2, // 入夜以后时间快几倍
-        "embers": { "every_ticks": 30, "radius": 14 }, // 冲到入夜的这段时间里，露天的玩家身边多久落下一颗余烬，多大一圈
+        "embers": { "first_seconds": 4, "every_seconds": [11, 15], "radius": [6, 14], "height": 24, "fall_seconds": 3, "lie_seconds": 9 }, // 冲到入夜的这段时间里，余烬落在露天的玩家身边：多久落第一颗，之后多久一颗，落在几格外，从多高落下，落多久，没人捡留多久
         "gifts": {
           "zombie": [["speed", 0]], "skeleton": [["speed", 1]], "creeper": [["speed", 0]], "arthropod": [["speed", 1]],
           "enderman": [["speed", 0]], "witch": [["speed", 1]], "slime": [["jump_boost", 2]], "phantom": [["speed", 1]],
