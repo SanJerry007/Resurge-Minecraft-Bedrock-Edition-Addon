@@ -10,9 +10,9 @@ entity.resurge:thrown_thunder_trident.name=雷霆三叉戟
 entity.resurge:web_ball.name=蛛网
 entity.resurge:arrow_mob.name=箭
 entity.resurge:brew.name=药瓶
+entity.resurge:shade.name=末影人
 entity.resurge:spiderling.name=小蜘蛛
 entity.resurge:night_watcher.name=守夜人
-entity.resurge:shade.name=末影人
 
 item.spawn_egg.entity.resurge:zombie_raged.name=生成§c狂暴僵尸§r
 item.spawn_egg.entity.resurge:husk_raged.name=生成§c狂暴尸壳§r
