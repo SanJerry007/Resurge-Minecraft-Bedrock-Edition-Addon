@@ -48,7 +48,7 @@ function draw(round, n) {
 
 // 安静了 quiet 夜之后，这一天有活动的机会。一次活动之后先安静 GAP 夜，再往后每多安静一夜，机会都更大一点
 const chanceOn = (day, quiet) => (day < FIRST || quiet < GAP ? 0 : CHANCE[levelOn(day)] * (1 + quiet * RISE));
-const known = new Map(); // 天数 -> { id: 这一天的活动，没有是 undefined, quiet: 之前安静了几夜 }
+const known = new Map(); // 天数 -> 这一天的活动，没有是 undefined
 // 上一次是哪一天，要从前两轮算起才知道
 function look(day) {
   if (known.has(day)) return known.get(day);
@@ -59,24 +59,14 @@ function look(day) {
     if (d % ROUND === 0) drawn = 0;
     id = dice(d, 'chance') < chanceOn(d, quiet) ? draw(Math.floor(d / ROUND), drawn++) : undefined;
   }
-  known.set(day, { id, quiet });
-  return known.get(day);
+  known.set(day, id);
+  return id;
 }
 export function eventOn(day) {
   if (world.getDifficulty() === 'Peaceful') return undefined; // 没有怪物，月亮也就安静
   const [forced, id] = (world.getDynamicProperty(FORCED) ?? '').split(' ');
   if (forced && Number(forced) === day) return EVENTS[id] ? id : undefined;
-  return look(day).id;
-}
-// 从这一天起的几夜，各有多大机会有活动
-export function forecast(day, nights) {
-  if (world.getDifficulty() === 'Peaceful') return Array(nights).fill(0);
-  let states = [[look(day).quiet, 1]]; // [安静了几夜, 走到这一步的机会]
-  return Array.from({ length: nights }, (_, i) => {
-    const hits = states.map(([quiet, p]) => p * chanceOn(day + i, quiet)), hit = hits.reduce((a, b) => a + b, 0);
-    states = [...states.map(([quiet, p], n) => [quiet + 1, p - hits[n]]), [0, hit]];
-    return hit;
-  });
+  return look(day);
 }
 export function force(day, id = 'none') {
   world.setDynamicProperty(FORCED, `${day} ${id}`);

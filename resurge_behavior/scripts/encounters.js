@@ -104,7 +104,8 @@ system.runInterval(() => {
   const now = system.currentTick, day = world.getDay();
   for (const it of running) if (now > it.until) running.delete(it);
   if (now % (E.check_seconds * 20) >= 20 || day < E.first_day || world.getDifficulty() === 'Peaceful' || !world.gameRules.doMobSpawning) return;
-  if (eventOn(day) && world.getTimeOfDay() > E.event_clear) return; // 有月亮活动的那一夜，别的都让路
+  const event = CONFIG.moon.events[eventOn(day)];
+  if (event && world.getTimeOfDay() > (event.noon ?? E.event_clear)) return; // 有月亮活动的那一夜，别的都让路
   for (const party of parties()) {
     if (Math.random() >= E.chance || party.some((p) => p.isSleeping || day - (p.getDynamicProperty(MET) ?? -Infinity) < E.rest_days)) continue;
     const kinds = possible(party[0]), id = any(kinds.length > 1 ? kinds.filter((k) => k !== party[0].getDynamicProperty(LAST)) : kinds); // 不连着来同一种
