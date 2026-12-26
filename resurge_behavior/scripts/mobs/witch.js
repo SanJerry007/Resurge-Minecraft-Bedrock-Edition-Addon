@@ -54,6 +54,7 @@ world.afterEvents.projectileHitBlock.subscribe(splash);
 // ---- 蝙蝠：往下掉灰的那只是真的，打死它她就死了；过了时间，她从它那里回来 ----
 // 她自己藏在倒下的那块地底下，等着这群蝙蝠的结果
 const swarms = new Set(); // { mob, at, bats, due }，bats 的第一只是真的
+const FELL = 'resurge:fell_at', BAT = 'resurge:hers'; // 她倒在哪儿；是她散出来的蝙蝠
 
 secondLife(TYPE, {
   chance: W.bats_chance, fall: 'creeper', last: true, voice: ['mob.witch.death'],
@@ -63,7 +64,10 @@ secondLife(TYPE, {
     motes(dim, above(at, 0.5), TONE.black, 30, 1);
     lying.add(mob.id);
     mob.addEffect('invisibility', W.bats_seconds * 20 + 40, { showParticles: false });
-    swarms.add({ mob, at, bats: Array.from({ length: W.bats }, () => dim.spawnEntity('minecraft:bat', above(at, 0.4 + Math.random()))), due: system.currentTick + W.bats_seconds * 20 });
+    mob.setDynamicProperty(FELL, at);
+    const bats = Array.from({ length: W.bats }, () => dim.spawnEntity('minecraft:bat', above(at, 0.4 + Math.random())));
+    for (const bat of bats) bat.addTag(BAT);
+    swarms.add({ mob, at, bats, due: system.currentTick + W.bats_seconds * 20 });
   },
 });
 
@@ -74,11 +78,20 @@ function gather(swarm, at) {
     motes(bat.dimension, bat.location, TONE.black, 4, 0.3);
     bat.remove();
   }
-  if (!alive(swarm.mob)) return;
-  lying.delete(swarm.mob.id);
-  swarm.mob.removeEffect('invisibility');
-  swarm.mob.teleport(at);
+  if (alive(swarm.mob)) appear(swarm.mob, at);
 }
+function appear(mob, at) {
+  lying.delete(mob.id);
+  mob.setDynamicProperty(FELL);
+  mob.removeEffect('invisibility');
+  mob.teleport(at);
+}
+// 飞到一半，人走远了或者世界关了：再见到她时，她就在倒下的地方，蝙蝠不留
+world.afterEvents.entityLoad.subscribe(({ entity }) => {
+  if (entity.hasTag(BAT)) return entity.remove();
+  const at = entity.typeId === TYPE && entity.getDynamicProperty(FELL);
+  if (at) appear(entity, at);
+});
 // 真的那只下面能站的地方。下面是水或者站不下，她就回到倒下的地方
 function landing({ at, bats: [real] }) {
   if (!real.isValid) return at;

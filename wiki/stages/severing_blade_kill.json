@@ -1,8 +1,0 @@
-{
-  "blocks": {"g": "grass_block", "p": "podzol"},
-  "floors": [
-    ["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"]
-  ],
-  "mobs": [["player:severing_blade", 1.6, 1, 2.6, "east"], ["zombie", 4.6, 1, 2.6, "west"]],
-  "motes": [["ash", 4.6, 1.8, 2.6, 0.6, 10]]
-}

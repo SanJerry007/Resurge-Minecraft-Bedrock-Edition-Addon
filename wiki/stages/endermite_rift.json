@@ -1,8 +1,0 @@
-{
-  "blocks": {"g": "grass_block"},
-  "floors": [
-    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]
-  ],
-  "mobs": [["endermite", 4.4, 1, 4.2, "south"], ["player:iron_sword", 2.6, 1, 3.2, "east"]],
-  "rings": [[4, 1, 4, 3]]
-}
