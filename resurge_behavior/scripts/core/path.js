@@ -10,6 +10,7 @@ const AHEAD = 4 * WALK, RISE = 2 * CLIMB; // 估算剩余时间，故意往多�
 const LIMIT = CONFIG.limits.path_nodes;
 const SLICE = 40; // 每次展开这么多格就歇一下，不卡服务器
 const SPAN = 256; // 以起点为中心的搜索范围
+const TURN = 8; // 搭台阶时往回看几步
 
 class Heap {
   items = [];
@@ -90,8 +91,15 @@ function explorer({ dim, from, to, near = 1, beside = false, maxHardness = -1, d
   open.push(start);
   let best = start, bestLeft = start.f, count = 0, goal;
 
+  // 放在这里会不会堵住走过来的路，后面的同伴还要从那里过
+  const chokes = (node, c) => {
+    for (let n = node.parent, i = 0; n && i < TURN; n = n.parent, i++) if (n.x === c.x && n.z === c.z && (n.y === c.y || n.y + 1 === c.y)) return true;
+    return false;
+  };
+
   const visit = (node, x, y, z, cost, dig, place, pillar) => {
     if (!inside(x, y, z) || (beside && x === to.x && z === to.z && Math.abs(y - to.y) <= 1)) return;
+    if (place && !pillar && chokes(node, place)) return;
     const used = node.used + (place ? 1 : 0);
     if (place) cost += placeSeconds + (used > blocks ? CONFIG.dig.seconds_per_hardness : 0); // 方块不够时算上去挖的时间
     const g = node.g + cost + (extraCost?.(x, y, z, !!place || !!dig?.length, at) ?? 0), i = index(x, y, z), old = seen.get(i);
@@ -105,7 +113,7 @@ function explorer({ dim, from, to, near = 1, beside = false, maxHardness = -1, d
     const { x, y, z } = node;
     if (seen.get(index(x, y, z)) !== node) return; // 已经有更短的走法
     if (Math.abs(x - to.x) + Math.abs(z - to.z) <= near && Math.abs(y - to.y) <= 1 && (!beside || faces(x, y, z))) { goal = node; return; }
-    const left = guess(x, y, z);
+    const left = guess(x, y, z), above = node.parent ? [[x, y + 2, z]] : [[x, y + 1, z], [x, y + 2, z]]; // 起点的头顶上可能刚压了一块
     if (left < bestLeft) { best = node; bestLeft = left; }
 
     for (const [dx, dz] of SIDES) {
@@ -122,12 +130,12 @@ function explorer({ dim, from, to, near = 1, beside = false, maxHardness = -1, d
       // 上一格：本来就有台阶，或者自己贴着墙搭一级，后面的同伴也能走
       const ahead = at(nx, y, nz), stair = !ahead.floor && placeSeconds && ahead.open && held(nx, y, nz, x, z);
       if (ahead.floor || stair) {
-        const up = clear([[x, y + 2, z], [nx, y + 1, nz], [nx, y + 2, nz]]);
+        const up = clear([...above, [nx, y + 1, nz], [nx, y + 2, nz]]);
         if (up) visit(node, nx, y + 1, nz, CLIMB + up.cost, up.dig, stair ? { x: nx, y, z: nz } : undefined);
       }
     }
     if (placeSeconds) {
-      const head = clear([[x, y + 2, z]]);
+      const head = clear(above);
       if (head) visit(node, x, y + 1, z, CLIMB + head.cost + (alone ? 0 : 1), head.dig, { x, y, z }, true); // 柱子只有一只上得去
     }
     const under = to.y < y && clear([[x, y - 1, z]]), d = under && drop(x, y, z); // 往下挖，挖穿屋顶就跳进去

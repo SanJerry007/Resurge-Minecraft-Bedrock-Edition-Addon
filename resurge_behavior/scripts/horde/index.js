@@ -21,6 +21,7 @@ import { DANGER, MOBS, SQUAD, THINK, TIERS, WORK, ants, deaths, release, squads 
 
 const DIMENSIONS = ['overworld', 'nether', 'the_end'];
 const { hunt: HUNT } = CONFIG;
+const LANCERS = new Set(['minecraft:zombie', 'minecraft:husk', 'resurge:zombie_raged', 'resurge:husk_raged', 'resurge:frostbite_raged']); // 可能拿着矛
 
 // 站着的时候看哪里：工地，或者看得见的目标
 function gaze({ squad, sees, role }) {
@@ -39,8 +40,9 @@ function enlist(mob, level) {
   }
   s.pos = mob.location;
   // 逝者不休有自己的缓慢效果，不去指挥它
-  const slow = mob.getEffect('slowness');
-  s.free = !(slow && slow.amplifier < 9) && !mob.isInWater && !mob.getComponent('minecraft:riding'); // 骑兵自成一队
+  const slow = mob.getEffect('slowness'), mount = mob.getComponent('minecraft:riding')?.entityRidingOn.typeId;
+  s.free = !(slow && slow.amplifier < 9) && !mob.isInWater && !mount; // 骑兵自成一队
+  s.lunges = LANCERS.has(mob.typeId) && !/horse|camel/.test(mount ?? '');
   s.bagSize = s.tier.bag_size[level];
   s.able = s.free && s.bagSize > 0;
   return s;

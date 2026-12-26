@@ -1145,6 +1145,16 @@
 					"component_groups": ["resurge:still"]
 				}
 			},
+			"resurge:stab": {
+				"remove": {
+					"component_groups": ["minecraft:not_on_zombie_horse"]
+				}
+			},
+			"resurge:lunge": {
+				"add": {
+					"component_groups": ["minecraft:not_on_zombie_horse"]
+				}
+			},
 			"resurge:call": {
 				"add": {
 					"component_groups": ["resurge:calling"]

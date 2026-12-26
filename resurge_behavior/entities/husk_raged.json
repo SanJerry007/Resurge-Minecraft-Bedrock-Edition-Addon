@@ -38,6 +38,24 @@
 					"control_flags": ["move", "look", "jump"]
 				}
 			},
+			"resurge:lunge": {
+				"minecraft:behavior.use_kinetic_weapon": {
+					"approach_distance": 10,
+					"reposition_distance": {
+						"min": 6,
+						"max": 7
+					},
+					"cooldown_distance": {
+						"min": 9,
+						"max": 11
+					},
+					"weapon_reach_multiplier": 0.5,
+					"weapon_min_speed_multiplier": 0.2,
+					"hijack_mount_navigation": true,
+					"track_target": true,
+					"priority": 3
+				}
+			},
 			"resurge:calling": {
 				"minecraft:angry": {
 					"duration": -1,
@@ -813,6 +831,25 @@
 				},
 				"remove": {
 					"component_groups": ["resurge:still"]
+				}
+			},
+			"resurge:stab": {
+				"sequence": [
+					{
+						"add": {
+							"component_groups": ["resurge:lunge"]
+						}
+					},
+					{
+						"remove": {
+							"component_groups": ["resurge:lunge"]
+						}
+					}
+				]
+			},
+			"resurge:lunge": {
+				"add": {
+					"component_groups": ["resurge:lunge"]
 				}
 			},
 			"resurge:call": {

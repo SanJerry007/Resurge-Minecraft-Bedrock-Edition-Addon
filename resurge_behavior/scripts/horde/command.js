@@ -13,11 +13,13 @@ const STUCK = SQUAD.stuck_seconds * 20;
 const HIT = 1.8; // 够得到目标的距离
 const TOUCH = 2.5; // 看得见目标时，一步就能够到
 const CLOSE = 4; // 到了这么近就直接冲
+const REACH = 2; // 比它高出或者低下这么多就够不着
 const SIGHT = 8; // 路通了，又看得见目标，这么远就开始冲
 const MISS = SQUAD.miss_seconds * 20;
 const ENOUGH = 3, FLURRY = 40; // 目标每秒最多挨两下。FLURRY 刻里有 ENOUGH 只打中过，差不多就到顶了
 const STALL = 60; // 工程这么久没有一点进展就换条路线
 const GAP = 2; // 突破口之间至少隔开的格数
+const RUN_UP = 6; // 拿矛的要退开这么远，再冲过来
 let nextSquad = 1;
 
 // 人够就多开几路，每路至少 route_min 只；一支小队最多 size 只
@@ -131,6 +133,15 @@ function requestPlan(q, lead, crew, work, level) {
   });
 }
 
+// 从 at 起有没有一面能一步步退开，够拿矛的助跑
+const hasRoom = (dim, at) => SIDES.some(([a, b]) => {
+  let c = at;
+  for (let i = 0; i < RUN_UP && c; i++) {
+    c = [0, 1, -1].map((y) => shift(c, a, y, b)).find((n) => kindAt(dim, n).open && kindAt(dim, shift(n, 0, 1, 0)).open && kindAt(dim, shift(n, 0, -1, 0)).floor);
+  }
+  return !!c;
+});
+
 // 踩在目标头上时，脚下是目标，不是地面
 function footing(dim, pos, target) {
   const at = cell(pos), t = cell(target);
@@ -144,11 +155,18 @@ export function command(q, now) {
   if (!q.spot || distance(q.spot, target.pos) > 1.5) { q.spot = { ...target.pos }; q.spotAt = now; } // 目标在跑就重新计时
   for (const s of members) {
     s.dist = distance(s.pos, target.pos);
-    s.close = s.dist <= CLOSE ? Math.max(s.close ?? now, q.spotAt) : undefined; // 从什么时候起就在跟前
     s.feet = footing(dim, s.pos, target.pos);
+    s.close = s.dist <= CLOSE && Math.abs(target.pos.y - s.feet.y) < REACH ? Math.max(s.close ?? now, q.spotAt) : undefined; // 从什么时候起就在跟前
     s.sees = (s.dist < SIGHT || s.icy) && canSee(s.mob, target.entity);
   }
   const nearest = (list) => list.reduce((a, s) => (a && a.dist <= s.dist ? a : s), undefined);
+  if (nearest(members).dist < SIGHT) {
+    const room = hasRoom(dim, standing(dim, target.pos));
+    for (const s of members) if (s.lunges && s.room !== room) {
+      s.room = room;
+      s.mob.triggerEvent(room ? 'resurge:lunge' : 'resurge:stab'); // 站不开的地方退不得，贴上去捅
+    }
+  }
   // 有人已经打上了，就换掉队的里面最近的一只带路，把剩下的也带过去。洞口太窄挤不进去的，另开一个口
   const contact = members.some(fighting), behind = members.filter((s) => s.free && !fighting(s) && (s.dist > CLOSE || helpless(s)));
   const enough = nearest(members).dist <= CLOSE && mates(q).flatMap((o) => o.members).filter((s) => now - s.blow < FLURRY).length >= ENOUGH; // 后面的等着补位就行
@@ -188,7 +206,10 @@ export function command(q, now) {
     if (frontier !== q.plan.frontier) { q.plan.busyAt = now; q.plan.left = Infinity; }
     q.plan.frontier = frontier;
     if (frontier < steps.length) q.plan.doneAt = undefined;
-    else if (!q.plan.doneAt) q.plan.doneAt = q.spotAt = now; // 刚打通，跟前的几只也重新计时，先让它们自己打
+    else if (!q.plan.doneAt) { // 刚打通，跟前的几只也重新计时，先让它们自己打
+      q.plan.doneAt = q.spotAt = now;
+      for (const s of members) s.close &&= now;
+    }
     else if (now - q.plan.doneAt > 60) { q.plan = undefined; q.nextPlan = now; } // 路走完了还没碰到目标，重新算
     for (const p of steps) if (p.place && !kindAt(dim, p.place).floor) places++;
   }
@@ -202,6 +223,12 @@ export function command(q, now) {
   const stock = members.reduce((n, s) => n + bagCount(s.bag), 0);
   // 没人能走近工地，也没人在干活：这条路废了，下次绕开这一格
   if (working) {
+    const tower = steps.slice(0, frontier).findLastIndex((p) => p.pillar); // 柱子垫起来以后，下面的就上不去了
+    if (tower >= 0 && !members.some((s) => steps.slice(tower, frontier).some((p) => flat(s.pos, center(p)) < 1 && s.pos.y > p.y - 0.6))) {
+      q.plan = undefined;
+      q.nextPlan = now;
+      return;
+    }
     const left = Math.min(...ranked.map((s) => distance(s.pos, center(site))));
     if (left < q.plan.left - 0.3) { q.plan.left = left; q.plan.busyAt = now; }
     if (now - q.plan.busyAt > STALL) {
