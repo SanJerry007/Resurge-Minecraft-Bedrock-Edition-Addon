@@ -1,0 +1,39 @@
+{
+	"format_version": "1.10.0",
+	"minecraft:client_entity": {
+		"description": {
+			"identifier": "resurge:figure",
+			"materials": {
+				"default": "entity_alphatest"
+			},
+			"textures": {
+				"default": "textures/entity/figure"
+			},
+			"geometry": {
+				"default": "geometry.resurge.figure"
+			},
+			"scripts": {
+				"scale": "0.9375",
+				"pre_animation": [
+					"variable.tcos0 = math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed * 57.3;"
+				],
+				"animate": [
+					"stand",
+					"look",
+					{ "walk": "query.property('resurge:risen') == 2" },
+					{ "strike": "variable.attack_time > 0.0" },
+					{ "rise": "query.property('resurge:risen') == 1" }
+				]
+			},
+			"animations": {
+				"stand": "animation.resurge.figure_stand",
+				"look": "animation.humanoid.look_at_target.default",
+				"walk": "animation.humanoid.move",
+				"strike": "animation.resurge.figure_strike",
+				"rise": "animation.resurge.figure_rise"
+			},
+			"render_controllers": ["controller.render.default"],
+			"enable_attachables": true
+		}
+	}
+}

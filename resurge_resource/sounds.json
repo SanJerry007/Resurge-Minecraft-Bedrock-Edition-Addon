@@ -119,6 +119,14 @@
 						"pitch": 0.8
 					}
 				}
+			},
+			"resurge:figure": {
+				"volume": 1.0,
+				"pitch": [0.6, 0.7],
+				"events": {
+					"hurt": "game.player.hurt",
+					"death": "game.player.die"
+				}
 			}
 		}
 	}

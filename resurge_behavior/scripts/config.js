@@ -85,10 +85,10 @@ export default {
           "illager": [["speed", 0]], "ravager": [["speed", 0]], "guardian": [["speed", 1]], "warden": [], "other": [["speed", 0]]
         } },
       "visitor": { "name": "现身", "tint": [0.84, 0.87, 0.88], "share": 1, "level": 0, "sleep": true,
-        "distance": 40, "step": 8, "unseen_seconds": 4, // 一开始站多远；这么久没人看，就近这么多
-        "outside": [4, 6], "knock_seconds": 25, // 隔着墙时停在屋外几格，多久敲一次门
-        "leave": 3, "take": 2.5, // 看着他走到几格内他就不见了；没看住时他走到几格内
-        "away": [60, 90], "ring": [4, 5, 6, 7, 8, 10], "still_seconds": 3 } // 醒来在多远以外，身边围着几只，多久以后它们才动
+        "distance": 40, "step": 8, "pause": [4, 30], "sight": 64, // 一开始站多远；没人看就近多少。多久没人看才动：到了跟前，刚出现时。多远以内算看着他
+        "outside": [4, 6], "knock_seconds": [40, 80], // 屋里的人他够不着，停在门外几格，隔多久敲三下
+        "leave": 3, "take": 2.5, "beat_seconds": 2, // 看着他走到几格内，他就不见了；没看住，他到背后几格，再过多久眼前一黑
+        "away": [60, 90], "ring": [4, 5, 6, 7, 8, 10], "ring_radius": [6, 8], "still_seconds": 3 } // 醒来在多远以外，身边围着几只、离多远，多久以后它们才动
     }
   },
   "vigil": { // 守灵
@@ -97,7 +97,7 @@ export default {
     "health": 2, "max_uses": 10, // 躺过去的人多几点生命上限，最多几次
     "alone_seconds": 60 // 祭坛旁边没人这么久，就作罢
   },
-  "risen": { "after_seconds": 6, "range": 24 }, // 守过灵的人死后，那里多久站起来一个他，走开多远就回头
+  "risen": { "after_seconds": 6, "near": 16 }, // 守过灵的人死后，那里多久站起来一个他；有人走到这么近，被看着也起来
   "odd": { // 没有来由的小事，不伤人，只有一个人看得见
     "hours": 3, "again_hours": 20, "max": 3, // 平均玩多久轮到一件，同一件至少隔多久，每件最多几次
     "settle_minutes": 10, "calm_seconds": 60, // 刚进世界多久之内、打斗和受伤以后多久之内没有
