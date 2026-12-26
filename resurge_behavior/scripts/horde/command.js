@@ -50,27 +50,35 @@ export function assignSquads(dim, members, target, level) {
   }
 }
 
-export const rivalsOf = (q) => [...squads.values()].filter((o) => o !== q && o.target.id === q.target.id && o.slot !== q.slot);
+const mates = (q) => [...squads.values()].filter((o) => o.target.id === q.target.id);
+export const rivalsOf = (q) => mates(q).filter((o) => o !== q && o.slot !== q.slot);
+const hitting = (q) => mates(q).flatMap((o) => o.members.filter((s) => s.dist < HIT));
 
-// 除了花的时间，还要避开：同伴死过的地方、别队的突破口、不归自己的方向
+// 目标躲在窄洞里，身边能站的地方都有同伴了
+function isPacked(q) {
+  const c = standing(q.dim, q.target.pos), at = (x, y, z) => kindAt(q.dim, shift(c, x, y, z));
+  return SIDES.filter(([x, z]) => [-1, 0, 1].some((y) => at(x, y, z).open && at(x, y + 1, z).open && at(x, y - 1, z).floor)).length <= hitting(q).length;
+}
+
+// 除了花的时间，还要避开：同伴死过的地方、已经有同伴在打的位置、别队的突破口、不归自己的方向
 function routeCost(q, goal) {
-  const near = deaths.filter((d) => d.dim === q.dim.id), taken = new Set(), now = system.currentTick;
+  const near = deaths.filter((d) => d.dim === q.dim.id), taken = new Set(), now = system.currentTick, full = new Set(hitting(q).map((s) => keyOf(s.feet)));
   for (const o of rivalsOf(q)) for (const p of o.plan?.steps ?? []) {
     if (!p.dig.length && !p.place) continue;
     for (let x = -GAP; x <= GAP; x++) for (let z = -GAP; z <= GAP; z++) for (let y = -1; y <= 1; y++) taken.add(keyOf(shift(p, x, y, z)));
   }
   let side;
   if (q.slot && !(q.anySide > now)) {
-    const front = [...squads.values()].find((o) => o.target.id === q.target.id && o.slot === 0)?.members[0] ?? q.members[0];
+    const front = mates(q).find((o) => o.slot === 0)?.members[0] ?? q.members[0];
     const len = flat(front.pos, goal) || 1, fx = (front.pos.x - goal.x) / len, fz = (front.pos.z - goal.z) / len, [a, b] = SIDES[q.slot];
     side = { x: fx * a - fz * b, z: fz * a + fx * b };
   }
   const dead = q.deadEnd?.until > now ? q.deadEnd : undefined;
-  if (!near.length && !taken.size && !side && !dead) return undefined;
+  if (!near.length && !taken.size && !full.size && !side && !dead) return undefined;
   return (x, y, z, working) => {
     let cost = 0;
     for (const d of near) if (Math.hypot(d.x - x, d.y - y, d.z - z) <= DANGER.radius) cost += DANGER.cost;
-    if (working && taken.has(`${x},${y},${z}`)) cost += SQUAD.spread_seconds;
+    if (full.has(`${x},${y},${z}`) || (working && taken.has(`${x},${y},${z}`))) cost += SQUAD.spread_seconds;
     if (dead && x === dead.x && y === dead.y && z === dead.z) cost += SQUAD.spread_seconds;
     if (side) {
       const dx = x - goal.x, dz = z - goal.z, h = Math.hypot(dx, dz);
@@ -128,8 +136,8 @@ export function command(q, now) {
     s.feet = standing(dim, s.pos);
   }
   const nearest = (list) => list.reduce((a, s) => (a && a.dist <= s.dist ? a : s), undefined);
-  // 有人已经打上了，就换掉队的里面最近的一只带路，把剩下的也带过去
-  const first = nearest(members), contact = first.dist < HIT, behind = members.filter((s) => s.free && s.dist > CLOSE);
+  // 有人已经打上了，就换掉队的里面最近的一只带路，把剩下的也带过去。洞口太窄挤不进去的，另开一个口
+  const contact = nearest(members).dist < HIT, reach = contact && isPacked(q) ? HIT : CLOSE, behind = members.filter((s) => s.free && s.dist > reach);
   const crew = contact && behind.length ? behind : members, lead = nearest(crew), done = contact && !behind.length;
   if (done || q.contact !== contact) q.best = Infinity;
   q.contact = contact;
@@ -146,9 +154,9 @@ export function command(q, now) {
   const stuck = now - q.bestAt >= STUCK || now - (q.edgeAt ?? -99) < THINK * 2;
   q.canWork = canWork && !!builder;
   const wing = q.slot > 0 && !(q.anySide > now), scout = builder ?? crew.find((s) => s.free);
-  if (!q.plan && !q.planning && now >= q.nextPlan && (wing ? scout && lead.dist > CLOSE : q.canWork && stuck)) {
+  if (!q.plan && !q.planning && now >= q.nextPlan && (wing && lead.dist > CLOSE ? scout : q.canWork && stuck)) {
     // 同一方向的小队共用一条路线
-    const peers = [...squads.values()].filter((o) => o !== q && o.target.id === target.id && o.slot === q.slot);
+    const peers = mates(q).filter((o) => o !== q && o.slot === q.slot);
     const shared = peers.find((o) => o.plan && distance(o.plan.target, target.pos) <= 4 && isNearPath(o.plan.steps, lead.pos));
     if (shared) q.plan = shared.plan;
     else if (!peers.some((o) => o.planning)) requestPlan(q, scout, crew, q.canWork, level, now);
@@ -168,7 +176,7 @@ export function command(q, now) {
 
   // 工兵：离工地近、背包里有货的优先，正在干的不轻易换
   const site = steps[Math.max(0, frontier - 1)], needHard = working ? hardest(dim, steps[frontier]) : -1;
-  const ranked = working ? members.filter((s) => s.able && s.tier.max_hardness >= needHard)
+  const ranked = working ? crew.filter((s) => s.able && s.tier.max_hardness >= needHard)
     .map((s) => ({ s, cost: distance(s.pos, center(site)) - Math.min(bagCount(s.bag), 8) * 0.3 - (s.role === 'engineer' ? 3 : 0) + (s.dry > now ? 20 : 0) }))
     .sort((a, b) => a.cost - b.cost).slice(0, SQUAD.engineers[level]).map((r) => r.s) : [];
   const stock = members.reduce((n, s) => n + bagCount(s.bag), 0);
@@ -189,7 +197,7 @@ export function command(q, now) {
 
   const tower = steps.findIndex((p) => p.pillar);
   for (const s of members) {
-    s.role = ranked.includes(s) ? 'engineer' : working && places > stock && s.able ? 'hauler' : 'charger';
+    s.role = ranked.includes(s) ? 'engineer' : working && places > stock && s.able && crew.includes(s) ? 'hauler' : 'charger';
     if (s.trip?.steps.length && s.role !== 'charger') s.walker.follow(s.trip.steps);
     else if (s.role === 'engineer') s.walker.follow(steps, Math.max(0, frontier - 1));
     else if (q.plan && s.free && s.dist > (working ? HIT + 0.7 : CLOSE)) {

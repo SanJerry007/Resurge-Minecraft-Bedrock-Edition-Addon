@@ -5,8 +5,8 @@ import CONFIG from '../config.js';
 import { kindAt } from './blocks.js';
 
 const WALK = 0.25, CLIMB = 0.4, FALL = 0.1, MAX_FALL = 4;
-const BOLD = [2, 5]; // 先仔细找最快的路；格子用完了还没到，就更冲着目标再找一遍
-const LIMIT = CONFIG.limits.path_nodes / BOLD.length;
+const AHEAD = 4 * WALK, RISE = 2 * CLIMB; // 估算剩余时间，故意往多了估，找得快。往上估得太多会凌空搭桥，不肯先走到墙边
+const LIMIT = CONFIG.limits.path_nodes;
 const SLICE = 40; // 每次展开这么多格就歇一下，不卡服务器
 const SPAN = 256; // 以起点为中心的搜索范围
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -42,7 +42,8 @@ class Heap {
 }
 
 // 返回一个函数：每调用一次往前找 SLICE 格，找完才返回结果
-function explorer({ dim, from, to, near = 1, maxHardness = -1, digSpeed = 1, placeSeconds, blocks = 0, alone = true, extraCost, only }, bold, cache) {
+function explorer({ dim, from, to, near = 1, maxHardness = -1, digSpeed = 1, placeSeconds, blocks = 0, alone = true, extraCost, only }) {
+  const cache = new Map();
   const half = SPAN / 2;
   const index = (x, y, z) => ((x - from.x + half) * SPAN + (y - from.y + half)) * SPAN + (z - from.z + half);
   const inside = (x, y, z) => Math.abs(x - from.x) < half && Math.abs(y - from.y) < half && Math.abs(z - from.z) < half;
@@ -52,7 +53,7 @@ function explorer({ dim, from, to, near = 1, maxHardness = -1, digSpeed = 1, pla
     if (!k) cache.set(i, k = kindAt(dim, { x, y, z }));
     return k;
   };
-  const guess = (x, y, z) => bold * (WALK * (Math.abs(x - to.x) + Math.abs(z - to.z)) + CLIMB * Math.abs(y - to.y));
+  const guess = (x, y, z) => AHEAD * (Math.abs(x - to.x) + Math.abs(z - to.z)) + RISE * Math.abs(y - to.y);
   // 让这些格子变空要多少秒。挖不开返回 undefined
   const clear = (cells) => {
     let cost = 0;
@@ -122,24 +123,10 @@ function explorer({ dim, from, to, near = 1, maxHardness = -1, digSpeed = 1, pla
 
   return () => {
     for (let i = 0; i < SLICE && !goal && open.items.length && count < LIMIT; i++, count++) expand(open.pop());
-    const spent = count >= LIMIT;
-    if (!goal && open.items.length && !spent) return undefined;
+    if (!goal && open.items.length && count < LIMIT) return undefined;
     const end = goal ?? (bestLeft < start.f * 0.8 ? best : undefined), steps = []; // 到不了就先走到最近的地方
     for (let n = end; n; n = n.parent) steps.unshift({ x: n.x, y: n.y, z: n.z, dig: n.dig ?? [], place: n.place, pillar: n.pillar });
-    return { steps, complete: !!goal, spent };
-  };
-}
-
-function search(request) {
-  const cache = new Map();
-  let pass = 0, advance = explorer(request, BOLD[0], cache), found;
-  return () => {
-    const next = advance();
-    if (!next) return undefined;
-    if (!found?.steps.length || next.complete) found = next;
-    if (next.complete || !next.spent || ++pass >= BOLD.length) return found;
-    advance = explorer(request, BOLD[pass], cache);
-    return undefined;
+    return { steps, complete: !!goal };
   };
 }
 
@@ -151,7 +138,7 @@ function* work() {
     const { request, resolve } = queue[0];
     let found;
     try {
-      const advance = search(request);
+      const advance = explorer(request);
       while (!(found = advance())) yield;
     } catch (e) { console.error(`[复生] 算路出错：${e} ${e.stack}`); }
     queue.shift();

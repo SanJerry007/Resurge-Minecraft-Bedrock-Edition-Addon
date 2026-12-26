@@ -156,7 +156,7 @@ world.afterEvents.projectileHitEntity.subscribe((event) => {
   if (nightArrows.delete(projectile.id) && target?.isValid && isUndead(target)) {
     const bonus = I.night_watcher.bonus_damage[moonLevel()];
     // 等受击无敌过去再结算，不然会被箭本身的伤害抵掉
-    system.runTimeout(() => { if (target.isValid) target.applyDamage(bonus, { cause: 'magic', damagingEntity: source }); }, 10);
+    system.runTimeout(() => { if (target.isValid) target.applyDamage(bonus, { cause: 'magic', damagingEntity: source?.isValid ? source : undefined }); }, 10);
     target.addEffect('slowness', I.night_watcher.slow_seconds * 20, { amplifier: 1 });
   }
   recall(projectile, source);
