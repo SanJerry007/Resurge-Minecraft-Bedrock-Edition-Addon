@@ -790,7 +790,8 @@ def items():
             if told.get('menu_category', {}).get('is_hidden_in_commands'):  # another face of the moon detector
                 continue
             name = c['minecraft:display_name']
-            name = re.sub('§.', '', (name['value'] if isinstance(name, dict) else name).split('\n')[0])
+            name = name['value'] if isinstance(name, dict) else name
+            name = re.sub('§.', '', lang().get(name, name).split('\n')[0])
             out[told['identifier']] = {'c': c, 'name': name, 'file': p.name, 'category': told.get('menu_category', {}).get('category', '')}
     return out
 
