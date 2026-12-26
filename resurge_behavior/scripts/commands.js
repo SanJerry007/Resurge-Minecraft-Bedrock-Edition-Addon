@@ -6,10 +6,11 @@ import { encounter } from './encounters.js';
 import { strike } from './night.js';
 import { parties } from './raid.js';
 
-const { moon: { dusk: DUSK, events: EVENTS }, encounters: { kinds: KINDS } } = CONFIG;
+const { moon: { dusk: DUSK, dawn: DAWN, events: EVENTS }, encounters: { kinds: KINDS } } = CONFIG;
 const done = (message) => ({ status: CustomCommandStatus.Success, message });
 const sorry = (message) => ({ status: CustomCommandStatus.Failure, message });
 const byName = (table, name) => Object.keys(table).find((id) => table[id].name === name);
+const unlessPeaceful = (run) => (...args) => (world.getDifficulty() === 'Peaceful' ? sorry('和平难度下没有怪物，也没有月亮活动') : run(...args));
 
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
   const command = (name, description, options, run) => registry.registerCommand({ name: `resurge:${name}`, description, permissionLevel: CommandPermissionLevel.GameDirectors, ...options }, run);
@@ -21,19 +22,20 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
     system.run(() => skipTo(PHASES.indexOf(name), DUSK - 100));
     return done(`今晚是${name}`);
   });
-  command('moon', '指定今晚的月亮活动', { mandatoryParameters: [choice('event', [...Object.values(EVENTS).map((e) => e.name), '平静'])] }, (_, name) => {
-    system.run(() => force(world.getDay(), byName(EVENTS, name)));
-    return done(`今晚是${name === '平静' ? '平静的月亮' : name}`);
-  });
-  command('encounter', '半分钟后遭遇一群怪物', { mandatoryParameters: [choice('kind', Object.values(KINDS).map((k) => k.name))] }, ({ sourceEntity: who }, name) => {
+  command('moon', '指定今晚的月亮活动', { mandatoryParameters: [choice('event', [...Object.values(EVENTS).map((e) => e.name), '平静'])] }, unlessPeaceful((_, name) => {
+    const id = byName(EVENTS, name);
+    system.run(() => force(world.getDay() + (world.getTimeOfDay() < DAWN ? 0 : 1), id)); // 天亮以后，今晚就是下一夜
+    return done(EVENTS[id]?.noon ? `今天是${name}` : `今晚是${id ? name : '平静的月亮'}`);
+  }));
+  command('encounter', '半分钟后遭遇一群怪物', { mandatoryParameters: [choice('kind', Object.values(KINDS).map((k) => k.name))] }, unlessPeaceful(({ sourceEntity: who }, name) => {
     const party = parties().find((found) => found.some((p) => p.id === who?.id));
     if (!party) return sorry('要由主世界里的生存玩家使用');
-    system.run(() => encounter(byName(KINDS, name), party));
-    return done('有动静了');
-  });
-  command('raid', '像血月那样立刻来袭一次，填 true 带上头领', { optionalParameters: [{ name: 'last', type: CustomCommandParamType.Boolean }] }, (_, last) => {
+    system.run(() => who.sendMessage(encounter(byName(KINDS, name), party) === false ? '附近没有它们能站的地方' : '有动静了'));
+    return done();
+  }));
+  command('raid', '像血月那样立刻来袭一次，填 true 带上头领', { optionalParameters: [{ name: 'last', type: CustomCommandParamType.Boolean }] }, unlessPeaceful((_, last) => {
     if (!isNight()) return sorry('天还亮着，怪物不会来');
     system.run(() => strike(last));
     return done('它们来了');
-  });
+  }));
 });

@@ -9,7 +9,7 @@
 					"rotation": [0, "-q.body_y_rotation", 0]
 				},
 				"orbit": {
-					"rotation": [0, 0, "180 - v.theta"]
+					"rotation": [0, 0, "180 - v.turn"]
 				}
 			}
 		}

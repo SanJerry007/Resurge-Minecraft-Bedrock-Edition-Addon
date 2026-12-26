@@ -10,7 +10,7 @@
 		"components": {
 			"minecraft:icon": "moon_gift",
 			"minecraft:display_name": {
-				"value": "月神恩赐\n§7天亮时在门口。没人看见是谁放的。§r"
+				"value": "月神恩赐\n§7天亮时就在那儿了。没人看见是谁放的。§r"
 			},
 			"minecraft:glint": true
 		}

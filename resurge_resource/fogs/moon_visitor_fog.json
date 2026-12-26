@@ -1,22 +1,10 @@
 {
 	"format_version": "1.16.100",
 	"minecraft:fog_settings": {
-		"description": {
-			"identifier": "resurge:moon_visitor_fog"
-		},
+		"description": { "identifier": "resurge:moon_visitor_fog" },
 		"distance": {
-			"air": {
-				"fog_start": 0.92,
-				"fog_end": 1.0,
-				"fog_color": "#90B7E0",
-				"render_distance_type": "render"
-			},
-			"weather": {
-				"fog_start": 0.23,
-				"fog_end": 0.7,
-				"fog_color": "#56595A",
-				"render_distance_type": "render"
-			}
+			"air": { "fog_start": 10, "fog_end": 64, "fog_color": "#D6DEE0", "render_distance_type": "fixed" },
+			"weather": { "fog_start": 10, "fog_end": 64, "fog_color": "#D6DEE0", "render_distance_type": "fixed" }
 		}
 	}
 }
