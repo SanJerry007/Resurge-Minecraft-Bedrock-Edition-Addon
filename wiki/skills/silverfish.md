@@ -1,3 +1,0 @@
-### 召唤蠹虫
-
-目标进入 {{@:components/minecraft:behavior.summon_entity/summon_choices/0/max_activation_range}} 格内时，在身边召唤 {{@:components/minecraft:behavior.summon_entity/summon_choices/0/sequence/0/num_entities_spawned}} 只蠹虫，每只存活 {{@:components/minecraft:behavior.summon_entity/summon_choices/0/sequence/0/entity_lifespan}} 秒。冷却 {{@:components/minecraft:behavior.summon_entity/summon_choices/0/cooldown_time}} 秒。{{@:components/minecraft:behavior.summon_entity/summon_choices/0/sequence/0/summon_cap_radius}} 格内的蠹虫达到 {{@:components/minecraft:behavior.summon_entity/summon_choices/0/sequence/0/summon_cap}} 只时不再召唤。

@@ -287,7 +287,7 @@ def graves():
 STATES = [
     ('slime_king', '史莱姆王'), ('slime_large', '大'), ('slime_medium', '中'), ('slime_small', '小'),
     ('out_biome', '其他群系'), ('in_biome', '沙漠或沙滩'), ('dry', '离水'), ('wet', '水中或雨中'), ('hunt_', '猎杀'),
-    ('on_duty', '守夜'), ('betrayed', '翻脸'), ('dice_low', '灰光'), ('dice_mid', '金光'), ('dice_high', '红光'), ('power', '充能'), ('death_door', '死门'), ('normal', '平时'), ('baby', '幼年'), ('adult', '成年'),
+    ('on_duty', '守夜'), ('betrayed', '敌对'), ('dice_low', '灰光'), ('dice_mid', '金光'), ('dice_high', '红光'), ('power', '充能'), ('death_door', '死门'), ('normal', '平时'), ('baby', '幼年'), ('adult', '成年'),
     ('melee', '近战'), ('ranged', '远程'), ('johnny', '名为 Johnny'), ('collapsed', '散架时'),
 ]
 
@@ -429,6 +429,7 @@ def families(f):
     """Which creatures a target filter accepts, in words."""
     if isinstance(f, list):
         f = {'all_of': f}
+    f = {{'AND': 'all_of', 'OR': 'any_of'}.get(k, k): v for k, v in f.items()}  # older files
     if 'any_of' in f:
         return '、'.join(x for x in map(families, f['any_of']) if x)
     if 'all_of' in f:
@@ -453,7 +454,7 @@ def targets(e):
     out = []
     parts = [(('', e['components']))] + [(''.join(label(g)), c) for g, c in e.get('component_groups', {}).items()]
     for state, c in parts:
-        goal = c.get('minecraft:behavior.nearest_attackable_target')
+        goal = c.get('minecraft:behavior.nearest_attackable_target') or c.get('minecraft:behavior.nearest_prioritized_attackable_target')
         if not goal:
             continue
         kinds = goal.get('entity_types', [])
@@ -532,9 +533,11 @@ def entry(x):
             c = f['count']
             count = [c['min'], c['max']] if isinstance(c, dict) else [c, c]
         elif f['function'] == 'looting_enchant':
-            looting = f['count']
+            looting = {**f['count'], **({'limit': f['limit']} if f.get('limit') else {})}
         elif f['function'] == 'set_data' and not isinstance(f['data'], dict):
             data = f['data']
+        elif f['function'] == 'minecraft:set_potion':
+            data = f['id']
     return count, looting, data
 
 
@@ -573,7 +576,10 @@ def stack(x, level):
         return out
     least, most = round(looting.get('min', 0) * level), round(looting['max'] * level)
     more = {i: (0.5 if i in (least, most) else 1) / (most - least) for i in range(least, most + 1)} if most > least else {most: 1}
-    full = both({n: p for n, p in out.items() if n}, more)
+    full = {}
+    for n, p in both({n: p for n, p in out.items() if n}, more).items():
+        n = min(n, looting.get('limit', n))
+        full[n] = full.get(n, 0) + p
     return {**full, 0: full.get(0, 0) + out.get(0, 0)}
 
 
@@ -627,13 +633,25 @@ def drops(path):
     out = []
     for pool in loot(path).get('pools', []):
         chance, more, when = terms(pool)
-        for x, part in goods(pool):
+        found = goods(pool)
+        if len(found) > 8 and len({x['name'].split('_')[0] for x, _ in found}) == 1:  # one of the discs: a row for all of them
+            found = [(found[0][0], sum(p for _, p in found))]
+        for x, part in found:
             levels = []
             for level in range(4):
                 n = {k: p for k, p in total(x, part, rolls(pool), min(1, chance + more * level), level).items() if p > 1e-9}
                 levels.append((min(n), max(n), 1 - n.get(0, 0), sum(k * p for k, p in n.items())))
-            out.append((x['name'], entry(x)[2], when, levels))
+            row = x['name'], entry(x)[2], when, levels
+            same = next((i for i, r in enumerate(out) if (r[0], r[1], r[3]) == (row[0], row[1], levels) and KILLER.fullmatch(''.join(r[2])) and KILLER.fullmatch(''.join(when))), None)
+            if same is None:
+                out.append(row)
+            else:  # the same goods for several killers
+                names = [KILLER.fullmatch(''.join(w))[1] for w in (out[same][2], when)]
+                out[same] = *row[:2], [f'仅当被{names[0].replace("或", "、")}或{names[1]}杀死时。'], levels
     return out
+
+
+KILLER = re.compile('仅当被(.*)杀死时。')
 
 
 def chest(path):
@@ -727,7 +745,9 @@ def biomes(f):
         return '、'.join(map(biomes, f['any_of']))
     if 'all_of' in f:
         no = [NAMES['biomes'][x['value']] for x in f['all_of'] if negative(x)]
-        return '、'.join(biomes(x) for x in f['all_of'] if not negative(x)) + (f'（{"、".join(no)}除外）' if no else '')
+        yes = [x for x in f['all_of'] if not negative(x)]
+        yes = [x for x in yes if x.get('value') != 'monster'] or yes  # nearly every biome has the tag monster, the other tag says more
+        return '、'.join(map(biomes, yes)) + (f'（{"、".join(no)}除外）' if no else '')
     return NAMES['biomes'][f['value']]
 
 
@@ -851,10 +871,14 @@ def recipes():
         r = d[kind]
         if kind == 'minecraft:recipe_furnace':
             out.append({'kind': '烧炼', 'grid': [[r['input']]], 'result': r['output'], 'count': 1, 'uses': [r['input']]})
+            continue
+        if kind == 'minecraft:recipe_shapeless':
+            uses = [i['item'] for i in r['ingredients'] for _ in range(i.get('count', 1))]
+            grid = [uses[i:i + 2 if len(uses) <= 4 else i + 3] for i in range(0, len(uses), 2 if len(uses) <= 4 else 3)]
         else:
             key = {k: v['item'] for k, v in r['key'].items()}
-            grid = [[key.get(ch) for ch in line] for line in r['pattern']]
-            out.append({'kind': '合成', 'grid': grid, 'result': r['result']['item'], 'count': r['result'].get('count', 1), 'uses': list(key.values())})
+            uses, grid = list(key.values()), [[key.get(ch) for ch in line] for line in r['pattern']]
+        out.append({'kind': '合成', 'shapeless': kind.endswith('shapeless'), 'grid': grid, 'result': r['result']['item'], 'count': r['result'].get('count', 1), 'uses': uses})
     return out
 
 

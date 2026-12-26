@@ -820,6 +820,14 @@ def client(ident):
     return own_entities()[ident] if ident in own_entities() else lookup(ident)['minecraft:client_entity']['description']
 
 
+def growth(ident, queries=()):
+    """How many times larger than its model the game draws a mob, by the scale in its scripts."""
+    scripts, molang = client(ident).get('scripts', {}), Molang({f'query.{k}': v for k, v in dict(queries).items()})
+    if 'scaleX' in scripts:
+        molang('\n'.join(scripts.get('pre_animation', [])))
+    return float(molang(scripts.get('scaleX', scripts.get('scale', 1)), 1)) or 1.0
+
+
 def matching(rules, name, molang, none):
     """The value of the last {pattern: value} rule that fits a bone name."""
     out = none
@@ -983,6 +991,8 @@ def attachable(ident):
                 'animations': {'wield': 'animation.spear.held_third_person'}}
     if ident in own_attachables():
         return own_attachables()[ident]
+    if ident.startswith('minecraft:copper_') and ident.endswith(('_helmet', '_chestplate', '_leggings', '_boots')):  # so are these
+        return {**(like := attachable(ident.replace('copper', 'iron'))), 'textures': {'default': like['textures']['default'].replace('iron', 'copper')}}
     rel = source('attachable ' + ident)
     return load(fetch(rel))['minecraft:attachable']['description'] if rel else None
 
@@ -1018,6 +1028,7 @@ def worn(ident, bones):
     """The layer of a piece of armour, whose boxes follow the bones of the same names."""
     desc = attachable(ident)
     shape, tex = geometry(desc['geometry']['default']), texture(desc['textures']['default'])
+    tex = dyed(tex) if ident.startswith('minecraft:leather_') else tex
     parts = [turned(faces(cube, b.get('mirror', False), b.get('inflate', 0.0)), bones[n])
              for n, b in shape['bones'].items() if n in bones for cube in b.get('cubes', [])]
     return Layer(parts, prepare([tex], KINDS['entity_alphatest'])[0], shape['size'])
@@ -1121,8 +1132,20 @@ def icon_texture(ident, data=0):
     return found or (None if key else icons_by_words().get(frozenset(re.split('[_/]', name))))
 
 
+def dyed(tex):
+    """Leather: opaque texels take the dye, almost clear ones keep their colour."""
+    out = tex.copy()
+    out[..., :3] *= np.where(tex[..., 3:] > 0.5, (0.627, 0.396, 0.251), 1)
+    out[..., 3] = tex[..., 3] > 0
+    return out
+
+
+TIPPED = {'slowness': 2, 'weakness': 12, 'poison': 13}  # potion -> its arrow in item_texture.json
+
+
 def item(name, size=320):
     """An item as in the inventory: its icon with every texel enlarged alike, or the block. "sand:1" names a data value."""
+    name = re.sub(r'^minecraft:arrow:(\w+)$', lambda m: f'minecraft:tipped_arrow:{TIPPED[m[1]]}', name)
     name, data = re.fullmatch(r'(.*?)(?::(\d+))?', name).groups()
     ident, data = full(name), int(data or 0)
     if ident == 'minecraft:shield':
@@ -1136,10 +1159,7 @@ def item(name, size=320):
     path = icon_texture(ident, data)
     if path is None:
         return block_icon('minecraft:red_sand' if (ident, data) == ('minecraft:sand', 1) else ident, data, size)
-    tex = texture(path).copy()
-    if ident.startswith('minecraft:leather_'):  # opaque texels take the dye, almost clear ones keep their colour
-        tex[..., :3] *= np.where(tex[..., 3:] > 0.5, (0.627, 0.396, 0.251), 1)
-        tex[..., 3] = tex[..., 3] > 0
+    tex = dyed(texture(path)) if ident.startswith('minecraft:leather_') else texture(path)
     im = Image.fromarray((tex * 255 + 0.5).astype(np.uint8))
     im = im.crop((0, 0, im.width, min(im.width, im.height)))  # the first picture of a moving icon
     k = max(size // im.width, 1)

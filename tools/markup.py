@@ -122,7 +122,7 @@ class Book:
             return f'<a href="{page.slug}.html{anchor(section)}" title="{esc(page.title)}">{text}</a>'
         if name in self.vanilla:
             return self.outside(name, text, section)
-        raise Broken(f'[[{name}]]: no such page here, and not a vanilla name in wiki/names.json')
+        raise Broken(f'{here.path + ": " if here else ""}[[{name}]]: no such page here, and not a vanilla name in wiki/names.json')
 
     def outside(self, name, text=None, section=''):
         """A link to the Minecraft Wiki, even when a page here has the same name. wiki/names.json lists the names it spells differently."""

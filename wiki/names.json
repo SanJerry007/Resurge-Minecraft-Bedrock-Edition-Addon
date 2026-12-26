@@ -134,7 +134,13 @@
 		"clownfish": "热带鱼",
 		"prismarine_crystals": "海晶砂粒",
 		"wet_sponge": "湿海绵",
-		"tide_armor_trim_smithing_template": "潮汐盔甲纹饰锻造模板"
+		"tide_armor_trim_smithing_template": "潮汐盔甲纹饰锻造模板",
+		"arrow:slowness": "缓慢之箭",
+		"arrow:poison": "剧毒之箭",
+		"arrow:weakness": "虚弱之箭",
+		"enchanted_golden_apple": "附魔金苹果",
+		"chest_minecart": "运输矿车",
+		"spawn_egg": "刷怪蛋"
 	},
 	"blocks": {
 		"gravel": "沙砾",
@@ -162,7 +168,10 @@
 		"polished_andesite": "磨制安山岩",
 		"chiseled_stone_bricks": "雕纹石砖",
 		"spruce_planks": "云杉木板",
-		"spruce_fence": "云杉木栅栏"
+		"spruce_fence": "云杉木栅栏",
+		"cracked_stone_bricks": "裂纹石砖",
+		"ender_chest": "末影箱",
+		"carved_pumpkin": "雕刻南瓜"
 	},
 	"effects": {
 		"speed": "速度",
@@ -198,7 +207,6 @@
 	"families": {
 		"enderman": "末影人",
 		"creaking": "嘎枝",
-		"moonitar": "月神",
 		"player": "玩家",
 		"human": "人类生物",
 		"friend": "友好生物",
@@ -252,19 +260,29 @@
 		"beach": "沙滩",
 		"desert": "沙漠",
 		"dripstone_caves": "溶洞",
-		"frozen": "冰冻群系",
+		"frozen": "积雪的生物群系",
 		"ice_plains": "雪原",
 		"frozen_peaks": "冰封山峰",
 		"jagged_peaks": "尖峭山峰",
 		"snowy_slopes": "积雪山坡",
-		"monster": "主世界大部分群系",
+		"monster": "主世界的大多数生物群系",
 		"nether": "下界",
 		"ocean": "海洋",
 		"river": "河流",
 		"soulsand_valley": "灵魂沙峡谷",
 		"ice_caves": "冰洞",
 		"mangrove_swamp": "红树林沼泽",
-		"sulfur_caves": "硫磺洞穴"
+		"sulfur_caves": "硫磺洞穴",
+		"plains": "平原",
+		"savanna": "热带草原",
+		"mesa": "恶地",
+		"forest": "森林",
+		"taiga": "针叶林",
+		"jungle": "丛林",
+		"swampland": "沼泽",
+		"ice_plains_spikes": "冰刺之地",
+		"frozen_ocean": "冻洋",
+		"frozen_river": "冻河"
 	},
 	"damage": {
 		"fall": "摔落",
@@ -277,6 +295,9 @@
 	"elsewhere": {
 		"极寒之噬": "冻尸",
 		"焦骷髅": "焦骸",
-		"霜冻": "冰冻（状态效果）"
+		"霜冻": "冰冻（状态效果）",
+		"缓慢之箭": "药箭",
+		"剧毒之箭": "药箭",
+		"虚弱之箭": "药箭"
 	}
 }

@@ -67,9 +67,11 @@ def mob_layers(name):
         return render.layers_of(name, states)
     how = dict(render.MOBS.get(ident, {}))
     for part in filter(None, states.split('+')):
-        if part in STATES:
+        if part.isdigit():  # the size of a slime
+            how['queries'] = {**how.get('queries', {}), 'variant': int(part)}
+        elif part in STATES:
             for key, val in STATES[part].items():
-                how[key] = {**how.get(key, {}), **val}
+                how[key] = {**how.get(key, {}), **val} if isinstance(val, dict) else val
         elif part.endswith('_armor'):
             kind = {'iron': 'iron', 'zombie_leather': 'resurge:zombie_leather'}.get(part[:-6], part[:-6])
             how['wear'] = tuple(f'{kind if ":" in kind else "minecraft:" + kind}_{x}' for x in ARMOUR)
@@ -307,6 +309,7 @@ def stage(name):
         turn = render.TURN.get(side[0], side[0]) if side else render.TURN['south']
         ident, _, states = who.partition(':')
         size = pack.base(pack.entity(ident)).get('minecraft:scale', {}).get('value', 1) if (pack.PACK / f'entities/{ident}.json').exists() and 'baby' not in states else 1
+        size *= render.growth(full_id(ident), {'variant': int(states)} if states.isdigit() else {})
         for layer in mob_layers(who):
             layer.rows = render.turned(layer.rows, render.slide(*at(x, y, z)) @ render.matrix((0, turn, 0), scale=(size,) * 3))
             layers.append(layer)
@@ -369,7 +372,7 @@ def drawing(kind, ident):
     if kind == 'mob':
         return face(ident)
     if kind == 'effect':
-        return as_image(render.texture(f'textures/ui/{EFFECTS.get(ident, ident)}_effect'))
+        return as_image(render.texture(f'textures/{EFFECTS.get(ident, f"ui/{ident}_effect")}'))
     if kind == 'moon':
         return small_moon(ident)
     if kind == 'ui':
@@ -377,7 +380,7 @@ def drawing(kind, ident):
     raise Broken(f'icon {kind}:{ident}: no such kind')
 
 
-EFFECTS = {'instant_health': 'health_boost', 'resistance': 'resistance'}
+EFFECTS = {'instant_health': 'items/potion_bottle_heal', 'instant_damage': 'items/potion_bottle_harm'}  # these two have no picture of their own
 SIZE = {'ui': 9, 'effect': 18}
 
 

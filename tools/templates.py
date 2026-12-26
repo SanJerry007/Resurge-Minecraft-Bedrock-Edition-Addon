@@ -104,7 +104,7 @@ def number(ref, mob):
 @template('convert')
 def convert(c):
     """{{convert|config:grave/warn_ticks}}: ticks with the seconds behind them."""
-    t = float(c.args[0]) if re.fullmatch(r'[\d.]+', c.args[0]) else float(pack.value(c.args[0], c.page.id))
+    t = float(amount(c, c.args[0]))
     return f'{num(t)}游戏刻（{duration(t / 20)}）'
 
 
@@ -137,10 +137,17 @@ def hearts(points):
     return ui('heart') * int(points // 2) + (ui('heart_half') if points % 2 else '')
 
 
+def amount(c, ref):
+    """A number as it stands, or the value a reference leads to."""
+    return float(ref) if re.fullmatch(r'[\d.]+', ref) else pack.value(ref, c.page.id)
+
+
 @template('hp')
 def hp(c):
-    v = c.args[0] if re.fullmatch(r'[\d.]+', c.args[0]) else pack.value(c.args[0], c.page.id)
-    return f'<span class="stat">{num(float(v))}（{hearts(v)}）</span>'
+    """{{hp|7}}, {{hp|config:latch/health}}, and two of them for a range."""
+    points = [amount(c, a) for a in c.args]
+    shown = hearts(points[0]) if len(points) == 1 else f'{ui("heart")} × {"–".join(num(p / 2) for p in points)}'
+    return f'<span class="stat">{"–".join(map(num, points))}（{shown}）</span>'
 
 
 def by_difficulty(damage):
@@ -150,7 +157,7 @@ def by_difficulty(damage):
 
 @template('AutoDmg')
 def auto_damage(c):
-    v = float(c.args[0]) if re.fullmatch(r'[\d.]+', c.args[0]) else pack.value(c.args[0], c.page.id)
+    v = amount(c, c.args[0])
     return '<br>'.join(f'{d}：<span class="stat">{num(x)}（{hearts(x)}）</span>' for d, x in by_difficulty(v))
 
 
@@ -201,8 +208,8 @@ def gamerule(c):
 
 @template('range')
 def dash(c):
-    """2 to 4, with the short dash."""
-    return '–'.join(c.args)
+    """2 to 4, with the short dash. Numbers or references."""
+    return '–'.join(num(amount(c, a)) if ':' in a else a for a in c.args)
 
 
 @template('minecraftfont')
@@ -218,6 +225,8 @@ def sprite(kind, ident, inner):
 def sprite_link(kind):
     def fn(c):
         name = c.args[0]
+        if kind == 'effect' and c.arg(1).isdigit():  # the level
+            c.args[1] = name + pack.ROMAN[int(c.args[1])]
         page = c.book.find(name)
         own = page and page.kind in KINDS[kind]
         ident = c.kw.get('id') or (page.id if own and kind == 'mob' else f'resurge:{page.id}' if own else pack.ids(KINDS[kind][-1]).get(name))
@@ -644,17 +653,17 @@ def gift_table(c):
 @template('Encounter table')
 def encounter_table(c):
     kinds = config()['encounters']['kinds']
-    where = {'village': '附近有[[村庄]]', 'land': '地表', 'high': '高处', 'sea': '海上', 'deep': '地下深处'}
+    where = {'village': '附近有[[mcw:村庄|村庄]]', 'land': '地表', 'sea': '海上', 'deep': '地下深处'}
     rows = []
     for k in kinds.values():
-        place = where[k['place']] + ('，' + '、'.join(BIOME_TAGS[b] for b in k['biomes']) if 'biomes' in k else '') + ('，周围没有其他玩家' if k.get('alone') else '')
+        place = where[k['place']] + ('，' + '、'.join(BIOME_TAGS[b] for b in k['biomes']) if 'biomes' in k else '')
         time = '全天' if k['time'] == [0, 24000] else f'{pack.clock(k["time"][0])}–{pack.clock(k["time"][1])}'
         lead = '、'.join(f'{num(x["count"])}只[[{x["name"]}]]' for x in config()['captains'][k['captain']]) if 'captain' in k else '无'
         rows.append([c.text(f'[[#{k["name"]}|{k["name"]}]]'), c.text(place), time, '、'.join(pack.mob_link(t) for t, _ in k['mobs']), c.text(lead)])
     return table(['名称', '地点', '时间', '来袭生物', '头领'], rows)
 
 
-BIOME_TAGS = {'plains': '平原', 'savanna': '热带草原', 'desert': '沙漠', 'frozen': '冰冻群系', 'mesa': '恶地', 'forest': '森林', 'jungle': '丛林', 'taiga': '针叶林', 'swamp': '沼泽', 'mangrove_swamp': '红树林沼泽'}
+BIOME_TAGS = {'plains': '平原', 'savanna': '热带草原', 'desert': '沙漠', 'frozen': '积雪的生物群系', 'mesa': '恶地', 'forest': '森林', 'jungle': '丛林', 'taiga': '针叶林', 'swamp': '沼泽', 'mangrove_swamp': '红树林沼泽'}
 
 
 @template('Dig table')
@@ -750,9 +759,10 @@ def id_table(c):
     ids = c.args or c.page.ids
     rows, keys = [], pack.lang()
     for i in ids:
-        ident = i if ':' in i else pack.entity(i)['description']['identifier'] if c.page.kind == 'mobs' else f'resurge:{i}'
+        mob = c.page.kind == 'mobs' or 'mobs' in c.kw
+        ident = i if ':' in i else pack.entity(i)['description']['identifier'] if mob else f'resurge:{i}'
         short = ident.split(':')[-1]
-        if c.page.kind == 'mobs':
+        if mob:
             key = next((k for k in (f'entity.{ident}.name', f'entity.{short}.name') if k in keys), '')
             rows.append([pack.mob_link(short), f'<code>{ident}</code>', f'<code>{key}</code>' if key else '无'])
         elif c.page.kind == 'structures':
@@ -848,7 +858,7 @@ def per_state(found, fmt):
     return '<br>'.join(f'{states(s)}：{fmt(v)}' for v, s in sorted(found, key=lambda x: '幼年' in ''.join(x[1])))
 
 
-CLASSES = [('undead', '亡灵生物'), ('arthropod', '节肢生物'), ('illager', '灾厄村民')]
+CLASSES = [('undead', '亡灵生物'), ('arthropod', 'mcw:节肢生物|节肢生物'), ('illager', '灾厄村民')]
 
 
 @template('Infobox entity')
@@ -861,7 +871,7 @@ def infobox_entity(c):
     melee = [(v, [x for x in s if x]) for v, s in pack.variants(e, 'minecraft:attack', lambda x: x)]
     damage = c.text(c.kw['damage']) if 'damage' in c.kw else '<br>'.join(
         (f'<b>近战攻击{pack.aside("；".join(dict.fromkeys(s)))}：</b><br>' + '<br>'.join(f'{d}：<span class="stat">{num(x)}（{hearts(x)}）</span>' for d, x in by_difficulty(v['damage']))
-         + (f'<br>附加{pack.effect(v["effect_name"], 0, v.get("effect_duration", 0))}' if 'effect_name' in v else ''))
+         + (f'<br>附加{pack.effect(v["effect_name"], v.get("effect_amplifier", 0), v.get("effect_duration", 0))}' if 'effect_name' in v else ''))
         if isinstance(v['damage'], (int, float)) else f'<b>近战攻击：</b><br>{num(v["damage"])}' for v, s in melee)
     shot = pack.ranged(e)
     if shot and 'damage' not in c.kw:
@@ -979,7 +989,7 @@ def navbox(name, c):
     data, page, count = BOXES[name], c.page, iter(range(1, 99))
 
     def entry(x):
-        kind, _, title = x.rpartition('/')
+        kind, _, title = ('', '', x) if c.book.find(x) else x.rpartition('/')
         found = c.book.find(title)
         if not found:
             raise Broken(f'wiki/navboxes.json: no page called {title}')

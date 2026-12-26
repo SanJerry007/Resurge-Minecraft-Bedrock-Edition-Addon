@@ -1,5 +1,5 @@
 ---
-title: 教程:击败月神
+title: 教程:守灵
 category: 教程
 icon: item:minecraft:book
 ---
