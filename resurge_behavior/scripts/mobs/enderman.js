@@ -1,13 +1,13 @@
 // 末影人：走过的地方，火把一支支灭掉，过一会儿自己亮回来。你打倒的可能只是影子，它自己站在你身后。
 import CONFIG from '../config.js';
 import { TONE, motes } from '../core/fx.js';
-import { spotAround } from '../core/ground.js';
+import { footing } from '../core/ground.js';
 import { restore } from '../core/health.js';
 import { burning, snuff } from '../core/lights.js';
 import { during, lying, mind } from '../core/mind.js';
 import { secondLife } from '../core/second_life.js';
 import { blockBetween } from '../core/senses.js';
-import { cell, center, same } from '../core/space.js';
+import { around, cell, center, same } from '../core/space.js';
 
 const { snuff: SNUFF, shadow: SHADOW } = CONFIG.enderman;
 const TYPE = 'minecraft:enderman';
@@ -31,16 +31,31 @@ mind([TYPE], (mob) => {
 });
 
 // ---- 影子：倒下的那个化成灰，它站到凶手身后，过一会儿才动手 ----
-// 它自己会乱闪，躺着和站着的时候每刻都要按在原地
+// 凶手身后站得下它、一回头就看得见的地方
+function behind(dim, killer) {
+  const { x, z } = killer.getViewDirection(), eyes = killer.getHeadLocation();
+  for (const turn of [0, 0.7, -0.7, 1.4, -1.4]) {
+    const c = cell(around(killer.location, Math.atan2(-z, -x) + turn, SHADOW.distance)), feet = footing(dim, c.x, c.y, c.z, { reach: 4, height: 3 });
+    if (feet && !blockBetween(dim, eyes, center(feet, 2.5))) return center(feet);
+  }
+  return undefined;
+}
+// 从头到脚化成灰。它是仰面倒下的
+function crumble(dim, { x, y, z }, yaw) {
+  const a = yaw * Math.PI / 180;
+  for (const far of [0.4, 1.4, 2.4]) motes(dim, { x: x + Math.sin(a) * far, y: y + 0.3, z: z - Math.cos(a) * far }, TONE.black, 12, 0.5);
+}
 function appear(mob, killer) {
-  const dim = mob.dimension, { x, z } = killer.getViewDirection();
-  const feet = spotAround(dim, killer.location, SHADOW.distance, { angle: Math.atan2(-z, -x), height: 3 }), at = feet ? center(feet) : mob.location;
+  const dim = mob.dimension, at = behind(dim, killer) ?? mob.location;
   during(mob, SHADOW.wait_ticks, (n) => {
     if (!killer.isValid) return false;
     mob.teleport(at, { facingLocation: killer.getHeadLocation() });
     if (n === 10) dim.playSound('mob.endermen.idle', at, { pitch: 0.6 });
     return true;
-  }, () => { if (killer.isValid) provoke(mob, killer); });
+  }, () => {
+    if (killer.isValid) provoke(mob, killer);
+    mob.triggerEvent('resurge:stir');
+  });
 }
 
 secondLife(TYPE, {
@@ -49,14 +64,15 @@ secondLife(TYPE, {
   begin(mob, killer) {
     const dim = mob.dimension, at = mob.location, rotation = mob.getRotation();
     lying.add(mob.id);
+    mob.triggerEvent('resurge:still');
     dim.playSound('mob.endermen.death', at);
     mob.playAnimation('animation.resurge.lie_enderman');
     during(mob, CONFIG.second_life.still_ticks, () => { mob.teleport(at, { rotation }); }, () => {
       lying.delete(mob.id);
-      motes(dim, at, TONE.black, 30, 1.2);
+      crumble(dim, at, rotation.y);
       mob.playAnimation('animation.resurge.stand');
       restore(mob, SHADOW.health);
-      if (killer?.isValid) appear(mob, killer);
+      if (killer?.isValid) appear(mob, killer); else mob.triggerEvent('resurge:stir');
     });
   },
 });
