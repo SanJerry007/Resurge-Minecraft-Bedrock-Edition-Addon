@@ -2,13 +2,14 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { aim, leadShots, shoot } from '../core/aim.js';
-import { distance } from '../core/blocks.js';
 import { COLOR, ring, sparkle } from '../core/fx.js';
 import { groundAt } from '../core/ground.js';
+import { alive, restore } from '../core/health.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { secondLife } from '../core/second_life.js';
-import { canSee, direction, isWatching, playersIn } from '../core/senses.js';
+import { canSee, isWatching, playersIn } from '../core/senses.js';
+import { above, around, cell, center, direction } from '../core/space.js';
 import { hold } from '../core/walker.js';
 
 const A = CONFIG.archer, { volley: VOLLEY, last: LAST } = A;
@@ -25,7 +26,7 @@ const ASIDE = [0, 1.7, -1.7, 3.2, -3.2, 0.8, -0.8]; // 齐射时每支箭往旁�
 const nextVolley = new Map(); // 玩家 id -> 下一次齐射的时间
 const armed = (mob) => system.currentTick < (memoryOf(mob).shot ?? 0) + 200; // 读不到怪物手里的东西，最近射过箭就算有弓
 
-leadShots(TYPES, A);
+leadShots(TYPES.filter((type) => type !== 'resurge:night_watcher'), A); // 守夜人打的是别人，由他自己登记
 
 // ---- 齐射 ----
 function volley(group, target) {
@@ -36,13 +37,12 @@ function volley(group, target) {
     dim.playSound('crossbow.loading.start', mob.location, { pitch: 0.6, volume: 1.5 });
     during(mob, VOLLEY.warn_ticks, (n) => {
       if (n % 5 !== 0) return;
-      const h = mob.getHeadLocation();
-      sparkle(dim, { x: h.x, y: h.y + 0.8, z: h.z }, COLOR.ice, 2, 0.2);
+      sparkle(dim, above(mob.getHeadLocation(), 0.8), COLOR.ice, 2, 0.2);
     });
   }
   system.runTimeout(() => {
     group.forEach((mob, i) => {
-      if (!mob.isValid) return;
+      if (!alive(mob)) return;
       const [type, spawnEvent, speed] = ARROWS[mob.typeId];
       if (target.isValid) {
         shoot(mob, type, aim(mob.getHeadLocation(), target, { speed, gravity: A.gravity, lead: A.lead[moonLevel()], aside: ASIDE[i % ASIDE.length] }), spawnEvent);
@@ -95,7 +95,7 @@ function burst(mob, color, sound, effect) {
     if (n % 8 === 0) ring(dim, mob.location, color, LAST.radius);
   }, () => {
     const at = mob.location;
-    sparkle(dim, { x: at.x, y: at.y + 1, z: at.z }, color, 40, LAST.radius * 0.7);
+    sparkle(dim, above(at, 1), color, 40, LAST.radius * 0.7);
     for (const p of playersIn(dim, { location: at, maxDistance: LAST.radius })) effect(p, mob);
     if (mob.isValid && mob.typeId !== 'minecraft:parched') mob.kill();
   });
@@ -106,15 +106,13 @@ secondLife('minecraft:stray', { chance: LAST.chance, begin: (mob) => burst(mob, 
 }) });
 secondLife('minecraft:bogged', { chance: LAST.chance, begin: (mob) => burst(mob, COLOR.poison, 'mob.slime.squish', (p) => p.addEffect('poison', 160, { amplifier: 1 })) });
 secondLife('minecraft:parched', { chance: LAST.chance, begin: (mob, killer) => {
-  const health = mob.getComponent('minecraft:health');
-  health.setCurrentValue(health.effectiveMax / 2);
+  restore(mob, 0.5);
   burst(mob, COLOR.dust, 'dig.sand', (p) => p.addEffect('blindness', 60, {}));
   // 化成沙尘，在另一头重新聚起来
   system.runTimeout(() => {
-    if (!mob.isValid) return;
+    if (!alive(mob)) return;
     memoryOf(mob).last = false;
-    const from = (killer?.isValid ? killer : mob).location, a = Math.random() * Math.PI * 2;
-    const feet = groundAt(mob.dimension, Math.floor(from.x + Math.cos(a) * 9), Math.floor(from.z + Math.sin(a) * 9));
-    if (feet && Math.abs(feet.y - from.y) < 8) mob.teleport({ x: feet.x + 0.5, y: feet.y, z: feet.z + 0.5 });
+    const from = (killer?.isValid ? killer : mob).location, away = cell(around(from, Math.random() * Math.PI * 2, 9)), feet = groundAt(mob.dimension, away.x, away.z);
+    if (feet && Math.abs(feet.y - from.y) < 8) mob.teleport(center(feet));
   }, LAST.warn_ticks + 1);
 } });

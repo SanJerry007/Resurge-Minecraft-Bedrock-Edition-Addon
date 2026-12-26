@@ -1,9 +1,10 @@
 // 走位：让一只生物沿着算好的路线走。官方没有「走到某处」的接口，这里用冲量推着走，
 // 同时用缓慢效果压住原版 AI 的移动，免得两边拉扯。
 import { system } from '@minecraft/server';
-import { cell, center, distance, kindAt, shift } from './blocks.js';
+import { kindAt } from './blocks.js';
+import { alive } from './health.js';
 import { during } from './mind.js';
-import { flat } from './senses.js';
+import { cell, center, distance, flat, shift } from './space.js';
 
 const JOIN = 8; // 离路线这么近才跟着走
 const LOOK = 6; // 最多往前看几格，用来拉直路线
@@ -125,7 +126,7 @@ export function drive(mob) {
 system.runInterval(() => {
   const now = system.currentTick;
   for (const [id, walker] of driven) {
-    if (!walker.mob.isValid) driven.delete(id);
+    if (!alive(walker.mob)) driven.delete(id);
     else if (walker.steps) walker.tick(now);
   }
 }, 1);

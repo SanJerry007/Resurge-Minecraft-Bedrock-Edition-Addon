@@ -4,7 +4,7 @@
 // 撑过第二条命的玩家可能得到一缕残魂；死在断生之刃下的生物没有第二条命。
 import { ItemStack, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { beforeHurt } from './hurt.js';
+import { alive, beforeHurt, healthOf } from './health.js';
 import { moonLevel } from './moon.js';
 import { nearestPlayer } from './senses.js';
 
@@ -31,14 +31,14 @@ export const severed = ({ cause, damagingEntity: by }) => cause === 'entityAttac
 beforeHurt((event) => {
   const { hurtEntity: mob, damageSource } = event, spec = lives.get(mob.typeId);
   if (event.cancel || !spec || spent.has(mob.id)) return;
-  if (mob.getComponent('minecraft:health').currentValue > 0 || FINAL.includes(damageSource.cause)) return;
+  if (healthOf(mob).currentValue > 0 || FINAL.includes(damageSource.cause)) return;
   if (spec.allow && !spec.allow(mob, damageSource)) return;
   spent.add(mob.id);
   if (severed(damageSource) || Math.random() >= spec.chance[moonLevel()]) return;
   event.cancel = true;
   reborn.add(mob.id);
   const killer = damageSource.damagingEntity;
-  system.run(() => { if (mob.isValid) spec.begin(mob, killer?.isValid ? killer : undefined); });
+  system.run(() => { if (alive(mob)) spec.begin(mob, killer?.isValid ? killer : undefined); });
 });
 world.afterEvents.entityDie.subscribe(({ deadEntity: mob }) => { if (reborn.has(mob.id)) leaveSoul(mob); });
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => {

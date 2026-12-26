@@ -1,5 +1,5 @@
 // 物品的作用。数值在 config.js 的 items 里。
-import { world, system, ItemStack } from '@minecraft/server';
+import { system, world } from '@minecraft/server';
 import CONFIG from './config.js';
 import { PHASES, isNight, moonLevel } from './core/moon.js';
 import { offer } from './mobs/moonitar.js';
@@ -9,7 +9,6 @@ const SCENT = 'resurge_scent'; // 实体 JSON 的索敌规则也用这个标签
 const TRIDENT = 'resurge:thunder_trident';
 const BOW = 'resurge:night_watcher_bow';
 export const mainhand = (e) => e.getComponent('minecraft:equippable')?.getEquipment('Mainhand');
-const isUndead = (e) => !!e.getComponent('minecraft:type_family')?.hasTypeFamily('undead');
 const effects = (e, list, seconds) => {
   for (const [name, amplifier] of list) e.addEffect(name, seconds * 20, { amplifier });
 };
@@ -131,7 +130,7 @@ const washOff = (p) => {
 };
 world.afterEvents.entityHurt.subscribe(({ hurtEntity, damageSource }) => {
   const by = damageSource.damagingEntity;
-  if (by?.typeId === 'minecraft:player' && by.hasTag(SCENT) && hurtEntity.getComponent('minecraft:type_family')?.hasTypeFamily('zombie')) washOff(by);
+  if (by?.typeId === 'minecraft:player' && by.hasTag(SCENT) && hurtEntity.matches({ families: ['zombie'] })) washOff(by);
 });
 
 // ---- 守夜人：夜晚射出的箭对亡灵有额外伤害，手持时能看清黑夜 ----
@@ -153,7 +152,7 @@ world.afterEvents.itemReleaseUse.subscribe(({ source, itemStack }) => {
 
 world.afterEvents.projectileHitEntity.subscribe((event) => {
   const { projectile, source } = event, target = event.getEntityHit()?.entity;
-  if (nightArrows.delete(projectile.id) && target?.isValid && isUndead(target)) {
+  if (nightArrows.delete(projectile.id) && target?.isValid && target.matches({ families: ['undead'] })) {
     const bonus = I.night_watcher.bonus_damage[moonLevel()];
     // 等受击无敌过去再结算，不然会被箭本身的伤害抵掉
     system.runTimeout(() => { if (target.isValid) target.applyDamage(bonus, { cause: 'magic', damagingEntity: source?.isValid ? source : undefined }); }, 10);

@@ -1,14 +1,15 @@
 // 行军：一群怪物沿同一条路走向目标，走近了就交还给原版 AI。
 import { system } from '@minecraft/server';
-import { cell, center, distance, kindAt } from './blocks.js';
+import { kindAt } from './blocks.js';
+import { alive } from './health.js';
 import { marching } from './mind.js';
 import { findPath } from './path.js';
+import { SIDES, cell, center, distance } from './space.js';
 import { drive, standing } from './walker.js';
 
 const REPLAN = 100;
 const PACE = 0.42; // 全队统一的步速，一起到
 const WIDE = ['minecraft:ravager', 'minecraft:zombie_horse', 'minecraft:skeleton_horse', 'minecraft:spider', 'minecraft:slime'];
-const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const columns = new Set();
 
 export function march(mobs, target, until = 14) {
@@ -39,7 +40,7 @@ function plan(column, now) {
   const extraCost = column.units.some((unit) => unit.half > 0.5)
     ? (x, y, z) => SIDES.reduce((cost, [dx, dz]) => cost + (kindAt(dim, { x: x + dx, y: y + 1, z: z + dz }).open ? 0 : 0.5), 0) : undefined;
   findPath({ dim, from: standing(dim, lead.location), to: cell(column.target.location), near: 3, extraCost }).then((path) => {
-    if (path) for (const unit of column.units) if (unit.mob.isValid) unit.follow(path.steps);
+    if (path) for (const unit of column.units) if (alive(unit.mob)) unit.follow(path.steps);
   });
 }
 
@@ -48,7 +49,7 @@ system.runInterval(() => {
   for (const column of columns) {
     const { target } = column;
     column.units = column.units.filter((unit) => {
-      if (!unit.mob.isValid) return false;
+      if (!alive(unit.mob)) return false;
       const near = !target.isValid || target.dimension.id !== unit.mob.dimension.id || distance(unit.mob.location, target.location) < column.until;
       if (near) {
         unit.release();

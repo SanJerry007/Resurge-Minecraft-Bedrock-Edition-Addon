@@ -6,6 +6,7 @@
 
 - {{clock config:night/omen_time}}，天空给出预兆，告诉你今晚是什么夜。想早点知道，打开[月历](#item-almanac)，它能看到后面七夜。
 - {{clock config:night/waves}}，各来袭一次。先响号角，声音从它们来的方向传来，{{config:night/warn_seconds}} 秒后出现在 {{config:night/distance}} 格外的暗处。
+- 来袭的僵尸和骷髅是当地的样子：雪地和寒冷的森林里是[极寒之噬](#frostbite)和[流浪者](#stray)，沙漠里是[尸壳](#husk)和[焦骷髅](#parched)，沼泽里的骷髅是[沼骸](#bogged)。
 - 最后一波有头领带队，来之前会报上它的名字。新世界的前两晚没有头领。每个头领倒下时掉落 {{config:night/captain_debris}} 个月亮碎片，倒下后又复生的也算。
 - 有了[月之权杖](#item-moon_scepter)，可以在白天挑今晚的月相。
 - {{clock config:night/dawn_time}}，天亮。撑过的波数越多，月亮碎片越多。中途死亡，之前撑过的波数作废。

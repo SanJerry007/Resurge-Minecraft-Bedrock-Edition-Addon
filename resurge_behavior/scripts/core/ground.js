@@ -1,5 +1,6 @@
 // 找地面：给来袭的怪物挑出生点。
-import { kindAt, shift } from './blocks.js';
+import { kindAt } from './blocks.js';
+import { around, cell, shift } from './space.js';
 
 const TREE = /leaves|_log$|_wood$|mushroom_block/;
 
@@ -30,11 +31,10 @@ export function footing(dim, x, y, z, { reach = 4, height = 2 } = {}) {
   return undefined;
 }
 
-// 在 around 周围 radius 格处找一个能站的地方，先试 angle 方向
-export function spotAround(dim, around, radius, { angle = Math.random() * Math.PI * 2, height = 2 } = {}) {
+// 离 middle 有 radius 格远的一处能站的地方，先试 angle 方向
+export function spotAround(dim, middle, radius, { angle = Math.random() * Math.PI * 2, height = 2 } = {}) {
   for (let i = 0; i < 8; i++) {
-    const a = angle + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 0.7;
-    const feet = footing(dim, Math.floor(around.x + Math.cos(a) * radius), Math.floor(around.y), Math.floor(around.z + Math.sin(a) * radius), { reach: 5, height });
+    const c = cell(around(middle, angle + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 0.7, radius)), feet = footing(dim, c.x, c.y, c.z, { reach: 5, height });
     if (feet) return feet;
   }
   return undefined;
@@ -50,13 +50,13 @@ function seaAt(dim, x, z) {
   return depth >= 2 ? { x, y: y - 1, z, sea: true } : undefined;
 }
 
-// 以 around 为中心、朝 angle 方向 distance 格处，挑 count 个互相靠近的暗处。sea 为真时水里也算
-export function darkSpots(dim, around, angle, distance, count, sea = false) {
-  const cx = around.x + Math.cos(angle) * distance, cz = around.z + Math.sin(angle) * distance, spots = [];
+// 从 from 朝 angle 方向走 away 格，在那里挑 count 个互相靠近的暗处。sea 为真时水里也算
+export function darkSpots(dim, from, angle, away, count, sea = false) {
+  const middle = around(from, angle, away), spots = [];
   for (let i = 0; i < count * 6 && spots.length < count; i++) {
-    const x = Math.floor(cx + (Math.random() - 0.5) * 10), z = Math.floor(cz + (Math.random() - 0.5) * 10);
+    const { x, z } = cell(shift(middle, (Math.random() - 0.5) * 10, 0, (Math.random() - 0.5) * 10));
     const feet = groundAt(dim, x, z) ?? (sea ? seaAt(dim, x, z) : undefined);
-    if (feet && Math.abs(feet.y - around.y) < 24 && dim.getLightLevel(feet) <= 7) spots.push(feet);
+    if (feet && Math.abs(feet.y - from.y) < 24 && dim.getLightLevel(feet) <= 7) spots.push(feet);
   }
   return spots;
 }

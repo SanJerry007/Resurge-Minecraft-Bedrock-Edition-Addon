@@ -2,10 +2,10 @@
 import { system } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { leadShots } from '../core/aim.js';
-import { distance } from '../core/blocks.js';
 import { during, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
-import { flat, speedOf } from '../core/senses.js';
+import { speedOf } from '../core/senses.js';
+import { distance, flat } from '../core/space.js';
 
 const { grab: GRAB, capsize: CAPSIZE, every_seconds: EVERY, trident: TRIDENT } = CONFIG.drowned;
 const TYPES = ['minecraft:drowned', 'resurge:drowned_raged'];

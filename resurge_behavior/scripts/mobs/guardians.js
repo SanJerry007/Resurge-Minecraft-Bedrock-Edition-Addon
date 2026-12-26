@@ -1,12 +1,13 @@
 // 守卫者：两只之间会拉起电网，濒死时放电，水里的人都会被电到。
 // 远古守卫者：掀起漩涡把你吸过去，快死时吞掉身边的守卫者。
 import CONFIG from '../config.js';
-import { distance } from '../core/blocks.js';
 import { COLOR, ring, sparkle } from '../core/fx.js';
+import { alive, restore } from '../core/health.js';
 import { during, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { secondLife } from '../core/second_life.js';
-import { blockBetween, canSee, direction, playersIn } from '../core/senses.js';
+import { blockBetween, canSee, playersIn } from '../core/senses.js';
+import { above, between, direction, distance } from '../core/space.js';
 
 const { guardian: G, elder_guardian: E } = CONFIG;
 const GUARDIAN = 'minecraft:guardian', ELDER = 'minecraft:elder_guardian';
@@ -15,7 +16,7 @@ const GUARDIAN = 'minecraft:guardian', ELDER = 'minecraft:elder_guardian';
 const toLine = (p, a, b) => {
   const ab = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z }, len = ab.x ** 2 + ab.y ** 2 + ab.z ** 2 || 1;
   const t = Math.max(0, Math.min(1, ((p.x - a.x) * ab.x + (p.y - a.y) * ab.y + (p.z - a.z) * ab.z) / len));
-  return distance(p, { x: a.x + ab.x * t, y: a.y + ab.y * t, z: a.z + ab.z * t });
+  return distance(p, between(a, b, t));
 };
 mind([GUARDIAN], (mob, { gap }) => {
   if (gap > 20 || !mob.isInWater) return;
@@ -23,7 +24,7 @@ mind([GUARDIAN], (mob, { gap }) => {
   const mate = dim.getEntities({ type: GUARDIAN, location: a, maxDistance: G.net.length, closest: 4 }).find((e) => e.id > mob.id); // 每一对只算一次
   if (!mate || blockBetween(dim, a, mate.location)) return;
   const b = mate.location, n = Math.ceil(distance(a, b) * 1.5);
-  for (let i = 1; i < n; i++) sparkle(dim, { x: a.x + (b.x - a.x) * i / n, y: a.y + (b.y - a.y) * i / n + 0.4, z: a.z + (b.z - a.z) * i / n }, COLOR.ice, 1, 0.1);
+  for (let i = 1; i < n; i++) sparkle(dim, above(between(a, b, i / n), 0.4), COLOR.ice, 1, 0.1);
   for (const p of playersIn(dim, { location: a, maxDistance: G.net.length + 2 })) {
     if (!p.isInWater || toLine(p.location, a, b) > G.net.width) continue;
     p.applyDamage(G.net.damage[moonLevel()], { cause: 'lightning' });
@@ -61,17 +62,17 @@ mind([ELDER], (mob, { gap, own, now }) => {
   });
 });
 
-const mealsNear = (mob) => mob.dimension.getEntities({ type: GUARDIAN, location: mob.location, maxDistance: E.devour_range });
+const mealsNear = (mob) => mob.dimension.getEntities({ type: GUARDIAN, location: mob.location, maxDistance: E.devour_range }).filter(alive);
 secondLife(ELDER, {
   chance: E.devour_chance,
   allow: (mob) => mealsNear(mob).length > 0,
   begin(mob) {
-    const dim = mob.dimension, health = mob.getComponent('minecraft:health'), meals = mealsNear(mob);
+    const dim = mob.dimension, meals = mealsNear(mob);
     for (const meal of meals) {
       sparkle(dim, meal.location, COLOR.blood, 12, 0.6);
       meal.remove();
     }
-    health.setCurrentValue(Math.min(health.effectiveMax, health.effectiveMax * E.devour_heal * meals.length));
+    restore(mob, Math.min(1, E.devour_heal * meals.length));
     dim.playSound('mob.elderguardian.hit', mob.location, { pitch: 0.5, volume: 3 });
   },
 });

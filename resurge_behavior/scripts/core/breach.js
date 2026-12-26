@@ -1,9 +1,10 @@
 // 独自开路：看不见目标时找一条能走、能挖的路，挖通了继续走。每次思考调用一次。
 import { system } from '@minecraft/server';
-import { center, distance, kindAt } from './blocks.js';
+import { kindAt } from './blocks.js';
 import { digBlock } from './dig.js';
 import { memoryOf } from './mind.js';
 import { findPath } from './path.js';
+import { center, distance } from './space.js';
 import { drive, standing } from './walker.js';
 
 const REPLAN = 160, RETRY = 80, REACH = 3.2;
@@ -29,7 +30,7 @@ export function breach(mob, target, now, { maxHardness, digSpeed, only }) {
   const wall = next < steps.length && walker.done && steps[next].dig.find(shut);
   if (!wall || distance(mob.getHeadLocation(), center(wall)) > REACH) return;
   job.due = now + REPLAN;
-  mob.lookAt({ x: wall.x + 0.5, y: wall.y + 0.5, z: wall.z + 0.5 });
+  mob.lookAt(center(wall, 0.5));
   digBlock(mob, { speed: digSpeed, target: wall, ticks: 10 });
 }
 

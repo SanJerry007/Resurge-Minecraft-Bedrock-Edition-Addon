@@ -2,7 +2,8 @@
 //   mind(['minecraft:creeper'], (mob, { target, gap, own, now }) => {})
 //   target 最近的玩家，gap 与它的距离，own 这只怪物自己的记忆（死后自动清掉），own.hurt 是最近一次受伤的时间
 import { system, world } from '@minecraft/server';
-import { distance } from './blocks.js';
+import { alive } from './health.js';
+import { distance } from './space.js';
 
 const EVERY = 10, RANGE = 48;
 const minds = new Map(); // 类型 -> 函数
@@ -16,14 +17,14 @@ export function memoryOf(mob) {
   return own;
 }
 
-// 接下来 ticks 刻内每刻执行一次 step，结束时执行 end。生物消失就停
+// 接下来 ticks 刻内每刻执行一次 step，step 返回 false 就提前结束，结束时执行 end。生物死了就作罢
 export function during(mob, ticks, step, end) {
   let n = 0;
   const run = system.runInterval(() => {
-    const alive = mob.isValid;
-    if (alive && n++ < ticks && step?.(n) !== false) return;
+    const going = alive(mob);
+    if (going && n++ < ticks && step?.(n) !== false) return;
     system.clearRun(run);
-    if (alive) end?.();
+    if (going) end?.();
   });
 }
 
@@ -37,7 +38,7 @@ system.runInterval(() => {
       if (!old || gap < old.gap) near.set(mob.id, { mob, target, gap });
     }
   }
-  for (const { mob, target, gap } of near.values()) if (mob.isValid) minds.get(mob.typeId)(mob, { target, gap, own: memoryOf(mob), now });
+  for (const { mob, target, gap } of near.values()) if (alive(mob)) minds.get(mob.typeId)(mob, { target, gap, own: memoryOf(mob), now });
 }, EVERY);
 
 world.afterEvents.entityHurt.subscribe(({ hurtEntity: mob }) => {

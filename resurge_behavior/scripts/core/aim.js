@@ -2,7 +2,8 @@
 import { system, world } from '@minecraft/server';
 import { memoryOf } from './mind.js';
 import { moonLevel } from './moon.js';
-import { direction, flat, playersIn, speedOf } from './senses.js';
+import { playersIn, speedOf } from './senses.js';
+import { direction, flat } from './space.js';
 
 // lead 从 0（瞄你现在的位置）到 1（瞄你将要到的位置）。aside 是往旁边偏的格数，用来封走位
 export function aim(from, target, { speed, gravity, lead = 1, aside = 0 }) {

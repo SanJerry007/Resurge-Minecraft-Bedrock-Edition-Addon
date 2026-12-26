@@ -44,9 +44,3 @@ export function kindAt(dim, pos) {
 export function materialOf(typeId) {
   return materials.has(typeId) ? TURNS_INTO[typeId] ?? typeId : undefined;
 }
-
-export const cell = ({ x, y, z }) => ({ x: Math.floor(x), y: Math.floor(y + 0.01), z: Math.floor(z) });
-export const shift = (c, x, y, z) => ({ x: c.x + x, y: c.y + y, z: c.z + z });
-export const same = (a, b) => a.x === b.x && a.y === b.y && a.z === b.z;
-export const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-export const center = (c) => ({ x: c.x + 0.5, y: c.y, z: c.z + 0.5 });

@@ -1,8 +1,9 @@
 // 冲锋：先扬起尘土标出路线，再沿直线冲过去，撞飞路上的玩家。劫掠兽和僵尸骑士共用。
-import { cell, kindAt } from './blocks.js';
+import { kindAt } from './blocks.js';
 import { COLOR, sparkle } from './fx.js';
 import { during, memoryOf } from './mind.js';
-import { flat, playersIn } from './senses.js';
+import { playersIn } from './senses.js';
+import { cell, flat } from './space.js';
 import { hold } from './walker.js';
 
 const at = (p, dir, ahead, aside, up) => ({ x: p.x + dir.x * ahead - dir.z * aside, y: p.y + up, z: p.z + dir.z * ahead + dir.x * aside });

@@ -1,12 +1,13 @@
 // 幻翼：从头顶投下小僵尸，把站在高处的人撞下去，临死前俯冲同归于尽。
 import { world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { cell, distance, kindAt, shift } from '../core/blocks.js';
+import { kindAt } from '../core/blocks.js';
 import { COLOR, ring, sparkle } from '../core/fx.js';
 import { during, mind } from '../core/mind.js';
 import { isNight, moonLevel } from '../core/moon.js';
 import { secondLife } from '../core/second_life.js';
-import { flat, nearestPlayer } from '../core/senses.js';
+import { nearestPlayer } from '../core/senses.js';
+import { SIDES, cell, distance, flat, shift } from '../core/space.js';
 
 const P = CONFIG.phantom;
 const TYPE = 'minecraft:phantom';
@@ -27,9 +28,7 @@ mind([TYPE], (mob, { target, own }) => {
 // 脚下四周都是空的，算站在柱子或悬崖边
 const perched = (p) => {
   const c = cell(p.location);
-  let drops = 0;
-  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if ([1, 2, 3].every((d) => kindAt(p.dimension, shift(c, dx, -d, dz)).open)) drops++;
-  return drops >= 2;
+  return SIDES.filter(([dx, dz]) => [1, 2, 3].every((d) => kindAt(p.dimension, shift(c, dx, -d, dz)).open)).length >= 2;
 };
 world.afterEvents.entityHurt.subscribe(({ hurtEntity: p, damageSource }) => {
   const by = damageSource.damagingEntity;

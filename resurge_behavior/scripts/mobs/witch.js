@@ -4,11 +4,13 @@ import CONFIG from '../config.js';
 import { aim, shoot } from '../core/aim.js';
 import { COLOR, sparkle } from '../core/fx.js';
 import { groundAt } from '../core/ground.js';
+import { alive, heal, healthOf, restore } from '../core/health.js';
 import { march } from '../core/march.js';
 import { mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { leaveSoul, secondLife, spend } from '../core/second_life.js';
 import { canSee } from '../core/senses.js';
+import { above, center } from '../core/space.js';
 import { flee } from '../core/walker.js';
 
 const W = CONFIG.witch;
@@ -16,8 +18,8 @@ const TYPE = 'minecraft:witch', BREW = 'resurge:brew';
 const brews = new Map(); // 药瓶 id -> 'heal' | 'fury'
 const swarms = new Map(); // 真身那只蝙蝠的 id -> { bats, due }
 const ratio = (e) => {
-  const h = e.getComponent('minecraft:health');
-  return h ? h.currentValue / h.effectiveMax : 1;
+  const health = healthOf(e);
+  return health ? health.currentValue / health.effectiveMax : 1;
 };
 
 function toss(mob, ally, kind) {
@@ -36,7 +38,7 @@ mind([TYPE], (mob, { target, gap, own, now }) => {
     return march([mob], target, W.range);
   }
   if (now < (own.brew ?? 0)) return;
-  const allies = mob.dimension.getEntities({ families: ['undead'], location: mob.location, maxDistance: W.range }).filter((e) => canSee(mob, e));
+  const allies = mob.dimension.getEntities({ families: ['undead'], location: mob.location, maxDistance: W.range }).filter((e) => alive(e) && canSee(mob, e));
   const hurt = allies.filter((e) => ratio(e) < W.heal_below).sort((a, b) => ratio(a) - ratio(b))[0];
   const eager = !hurt && moonLevel() >= W.fury_level && allies.length >= 3 && allies.find((e) => !e.getEffect('strength'));
   if (!hurt && !eager) return;
@@ -49,12 +51,10 @@ function splash({ projectile, dimension: dim, location: at }) {
   if (!kind) return;
   brews.delete(projectile.id);
   dim.playSound('random.glass', at);
-  sparkle(dim, { ...at, y: at.y + 0.6 }, kind === 'heal' ? COLOR.heal : COLOR.blood, 24, W.splash);
-  for (const e of dim.getEntities({ families: ['undead'], location: at, maxDistance: W.splash })) {
-    if (kind === 'heal') {
-      const h = e.getComponent('minecraft:health');
-      h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + W.heal));
-    } else {
+  sparkle(dim, above(at, 0.6), kind === 'heal' ? COLOR.heal : COLOR.blood, 24, W.splash);
+  for (const e of dim.getEntities({ families: ['undead'], location: at, maxDistance: W.splash }).filter(alive)) {
+    if (kind === 'heal') heal(e, W.heal);
+    else {
       e.addEffect('strength', W.fury_seconds * 20, { amplifier: 0 });
       e.addEffect('speed', W.fury_seconds * 20, { amplifier: 1 });
     }
@@ -69,9 +69,9 @@ secondLife(TYPE, {
   begin(mob) {
     const dim = mob.dimension, at = mob.location, bats = [];
     dim.playSound('mob.witch.celebrate', at, { pitch: 1.2, volume: 2 });
-    sparkle(dim, { ...at, y: at.y + 1 }, COLOR.void, 30, 1);
+    sparkle(dim, above(at, 1), COLOR.void, 30, 1);
     mob.remove();
-    for (let i = 0; i < W.bats; i++) bats.push(dim.spawnEntity('minecraft:bat', { x: at.x, y: at.y + 1 + Math.random(), z: at.z }));
+    for (let i = 0; i < W.bats; i++) bats.push(dim.spawnEntity('minecraft:bat', above(at, 1 + Math.random())));
     swarms.set(bats[0].id, { bats, due: system.currentTick + W.bats_seconds * 20 });
   },
 });
@@ -92,8 +92,8 @@ system.runInterval(() => {
     const { x, z } = real.location, dim = real.dimension, feet = groundAt(dim, Math.floor(x), Math.floor(z));
     scatter(bats);
     if (!feet) continue;
-    const mob = dim.spawnEntity(TYPE, { x: feet.x + 0.5, y: feet.y, z: feet.z + 0.5 }), health = mob.getComponent('minecraft:health');
-    health.setCurrentValue(health.effectiveMax / 2);
+    const mob = dim.spawnEntity(TYPE, center(feet));
+    restore(mob, 0.5);
     spend(mob);
     dim.playSound('mob.witch.ambient', mob.location, { volume: 2 });
   }

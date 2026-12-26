@@ -3,23 +3,21 @@
 import { ItemStack, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { aim, shoot } from '../core/aim.js';
-import { center, distance, shift } from '../core/blocks.js';
 import { COLOR, ring, sparkle } from '../core/fx.js';
 import { spotAround } from '../core/ground.js';
-import { beforeHurt } from '../core/hurt.js';
+import { beforeHurt, heal, healthOf, restore } from '../core/health.js';
 import { isNight, moonLevel } from '../core/moon.js';
 import { FINAL, severed } from '../core/second_life.js';
-import { direction, flat, playersIn, speedOf } from '../core/senses.js';
+import { playersIn, speedOf } from '../core/senses.js';
+import { above, around, between, center, direction, distance, flat, shift } from '../core/space.js';
 
 const B = CONFIG.moonitar;
 const TYPE = 'resurge:moonitar', IMAGE = 'resurge:moonitar_image', ANCHOR = 'resurge:moon_anchor', BOLT = 'resurge:moon_bolt';
 const BRICKS = 'resurge:moonstone_bricks';
 const fights = new Map(); // 月神 id -> 战斗
 
-const healthOf = (e) => e.getComponent('minecraft:health');
 const angle = (a, b) => Math.atan2(b.z - a.z, b.x - a.x);
 const apart = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
-const above = (at, y) => ({ x: at.x, y: at.y + y, z: at.z });
 const fighters = (f) => playersIn(f.dim, { location: f.home, maxDistance: B.arena });
 // 脚下的高度跟着对手走，山坡上和柱子上都够得着
 const footOf = (f, p) => Math.min(f.home.y + 16, Math.max(f.home.y - 8, p.location.y));
@@ -77,8 +75,7 @@ function fire(f, from, target) {
 function arc(f, at, y, r, facing, half) {
   const n = Math.ceil(r * half * 4);
   for (let i = 0; i <= n; i++) {
-    const a = facing - half + 2 * half * i / n;
-    sparkle(f.dim, { x: at.x + Math.cos(a) * r, y: y + 0.2, z: at.z + Math.sin(a) * r }, COLOR.moon, 1, 0.05);
+    sparkle(f.dim, around({ ...at, y }, facing - half + 2 * half * i / n, r, 0.2), COLOR.moon, 1, 0.05);
   }
 }
 
@@ -87,7 +84,7 @@ const MOVES = {
   // 月光箭：举手蓄力，连发几支会预判的箭
   bolts(f, target) {
     const { count, warn_ticks: warn, gap_ticks: gap } = B.bolts, a = angle(target.location, f.mob.location) + (Math.random() - 0.5) * 1.6;
-    f.goal = { x: target.location.x + Math.cos(a) * 8, y: footOf(f, target) + 2.4, z: target.location.z + Math.sin(a) * 8 };
+    f.goal = around({ ...target.location, y: footOf(f, target) }, a, 8, 2.4);
     cast(f, warn + count * gap);
     over(f, warn, (n) => { if (n % 4 === 1) sparkle(f.dim, above(f.mob.location, 3.6), COLOR.moon, 6, 0.5); });
     for (let i = 0; i < count; i++) later(f, warn + i * gap, () => fire(f, f.mob, target));
@@ -150,7 +147,7 @@ const MOVES = {
       const t = target.location;
       all.forEach((m, i) => {
         if (!m.isValid) return;
-        const a = turn + i * Math.PI * 2 / all.length + n * 0.015, goal = { x: t.x + Math.cos(a) * 7, y: footOf(f, target) + 1.2, z: t.z + Math.sin(a) * 7 };
+        const goal = around({ ...t, y: footOf(f, target) }, turn + i * Math.PI * 2 / all.length + n * 0.015, 7, 1.2);
         if (m === f.mob) f.goal = goal;
         else glide(m, goal);
         face(m, angle(m.location, t));
@@ -163,7 +160,7 @@ const MOVES = {
   },
   // 月锚：几根光柱护着它、替它疗伤，全部打碎它就会跌下来
   anchors(f) {
-    const { count, distance: far, health, seconds, heal_per_second: heal } = B.anchors, turn = Math.random() * 6.3;
+    const { count, distance: far, health, seconds, heal_per_second: mend } = B.anchors, turn = Math.random() * 6.3;
     for (let i = 0; i < count; i++) {
       const feet = spotAround(f.dim, f.home, far, { angle: turn + i * Math.PI * 2 / count });
       if (!feet) continue;
@@ -178,10 +175,9 @@ const MOVES = {
       const left = f.anchors.filter((a) => a.isValid && healthOf(a).currentValue > 0), top = above(f.mob.location, 1.5);
       if (!left.length) return stun(f, B.stun_ticks * 1.5);
       if (n % 5 === 0) for (const a of left) for (let k = 0; k < 8; k++) {
-        const t = (k + Math.random()) / 8, p = above(a.location, 0.5);
-        sparkle(f.dim, { x: p.x + (top.x - p.x) * t, y: p.y + (top.y - p.y) * t, z: p.z + (top.z - p.z) * t }, COLOR.moon, 1, 0.05);
+        sparkle(f.dim, between(above(a.location, 0.5), top, (k + Math.random()) / 8), COLOR.moon, 1, 0.05);
       }
-      if (n % 20 === 0) healthOf(f.mob).setCurrentValue(Math.min(healthOf(f.mob).effectiveMax, healthOf(f.mob).currentValue + heal * left.length));
+      if (n % 20 === 0) heal(f.mob, mend * left.length);
       const list = n % 60 === 0 ? fighters(f) : [];
       if (list.length) fire(f, f.mob, list[Math.floor(Math.random() * list.length)]);
     }, () => newTurn(f));
@@ -282,7 +278,7 @@ function eclipse(f) {
     f.heart = undefined;
     if (heart.isValid) heart.remove();
     f.life = f.lives.length - 1;
-    healthOf(f.mob).setCurrentValue(healthOf(f.mob).effectiveMax / 2);
+    restore(f.mob, 0.5);
     title(f, '§b月亮又亮了起来');
   });
 }
@@ -327,6 +323,7 @@ system.runInterval(() => {
     const list = fighters(f);
     if (list.length) f.seen = now;
     if (!isNight() || now - f.seen > B.patience_seconds * 20) { depart(f); continue; }
+    f.health = healthOf(f.mob).currentValue;
     glide(f.mob, f.goal);
     if (f.facing !== undefined) face(f.mob, f.facing);
     else if (f.target?.isValid) face(f.mob, angle(f.mob.location, f.target.location));
@@ -347,7 +344,8 @@ beforeHurt((event) => {
   event.damage = Math.min(event.damage, B.hit_cap);
   f.pain = (f.pain ?? 0) + event.damage;
   f.foe = damageSource.damagingEntity?.id;
-  if (healthOf(mob).currentValue > 0) return;
+  f.health -= event.damage; // 这一刻读到的血量是按没封顶的伤害扣的，所以自己记着
+  if (f.health > 0) return;
   event.cancel = true;
   f.safe = now + 20;
   const cut = severed(damageSource);
@@ -386,7 +384,7 @@ export function offer(p) {
     p.onScreenDisplay.setActionBar(`§7${refuse}`);
     return false;
   }
-  const home = { x: middle.x + 0.5, y: middle.y + 1, z: middle.z + 0.5 };
+  const home = center(middle, 1);
   dim.spawnEntity('minecraft:lightning_bolt', above(home, 1));
   const mob = dim.spawnEntity(TYPE, above(home, 6));
   if (!fights.has(mob.id)) descend(mob, home, moonLevel());

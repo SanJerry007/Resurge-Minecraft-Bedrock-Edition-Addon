@@ -1,7 +1,7 @@
 // 感知：谁在场、往哪跑、看不看得见。稳定版 API 读不到生物的攻击目标，索敌都在这里做。
 import { system, world } from '@minecraft/server';
+import { direction, distance } from './space.js';
 
-export const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const STILL = { x: 0, z: 0 };
 const trails = new Map(); // 实体 id -> { pos, at, speed }
 
@@ -24,14 +24,9 @@ const PLAYABLE = { type: 'minecraft:player', excludeGameModes: ['Creative', 'Spe
 export const playersIn = (dim, options = {}) => dim.getEntities({ ...PLAYABLE, ...options });
 export const nearestPlayer = (mob, range) => playersIn(mob.dimension, { location: mob.location, maxDistance: range, closest: 1 })[0];
 
-export function direction(from, to) {
-  const d = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) || 1;
-  return { x: (to.x - from.x) / d, y: (to.y - from.y) / d, z: (to.z - from.z) / d };
-}
-
 // 两点之间第一个挡住视线的方块，没有则返回 undefined
 export function blockBetween(dim, from, to, reach = Infinity) {
-  const d = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
+  const d = distance(from, to);
   if (d < 0.5) return undefined;
   return dim.getBlockFromRay(from, direction(from, to), { maxDistance: Math.min(d, reach) })?.block;
 }

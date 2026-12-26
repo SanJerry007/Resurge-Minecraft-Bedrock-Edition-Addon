@@ -1,11 +1,13 @@
 // 苦力怕：爆破手。被盯着就不动，背过身就摸上来；隔着墙进不去时，挑离你最近的地方把墙炸开。
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { cell, distance, kindAt } from '../core/blocks.js';
+import { kindAt } from '../core/blocks.js';
+import { alive, healthOf } from '../core/health.js';
 import { mind } from '../core/mind.js';
 import { findPath } from '../core/path.js';
 import { secondLife } from '../core/second_life.js';
 import { blockBetween, canSee, isWatching } from '../core/senses.js';
+import { cell, distance } from '../core/space.js';
 import { arrived, drive, flee, hold, standing } from '../core/walker.js';
 
 const C = CONFIG.creeper;
@@ -17,7 +19,7 @@ const sieges = new Map(); // 玩家 id -> { mob: 爆破手, path, due }
 secondLife(TYPE, {
   chance: C.last_fuse_chance,
   begin(mob) {
-    mob.getComponent('minecraft:health').setCurrentValue(1);
+    healthOf(mob).setCurrentValue(1);
     mob.triggerEvent('minecraft:start_exploding_forced');
   },
 });
@@ -47,7 +49,7 @@ function breakable(mob, target) {
 // 看不见目标：一次只派一只去找路或炸墙，其余的在后面等
 function besiege(mob, target, gap, own, now) {
   let siege = sieges.get(target.id);
-  if (!siege?.mob.isValid || distance(siege.mob.location, target.location) > 24) {
+  if (!siege || !alive(siege.mob) || distance(siege.mob.location, target.location) > 24) {
     const nearest = mob.dimension.getEntities({ type: TYPE, location: target.location, closest: 1 })[0];
     sieges.set(target.id, siege = { mob: nearest, due: 0 });
   }

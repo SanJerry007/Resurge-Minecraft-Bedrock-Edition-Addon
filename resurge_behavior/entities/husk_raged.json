@@ -7,16 +7,10 @@
 			"is_summonable": true,
 			"runtime_identifier": "minecraft:husk",
 			"scripts": {
-				"animate": [
-					"desertification",
-					"wet_detector",
-					"biome_detector"
-				]
+				"animate": ["wet_detector"]
 			},
 			"animations": {
-				"desertification": "animation.entity.husk.desertification",
-				"wet_detector": "controller.animation.entity.normal.wet_detector",
-				"biome_detector": "animation.entity.husk.biome_detector"
+				"wet_detector": "controller.animation.entity.normal.wet_detector"
 			},
 			"spawn_category": "monster"
 		},

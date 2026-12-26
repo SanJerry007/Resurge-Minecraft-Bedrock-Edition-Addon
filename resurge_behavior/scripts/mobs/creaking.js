@@ -1,10 +1,10 @@
 // 嘎枝：挖掉它的心还没完。附近一根苍白橡木会渗出树脂，几秒后长成新的心；趁它发光时砍掉那根原木才算赢。
 import { BlockPermutation, BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { distance, shift } from '../core/blocks.js';
 import { COLOR, sparkle } from '../core/fx.js';
 import { mind } from '../core/mind.js';
 import { isNight, moonLevel } from '../core/moon.js';
+import { between, center, distance, shift } from '../core/space.js';
 
 const C = CONFIG.creaking;
 const HEART = 'minecraft:creaking_heart', LOG = 'minecraft:pale_oak_log';
@@ -33,7 +33,7 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, d
   if (brokenBlockPermutation.type.id !== HEART || !isNight() || Math.random() >= C.reroot_chance[moonLevel()]) return;
   const from = block.location, home = nextHome(dim, from);
   if (!home) return;
-  const middle = (c) => ({ x: c.x + 0.5, y: c.y + 0.5, z: c.z + 0.5 }), a = middle(from), b = middle(home);
+  const a = center(from, 0.5), b = center(home, 0.5);
   let n = 0;
   const run = system.runInterval(() => {
     const log = dim.getBlock(home);
@@ -44,7 +44,7 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, d
     }
     // 树脂从旧的心一路流向新家
     const t = Math.min(1, ++n / (C.reroot_ticks * 0.4));
-    if (n % 2 === 0) sparkle(dim, { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t }, COLOR.resin, t < 1 ? 2 : 6, t < 1 ? 0.2 : 0.8);
+    if (n % 2 === 0) sparkle(dim, between(a, b, t), COLOR.resin, t < 1 ? 2 : 6, t < 1 ? 0.2 : 0.8);
     if (n % 20 === 1) dim.playSound('block.creaking_heart.trail', b, { volume: 2 });
     if (n < C.reroot_ticks) return;
     system.clearRun(run);

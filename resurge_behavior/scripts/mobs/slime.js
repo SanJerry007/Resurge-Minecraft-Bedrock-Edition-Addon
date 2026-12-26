@@ -2,12 +2,14 @@
 // 史莱姆王：跳起来压向你站的地方，压中了就把你吞进去；倒下后的碎块不及时清掉，会再聚成一只。
 import { BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { center, distance, kindAt, shift } from '../core/blocks.js';
+import { kindAt } from '../core/blocks.js';
 import { COLOR, ring, sparkle } from '../core/fx.js';
 import { groundAt, spotAround } from '../core/ground.js';
+import { alive, healthOf } from '../core/health.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
-import { direction, flat, playersIn } from '../core/senses.js';
+import { playersIn } from '../core/senses.js';
+import { above, center, direction, distance, flat, shift } from '../core/space.js';
 import { hold } from '../core/walker.js';
 
 const S = CONFIG.slime, K = S.king;
@@ -24,7 +26,7 @@ mind([TYPE], (mob, { target, gap, own, now }) => {
   own.born ??= now;
   if (!wait || !(GROW[size] || royal) || now - own.born < wait * 20) return;
   const dim = mob.dimension, group = dim.getEntities({ type: TYPE, location: mob.location, maxDistance: royal ? K.regrow_range : S.merge_range })
-    .filter((e) => sizeOf(e) === size && pieces.has(e.id) === royal && now - (memoryOf(e).born ?? now) >= wait * 20).slice(0, royal ? undefined : 3);
+    .filter((e) => alive(e) && sizeOf(e) === size && pieces.has(e.id) === royal && now - (memoryOf(e).born ?? now) >= wait * 20).slice(0, royal ? undefined : 3);
   const n = group.length;
   if (n < (royal ? 2 : 3)) return;
   const at = group.map((e) => e.location).reduce((a, b) => ({ x: a.x + b.x / n, y: Math.max(a.y, b.y), z: a.z + b.z / n }), { x: 0, y: -1e4, z: 0 });
@@ -33,10 +35,10 @@ mind([TYPE], (mob, { target, gap, own, now }) => {
     e.remove();
   }
   dim.playSound('mob.slime.squish', at, { pitch: 0.6, volume: 1.5 });
-  const grown = dim.spawnEntity(TYPE, { ...at, y: at.y + 0.1 }, { spawnEvent: royal ? 'resurge:spawn_king' : GROW[size] });
+  const grown = dim.spawnEntity(TYPE, above(at, 0.1), { spawnEvent: royal ? 'resurge:spawn_king' : GROW[size] });
   if (royal) {
     memoryOf(grown).regrown = true;
-    grown.getComponent('minecraft:health').setCurrentValue(K.piece_health * n);
+    healthOf(grown).setCurrentValue(K.piece_health * n);
   }
 });
 
@@ -64,9 +66,9 @@ function reign(mob, target, gap, own, now) {
 }
 
 // 你附近一块放得下它的空地
-function clearing(dim, around) {
+function clearing(dim, middle) {
   for (let i = 0; i < 24; i++) {
-    const feet = spotAround(dim, around, 9 + Math.random() * 6, { height: 5 });
+    const feet = spotAround(dim, middle, 9 + Math.random() * 6, { height: 5 });
     if (feet && [-2, 0, 2].every((x) => [-2, 0, 2].every((z) => [0, 2, 4].every((y) => kindAt(dim, shift(feet, x, y, z)).open)))) return center(feet);
   }
   return undefined;

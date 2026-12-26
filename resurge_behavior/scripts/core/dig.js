@@ -2,7 +2,8 @@
 import { system } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { bagCount, putInBag } from './bag.js';
-import { kindAt, materialOf, shift } from './blocks.js';
+import { kindAt, materialOf } from './blocks.js';
+import { center, shift } from './space.js';
 
 const { dig: DIG, limits: LIMITS } = CONFIG;
 const sites = new Map(); // 正在挖的方块 -> { type, left, workers, touched, hit }
@@ -38,7 +39,7 @@ export function digBlock(mob, { bag, bagSize = 0, speed, target, ticks, hold = f
   site.touched = now;
   site.left -= ticks * speed;
   if (hold) site.left = Math.max(site.left, 1);
-  const middle = { x: target.x + 0.5, y: target.y + 0.5, z: target.z + 0.5 };
+  const middle = center(target, 0.5);
   if (site.left > 0 || budget <= 0) {
     if (now - site.hit >= 6) {
       site.hit = now;

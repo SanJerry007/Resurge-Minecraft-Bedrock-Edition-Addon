@@ -3,11 +3,13 @@
 //   骷髅骑兵 绕着你跑，边跑边射，射箭的事归 archers.js 管
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { cell, kindAt, shift } from '../core/blocks.js';
+import { kindAt } from '../core/blocks.js';
 import { charge } from '../core/charge.js';
+import { alive } from '../core/health.js';
 import { march } from '../core/march.js';
 import { marching, memoryOf } from '../core/mind.js';
-import { flat, nearestPlayer } from '../core/senses.js';
+import { nearestPlayer } from '../core/senses.js';
+import { cell, flat, shift } from '../core/space.js';
 import { hold } from '../core/walker.js';
 
 const { circle: CIRCLE, charge: CHARGE } = CONFIG.rider;
@@ -62,7 +64,7 @@ system.runInterval(() => {
   const now = system.currentTick;
   for (const [id, r] of riding) {
     const { horse, target } = r;
-    if (!horse.isValid || !target.isValid) { riding.delete(id); continue; }
+    if (!alive(horse) || !target.isValid) { riding.delete(id); continue; }
     const p = horse.location, t = target.location, d = flat(p, t) || 1, out = { x: (p.x - t.x) / d, z: (p.z - t.z) / d };
     const pull = Math.max(-1.5, Math.min(1.5, (r.radius - d) / 3)); // 太近往外跑，太远往里靠
     const x = -out.z * r.side + out.x * pull, z = out.x * r.side + out.z * pull, n = Math.hypot(x, z) / CIRCLE.speed;

@@ -6,9 +6,10 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { bagCount, dropBag, openBag } from '../core/bag.js';
-import { distance } from '../core/blocks.js';
+import { alive } from '../core/health.js';
 import { FULL, moonLevel } from '../core/moon.js';
 import { playersIn, speedOf } from '../core/senses.js';
+import { distance } from '../core/space.js';
 import { Walker } from '../core/walker.js';
 import { assignSquads, command } from './command.js';
 import { build, finishJump, gather, guardEdge } from './labor.js';
@@ -53,7 +54,7 @@ system.runInterval(() => {
   while (deaths.length && deaths[0].until < now) deaths.shift();
   for (const q of squads.values()) q.members = [];
   for (const id of DIMENSIONS) {
-    const dim = world.getDimension(id), mobs = types.flatMap((type) => dim.getEntities({ type }));
+    const dim = world.getDimension(id), mobs = types.flatMap((type) => dim.getEntities({ type })).filter(alive);
     if (!mobs.length) continue;
     const targets = targetsIn(dim), groups = new Map();
     for (const mob of mobs) {

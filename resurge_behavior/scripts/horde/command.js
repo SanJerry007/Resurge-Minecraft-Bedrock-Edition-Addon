@@ -1,9 +1,9 @@
 // 指挥：组队、分方向、算路线、分工。
 import { system, world } from '@minecraft/server';
 import { bagCount } from '../core/bag.js';
-import { center, distance, kindAt, shift } from '../core/blocks.js';
+import { kindAt } from '../core/blocks.js';
 import { findPath } from '../core/path.js';
-import { flat } from '../core/senses.js';
+import { SIDES, center, distance, flat, shift } from '../core/space.js';
 import { isNearPath, standing } from '../core/walker.js';
 import { DANGER, DIG, SQUAD, THINK, deaths, keyOf, release, squads } from './state.js';
 
@@ -11,13 +11,12 @@ const STUCK = SQUAD.stuck_seconds * 20;
 const HIT = 1.8; // 够得到目标的距离
 const CLOSE = 4; // 到了这么近就直接冲
 const STALL = 60; // 工程这么久没有一点进展就换条路线
-const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]]; // 正面、背后、左、右，相对正面方向 [前, 侧]
 const GAP = 2; // 突破口之间至少隔开的格数
 let nextSquad = 1;
 
 // 人够就多开几路，每路至少 route_min 只；一支小队最多 size 只
 export function assignSquads(dim, members, target, level) {
-  const cap = SQUAD.size[level], routes = SQUAD.routes[level];
+  const cap = SQUAD.size[level], routes = SQUAD.routes[level]; // 一路占一个方向：正面、背后、左、右，和 SIDES 的顺序一致
   const want = Math.max(Math.ceil(members.length / cap), Math.min(routes, Math.floor(members.length / SQUAD.route_min)));
   const share = Math.ceil(members.length / want), mine = [...squads.values()].filter((q) => q.target.id === target.id);
   for (const q of mine) q.count = 0;
@@ -102,7 +101,7 @@ function goalOf(q, level) {
 }
 
 // crew 是要走这条路的队员，lead 是带头的
-function requestPlan(q, lead, crew, work, level, now) {
+function requestPlan(q, lead, crew, work, level) {
   const able = work ? crew.filter((s) => s.able) : [], hands = Math.min(DIG.workers, SQUAD.engineers[level], able.length);
   const strong = able.reduce((a, s) => (s.tier.max_hardness > a.tier.max_hardness ? s : a), lead), goal = goalOf(q, level), at = { ...q.target.pos };
   q.planning = true;
@@ -160,7 +159,7 @@ export function command(q, now) {
     const peers = mates(q).filter((o) => o !== q && o.slot === q.slot);
     const shared = peers.find((o) => o.plan && distance(o.plan.target, target.pos) <= 4 && isNearPath(o.plan.steps, lead.pos));
     if (shared) q.plan = shared.plan;
-    else if (!peers.some((o) => o.planning)) requestPlan(q, scout, crew, q.canWork, level, now);
+    else if (!peers.some((o) => o.planning)) requestPlan(q, scout, crew, q.canWork, level);
   }
 
   let frontier = 0, places = 0;

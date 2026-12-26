@@ -1,7 +1,8 @@
 // 临时方块：怪物放下的方块到期会自己碎掉，冻住的水面到期会化开，不会永久改变地形。
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { center, kindAt } from './blocks.js';
+import { kindAt } from './blocks.js';
+import { center } from './space.js';
 
 const { limits: LIMITS } = CONFIG;
 

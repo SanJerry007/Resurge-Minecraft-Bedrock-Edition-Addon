@@ -1,11 +1,13 @@
 // 蠹虫：石头里的虫子。隔着石墙能钻进来，墙里夹一层木板就挡住了；躲到地底深处过夜，来找你的就是它们。
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { cell, center, distance, kindAt, same, shift } from '../core/blocks.js';
+import { kindAt } from '../core/blocks.js';
 import { COLOR, sparkle } from '../core/fx.js';
+import { healthOf } from '../core/health.js';
 import { mind } from '../core/mind.js';
 import { secondLife, spend } from '../core/second_life.js';
-import { blockBetween, canSee } from '../core/senses.js';
+import { canSee } from '../core/senses.js';
+import { above, between, cell, center, distance, same, shift } from '../core/space.js';
 
 const S = CONFIG.silverfish;
 const TYPE = 'minecraft:silverfish';
@@ -23,7 +25,7 @@ function tunnel(dim, from, to) {
   const steps = Math.ceil(distance(from, to) * 4), cells = [];
   let last;
   for (let i = 0; i <= steps; i++) {
-    const t = i / steps, c = cell({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t, z: from.z + (to.z - from.z) * t });
+    const c = cell(between(from, to, i / steps));
     if (last && same(c, last)) continue;
     last = c;
     if (kindAt(dim, c).open) {
@@ -35,7 +37,7 @@ function tunnel(dim, from, to) {
 
 // 在石头里爬过 cells，从 exit 钻出来。挖掉它正在爬的石头就能碾死它，堵住出口它也出不来
 function crawl(dim, { cells, exit }, ticks, onExit) {
-  const mouth = cells.at(-1), out = { x: exit.x + 0.5, y: exit.y + 0.1, z: exit.z + 0.5 };
+  const mouth = cells.at(-1), out = center(exit, 0.1);
   const face = { x: (mouth.x + exit.x + 1) / 2, y: (mouth.y + exit.y + 1) / 2, z: (mouth.z + exit.z + 1) / 2 }; // 石头和空气的交界
   let n = 0;
   const run = system.runInterval(() => {
@@ -62,13 +64,13 @@ function crawl(dim, { cells, exit }, ticks, onExit) {
 mind([TYPE], (mob, { target, gap, own, now }) => {
   if (gap > S.range || now < (own.crawl ?? 0) || canSee(mob, target)) return;
   own.crawl = now + S.rest_ticks;
-  const at = { ...mob.location, y: mob.location.y + 0.15 }, way = tunnel(mob.dimension, at, { ...target.location, y: target.location.y + 0.2 });
+  const at = above(mob.location, 0.15), way = tunnel(mob.dimension, at, above(target.location, 0.2));
   if (!way) return;
-  const health = mob.getComponent('minecraft:health').currentValue, dim = mob.dimension;
+  const health = healthOf(mob).currentValue, dim = mob.dimension;
   // 脚下是石头就直接钻下去，不然先走到墙边
   if (distance(center(way.cells[0]), at) > 2.5 && !isRock(dim, shift(cell(at), 0, -1, 0))) return;
   mob.remove();
-  crawl(dim, way, S.warn_ticks + distance(at, center(way.exit)) * S.ticks_per_block, (bug) => bug.getComponent('minecraft:health').setCurrentValue(health));
+  crawl(dim, way, S.warn_ticks + distance(at, center(way.exit)) * S.ticks_per_block, (bug) => healthOf(bug).setCurrentValue(health));
 });
 
 // 躲在地底的玩家：从身边的石头里钻出 count 只

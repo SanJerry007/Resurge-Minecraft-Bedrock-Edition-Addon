@@ -67,8 +67,6 @@
 	},
 	"no_page": [
 		"player",
-		"villager",
-		"zombie_villager",
 		"arrow",
 		"arrow_mob",
 		"thrown_trident",

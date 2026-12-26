@@ -1,5 +1,5 @@
 ### 沙漠化
 
-每 {{anim entity.husk:animation.entity.husk.desertification/animation_length}} 秒，让脚下的土壤变得更贫瘠一级。
+每 {{config:husk/barren_seconds}} 秒，让脚下的土壤变得更贫瘠一级。游戏规则 mobGriefing 关闭时不会。
 
-{{steps entity.husk:animation.entity.husk.desertification/timeline/0.00}}
+{{steps config:husk/barren}}

@@ -1,30 +1,31 @@
 // 末影人：偷墙者。你躲进屋里，它就把墙一块块搬走；残月夜它们会一步步闪到你身边。
 import { ItemStack, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { cell, center, distance, kindAt, shift } from '../core/blocks.js';
+import { kindAt } from '../core/blocks.js';
 import { COLOR, sparkle } from '../core/fx.js';
 import { footing, spotAround } from '../core/ground.js';
+import { alive, restore } from '../core/health.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { WHISPER, isNight, moonLevel } from '../core/moon.js';
 import { secondLife } from '../core/second_life.js';
 import { blockBetween, canSee } from '../core/senses.js';
+import { SIDES, above, cell, center, distance, shift } from '../core/space.js';
 import { hold } from '../core/walker.js';
 import { squads } from '../horde/state.js';
 
 const { steal: STEAL, creep: CREEP, blink: BLINK, echo_chance: ECHO } = CONFIG.enderman;
 const TYPE = 'minecraft:enderman';
 const TALL = 3;
-const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const nextTheft = new Map(); // 玩家 id -> 下一次偷墙的时间
 
 function jumpTo(mob, feet, face) {
   mob.dimension.playSound('mob.endermen.portal', mob.location);
-  sparkle(mob.dimension, { ...mob.location, y: mob.location.y + 1.5 }, COLOR.void, 12, 0.8);
-  mob.teleport({ x: feet.x + 0.5, y: feet.y, z: feet.z + 0.5 }, { facingLocation: face });
+  sparkle(mob.dimension, above(mob.location, 1.5), COLOR.void, 12, 0.8);
+  mob.teleport(center(feet), { facingLocation: face });
 }
 
 // 让它认准这个玩家。没有直接指定目标的接口，借用「被谁打了就打谁」
-export const provoke = (mob, target) => mob.applyDamage(0.1, { cause: 'entityAttack', damagingEntity: target });
+const provoke = (mob, target) => mob.applyDamage(0.1, { cause: 'entityAttack', damagingEntity: target });
 
 // ---- 偷墙 ----
 // 玩家四周第一块挡着的墙。墙外要有站的地方
@@ -45,7 +46,7 @@ function steal(mob, target, now) {
   const dim = mob.dimension, wall = weakWall(dim, target);
   if (!wall) return;
   nextTheft.set(target.id, now + STEAL.every_seconds * 20);
-  const own = memoryOf(mob), middle = { x: wall.block.x + 0.5, y: wall.block.y + 0.5, z: wall.block.z + 0.5 };
+  const own = memoryOf(mob), middle = center(wall.block, 0.5);
   jumpTo(mob, wall.feet, middle);
   own.busy = true;
   dim.playSound('mob.endermen.idle', middle, { pitch: 0.5, volume: 2 });
@@ -72,7 +73,7 @@ function blinkBehind(mob, target, own, now) {
   const feet = footing(mob.dimension, Math.floor(t.x - v.x / d * 2.2), Math.floor(t.y), Math.floor(t.z - v.z / d * 2.2), { reach: 2, height: TALL });
   if (!feet || distance(center(feet), t) < 1.2) return;
   mob.dimension.playSound('mob.endermen.portal', center(feet), { pitch: 1.4 });
-  during(mob, BLINK.warn_ticks, () => sparkle(mob.dimension, { x: feet.x + 0.5, y: feet.y + 1.5, z: feet.z + 0.5 }, COLOR.void, 3, 0.6), () => jumpTo(mob, feet, target.location));
+  during(mob, BLINK.warn_ticks, () => sparkle(mob.dimension, center(feet, 1.5), COLOR.void, 3, 0.6), () => jumpTo(mob, feet, target.location));
 }
 
 mind([TYPE], (mob, { target, gap, own, now }) => {
@@ -109,12 +110,12 @@ world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
 secondLife(TYPE, {
   chance: ECHO,
   begin(mob, killer) {
-    const dim = mob.dimension, at = mob.location, health = mob.getComponent('minecraft:health');
-    health.setCurrentValue(health.effectiveMax / 2);
+    const dim = mob.dimension, at = mob.location;
+    restore(mob, 0.5);
     const away = spotAround(dim, at, 10, { height: TALL });
     if (away) jumpTo(mob, away, at);
-    dim.spawnEntity('minecraft:endermite', at);
-    if (killer) system.runTimeout(() => { if (mob.isValid && killer.isValid) provoke(mob, killer); }, 40);
+    if (dim.isChunkLoaded(at)) dim.spawnEntity('minecraft:endermite', at); // 挨打时它自己也会瞬移，可能已经在加载范围外
+    if (killer) system.runTimeout(() => { if (alive(mob) && killer.isValid) provoke(mob, killer); }, 40);
   },
 });
 
@@ -122,5 +123,5 @@ secondLife(TYPE, {
 world.beforeEvents.entityRemove.subscribe(({ removedEntity: mob }) => {
   if (mob.typeId !== TYPE) return;
   const loot = memoryOf(mob).loot, dim = mob.dimension, at = mob.location;
-  if (loot) system.run(() => { for (const type of loot) dim.spawnItem(new ItemStack(type, 1), at); });
+  if (loot) system.run(() => { if (dim.isChunkLoaded(at)) for (const type of loot) dim.spawnItem(new ItemStack(type, 1), at); });
 });

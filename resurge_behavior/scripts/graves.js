@@ -2,10 +2,11 @@
 // 坟土上压着挖不动的东西，他就出不来；坟上有光照着，走近也不醒；新月叫不醒。
 import { BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from './config.js';
-import { center, kindAt, shift } from './core/blocks.js';
+import { kindAt } from './core/blocks.js';
 import { COLOR, sparkle } from './core/fx.js';
 import { moonLevel } from './core/moon.js';
 import { playersIn } from './core/senses.js';
+import { center, shift } from './core/space.js';
 import { localKind } from './night.js';
 
 const G = CONFIG.grave, SOFT = CONFIG.tiers.normal.max_hardness;
@@ -42,7 +43,7 @@ function wake(dim, at, stone) {
   if (waking.has(key)) return;
   waking.add(key);
   for (let t = 1; t < G.warn_ticks; t += 5) system.runTimeout(() => {
-    for (const c of soil) sparkle(dim, { x: c.x + 0.5, y: c.y + 1.1, z: c.z + 0.5 }, COLOR.dust, 4, 0.4);
+    for (const c of soil) sparkle(dim, center(c, 1.1), COLOR.dust, 4, 0.4);
     dim.playSound(t % 3 ? 'dig.gravel' : 'mob.zombie.woodbreak', soil[0], { pitch: 0.6, volume: 0.7 });
   }, t);
   system.runTimeout(() => {

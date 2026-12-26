@@ -1,12 +1,12 @@
 // 夜晚导演：每种月相有自己的主角。黄昏给预兆，夜里分几波来袭，黎明奖励撑过来的人。
 import { ItemStack, system, world } from '@minecraft/server';
 import CONFIG from './config.js';
-import { distance } from './core/blocks.js';
 import { darkSpots, groundAt } from './core/ground.js';
-import { beforeHurt } from './core/hurt.js';
+import { beforeHurt, healthOf } from './core/health.js';
 import { march } from './core/march.js';
 import { PHASES, awakeOn, moonLevel, phaseOn } from './core/moon.js';
 import { playersIn } from './core/senses.js';
+import { above, around, center, distance } from './core/space.js';
 import { isFighting } from './mobs/moonitar.js';
 import { infest } from './mobs/silverfish.js';
 
@@ -14,10 +14,10 @@ const N = CONFIG.night;
 const FLYING = ['minecraft:phantom'];
 const SEA = 'minecraft:drowned'; // 从水里来的都是溺尸
 const NEAR = 48; // 这个距离内的玩家算作一伙，合并成一次来袭
-// 同一种怪物在不同群系换成当地的样子
+// 同一种怪物在不同群系换成当地的样子：群系标签 -> 换成谁
 const LOCAL = {
-  'minecraft:zombie': { frozen: 'minecraft:frostbite', desert: 'minecraft:husk' },
-  'minecraft:skeleton': { frozen: 'minecraft:stray', swamp: 'minecraft:bogged', desert: 'minecraft:parched' },
+  'minecraft:zombie': { frozen: 'minecraft:frostbite', cold: 'minecraft:frostbite', desert: 'minecraft:husk' },
+  'minecraft:skeleton': { frozen: 'minecraft:stray', cold: 'minecraft:stray', swamp: 'minecraft:bogged', mangrove_swamp: 'minecraft:bogged', desert: 'minecraft:parched' },
 };
 
 const records = new Map(); // 玩家 id -> { waves: 撑过的波数, kills }
@@ -83,14 +83,14 @@ function arrive(star, target, spots, captains) {
   const dim = target.dimension, mobs = [];
   for (const spot of spots) {
     if (distance(spot, target.location) < N.distance[0] / 2) continue; // 你自己走过去了
-    const at = { x: spot.x + 0.5, y: spot.y, z: spot.z + 0.5 }, who = captains.pop();
+    const at = center(spot), who = captains.pop();
     if (who) {
       const mob = captain(dim, who, at);
       if (!who.alone) mobs.push(mob);
       continue;
     }
     const type = pick(star.mobs), flying = FLYING.includes(type);
-    if (flying) dim.spawnEntity(type, { ...at, y: at.y + 20 });
+    if (flying) dim.spawnEntity(type, above(at, 20));
     else mobs.push(dim.spawnEntity(spot.sea ? SEA : localKind(dim, type, spot), at));
   }
   // 僵尸族自己会组队赶路，骷髅的射程够远，水里的自己会游
@@ -110,16 +110,16 @@ function attack(star, level, last) {
     const lead = waiting.shift(), party = [lead];
     for (let i = waiting.length - 1; i >= 0; i--) if (distance(waiting[i].location, lead.location) < NEAR) party.push(...waiting.splice(i, 1));
     for (const p of party) recordOf(p).waves++;
-    const around = dim.getEntities({ families: ['monster'], location: lead.location, maxDistance: 64 }).length;
-    const count = Math.min(Math.round(N.wave_size[level] * (1 + N.extra_player * (party.length - 1))), N.mob_cap - around);
+    const crowd = dim.getEntities({ families: ['monster'], location: lead.location, maxDistance: 64 }).length;
+    const count = Math.min(Math.round(N.wave_size[level] * (1 + N.extra_player * (party.length - 1))), N.mob_cap - crowd);
     const sides = Math.min(N.sides[level], count), taken = [];
     for (let i = 0; i < sides; i++) {
       const { angle, spots } = approach(lead, Math.ceil(count / sides), taken), boss = last && !i && (spots[0]?.sea ? N.sea_last : star.last);
       const captains = boss ? boss.mobs.flatMap((who) => Array(Math.round(who.count * (1 + N.extra_player * (party.length - 1)))).fill(who)) : [];
       if (boss) herald(star, boss, party);
       taken.push(angle);
-      const far = (d) => ({ x: lead.location.x + Math.cos(angle) * d, y: lead.location.y, z: lead.location.z + Math.sin(angle) * d });
-      system.runTimeout(() => { dim.playSound('raid.horn', far(16), { volume: 4, pitch: 0.8 }); }, 1 + i * 15); // 号角从来的方向传来
+      const horn = around(lead.location, angle, 16);
+      system.runTimeout(() => { dim.playSound('raid.horn', horn, { volume: 4, pitch: 0.8 }); }, 1 + i * 15); // 号角从来的方向传来
       system.runTimeout(() => { if (lead.isValid) arrive(star, party[i % party.length], spots, captains); }, N.warn_seconds * 20 + i * 15);
     }
   }
@@ -176,7 +176,7 @@ system.runInterval(() => {
 
 // 头领挨到致命一击就算打赢了，哪怕它还有第二条命
 beforeHurt(({ hurtEntity: mob }) => {
-  if (!mob.hasTag(CAPTAIN) || mob.getComponent('minecraft:health').currentValue > 0) return;
+  if (!mob.hasTag(CAPTAIN) || healthOf(mob).currentValue > 0) return;
   const { dimension, location } = mob;
   system.run(() => {
     if (mob.isValid && !mob.removeTag(CAPTAIN)) return; // 同一刻挨了两下，只算一次

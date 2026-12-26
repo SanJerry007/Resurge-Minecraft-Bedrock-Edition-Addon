@@ -3,6 +3,7 @@ import { world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { COLOR, sparkle } from '../core/fx.js';
 import { memoryOf, mind } from '../core/mind.js';
+import { above } from '../core/space.js';
 
 const { range: RANGE, faces: FACES } = CONFIG.dice;
 const TYPE = 'minecraft:zombie_villager_v2';
@@ -15,8 +16,8 @@ function roll(mob) {
 }
 
 mind([TYPE], (mob, { gap, own }) => {
-  const face = own.dice ?? roll(mob), head = mob.getHeadLocation();
-  if (gap < RANGE) sparkle(mob.dimension, { ...head, y: head.y + 0.8 }, COLOR[FACES[face].color], 3, 0.15);
+  const face = own.dice ?? roll(mob);
+  if (gap < RANGE) sparkle(mob.dimension, above(mob.getHeadLocation(), 0.8), COLOR[FACES[face].color], 3, 0.15);
 });
 
 world.afterEvents.entityHurt.subscribe(({ hurtEntity, damageSource: { cause, damagingEntity: foe } }) => {

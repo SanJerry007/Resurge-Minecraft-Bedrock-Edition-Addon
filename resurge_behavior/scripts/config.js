@@ -1,4 +1,4 @@
-// 僵尸族脚本 AI 的全部数值。wiki 直接读取这个文件，所以里面只能写 JSON 和 // 注释。
+// 脚本用到的全部数值。wiki 直接读取这个文件，所以里面只能写 JSON 和 // 注释。
 // 长度为 5 的数组依次对应月亮亮度 0、1/4、1/2、3/4、1（新月到满月）。
 export default {
   "mobs": {
@@ -105,6 +105,20 @@ export default {
       { "event": "resurge:dice_mid", "share": 0.3, "color": "gold" },
       { "event": "resurge:dice_high", "share": 0.5, "color": "blood" }
     ]
+  },
+  "husk": {
+    "barren_seconds": 4, // 每隔多久让脚下的土壤贫瘠一级
+    "barren": {
+      "minecraft:farmland": "minecraft:podzol",
+      "minecraft:mud": "minecraft:dirt",
+      "minecraft:grass_block": "minecraft:dirt",
+      "minecraft:podzol": "minecraft:coarse_dirt",
+      "minecraft:dirt": "minecraft:coarse_dirt",
+      "minecraft:grass_path": "minecraft:coarse_dirt",
+      "minecraft:dirt_with_roots": "minecraft:coarse_dirt",
+      "minecraft:coarse_dirt": "minecraft:gravel",
+      "minecraft:gravel": "minecraft:sand"
+    }
   },
   "frostbite": { // 两个数的依次是普通、狂暴形态
     "path_radius": [2, 3], // 冻住多少格内的水面

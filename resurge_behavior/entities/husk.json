@@ -6,16 +6,10 @@
 			"is_spawnable": true,
 			"is_summonable": true,
 			"scripts": {
-				"animate": [
-					"desertification",
-					"wet_detector",
-					"biome_detector"
-				]
+				"animate": ["wet_detector"]
 			},
 			"animations": {
-				"desertification": "animation.entity.husk.desertification",
-				"wet_detector": "controller.animation.entity.normal.wet_detector",
-				"biome_detector": "animation.entity.husk.biome_detector"
+				"wet_detector": "controller.animation.entity.normal.wet_detector"
 			},
 			"properties": {
 				"minecraft:is_riding_camel_husk": {
@@ -1317,48 +1311,6 @@
 						"remove": {
 							"component_groups": ["resurge:dry_movement_baby"]
 						}
-					}
-				]
-			},
-			"resurge:check_biome": {
-				"sequence": [
-					{
-						"filters": {
-							"any_of": [
-								{
-									"test": "has_biome_tag",
-									"subject": "self",
-									"operator": "==",
-									"value": "desert"
-								},
-								{
-									"test": "has_biome_tag",
-									"subject": "self",
-									"operator": "==",
-									"value": "beach"
-								}
-							]
-						},
-						"trigger": "resurge:in_biome"
-					},
-					{
-						"filters": {
-							"all_of": [
-								{
-									"test": "has_biome_tag",
-									"subject": "self",
-									"operator": "!=",
-									"value": "desert"
-								},
-								{
-									"test": "has_biome_tag",
-									"subject": "self",
-									"operator": "!=",
-									"value": "beach"
-								}
-							]
-						},
-						"trigger": "resurge:out_biome"
 					}
 				]
 			},

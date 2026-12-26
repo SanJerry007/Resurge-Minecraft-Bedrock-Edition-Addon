@@ -1,33 +1,33 @@
 // 灾厄村民：有纪律的军队。掠夺者放完箭就躲到木板后面装填，卫道士劈开木墙，唤魔者把倒下的同伴叫回来。
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { distance, kindAt, shift } from '../core/blocks.js';
 import { leadShots } from '../core/aim.js';
+import { kindAt } from '../core/blocks.js';
 import { breach, endBreach } from '../core/breach.js';
 import { COLOR, ring, sparkle } from '../core/fx.js';
-import { beforeHurt } from '../core/hurt.js';
+import { alive, beforeHurt, restore } from '../core/health.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { findPath } from '../core/path.js';
 import { placeBlock } from '../core/place.js';
 import { secondLife } from '../core/second_life.js';
 import { canSee } from '../core/senses.js';
+import { SIDES, above, distance, shift } from '../core/space.js';
 import { drive, hold, standing } from '../core/walker.js';
 
 const { pillager: P, vindicator: V, evoker: E } = CONFIG.illager;
 const PILLAGER = 'minecraft:pillager', VINDICATOR = 'minecraft:vindicator', EVOKER = 'minecraft:evocation_illager', VEX = 'minecraft:vex';
 const PLANK = 'minecraft:dark_oak_planks';
-const above = ({ x, y, z }, h) => ({ x, y: y + h, z });
 
 // ---- 掠夺者：放一箭，立起木板，躲在后面装填 ----
 // 从 from 看向 to，四个方向里最正的一个
-const facing = (from, to) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, z]) => [x, z, x * (to.x - from.x) + z * (to.z - from.z)]).sort((a, b) => b[2] - a[2])[0];
+const facing = (from, to) => SIDES.map(([x, z]) => [x, z, x * (to.x - from.x) + z * (to.z - from.z)]).sort((a, b) => b[2] - a[2])[0];
 
 function takeCover(mob, target, own) {
   const dim = mob.dimension, feet = standing(dim, mob.location), old = own.cover;
   if (old && kindAt(dim, old).floor && distance(old, feet) < P.return_distance) {
     const [dx, dz] = facing(old, target.location);
     findPath({ dim, from: feet, to: shift(old, -dx, 0, -dz), near: 0 }).then((path) => {
-      if (!path?.complete || !mob.isValid) return;
+      if (!path?.complete || !alive(mob)) return;
       drive(mob).follow(path.steps);
       system.runTimeout(() => drive(mob).release(), P.reload_ticks);
     });
@@ -59,10 +59,10 @@ mind([VINDICATOR], (mob, { target, gap, own, now }) => {
 secondLife(VINDICATOR, {
   chance: V.berserk_chance,
   begin(mob) {
-    const health = mob.getComponent('minecraft:health'), ticks = V.berserk_seconds * 20;
+    const ticks = V.berserk_seconds * 20;
     endBreach(mob);
     memoryOf(mob).berserk = true;
-    health.setCurrentValue(health.effectiveMax * V.berserk_health);
+    restore(mob, V.berserk_health);
     mob.triggerEvent('minecraft:start_johnny');
     mob.addEffect('strength', ticks, { amplifier: 0, showParticles: false });
     mob.addEffect('speed', ticks, { amplifier: 1, showParticles: false });
@@ -93,9 +93,9 @@ function revive(mob, own, soul) {
     own.casting = false;
     own.rest = system.currentTick + E.cooldown_seconds * 20;
     if (own.hurt > started) return void dim.playSound('random.fizz', mob.location);
-    const back = dim.spawnEntity(soul.type, soul.at), health = back.getComponent('minecraft:health');
+    const back = dim.spawnEntity(soul.type, soul.at);
     memoryOf(back).revived = true;
-    health.setCurrentValue(health.effectiveMax / 2);
+    restore(back, 0.5);
     sparkle(dim, above(soul.at, 1), COLOR.void, 20, 0.8);
     dim.playSound('mob.evocation_illager.cast_spell', soul.at, { volume: 2 });
   });
@@ -112,8 +112,7 @@ mind([EVOKER], (mob, { own, now }) => {
 secondLife(EVOKER, {
   chance: E.totem_chance,
   begin(mob) {
-    const health = mob.getComponent('minecraft:health');
-    health.setCurrentValue(health.effectiveMax / 2);
+    restore(mob, 0.5);
     mob.addEffect('speed', 100, { amplifier: 1 });
     mob.dimension.playSound('random.totem', mob.location, { volume: 2 });
     mob.dimension.spawnParticle('minecraft:totem_particle', above(mob.location, 1));
@@ -124,7 +123,7 @@ secondLife(EVOKER, {
 beforeHurt((event) => {
   const { hurtEntity: mob, damageSource, damage } = event;
   if (event.cancel || mob.typeId !== EVOKER || damageSource.cause !== 'projectile') return;
-  const guard = mob.dimension.getEntities({ type: VEX, location: mob.location, maxDistance: E.guard_range, closest: 1 })[0];
+  const guard = mob.dimension.getEntities({ type: VEX, location: mob.location, maxDistance: E.guard_range }).find(alive);
   if (!guard) return;
   event.cancel = true;
   const by = damageSource.damagingEntity;
@@ -136,7 +135,7 @@ beforeHurt((event) => {
 });
 world.afterEvents.entityDie.subscribe(({ deadEntity: mob }) => {
   const dim = mob.dimension, near = { location: mob.location, maxDistance: 32 };
-  if (dim.getEntities({ type: EVOKER, ...near }).some((e) => e.id !== mob.id)) return; // 还有别的唤魔者
+  if (dim.getEntities({ type: EVOKER, ...near }).some((e) => e.id !== mob.id && alive(e))) return; // 还有别的唤魔者
   for (const vex of dim.getEntities({ type: VEX, ...near })) {
     sparkle(dim, vex.location, COLOR.ice, 6, 0.3);
     vex.remove();

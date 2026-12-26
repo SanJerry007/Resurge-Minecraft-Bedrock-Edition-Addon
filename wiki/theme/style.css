@@ -78,7 +78,7 @@ dd{margin:0;font-size:34px;line-height:1.15;font-weight:700;color:var(--moon)}
 .thing{display:flex;gap:24px;padding:24px 0;border-top:2px solid var(--line)}
 .thing>img{width:80px;height:80px;flex:none;background:var(--panel);padding:8px;border-radius:4px}
 .thing>div{flex:1}
-.thing h2,.recipe h2{margin:0 0 10px}
+.thing h3,.recipe h2{margin:0 0 10px}
 .recipe{padding:20px 0;border-top:2px solid var(--line)}
 .craft{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
 .craft>b{font-size:32px;color:var(--soft)}

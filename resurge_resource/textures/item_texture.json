@@ -26,13 +26,6 @@
 		"thunder_trident": {
 			"textures": "textures/items/weapon/thunder_trident"
 		},
-		"night_watcher_bow_pulling": {
-			"textures": [
-				"textures/items/weapon/night_watcher_bow_pulling_0",
-				"textures/items/weapon/night_watcher_bow_pulling_1",
-				"textures/items/weapon/night_watcher_bow_pulling_2"
-			]
-		},
 		"night_watcher_bow_standby": {
 			"textures": "textures/items/weapon/night_watcher_bow_standby"
 		},

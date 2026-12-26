@@ -1,12 +1,12 @@
 // 旋风人：点再多火把也没用，一阵风全吹灭。被打散时化成一阵旋风，把靠近的人卷上天。
 import { ItemStack, BlockVolume, world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { cell, center, distance, shift } from '../core/blocks.js';
 import { COLOR, ring, sparkle } from '../core/fx.js';
 import { during, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { secondLife } from '../core/second_life.js';
-import { canSee, direction, playersIn } from '../core/senses.js';
+import { canSee, playersIn } from '../core/senses.js';
+import { around, cell, center, direction, distance, shift } from '../core/space.js';
 
 const { gust: GUST, storm: STORM, storm_chance: CHANCE } = CONFIG.breeze;
 const TYPE = 'minecraft:breeze';
@@ -15,8 +15,7 @@ const TORCHES = ['torch', 'soul_torch', 'copper_torch', 'colored_torch_red', 'co
 // 绕着 at 转上去的一股风
 function spiral(dim, at, n, radius) {
   for (let i = 0; i < 3; i++) {
-    const a = n * 0.5 + i * 2.1, h = (n * 0.12 + i * 0.8) % 2.6;
-    sparkle(dim, { x: at.x + Math.cos(a) * radius, y: at.y + h, z: at.z + Math.sin(a) * radius }, COLOR.wind, 1, 0.05);
+    sparkle(dim, around(at, n * 0.5 + i * 2.1, radius, (n * 0.12 + i * 0.8) % 2.6), COLOR.wind, 1, 0.05);
   }
 }
 

@@ -738,12 +738,10 @@ def recipes_page():
 
 # ---------- prose ----------
 
-def steps(ref):
-    name, _, path = ref.partition(':')
-    commands = walk(jsonc.load(PACK / f'animations/{name}.json').data['animations'], path, ref)
-    n = NAMES['blocks']
-    chain = [re.match(r'/execute if block ~~-1~ (\w+) run setblock ~~-1~ (\w+)', c) for c in commands]
-    return '\n'.join(f'- {n[m[1]]} → {n[m[2]]}' for m in reversed(chain))
+def steps(chain):
+    """A list of what turns into what."""
+    names = NAMES['blocks']
+    return '\n'.join(f'- {names[a.split(":")[1]]} → {names[b.split(":")[1]]}' for a, b in chain.items())
 
 
 @cached
@@ -808,10 +806,7 @@ def fill(text, mob=None):
         if head == 'digtimes':
             return digtable(rest.split())
         if head == 'steps':
-            return steps(rest)
-        if head == 'anim':
-            name, _, path = rest.partition(':')
-            return num(walk(jsonc.load(PACK / f'animations/{name}.json').data['animations'], path, rest))
+            return steps(value(rest, mob))
         if head == 'effects':
             if rest.startswith('controller '):
                 name, _, path = rest.split(' ', 1)[1].partition(':')

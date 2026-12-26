@@ -3,7 +3,7 @@ import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
 import { digBlock } from '../core/dig.js';
-import { beforeHurt } from '../core/hurt.js';
+import { alive, beforeHurt, healthOf } from '../core/health.js';
 import { isFullMoonNight, moonLevel } from '../core/moon.js';
 import { leaveSoul, secondLife, spend } from '../core/second_life.js';
 import { blockBetween, playersIn } from '../core/senses.js';
@@ -30,7 +30,7 @@ function schedule(mob, event, still) {
   waiting.add(mob.id);
   system.runTimeout(() => {
     waiting.delete(mob.id);
-    if (mob.isValid && still()) mob.triggerEvent(event);
+    if (alive(mob) && still()) mob.triggerEvent(event);
   }, 1 + Math.floor(Math.random() * CONFIG.moon_rage_seconds * 20));
 }
 const everywhere = (type) => ['overworld', 'nether', 'the_end'].flatMap((id) => world.getDimension(id).getEntities({ type }));
@@ -64,7 +64,7 @@ const powered = new Map(); // 生物 id -> { mob, until }
 beforeHurt((event) => {
   const { hurtEntity: mob, damageSource } = event;
   if (mob.typeId !== 'resurge:skeleton_raged' || !WEAPONS.includes(damageSource.cause)) return;
-  const fatal = mob.getComponent('minecraft:health').currentValue <= 0;
+  const fatal = healthOf(mob).currentValue <= 0;
   if (Math.random() < (fatal ? RAGED.barrier_chance_fatal : RAGED.barrier_chance[moonLevel()])) {
     event.cancel = true;
     system.run(() => { if (mob.isValid) mob.triggerEvent('resurge:has_power'); });

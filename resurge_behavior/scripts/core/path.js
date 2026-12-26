@@ -3,13 +3,13 @@
 import { system } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { kindAt } from './blocks.js';
+import { SIDES } from './space.js';
 
 const WALK = 0.25, CLIMB = 0.4, FALL = 0.1, MAX_FALL = 4;
 const AHEAD = 4 * WALK, RISE = 2 * CLIMB; // 估算剩余时间，故意往多了估，找得快。往上估得太多会凌空搭桥，不肯先走到墙边
 const LIMIT = CONFIG.limits.path_nodes;
 const SLICE = 40; // 每次展开这么多格就歇一下，不卡服务器
 const SPAN = 256; // 以起点为中心的搜索范围
-const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 class Heap {
   items = [];
@@ -69,7 +69,7 @@ function explorer({ dim, from, to, near = 1, maxHardness = -1, digSpeed = 1, pla
   };
 
   // 这一格旁边或下面有东西可以贴着放
-  const held = (x, y, z, fromX, fromZ) => at(x, y - 1, z).floor || DIRS.some(([dx, dz]) => (x + dx !== fromX || z + dz !== fromZ) && at(x + dx, y, z + dz).floor);
+  const held = (x, y, z, fromX, fromZ) => at(x, y - 1, z).floor || SIDES.some(([dx, dz]) => (x + dx !== fromX || z + dz !== fromZ) && at(x + dx, y, z + dz).floor);
 
   const start = { ...from, g: 0, f: guess(from.x, from.y, from.z), used: 0 };
   const seen = new Map([[index(from.x, from.y, from.z), start]]), open = new Heap();
@@ -94,7 +94,7 @@ function explorer({ dim, from, to, near = 1, maxHardness = -1, digSpeed = 1, pla
     const left = guess(x, y, z);
     if (left < bestLeft) { best = node; bestLeft = left; }
 
-    for (const [dx, dz] of DIRS) {
+    for (const [dx, dz] of SIDES) {
       const nx = x + dx, nz = z + dz, level = clear([[nx, y, nz], [nx, y + 1, nz]]);
       if (level) {
         const below = at(nx, y - 1, nz);

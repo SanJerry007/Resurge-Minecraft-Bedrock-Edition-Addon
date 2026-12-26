@@ -2,12 +2,13 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { aim, shoot } from '../core/aim.js';
-import { cell, distance, kindAt, shift } from '../core/blocks.js';
+import { kindAt } from '../core/blocks.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { placeBlock } from '../core/place.js';
 import { severed, spend } from '../core/second_life.js';
 import { canSee, speedOf } from '../core/senses.js';
+import { above, cell, distance, shift } from '../core/space.js';
 import { hold } from '../core/walker.js';
 
 const { web: WEB, pack: PACK, burst_chance: BURST, spiderlings: YOUNG } = CONFIG.spider;
@@ -23,7 +24,7 @@ function spit(mob, target) {
   hold(mob, WEB.warn_ticks);
   mob.dimension.playSound('mob.spider.say', mob.location, { pitch: 1.8, volume: 1.5 });
   during(mob, WEB.warn_ticks, (n) => { if (n % 4 === 0) mob.dimension.spawnParticle('minecraft:basic_smoke_particle', mob.getHeadLocation()); }, () => {
-    if (target.isValid && mob.getComponent('minecraft:health').currentValue > 0) shoot(mob, BALL, aim(mob.getHeadLocation(), target, { speed: WEB.speed, gravity: 0.03, lead: WEB.lead[moonLevel()] }));
+    if (target.isValid) shoot(mob, BALL, aim(mob.getHeadLocation(), target, { speed: WEB.speed, gravity: 0.03, lead: WEB.lead[moonLevel()] }));
   });
 }
 
@@ -109,7 +110,7 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: mob, damageSource }) => {
   const dim = mob.dimension, at = mob.location;
   dim.playSound('mob.slime.squish', at, { pitch: 1.4 });
   for (let i = 0; i < YOUNG[level]; i++) {
-    const young = dim.spawnEntity('resurge:spiderling', { x: at.x, y: at.y + 0.3, z: at.z });
+    const young = dim.spawnEntity('resurge:spiderling', above(at, 0.3));
     if (!i) spend(young); // 残魂在其中一只身上
     young.applyImpulse({ x: (Math.random() - 0.5) * 0.5, y: 0.3, z: (Math.random() - 0.5) * 0.5 });
   }

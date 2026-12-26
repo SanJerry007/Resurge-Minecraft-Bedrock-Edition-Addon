@@ -3,6 +3,7 @@ import { world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
 import { charge } from '../core/charge.js';
+import { healthOf } from '../core/health.js';
 import { mind } from '../core/mind.js';
 import { secondLife } from '../core/second_life.js';
 import { nearestPlayer } from '../core/senses.js';
@@ -36,7 +37,7 @@ secondLife(TYPE, {
   begin(mob) {
     const target = nearestPlayer(mob, 32);
     if (!target) return void mob.kill();
-    mob.getComponent('minecraft:health').setCurrentValue(1);
+    healthOf(mob).setCurrentValue(1);
     ram(mob, target, () => { if (mob.isValid) mob.kill(); });
   },
 });

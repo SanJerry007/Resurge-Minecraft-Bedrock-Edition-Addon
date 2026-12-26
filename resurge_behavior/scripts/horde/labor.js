@@ -1,11 +1,11 @@
 // 干活：挖、铺、垫、备料、互相接济。
 import { system } from '@minecraft/server';
 import { bagCount, giveBlocks, putInBag } from '../core/bag.js';
-import { center, distance, hardnessOf, kindAt, materialOf, shift } from '../core/blocks.js';
+import { hardnessOf, kindAt, materialOf } from '../core/blocks.js';
 import { digBlock } from '../core/dig.js';
 import { findPath } from '../core/path.js';
 import { placeBlock } from '../core/place.js';
-import { flat } from '../core/senses.js';
+import { SIDES, above, center, distance, flat, shift } from '../core/space.js';
 import { arrived, hold, standing } from '../core/walker.js';
 import { rivalsOf } from './command.js';
 import { DIG, SQUAD, THINK, WORK, keyOf, release } from './state.js';
@@ -20,7 +20,7 @@ function findMaterial(dim, feet, maxHardness, keep) {
     if (y < 0 && !x && !z) continue;
     const c = shift(feet, x, y, z), kind = kindAt(dim, c);
     if (!kind.dig || kind.dig.hardness > maxHardness || keep.has(`${c.x},${c.y},${c.z}`)) continue;
-    if (!kindAt(dim, shift(c, 0, 1, 0)).open && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => kindAt(dim, shift(c, a, 0, b)).open)) continue;
+    if (!kindAt(dim, shift(c, 0, 1, 0)).open && !SIDES.some(([a, b]) => kindAt(dim, shift(c, a, 0, b)).open)) continue;
     const cost = kind.dig.seconds + Math.hypot(x, y, z) / 2 + (y < 0 ? 0.5 : 0);
     if (cost < bestCost && materialOf(dim.getBlock(c).typeId)) { best = c; bestCost = cost; }
   }
@@ -45,7 +45,7 @@ export function guardEdge(s, now) {
   }
 }
 
-const reaches = (s, c) => distance({ ...s.pos, y: s.pos.y + 1 }, { x: c.x + 0.5, y: c.y + 0.5, z: c.z + 0.5 }) <= DIG.reach;
+const reaches = (s, c) => distance(above(s.pos, 1), center(c, 0.5)) <= DIG.reach;
 
 // 只差最后一块时先别挖穿，等其他几路也就位，一起破墙
 function waitForOthers(q, now) {
@@ -58,7 +58,7 @@ function waitForOthers(q, now) {
 
 function dig(s, target, now, hold = false) {
   if (s.squad.plan) s.squad.plan.busyAt = now;
-  s.mob.lookAt({ x: target.x + 0.5, y: target.y + 0.5, z: target.z + 0.5 });
+  s.mob.lookAt(center(target, 0.5));
   return digBlock(s.mob, { bag: s.bag, bagSize: s.bagSize, speed: s.tier.dig_speed * (s.hunt > now ? DIG.hunt_speed : 1), target, ticks: WORK, hold });
 }
 

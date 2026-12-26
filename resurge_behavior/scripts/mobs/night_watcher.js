@@ -3,13 +3,13 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { leadShots } from '../core/aim.js';
-import { center, distance, shift } from '../core/blocks.js';
 import { COLOR, sparkle } from '../core/fx.js';
 import { footing } from '../core/ground.js';
-import { beforeHurt } from '../core/hurt.js';
+import { beforeHurt, heal, healthOf, restore } from '../core/health.js';
 import { memoryOf } from '../core/mind.js';
 import { awakeOn, isNight } from '../core/moon.js';
 import { blockBetween } from '../core/senses.js';
+import { above, center, distance, shift } from '../core/space.js';
 import { consume, mainhand } from '../items.js';
 import { tonight } from '../night.js';
 
@@ -22,8 +22,7 @@ const AROUND = Array.from({ length: W.step * 8 }, (_, i) => { // 灯周围一圈
 });
 const FOES = { families: ['monster'], excludeFamilies: ['enderman'], maxDistance: W.range };
 
-const healthOf = (e) => e.getComponent('minecraft:health');
-const glow = (dim, at) => sparkle(dim, { ...at, y: at.y + 1 }, COLOR.ice, 14, 0.6);
+const glow = (dim, at) => sparkle(dim, above(at, 1), COLOR.ice, 14, 0.6);
 const keepersOf = ({ dimension, location: at }) => dimension.getEntities({ type: TYPE, location: at, maxDistance: 64 }).filter((e) => {
   const home = e.getDynamicProperty(HOME);
   return home && distance(home, at) < 1;
@@ -36,7 +35,7 @@ function postOf({ dimension: dim, location: at }, idle) {
   if (idle) foes.sort(() => Math.random() - 0.5); // 好一会儿没射出箭，换一个目标
   for (const foe of foes) {
     const head = foe.getHeadLocation(), far = (c) => distance(center(c), head);
-    const post = spots.toSorted((a, b) => far(a) - far(b)).find((c) => !blockBetween(dim, { x: c.x + 0.5, y: c.y + 1.6, z: c.z + 0.5 }, head));
+    const post = spots.toSorted((a, b) => far(a) - far(b)).find((c) => !blockBetween(dim, center(c, 1.6), head));
     if (post) return post;
   }
   return spots[0];
@@ -76,8 +75,7 @@ function watch({ block }) {
     if (isNight() || dim.getEntities({ type: 'minecraft:player', location: mob.location, maxDistance: W.forgive }).length) return;
     calm(mob);
   }
-  const health = healthOf(mob);
-  health.setCurrentValue(isNight() ? Math.min(health.effectiveMax, health.currentValue + W.heal) : health.effectiveMax);
+  if (isNight()) heal(mob, W.heal); else restore(mob, 1);
   if (distance(mob.location, at) < 0.6) return;
   if (distance(mob.location, at) > 3) glow(dim, mob.location);
   mob.teleport(at);
