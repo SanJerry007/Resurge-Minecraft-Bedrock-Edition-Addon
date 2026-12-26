@@ -10,7 +10,7 @@ import { march } from './core/march.js';
 import { marching } from './core/mind.js';
 import { FINAL, spend } from './core/second_life.js';
 import { WAVE, blockBetween, isWatching, playersIn } from './core/senses.js';
-import { above, around, cell, center, distance, shift } from './core/space.js';
+import { above, around, cell, center, distance, flat, shift } from './core/space.js';
 
 const { raid: R, captains: CAPTAINS } = CONFIG;
 const FLYING = ['minecraft:phantom'];
@@ -105,21 +105,23 @@ function captain(dim, who, at, { mobs, leaders }) {
   return mount;
 }
 
-// 没有怪物会在人眼前凭空出现：亡灵从土里爬出来，爬不了的从谁都没看着的地方走过来。先试说好的方向，再往两旁找
-function unseen(target, angle, count, light) {
+// 爬不了的怪物从哪里走过来：预兆说的方向上，谁都没看着的地方，稍微偏一点也行。整片都有人看着，就从最远处来
+function offstage(target, angle, count, light) {
   const dim = target.dimension, near = playersIn(dim, { location: target.location, maxDistance: 64 });
   const seen = (spot) => {
     const head = center(spot, 1.6);
     return near.some((p) => isWatching(p, head) && !blockBetween(dim, p.getHeadLocation(), head));
   };
-  for (const aside of [0, 0.4, -0.4, 0.8, -0.8, 1.1, -1.1]) for (const away of R.hide) {
+  let far = [], best = [];
+  for (const aside of [0, 0.25, -0.25, 0.5, -0.5]) for (const away of R.hide) {
     const c = cell(around(target.location, angle + aside, away)), feet = groundAt(dim, c.x, c.z);
-    if (!feet) continue;
-    if (seen(feet)) continue;
-    const spots = darkSpots(dim, feet, 0, 0, count, { light }).filter((spot) => !seen(spot));
-    if (spots.length) return spots;
+    if (!feet || (aside && seen(feet))) continue;
+    const spots = darkSpots(dim, feet, 0, 0, count, { light }).filter((spot) => flat(spot, target.location) <= R.farthest), hidden = spots.filter((spot) => !seen(spot));
+    if (hidden.length * 3 >= count) return hidden; // 几只挤一处还行，全挤在一处不行
+    if (hidden.length > best.length) best = hidden;
+    if (!aside && spots.length) far = spots;
   }
-  return [];
+  return best.length ? best : far;
 }
 
 // 从一个方向来的一队，leaders 是跟着来的头领
@@ -134,7 +136,7 @@ function arrive(target, { cast, spots, leaders, troop, angle, light }) {
       continue;
     }
     const rises = !spot.sea && RISES.test(type) && isSoft(dim, shift(spot, 0, -1, 0));
-    if (!rises && !spot.sea) hidden ??= unseen(target, angle, spots.length, light);
+    if (!rises && !spot.sea) hidden ??= offstage(target, angle, spots.length, light);
     const at = center(rises || spot.sea || !hidden.length ? spot : hidden[mobs.length % hidden.length]), from = rises ? under(at) : at;
     const mob = who ? captain(dim, who, from, troop) : dim.spawnEntity(spot.sea ? SEA : localKind(dim, type, spot), from);
     mobs.push(mob);
