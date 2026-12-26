@@ -30,6 +30,11 @@ function suck(mob, at) {
   }
 }
 
+function burst(mob) {
+  mob.dimension.playSound('wind_charge.burst', mob.location, { pitch: 0.6, volume: 2 });
+  motes(mob.dimension, above(mob.location, 1), TONE.ash, 24, 1.2);
+}
+
 secondLife('minecraft:breeze', {
   chance: CHANCE,
   begin(mob) {
@@ -46,7 +51,8 @@ secondLife('minecraft:breeze', {
       whirl(dim, mob.location, n, Math.min(1, n / STORM.warn_ticks));
       if (n > STORM.warn_ticks) suck(mob, mob.location);
     }, () => {
-      dim.playSound('wind_charge.burst', mob.location, { pitch: 0.6, volume: 2 });
+      storms.delete(mob.id);
+      burst(mob);
       mob.kill();
     });
   },
@@ -55,4 +61,10 @@ secondLife('minecraft:breeze', {
 world.afterEvents.entitySpawn.subscribe(({ entity }) => {
   if (entity.isValid && entity.typeId === 'minecraft:breeze_wind_charge_projectile' && storms.has(entity.getComponent('minecraft:projectile').owner?.id)) entity.remove();
 });
+// 还转着就被打中，当场散掉
+world.afterEvents.entityDie.subscribe(({ deadEntity: mob }) => {
+  if (!storms.has(mob.id)) return;
+  mob.playAnimation('animation.resurge.whirl_out');
+  burst(mob);
+}, { entityTypes: ['minecraft:breeze'] });
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => storms.delete(removedEntityId));
