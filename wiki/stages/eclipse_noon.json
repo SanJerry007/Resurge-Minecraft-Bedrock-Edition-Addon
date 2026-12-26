@@ -1,6 +1,7 @@
 {
   "floors": [],
-  "mobs": [["player", 5, 1, 4.6, 160], ["zombie", 11.4, 1, 1.4, 235], ["skeleton", 12.6, 1, 3, 235], ["zombie", 13.4, 1, 0.4, 235]],
-  "items": [["resurge:cold_ember", 3.4, 1, 5.6], ["resurge:cold_ember", 6.6, 2.6, 5], ["resurge:cold_ember", 2.2, 3.8, 3.4], ["resurge:cold_ember", 8.4, 1, 6.4], ["resurge:cold_ember", 7.6, 4.8, 2.4]],
+  "mobs": [["player", 4.16, 1, 10.1, 58]],
+  "items": [["resurge:cold_ember", 7.41, 1, 8.26], ["resurge:cold_ember", 6.42, 3.6, 5.58], ["resurge:cold_ember", 4.44, 6.2, 6.71]],
+  "motes": [["ash", 7.41, 1.4, 8.26, 0.35, 8], ["ash", 6.42, 4.7, 5.58, 0.3, 16], ["ash", 4.44, 7.3, 6.71, 0.3, 16]],
   "night": "日蚀"
 }

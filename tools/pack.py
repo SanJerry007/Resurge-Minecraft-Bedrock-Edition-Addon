@@ -221,7 +221,7 @@ def mob_link(ident):
 
 
 def mob_name(short):
-    return MOBS.get(short) or vanilla_name(short, 'mobs')
+    return MOBS.get(short) or lang().get(f'entity.resurge:{short}.name') or vanilla_name(short, 'mobs')
 
 
 def table(head, rows, cls=''):
