@@ -117,7 +117,7 @@ almanac: 草一下子长高的地方，它走过。它躲在高草里，从外�
 
 {{Moon table|触发概率=pct config:creeper/last_fuse_chance}}
 
-倒地的苦力怕在{{convert|config:second_life/still_ticks}}内静止不动，不发出声音，也不会受到伤害。随后它的[[mcw:生命值|生命值]]变为1，并在原地点燃自身，{{@:component_groups/minecraft:forced_exploding/minecraft:explode/fuse_length}}秒后爆炸。这次爆炸不会因玩家远离而取消，在爆炸之前将其杀死可以阻止爆炸。每只苦力怕只进行一次判定。
+苦力怕倒地时取消正在进行的爆炸，并在{{convert|config:second_life/still_ticks}}内静止不动，不发出声音，也不会受到伤害。随后它的[[mcw:生命值|生命值]]变为1，并在原地点燃自身，{{@:component_groups/minecraft:forced_exploding/minecraft:explode/fuse_length}}秒后爆炸。这次爆炸不会因玩家远离而取消，在爆炸之前将其杀死可以阻止爆炸。每只苦力怕只进行一次判定。无法取消爆炸的苦力怕受到致命伤害时直接死亡，包括被强制点燃、因炸墙而点燃的苦力怕，以及已经点燃的闪电苦力怕。
 
 ## 音效
 

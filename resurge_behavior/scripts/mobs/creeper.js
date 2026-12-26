@@ -121,7 +121,7 @@ function breakable(mob, target) {
 }
 
 // 看不见目标：一次只派一只去找路或炸墙，其余的在后面等
-function besiege(mob, target, gap, own, now) {
+function besiege(mob, target, gap, now) {
   let siege = sieges.get(target.id);
   if (!siege || !alive(siege.mob) || distance(siege.mob.location, target.location) > 24) {
     const nearest = mob.dimension.getEntities({ type: TYPE, location: target.location, closest: 1 })[0];
@@ -136,7 +136,6 @@ function besiege(mob, target, gap, own, now) {
   if (!siege.path) return;
   const walker = drive(mob);
   if (!walker.follow(siege.path.steps) || siege.path.complete || !arrived(mob.location, siege.path.steps.at(-1)) || !breakable(mob, target)) return;
-  own.lit = true;
   walker.release();
   hold(mob, 40);
   mob.triggerEvent('minecraft:start_exploding_forced');
@@ -145,17 +144,21 @@ function besiege(mob, target, gap, own, now) {
 mind([TYPE], (mob, { target, gap, own, now }) => {
   if (own.lit) return;
   spread(mob, own, now);
-  const safe = hide(mob, own, now);
-  if (!wallTo(mob, target)) {
+  const sees = !wallTo(mob, target), waits = sees && gap > C.lurk_distance, { x, z } = mob.getVelocity();
+  const safe = (waits || hidden.has(mob.id) || Math.hypot(x, z) < 0.03) && hide(mob, own, now); // 只是从草里穿过去的不藏，不然会一闪一闪的
+  if (sees) {
     drive(mob).release();
-    if (safe && gap > C.lurk_distance) hold(mob, 12);
-  } else if (gap < 24) besiege(mob, target, gap, own, now);
+    if (safe && waits) hold(mob, 12);
+  } else if (gap < 24) besiege(mob, target, gap, now);
 });
 
 // ---- 引线 ----
+const quench = (mob) => mob.triggerEvent('minecraft:stop_exploding');
 // 引线点燃，附近的亡灵退开
 world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
   if (!eventId.startsWith('minecraft:start_exploding')) return;
+  if (lying.has(entity.id)) return quench(entity); // 刚倒下，你凑过来也点不着
+  if (eventId.endsWith('forced') || entity.getComponent('minecraft:is_charged')) memoryOf(entity).lit = true; // 这样点着的灭不掉
   expose(entity);
   system.runTimeout(() => {
     if (!entity.isValid) return;
@@ -164,12 +167,12 @@ world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
   }, 10);
 }, { entityTypes: [TYPE] });
 
-// 第二条命：倒下，没了动静，然后躺在那儿又点着了引线。烧完之前补一下，它就真的死了
+// 第二条命：倒下，引线灭了，没了动静，然后躺在那儿又从头烧起来。烧完之前补一下，它就真的死了
 secondLife(TYPE, {
-  chance: C.last_fuse_chance, fall: 'creeper', voice: ['mob.creeper.death'], last: true,
+  chance: C.last_fuse_chance, fall: 'creeper', voice: ['mob.creeper.death'], last: true, drop: quench,
+  allow: (mob) => !memoryOf(mob).lit, // 引线灭不掉的，打死就是死了
   begin(mob) {
     const facing = mob.getRotation();
-    memoryOf(mob).lit = true;
     healthOf(mob).setCurrentValue(1);
     mob.triggerEvent('minecraft:start_exploding_forced');
     during(mob, 40, () => {
