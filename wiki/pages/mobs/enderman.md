@@ -11,7 +11,7 @@ brief: 会搬走墙壁并瞬移到玩家背后的中立生物
 |speed=平时：{{@:component_groups/minecraft:enderman_calm/minecraft:movement/value}}<br>被激怒：{{@:component_groups/minecraft:enderman_angry/minecraft:movement/value}}
 |second=瞬移至远处，并留下一只[[末影螨]]}}
 
-**末影人（Enderman）**是一种能够[[mcw:瞬移|瞬移]]的高大[[中立生物]]。在夜晚的[[mcw:主世界|主世界]]中，它可能搬走房屋的墙壁，或逐步瞬移至玩家身边；被激怒后，它会瞬移到玩家背后。
+**末影人（Enderman）**是一种能够瞬移的高大[[中立生物]]。在夜晚的[[mcw:主世界|主世界]]中，它可能搬走房屋的墙壁，或逐步瞬移至玩家身边；被激怒后，它会瞬移到玩家背后。
 
 ## 生成
 

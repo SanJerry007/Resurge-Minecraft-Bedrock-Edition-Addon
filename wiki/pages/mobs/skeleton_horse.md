@@ -7,7 +7,7 @@ brief: 骑乘骷髅马环绕玩家射击的骷髅
 {{for|单独的骷髅|骷髅}}
 {{for|原版的骷髅马|mcw:骷髅马}}
 
-{{Infobox entity|type=[[敌对生物]]（骑手）<br>[[mcw:被动生物|被动生物]]（骷髅马）
+{{Infobox entity|type=[[敌对生物]]（骑手）<br>[[mcw:友好生物|友好生物]]（骷髅马）
 |images=:mob:skeleton_horse:rider=骷髅骑兵+mob:skeleton_horse=骷髅马
 |equipment={{ItemLink|弓}}<br>{{ItemLink|铁头盔}}
 |second={{slink|骷髅|死门}}（骑手）}}

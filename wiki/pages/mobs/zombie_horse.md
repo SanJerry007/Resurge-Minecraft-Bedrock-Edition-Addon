@@ -7,7 +7,7 @@ brief: 骑乘僵尸马向玩家冲锋的僵尸
 {{for|单独的僵尸|僵尸}}
 {{for|原版的僵尸马|mcw:僵尸马}}
 
-{{Infobox entity|type=[[敌对生物]]（骑手）<br>[[mcw:被动生物|被动生物]]（僵尸马）
+{{Infobox entity|type=[[敌对生物]]（骑手）<br>[[mcw:友好生物|友好生物]]（僵尸马）
 |images=:mob:zombie_horse:rider=僵尸骑士+mob:zombie_horse=僵尸马
 |damage=<b>冲锋：</b><br>{{hp|config:rider/charge/damage}}<br><b>骑手的近战攻击：</b><br>与[[僵尸]]相同
 |equipment={{ItemLink|铁矛}}<br>{{ItemLink|铁头盔}}（头领）

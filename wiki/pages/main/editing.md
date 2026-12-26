@@ -147,7 +147,7 @@ id: moon_debris
 | 模板 | 结果 |
 |---|---|
 | `{{EntityLink|僵尸}}` | {{EntityLink|僵尸}} |
-| `{{ItemLink|残魂}}` | {{ItemLink|残魂}} |
+| `{{ItemLink|月之石}}` | {{ItemLink|月之石}} |
 | `{{BlockLink|月石砖}}` | {{BlockLink|月石砖}} |
 | `{{EffectLink|速度}}` | {{EffectLink|速度}} |
 | `{{MoonLink|满月}}` | {{MoonLink|满月}} |
@@ -191,6 +191,8 @@ id: moon_debris
 | `{{Sound table|受伤=mob.zombie_raged.hurt}}` | 音效；由脚本播放时在ID后写音量和音高 |
 | `{{HistoryTable|0.3.0=加入了X。|0.4.0=将X改为Y。;;移除了Z。}}` | 历史，旧版本在前，双分号分隔同一版本的多项改动 |
 | `{{Navbox|mobs}}` | 导航框：`mobs`、`items`、`blocks`、`features`、`commands`、`versions`、`tutorials` |
+| `{{Box list|items/工具}}`、`{{Box grid|mobs/敌对生物/僵尸类}}` | 导航框中一组页面的列表、头像网格 |
+| `{{Block table}}`、`{{All recipes}}`、`{{Version list}}` | 所有方块、所有配方、所有版本 |
 
 ### 图片
 
@@ -204,7 +206,7 @@ id: moon_debris
 | 名称 | 图片 |
 |---|---|
 | `mob:zombie_raged` | 生物；可以加状态、盔甲和手持物品，例如`mob:zombie:baby`、`mob:creeper:charged`、`mob:zombie:iron_armor+iron_sword` |
-| `item:resurge:soul` | 物品 |
+| `item:resurge:moon_rock` | 物品 |
 | `block:resurge:gravestone` | 方块 |
 | `structure:graveyard` | 结构；加`:back`、`:left`、`:right`改变方向 |
 | `moon:满月`、`moon:血月` | 月相和月亮活动 |

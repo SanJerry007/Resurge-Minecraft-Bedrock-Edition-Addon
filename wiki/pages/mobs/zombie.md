@@ -23,7 +23,7 @@ brief: 会破坏方块、搭建阶梯的常见亡灵敌对生物
 
 {{Spawn table}}
 
-僵尸在地表和地下均可生成，[[mcw:难度#和平|和平难度]]下不会生成。在[[冰洞]]和[[硫磺洞穴]]，每只僵尸有9%的概率以[[僵尸村民]]的形态生成，在其他[[mcw:生物群系|生物群系]]中为5%。
+僵尸在地表和地下均可生成，[[mcw:难度#和平|和平难度]]下不会生成。在[[冰洞]]和[[硫黄洞穴]]，每只僵尸有9%的概率以[[僵尸村民]]的形态生成，在其他[[mcw:生物群系|生物群系]]中为5%。
 
 自然生成的僵尸中，{{weight @:events/minecraft:entity_spawned/randomize 0}}为成年，{{weight @:events/minecraft:entity_spawned/randomize 1}}为幼年，{{weight @:events/minecraft:entity_spawned/randomize 2}}为会寻找坐骑的幼年。
 
