@@ -288,12 +288,12 @@ STATES = [
     ('slime_huge', '巨大'), ('slime_large', '大'), ('slime_medium', '中'), ('slime_small', '小'),
     ('off_sand', '不在沙上'), ('on_sand', '站在沙上'), ('dry', '离水'), ('wet', '水中或雨中'), ('hunt_', '猎杀'),
     ('on_duty', '守夜'), ('betrayed', '敌对'), ('dice_low', '一点微光'), ('dice_mid', '几点光'), ('dice_high', '一团亮光'), ('charged', '充能'), ('death_door', '死门'), ('normal', '平时'), ('baby', '幼年'), ('adult', '成年'),
-    ('melee', '近战'), ('ranged', '远程'), ('johnny', '名为 Johnny'), ('collapsed', '散架时'),
+    (':immobile', '被观察时'), (':mobile', '未被观察时'), ('melee', '近战'), ('ranged', '远程'), ('johnny', '名为 Johnny'), ('collapsed', '散架时'),
 ]
 
 
 def label(group):
-    return tuple(name for key, name in STATES if key in group.split(':')[-1])
+    return tuple(name for key, name in STATES if key in ':' + group.split(':')[-1])
 
 
 def whole(c):
@@ -323,7 +323,12 @@ def sizes(e):
     for s in dict.fromkeys([*boxes, *scales]):
         box, k = boxes.get(s) or boxes.get('') or next(iter(boxes.values())), scales.get(s, scales.get('', 1))
         out[s or ('成年' if '幼年' in scales else '')] = box['height'] * k, box['width'] * k
-    return out
+    return dict(sorted(out.items(), key=lambda x: '幼年' in x[0]))
+
+
+def rank(states):
+    """Grown ones before young ones, big ones before small ones."""
+    return '幼年' in ''.join(states), next((i for i, x in enumerate(('巨大', '大', '中', '小')) if x in states), 0)
 
 
 def show(found, fmt):
@@ -331,7 +336,13 @@ def show(found, fmt):
         return ''
     if len(found) == 1 and ('' in found[0][1] or len(found[0][1]) > 1):
         return fmt(found[0][0])
-    return '<br>'.join(fmt(v) + aside('；'.join(dict.fromkeys(x for x in s if x))) for v, s in found)
+    return '<br>'.join(fmt(v) + aside('；'.join(dict.fromkeys(x for x in s if x))) for v, s in sorted(found, key=lambda x: rank(x[1])))
+
+
+def swimming(e):
+    """The speed in water. What it would be on land says nothing."""
+    found = [(v, [x.replace('水中或雨中，', '') for x in s if '离水' not in x]) for v, s in variants(e, 'minecraft:underwater_movement')]
+    return show([x for x in found if x[1]], lambda x: num(x['value']))
 
 
 def attack(c):
@@ -402,13 +413,14 @@ def filter_place(f):
 
 
 def armour(e):
-    sensors = [c['minecraft:damage_sensor'] for c in (e['components'], *e.get('component_groups', {}).values()) if 'minecraft:damage_sensor' in c]
     out = {}
-    for s in sensors:
-        triggers = s.get('triggers', [])
+    for states, c in [((), e['components']), *((label(g), c) for g, c in e.get('component_groups', {}).items())]:
+        triggers = c.get('minecraft:damage_sensor', {}).get('triggers', [])
         for t in triggers if isinstance(triggers, list) else [triggers]:
             if 'damage_multiplier' in t and 'cause' not in t:
-                out[filter_place(t.get('on_damage', {}).get('filters'))] = 1 - t['damage_multiplier']
+                where, cut = filter_place(t.get('on_damage', {}).get('filters')) or '，'.join(states), 1 - t['damage_multiplier']
+                if out.get('') != cut:
+                    out[where] = cut
     return '<br>'.join(pct(v) + aside(k) for k, v in sorted(out.items()))
 
 
@@ -436,7 +448,9 @@ def families(f):
         yes = [families(x) for x in f['all_of'] if not negative(x)]
         no = [NAMES['families'][x['value']] for x in f['all_of'] if negative(x) and x['test'] == 'is_family']
         worn = ''.join(NAMES['tags'][x['value']] for x in f['all_of'] if x.get('test') == 'has_tag' and not negative(x))
-        text = worn + '、'.join(x for x in yes if x) or ('其他所有生物' if no else '')
+        text = worn + '、'.join(x for x in yes if x)
+        if no and not text:
+            return f'{"、".join(no)}以外的所有生物'
         return text + (f'（{"、".join(no)}除外）' if no else '')
     if f.get('test') == 'is_family':
         name = NAMES['families'].get(f['value'])
@@ -447,7 +461,7 @@ def families(f):
 
 
 def negative(f):
-    return f.get('operator') in ('!=', 'not')
+    return f.get('operator') in ('!=', 'not', 1)
 
 
 def targets(e):
@@ -477,7 +491,7 @@ def stats(e):
         '近战伤害': show(variants(e, 'minecraft:attack', lambda x: {k: x[k] for k in ('damage', 'effect_name', 'effect_duration') if k in x}), attack),
         '远程攻击': ranged(e),
         '移动速度': show(variants(e, 'minecraft:movement'), v),
-        '水中速度': show(variants(e, 'minecraft:underwater_movement'), v),
+        '水中速度': swimming(e),
         '击退抗性': show(variants(e, 'minecraft:knockback_resistance', lambda x: x['value']), pct),
         '跟踪距离': show(variants(e, 'minecraft:follow_range'), lambda x: num(x['value']) + '格'),
         '主动攻击': targets(e),

@@ -1,0 +1,18 @@
+{
+  "blocks": {"g": "grass_block", "d": "sand", "n": "snow"},
+  "floors": [
+    ["gggdddnnn", "gggdddnnn", "gggdddnnn", "gggdddnnn", "gggdddnnn"]
+  ],
+  "mobs": [
+    ["zombie", 1.4, -0.35, 1.2, 160],
+    ["skeleton:bow", 1.7, 0.45, 3.6, 160],
+    ["husk", 4.5, 0.15, 2.4, 165],
+    ["frostbite", 7.4, -0.1, 2.6, 170]
+  ],
+  "motes": [
+    ["dust", 1.4, 1.4, 1.2, 0.6, 26],
+    ["dust", 1.7, 1.4, 3.6, 0.6, 26],
+    ["dust", 4.5, 1.4, 2.4, 0.6, 26],
+    ["dust", 7.4, 1.4, 2.6, 0.6, 26]
+  ]
+}

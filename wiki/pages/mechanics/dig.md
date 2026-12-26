@@ -9,7 +9,7 @@ icon: item:minecraft:iron_pickaxe
 
 {{relevant tutorial|教程:防御会破坏方块的僵尸}}
 
-{{thumb|stage:dig_wall|正在破坏圆石墙的狂暴僵尸|width=300}}
+{{thumb|stage:dig_wall|正在破坏圆石墙的狂暴僵尸和狂暴尸壳|width=300}}
 
 **挖掘（Dig）**是指[[僵尸]]及其变种在追踪目标的途中逐步破坏[[mcw:方块|方块]]的机制，被破坏的部分方块会成为[[搭建]]的材料。
 
@@ -33,15 +33,19 @@ icon: item:minecraft:iron_pickaxe
 
 ### 触发
 
-挖掘由追踪同一目标的生物共同进行，目标为{{config:squad/range}}格内最近的玩家、[[铁傀儡]]、[[雪傀儡]]或[[守夜人]]。[[村民]]不会引发挖掘。[[mcw:创造模式|创造模式]]和[[mcw:旁观模式|旁观模式]]的玩家、处于尸臭状态的玩家不会成为目标；对于普通形态，穿着全套[[尸皮套装]]的玩家也不会成为目标。
+挖掘由[[蜂群小队]]进行。追踪同一目标的生物在{{config:squad/stuck_seconds}}秒内没有接近目标时，所在的小队会计算一条用时较短的路线，路线上的方块由担任工兵的成员破坏。小队为搭建收集材料时，同样会破坏附近的方块。
 
-同行的生物中，距离目标最近的一只在{{config:squad/stuck_seconds}}秒内没有接近目标时，它们所在的[[蜂群小队]]会计算一条耗时最短的路线，路线上的方块由担任工兵的成员破坏。
-
-挖掘在[[mcw:主世界|主世界]]、[[mcw:下界|下界]]和[[mcw:末地|末地]]中均相同。
+小队的目标可以是玩家、[[铁傀儡]]、[[雪傀儡]]或[[守夜人]]，[[村民]]不会引发挖掘。挖掘在[[mcw:主世界|主世界]]、[[mcw:下界|下界]]和[[mcw:末地|末地]]中均相同。
 
 ### 挖掘范围
 
 生物可以破坏中心距离自身{{config:dig/reach}}格以内的方块，距离从脚部上方1格处开始计算。目标位于下方时，生物会破坏脚下的方块并落入其中，因此屋顶同样会被破坏。
+
+### 动作
+
+生物先转向要破坏的方块，停顿片刻，随后反复挥动手臂，约每0.4秒一次。每次挥动都会使方块发出敲击的音效，并产生[[mcw:粒子|粒子]]，但方块上不会显示裂纹。方块在最后一次挥动时破碎，并扬起尘土。
+
+受到其他生物的攻击时，生物会停下手中的动作，0.4秒后才能继续挖掘。
 
 ## 挖掘时间
 
@@ -63,11 +67,9 @@ icon: item:minecraft:iron_pickaxe
 
 方块的破坏进度不会随生物的死亡或离开而重置，其他生物可以继续挖掘。5秒内没有生物挖掘时，进度清零。
 
-挖掘期间，方块每0.3秒播放一次敲击的音效，并产生[[mcw:粒子|粒子]]。方块不会显示裂纹。
+### 上限
 
-### 全服上限
-
-全部维度中的怪物每秒至多共同破坏{{config:limits/digs_per_second}}个方块。达到上限时，已经完成的挖掘会推迟至下一秒生效。[[卫道士]]的劈砍和[[狂暴骷髅]]的充能计入同一上限。
+在每片64×64格的区域中，怪物每秒至多共同破坏{{config:limits/digs_per_second}}个方块，各区域分别计算。达到上限时，已经完成的挖掘会推迟至下一秒生效。[[卫道士]]劈开的方块计入同一上限。
 
 ## 无法破坏的方块
 
@@ -80,6 +82,8 @@ icon: item:minecraft:iron_pickaxe
 
 [[水]]和[[熔岩]]不会被挖掘，也不会阻止挖掘。[[mcw:火把|火把]]、[[mcw:草丛|草丛]]等没有碰撞箱的方块不影响移动，因此不会被破坏。
 
+[[蜘蛛网]]和[[mcw:甜浆果丛|甜浆果丛]]不需要挖掘，能够挖掘的生物会直接破坏接触到的这两种方块。
+
 ## 背包
 
 **背包**是可以挖掘的生物储存方块的空间。背包中的方块用于[[搭建]]，不会显示在生物手中，也不会因[[mcw:区块|区块]]卸载而丢失。
@@ -90,11 +94,17 @@ icon: item:minecraft:iron_pickaxe
 
 {{Moon table|普通形态的起始方块=config:tiers/normal/start_blocks|普通形态的背包容量=config:tiers/normal/bag_size|狂暴形态的起始方块=config:tiers/raged/start_blocks|狂暴形态的背包容量=config:tiers/raged/bag_size}}
 
-使用过[[祭石]]的玩家在{{config:items/ritual_stone/hunted_minutes}}分钟内被追踪时，背包容量按满月计算。
-
 ### 收集
 
-被破坏的完整方块会进入背包，不掉落物品。[[mcw:楼梯|楼梯]]、[[mcw:台阶|台阶]]、[[mcw:门|门]]和[[玻璃板]]等不完整的方块，以及背包已满时破坏的方块，会正常掉落。以下方块进入背包时会改变：
+被破坏的方块若能够用于搭建，则会进入背包，不掉落物品。能够用于搭建的是泥土、石头、砖块、[[mcw:木板|木板]]、[[mcw:原木|原木]]、[[mcw:陶瓦|陶瓦]]和[[mcw:混凝土|混凝土]]等完整的方块。
+
+以下方块不会进入背包，被破坏后正常掉落：
+
+- [[mcw:楼梯|楼梯]]、[[mcw:台阶|台阶]]、[[mcw:门|门]]和[[玻璃板]]等不完整的方块。
+- [[沙子]]、[[沙砾]]、[[玻璃]]、[[mcw:羊毛|羊毛]]、[[mcw:树叶|树叶]]和[[mcw:矿石|矿石]]。
+- 背包已满时破坏的任何方块。
+
+以下方块进入背包时会改变：
 
 | 被破坏的方块 | 进入背包的方块 |
 |---|---|
@@ -106,7 +116,7 @@ icon: item:minecraft:iron_pickaxe
 
 ### 死亡掉落
 
-正在追踪目标的生物死亡时，背包中的每种方块掉落{{pct config:death_drop}}，结果四舍五入，每种至多64个。没有追踪目标的生物死亡时不会掉落背包中的方块。
+正在追踪目标的生物死亡时，背包中的每种方块掉落{{pct config:death_drop}}，结果四舍五入，每种至多64个。没有追踪目标的生物死亡时，背包中的方块不会掉落。掉入[[mcw:虚空|虚空]]或被命令杀死的生物，以及因[[头领]]全部死亡或天亮而倒下的来袭者，同样不会掉落背包中的方块。
 
 ## 其他生物
 
@@ -114,14 +124,12 @@ icon: item:minecraft:iron_pickaxe
 
 | 生物 | 条件 | 可以破坏的方块 |
 |---|---|---|
-| {{EntityLink|卫道士}} | {{config:illager/vindicator/range}}格内有无法看见的玩家 | 适合用[[mcw:斧|斧]]破坏、硬度不超过{{config:illager/vindicator/max_hardness}}的方块，速度倍率为{{config:illager/vindicator/dig_speed}} |
-| {{EntityLink|狂暴骷髅}} | 处于充能状态，且视线被遮挡 | {{config:raged_skeleton/dig_reach}}格内硬度不超过{{config:tiers/raged/max_hardness}}的方块，速度倍率为{{config:tiers/raged/dig_speed}} |
-| {{EntityLink|苦力怕}} | {{config:creeper/breach_distance}}格内有被墙壁阻隔的玩家 | 爆炸范围内的方块 |
-| {{EntityLink|末影人}} | 月亮等级不低于{{config:enderman/steal/level}}，且玩家位于遮蔽物之后 | {{config:enderman/steal/reach}}格内硬度不超过{{config:enderman/steal/hardness}}的方块，每{{config:enderman/steal/every_seconds}}秒至多一个 |
-| {{EntityLink|劫掠兽}} | 正在冲撞 | 硬度不超过{{config:ravager/max_hardness}}的方块 |
-| {{EntityLink|蠹虫}} | 正在钻地 | 不破坏方块，但可以穿过硬度不超过{{config:silverfish/hardness}}的石质方块 |
+| {{EntityLink|卫道士}} | {{config:illager/vindicator/range}}格内最近的玩家被方块遮挡 | 适合用[[mcw:斧|斧]]破坏、硬度不超过{{config:illager/vindicator/max_hardness}}的方块，速度倍率为{{config:illager/vindicator/dig_speed}} |
+| {{EntityLink|苦力怕}} | {{config:creeper/breach_distance}}格内有被墙壁阻隔的玩家，且墙壁的硬度不超过{{config:creeper/breach_hardness}} | 爆炸范围内的方块 |
+| {{EntityLink|劫掠兽}} | 正在冲撞 | 厚度为1格、硬度不超过{{config:ravager/max_hardness}}的墙壁，{{config:ravager/mend_seconds}}秒后恢复原状 |
+| {{EntityLink|蠹虫}} | {{config:silverfish/range}}格内有被石墙阻隔的玩家 | 不破坏方块，但可以穿过硬度不超过{{config:silverfish/hardness}}、厚度不超过{{config:silverfish/depth}}格的石质方块 |
 
-被卫道士和狂暴骷髅破坏的方块会正常掉落。
+被卫道士劈开的方块会正常掉落，被劫掠兽撞开的方块不会掉落。
 
 ## 方块列表
 
@@ -133,12 +141,13 @@ icon: item:minecraft:iron_pickaxe
 
 {{HistoryTable|0.2.9=[[狂暴骷髅]]充能后现在可以破坏方块。
 |0.3.0=狂暴生物在水中猎杀时不再破坏方块。
-|0.4.0=加入了按硬度计算时间的挖掘，代替原有的在猎杀期间瞬间破坏方块。;;未狂暴的僵尸、尸壳和极寒之噬现在可以挖掘。;;加入了背包。;;竹子和仙人掌改为按硬度破坏。}}
+|0.4.0=加入了按硬度计算时间的挖掘，代替原有的在猎杀期间瞬间破坏方块。;;未狂暴的僵尸、尸壳和极寒之噬现在可以挖掘。;;加入了背包。;;竹子和仙人掌改为按硬度破坏。;;狂暴骷髅充能后不再破坏方块。}}
 
 ## 你知道吗
 
 - [[被虫蚀的石头]]的硬度为0.75，低于[[石头]]的1.5，因此普通形态可以破坏前者而无法破坏后者。
 - 狂暴形态可以破坏深板岩，但由此得到的深板岩圆石硬度为3.5，放置后狂暴形态无法再次破坏。
+- 普通形态不会挖掘硬度为3的[[木门]]，但在[[mcw:难度#困难|困难难度]]下仍会以原版的方式将其破坏。
 
 ## 画廊
 
@@ -146,11 +155,11 @@ icon: item:minecraft:iron_pickaxe
 
 ## 参见
 
-- {{MoonLink|血月}}
-- {{EntityLink|卫道士}}
 - [[搭建]]
 - [[蜂群小队]]
 - [[猎杀]]
+- {{BlockLink|月石砖}}
+- [[教程:防御会破坏方块的僵尸]]
 
 ## 导航
 

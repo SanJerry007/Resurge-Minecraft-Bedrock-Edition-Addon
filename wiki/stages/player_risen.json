@@ -1,0 +1,8 @@
+{
+  "floors": [],
+  "mobs": [
+    ["figure:iron_armor+iron_sword", 6.2, 1, 4.9, 175],
+    ["player:stone_sword", 6.1, 1, 7.4, 3]
+  ],
+  "night": ""
+}

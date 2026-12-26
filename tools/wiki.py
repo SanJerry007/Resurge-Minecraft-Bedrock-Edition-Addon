@@ -167,7 +167,7 @@ def sidebar(book, page, site):
             if to.startswith('do:'):
                 rows += f'<li><button type="button" data-do="{to[3:]}">{inner}</button></li>'
                 continue
-            href = Template(to).substitute(edit=f'{REPO}/edit/{BRANCH}/{source_of(page)}', history=f'{REPO}/commits/{BRANCH}/{source_of(page)}', links=f'links.html#{page.title}', repo=REPO) if '$' in to else address(book, to)
+            href = Template(to).substitute(edit=f'{REPO}/edit/{BRANCH}/{source_of(page)}', history=f'{REPO}/commits/{BRANCH}/{source_of(page)}', links='links.html' + ('' if page.kind == 'special' else f'#{page.title}'), repo=REPO) if '$' in to else address(book, to)
             rows += f'<li{" class=sprite" if ":" in pic else ""}><a href="{esc(href)}">{inner}</a></li>'
         shown = 'false' if group.get('folded') else 'true'
         head = f'<h2><button type="button" aria-controls="side-{i}" aria-expanded="{shown}">{esc(group["title"])}</button></h2>' if 'title' in group else ''

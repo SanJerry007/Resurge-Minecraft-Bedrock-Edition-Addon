@@ -1,59 +1,20 @@
 {
-  "blocks": {
-    "g": "grass_block"
-  },
+  "blocks": {"g": "grass_block"},
   "floors": [
-    [
-      "ggggggggggg",
-      "ggggggggggg",
-      "ggggggggggg",
-      "ggggggggggg"
-    ]
+    ["gggggggggggg", "gggggggggggg", "gggggggggggg", "gggggggggggg"]
   ],
   "mobs": [
-    [
-      "zombie_horse:rider",
-      1.4,
-      1,
-      1.5,
-      "east"
-    ],
-    [
-      "player",
-      8.4,
-      1,
-      1.7,
-      "west"
-    ]
+    ["zombie_horse:paw@0.34", 1.6, 1, 1.6, 90],
+    ["zombie:iron_spear", 1.4, 1.62, 1.6, 90],
+    ["player:iron_sword", 8.2, 1, 1.7, 270]
   ],
   "motes": [
-    ["dust",
-      3.4,
-      1.4,
-      1.5,
-      0.7,
-      5
-    ],
-    ["dust",
-      5.4,
-      1.4,
-      1.5,
-      0.7,
-      5
-    ],
-    ["dust",
-      7.4,
-      1.4,
-      1.5,
-      0.7,
-      5
-    ],
-    ["dust",
-      9.4,
-      1.4,
-      1.5,
-      0.7,
-      5
-    ]
+    ["dust", 2.6, 1.2, 1.6, 0.5, 14],
+    ["dust", 3.8, 1.25, 1.6, 0.65, 9],
+    ["dust", 5.3, 1.25, 1.6, 0.65, 9],
+    ["dust", 6.8, 1.25, 1.6, 0.65, 9],
+    ["dust", 8.3, 1.25, 1.6, 0.65, 9],
+    ["dust", 9.8, 1.25, 1.6, 0.65, 9],
+    ["dust", 11, 1.25, 1.6, 0.65, 9]
   ]
 }

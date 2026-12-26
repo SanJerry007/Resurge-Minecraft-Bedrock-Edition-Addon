@@ -1,19 +1,19 @@
 {
   "blocks": {"g": "grass_block", "d": "dirt", "c": "cobblestone"},
   "floors": [
-    ["ddddddddd", "ddddddddd", "ddddddddd", "ddddddddd", "ddddddddd", "ddddddddd"],
-    ["ggggggggg", "ggggggggg", "gg.gggggg", "g..gggggg", "ggggggggg", "ggggggggg"],
-    ["......ccc", "......ccc"],
-    ["......ccc", "......ccc"],
-    ["......ccc", "......ccc"],
-    ["......ccc", "......ccc"]
+    ["dddddddd", "dddddddd", "dddddddd", "dddddddd", "dddddddd", "dddddddd"],
+    ["gggggggg", "gggggggg", "gg.ggggg", "g..ggggg", "gggggggg", "gggggggg"],
+    [".....ccc", ".....ccc"],
+    [".....ccc", ".....ccc"],
+    [".....ccc", ".....ccc"],
+    [".....ccc", ".....ccc"]
   ],
   "mobs": [
-    ["zombie", 2, 1, 2, "south"],
-    ["zombie:iron_shovel", 1.4, 2, 4.4, "north"],
-    ["zombie", 3.6, 2, 3.6, "west"],
-    ["zombie", 5, 2, 1.4, "east"],
-    ["player", 7, 6, 0.6, "south"]
+    ["zombie:swing@0.2", 2, 1, 2.2, 215],
+    ["zombie:iron_shovel+swing@0.1", 3.5, 2, 3.9, 285],
+    ["zombie:swing@0.2", 0.4, 2, 1.3, 130],
+    ["zombie:baby", 4.7, 2, 2.6, "east"],
+    ["player:stone_sword", 6, 6, 0.6, 215]
   ],
-  "motes": [["dust", 1.4, 2, 3, 0.5, 10]]
+  "motes": [["dust", 1.4, 2, 3, 0.5, 14]]
 }

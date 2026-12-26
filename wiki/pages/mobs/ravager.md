@@ -109,7 +109,7 @@ almanac: 它先刨地，再沿一条直线冲过来，薄墙一撞就穿。让�
 
 冲撞途中被无法撞穿的障碍物阻挡时，劫掠兽会停下并陷入眩晕。由于劫掠兽只在通往玩家的路线能够通过时冲撞，这样的障碍物通常位于玩家身后。近战攻击被[[盾牌]]阻挡时，劫掠兽也有{{weight @:components/minecraft:ravager_blocked/reaction_choices 0}}的概率陷入眩晕。
 
-劫掠兽在眩晕的{{@:component_groups/stunned/minecraft:timer/time}}秒内无法移动和攻击，随后发出咆哮，在普通难度下对{{@:component_groups/roaring/minecraft:behavior.knockback_roar/knockback_range}}格内的生物造成{{hp|@:component_groups/roaring/minecraft:behavior.knockback_roar/knockback_damage}}伤害，并将其[[mcw:击退|击退]]。灾厄村民只会被击退，不会受到伤害；其他劫掠兽不受影响。
+劫掠兽在眩晕的{{@:component_groups/stunned/minecraft:timer/time}}秒内无法移动和攻击，随后发出咆哮，在普通难度下对{{@:component_groups/roaring/minecraft:behavior.knockback_roar/knockback_range}}格内的生物造成{{hp|@:component_groups/roaring/minecraft:behavior.knockback_roar/knockback_damage}}伤害，并将其[[mcw:击退|击退]]。灾厄村民只会被击退，不会受到伤害；其他劫掠兽不会被击退。
 
 ### 第二条命
 {{main|死而复生}}
@@ -152,7 +152,7 @@ almanac: 它先刨地，再沿一条直线冲过来，薄墙一撞就穿。让�
 ## 参见
 
 - {{EntityLink|掠夺者}}
-- {{EntityLink|僵尸马}}
+- {{EntityLink|僵尸骑士}}
 - [[行军]]
 - [[头领]]
 

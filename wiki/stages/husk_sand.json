@@ -1,0 +1,10 @@
+{
+  "blocks": {"s": "sand", "b": "sandstone", "c": "cactus", "d": "deadbush"},
+  "floors": [
+    ["bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb", "bbbbbbb"],
+    ["sssssss", "sssssss", "sssssss", "sssssss", "sssssss"],
+    ["c....d.", ".......", ".......", ".......", "d......"],
+    ["c......"]
+  ],
+  "mobs": [["husk:swing@0.2", 2.2, 2, 2, 98], ["player:iron_sword", 4.6, 2, 2.3, 278]]
+}

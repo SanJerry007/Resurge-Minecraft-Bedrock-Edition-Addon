@@ -1,14 +1,14 @@
 {
   "blocks": {"g": "grass_block", "d": "coarse_dirt"},
   "floors": [
-    ["ggggggggg", "ggggggggg", "gggddgggg", "ggggddggg", "ggggggggg", "ggggggggg", "ggggggggg"]
+    ["gggggggg", "ggdggggg", "gggddggg", "gggdgggg", "gggggggg", "gggggggg"]
   ],
   "mobs": [
-    ["zombie", 4, 1, 3, "south"],
-    ["zombie_raged", 6.6, 1, 2, "south"],
-    ["zombie", 1.4, 1, 2.2, 60],
-    ["husk_raged", 7, 1, 4.8, "south"],
-    ["zombie:baby", 2.4, 1, 5, 60]
-  ],
-  "motes": [["rust", 4, 2.2, 3, 0.8, 26], ["rust", 6.6, 2.2, 2, 0.5, 10], ["rust", 7, 2.2, 4.8, 0.5, 10]]
+    ["zombie", 3.4, 1, 2.6, 110],
+    ["player", 6.6, 1, 3.8, 291],
+    ["zombie_raged", 4.6, 1, 0.4, 150],
+    ["husk_raged", 1.8, 1, 0.8, 122],
+    ["frostbite", 0.6, 1, 2.4, 103],
+    ["zombie", 1.4, 1, 4.4, 97]
+  ]
 }

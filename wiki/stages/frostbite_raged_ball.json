@@ -6,7 +6,8 @@
     ["i........", "", "", "", ""]
   ],
   "mobs": [
-    ["frostbite_raged:ice_ball", 1.4, 1, 2, "east"],
-    ["player", 7, 1, 2.2, "west"]
-  ]
+    ["frostbite_raged:ice_ball+swing@0.1", 1.4, 1, 2, 92],
+    ["player", 7, 1, 2.4, 272]
+  ],
+  "items": [["ice_ball", 4.4, 2.5, 2.2]]
 }

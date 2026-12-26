@@ -5,39 +5,38 @@ alias: Moon, 月相#月相, 月亮等级#月亮等级, 满月#月相, 亏凸月#
 brief: 以月相决定怪物能力的天体
 icon: moon:满月
 ---
-{{for|会改变月亮颜色的夜晚|月亮活动}}
+{{for|会改变月亮颜色的世界事件|月亮活动}}
 
 {{vanilla page}}
 
 {{thumb|moon:满月|满月|width=275}}
 
-**月亮（Moon）**是出现在[[mcw:主世界|主世界]]夜空的天体，具有八种月相。月相决定[[mcw:怪物|怪物]]的多数能力，月亮越接近满月，怪物越强。
+**月亮（Moon）**是出现在[[mcw:主世界|主世界]]夜空的天体。月相决定[[mcw:怪物|怪物]]的多数能力，月亮越接近满月，怪物越强。
 
 ## 月相
 
-月亮共有8种[[mcw:月亮#月相|月相]]，以8个[[mcw:昼夜更替|Minecraft日]]为一个周期，每次日出时改变。世界的第0天为满月，此后按下表从左到右的次序变化：
+月亮共有8种[[mcw:月亮#月相|月相]]，以8个[[mcw:昼夜更替|Minecraft日]]为一个周期，在每天开始时改变。世界的第0天为满月，此后按下表从左到右的次序变化：
 
 {{Phase table}}
 
-月相与原版相同，可以用天数除以8的余数计算：余数为0时是满月，为4时是新月。[[月亮活动]]的实际概率还受此前没有活动的夜晚数量影响。
+月相与原版相同，可以用天数除以8的余数计算：余数为0时是满月，为4时是新月。[[月亮活动]]的实际概率还取决于此前没有活动的天数。
 
 ### 查看月相
 
 除直接观察夜空外，还可以通过以下物品得知月相：
 
 - [[月相检测仪]]的表盘显示当天的月相，白天同样有效。
-- [[月历]]列出当晚和之后数晚的月相，以及出现月亮活动的概率。
+- [[月历]]的首页列出从当晚起8个夜晚的月相。
 
 ### 改变月相
 
-- 使用[[月之权杖]]会将时间推进到下一个月相的夜晚。
-- 使用[[命令/night|命令]]{{cmd|/resurge:night}}会将时间推进到下一个指定月相的傍晚。
+月相只取决于天数。玩家通过[[床]]跳过夜晚后，月相进入下一种。[[命令/night|命令]]{{cmd|/resurge:night}}可以将时间推进至下一个指定月相的傍晚。
 
 ## 月亮等级
 
-**月亮等级（Moon Level）**是由月相得出的0至5级的整数，用于计算怪物的能力。新月为0级，满月为4级，5级只在[[血月]]期间出现。
+**月亮等级（Moon Level）**是由月相得出的0至5级的整数，用于计算怪物的能力。新月为0级，满月为4级，5级只在[[血月]]的夜晚出现。
 
-月亮等级在全天有效，而不仅限于[[mcw:夜晚|夜晚]]。例如，满月当天的白天，[[僵尸]]的[[蜂群小队]]同样按4级的规模行动。
+月亮等级在全天有效，不限于[[mcw:夜晚|夜晚]]。例如，满月当天的白天，[[僵尸]]的[[蜂群小队]]同样按4级的规模行动。主世界、[[mcw:下界|下界]]和[[mcw:末地|末地]]使用相同的月亮等级。
 
 ### 新世界
 
@@ -46,75 +45,78 @@ icon: moon:满月
 ### 月亮活动
 {{main|月亮活动}}
 
-{{thumb|moon:血月|血月期间的月亮|width=200}}
+发生月亮活动的夜晚，月亮等级可能高于月相对应的等级：
 
-月亮活动发生的夜晚，月亮等级不低于该活动规定的等级：
+- 血月的夜晚，月亮等级为{{config:moon/events/blood/level}}级。
+- [[日蚀]]的夜晚，月亮等级不低于{{config:moon/events/eclipse/level}}级，当晚为满月时仍为4级。
+- [[现身]]不改变月亮等级。
 
-{{wikitable|center}}
-| 月亮活动 | 最低月亮等级 |
-|---|---|
-| {{MoonLink|血月}} | {{config:moon/events/blood/level}} |
-| {{MoonLink|魂月}} | {{config:moon/events/soul/level}} |
-| {{MoonLink|金月}} | {{config:moon/events/gold/level}} |
-
-若当晚的月相对应更高的等级，则以月相为准。该规则只在{{time|13000}}至{{time|23000}}有效，白天仍按月相计算。
+该规则只在{{time|13000}}至{{time|23000}}有效，白天仍按月相计算。
 
 ## 影响
 
+部分能力只在月亮等级达到一定数值后出现，月亮等级为0时，以下能力都不会出现：
+
+{{wikitable|}}
+| 月亮等级 | 月相 | 出现的能力 |
+|---|---|---|
+| 1 | {{MoonLink|残月}}<br>{{MoonLink|蛾眉月}} | 怪物有概率[[死而复生]]<br>普通形态的僵尸、[[尸壳]]和[[极寒之噬]]能够[[挖掘]]和[[搭建]]，僵尸类生物组成蜂群小队<br>[[墓碑|坟墓]]在玩家靠近时苏醒<br>[[苦力怕]]经过的草地长出高草丛<br>[[史莱姆]]的碎块重新合并<br>玩家在夜晚破坏[[嘎枝之心]]后，附近长出新的嘎枝之心 |
+| 2 | {{MoonLink|下弦月}}<br>{{MoonLink|上弦月}} | [[骷髅]]及其变种齐射<br>蜂群小队从多个方向进攻<br>[[幻翼]]携带幼年僵尸 |
+| 4 | {{MoonLink|满月}} | 能够[[狂暴]]的亡灵生物在夜晚陆续狂暴 |
+
 ### 亡灵生物
 
-下表列出了[[亡灵生物]]随月亮等级变化的主要能力：
+{{see also|猎杀|蜂群小队|挖掘|墓碑}}
 
-{{Moon table|死而复生的概率=pct config:rebirth/chance|狂暴形态每秒进入猎杀的概率=pct config:hunt/chance_per_second|蜂群小队的最大数量=config:squad/size|小队中的工兵数量=config:squad/engineers|小队的进攻方向=config:squad/routes|僵尸生成时携带的方块=config:tiers/normal/start_blocks|狂暴僵尸生成时携带的方块=config:tiers/raged/start_blocks|骷髅躲避箭的概率=pct config:archer/dodge_chance|溺尸拖拽玩家的间隔（秒）=config:drowned/every_seconds|墓碑每1.5秒生成亡灵的概率=pct config:grave/chance}}
+[[亡灵生物]]的以下能力随月亮等级变化：
 
-{{thumb|stage:zombie_night|满月夜晚的僵尸及其变种|width=300}}
+{{Moon table|死而复生的概率=pct config:rebirth/chance|狂暴形态每秒进入猎杀的概率=pct config:hunt/chance_per_second|每支小队的成员上限=config:squad/size|每支小队的工兵上限=config:squad/engineers|小队进攻方向的上限=config:squad/routes|普通形态的起始方块=config:tiers/normal/start_blocks|狂暴形态的起始方块=config:tiers/raged/start_blocks|骷髅射击时的预判=pct config:archer/lead|狂暴骷髅充能的持续时间（秒）=config:raged_skeleton/charge_seconds|溺尸拖拽玩家或掀翻船的间隔（秒）=config:drowned/every_seconds|坟墓每次判定苏醒的概率=pct config:grave/chance}}
 
-在满月和血月的夜晚，[[僵尸]]、[[尸壳]]、[[极寒之噬]]、[[溺尸]]和[[骷髅]]会在{{config:moon_rage_seconds}}秒内陆续变为[[狂暴]]形态，天亮后陆续恢复。[[头领]]和处于骑乘状态的生物除外。
+{{thumb|stage:rage_moon|满月夜晚逐渐狂暴的亡灵生物|width=300}}
+
+在满月和血月的夜晚，僵尸、尸壳、极寒之噬、溺尸和骷髅会在{{config:moon_rage_seconds}}秒内陆续转化为狂暴形态，天亮后陆续恢复。[[头领]]和处于骑乘状态的生物除外。
 
 ### 其他怪物
 
-{{Moon table|苦力怕受到致命伤害后点燃自身的概率=pct config:creeper/last_fuse_chance|蜘蛛死亡后生成小蜘蛛的概率=pct config:spider/burst_chance|蜘蛛每次生成的小蜘蛛数量=config:spider/spiderlings|末影人每0.5秒瞬移至玩家背后的概率=pct config:enderman/blink/chance|女巫受到致命伤害后化为蝙蝠的概率=pct config:witch/bats_chance|幻翼携带幼年僵尸的概率=pct config:phantom/cargo_chance|末影珍珠生成末影螨的概率=pct config:endermite/spawn_chance|旋风人狂风的间隔（秒）=config:breeze/gust/every_seconds|远古守卫者漩涡的间隔（秒）=config:elder_guardian/every_seconds}}
+{{thumb|stage:creeper_grass|苦力怕经过的草地长出高草丛|width=300}}
 
-以下能力在月亮等级达到2，即上弦月或下弦月时才会出现：
+[[苦力怕]]、[[蜘蛛]]、[[幻翼]]、[[史莱姆]]、[[守卫者]]和[[远古守卫者]]的以下能力随月亮等级变化：
 
-- [[骷髅]]及其变种齐射。
-- [[蜘蛛]]合围玩家。
-- [[末影人]]协助围攻的僵尸搬走墙壁。遭遇[[低语]]和血月期间不受此限制。
-- [[女巫]]在没有同伴受伤时投掷强化亡灵生物的药水。
+{{Moon table|苦力怕维持的高草丛数量=config:creeper/grass/cells|蜘蛛吐网的间隔（秒）=config:spider/web/cooldown_seconds|幻翼携带幼年僵尸的概率=pct config:phantom/cargo/chance|史莱姆的碎块合并前的时间（秒）=config:slime/merge_seconds|守卫者的电网每次造成的伤害=config:guardian/net/damage|远古守卫者掀起漩涡的间隔（秒）=config:elder_guardian/every_seconds}}
 
-新月时，墓碑不会自行生成亡灵，死而复生和多数怪物的临终能力也不会触发。
+表中史莱姆一行的0表示碎块不会合并。各种怪物触发第二条命的概率同样取决于月亮等级，参见[[死而复生#概率|死而复生]]。
 
 ### 事件和物品
 
-{{Moon table|遭遇中来袭者的数量=config:encounters/size|怪物掉落月亮碎片的概率=pct config:debris_chance|守夜人之弓的额外伤害=config:items/night_watcher/bonus_damage}}
+[[月亮碎片]]的掉落概率和[[守夜人之弓]]的伤害随月亮等级变化：
 
-- [[遭遇]]的来袭者数量按遭遇开始时的月亮等级计算。
-- [[月亮碎片]]只会由夜晚被玩家杀死的怪物掉落。
-- [[月神]]的生命数量比召唤时的月亮等级多1条，不受血月影响。
+{{Moon table|怪物掉落月亮碎片的概率=pct config:debris_chance|守夜人之弓的额外伤害=config:items/night_watcher/bonus_damage}}
+
+- [[遭遇]]、[[守灵]]和现身中出现的怪物数量同样取决于月亮等级。
+- 表中的掉落概率只适用于夜晚被玩家杀死的怪物。[[头领]]掉落的月亮碎片数量与月亮等级无关。
+- 在满月和血月的夜晚，[[狂暴生物]]死亡时还可能掉落[[月之石]]、月亮碎片或[[月神恩赐]]。
 
 ## 历史
 
-{{HistoryTable|0.1.1=僵尸会在满月的夜晚狂暴。|0.1.4=僵尸狂暴的概率与月相关联。|0.4.0=加入了月亮等级，多数怪物的能力随其变化。;;加入了月亮活动，活动期间月亮会改变颜色。;;新世界的前几天，月亮等级不再超过已经过的天数。}}
+{{HistoryTable|0.1.1=僵尸会在满月的夜晚狂暴。
+|0.1.4=僵尸狂暴的概率与月相关联。
+|0.4.0=加入了月亮等级，多数怪物的能力随其变化。;;加入了月亮活动，活动期间月亮会改变颜色。;;新世界第0天的满月现在不会使亡灵生物狂暴。}}
 
 ## 你知道吗
 
 - 一个月相周期持续2小时40分钟的现实时间。
-- 除满月和新月外，每种月亮等级都对应两种月相，例如上弦月和下弦月均为2级。
+- 1至3级的月亮等级各对应两种月相，例如上弦月和下弦月均为2级。
 
 ## 画廊
 
-{{gallery|moon:满月=满月|moon:亏凸月=亏凸月|moon:下弦月=下弦月|moon:残月=残月|moon:新月=新月|moon:蛾眉月=蛾眉月|moon:上弦月=上弦月|moon:盈凸月=盈凸月|height=100}}
-
-### 月亮活动
-
-{{gallery|moon:血月=[[血月]]|moon:魂月=[[魂月]]|moon:金月=[[金月]]|height=100}}
+{{gallery|moon:满月=满月|moon:亏凸月=亏凸月|moon:下弦月=下弦月|moon:残月=残月|moon:新月=新月|moon:蛾眉月=蛾眉月|moon:上弦月=上弦月|moon:盈凸月=盈凸月|moon:血月=[[血月]]|moon:日蚀=[[日蚀]]|moon:现身=[[现身]]|height=100}}
 
 ## 参见
 
 - [[月亮活动]]
+- [[死而复生]]
 - {{ItemLink|月相检测仪}}
 - {{ItemLink|月历}}
-- [[mcw:昼夜更替|昼夜更替]]
 
 ## 导航
 

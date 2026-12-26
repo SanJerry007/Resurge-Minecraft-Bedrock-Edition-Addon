@@ -1,50 +1,9 @@
 {
-  "blocks": {
-    "s": "snow"
-  },
+  "blocks": {"s": "snow"},
   "floors": [
-    [
-      "sssssssss",
-      "sssssssss",
-      "sssssssss",
-      "sssssssss",
-      "sssssssss",
-      "sssssssss",
-      "sssssssss",
-      "sssssssss",
-      "sssssssss"
-    ]
+    ["sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss"]
   ],
-  "mobs": [
-    [
-      "frostbite_raged",
-      4,
-      1,
-      4,
-      "south"
-    ],
-    [
-      "player",
-      6.6,
-      1,
-      3.4,
-      "west"
-    ]
-  ],
-  "rings": [
-    [4,
-      1,
-      4,
-      4
-    ]
-  ],
-  "motes": [
-    ["frost",
-      4,
-      2,
-      4,
-      2.8,
-      30
-    ]
-  ]
+  "mobs": [["frostbite_raged", 4, 1, 4, 104], ["player", 6.8, 1, 3.4, 282]],
+  "rings": [[4, 1, 4, 4]],
+  "motes": [["frost", 4, 2.2, 4, 2.4, 60]]
 }

@@ -36,6 +36,8 @@ def save(name, draw):
             im = draw()
         except (KeyError, IndexError, StopIteration) as e:
             raise Broken(f'picture {name}: nothing is called {e}') from e
+        except (TypeError, ValueError) as e:
+            raise Broken(f'picture {name}: cannot be drawn like this: {e}') from e
         render.save(im, OUT / file)
         sizes[file] = im.size
     return f'img/{file}', *sizes[file]
@@ -93,6 +95,15 @@ def mob_layers(name):
         else:
             how['hold'] = render.full(part)
     return render.mob_layers(ident, **how)
+
+
+def drawn_size(name):
+    """How many times larger than its model the game draws a mob: the scale of its behaviour, a young one having its own, times the scale of its looks."""
+    name, _, states = name.partition(':')
+    young, own = 'baby' in states, 1
+    if (pack.PACK / f'entities/{name}.json').exists():
+        own = next((v['value'] for v, s in pack.variants(pack.entity(name), 'minecraft:scale') if any('幼年' in x for x in s) == young), 1)
+    return own * render.growth(full_id(name), {'is_baby': 1} if young else {'variant': int(states)} if states.isdigit() else {})
 
 
 def mob(name):
@@ -354,9 +365,7 @@ def stage(name):
     at = lambda x, y, z: np.array([-16 * x, 16 * y, 16 * z], float)
     for who, x, y, z, *side in s.get('mobs', []):
         turn = render.TURN.get(side[0], side[0]) if side else render.TURN['south']
-        ident, _, states = who.partition(':')
-        size = pack.base(pack.entity(ident)).get('minecraft:scale', {}).get('value', 1) if (pack.PACK / f'entities/{ident}.json').exists() and 'baby' not in states else 1
-        size *= render.growth(full_id(ident), {'variant': int(states)} if states.isdigit() else {})
+        size = drawn_size(who)
         for layer in mob_layers(who):
             layer.rows = render.turned(layer.rows, render.slide(*at(x, y, z)) @ render.matrix((0, turn, 0), scale=(size,) * 3))
             layers.append(layer)

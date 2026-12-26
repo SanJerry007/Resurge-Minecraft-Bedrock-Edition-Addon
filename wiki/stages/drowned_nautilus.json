@@ -1,53 +1,9 @@
 {
-  "blocks": {
-    "s": "sand",
-    "g": "gravel",
-    "w": "water"
-  },
+  "blocks": {"s": "sand", "g": "gravel", "w": "water", "k": "seagrass"},
   "floors": [
-    [
-      "sssssss",
-      "ssggsss",
-      "sssssss",
-      "sssssss",
-      "sssssss"
-    ],
-    [
-      "wwwwwww",
-      "wwwwwww",
-      "wwwwwww",
-      "wwwwwww",
-      "wwwwwww"
-    ],
-    [
-      "wwwwwww",
-      "wwwwwww",
-      "wwwwwww",
-      "wwwwwww",
-      "wwwwwww"
-    ],
-    [
-      "wwwwwww",
-      "wwwwwww",
-      "wwwwwww",
-      "wwwwwww",
-      "wwwwwww"
-    ]
+    ["sssssss", "sggssss", "ssgssss", "sssssss", "sssssss"],
+    ["wwwwwww", "wwwwwww", "wwwwwww", "wwwwwww", "wwwwwww"],
+    ["wwwwwww", "wwwwwww", "wwwwwww", "wwwwwww", "wwwwwww"]
   ],
-  "mobs": [
-    [
-      "zombie_nautilus",
-      3,
-      1.2,
-      2,
-      "south"
-    ],
-    [
-      "drowned:trident",
-      3,
-      2,
-      2,
-      "south"
-    ]
-  ]
+  "mobs": [["zombie_nautilus", 3, 1.1, 2, 120], ["drowned:trident", 2.95, 1.95, 1.95, 120]]
 }

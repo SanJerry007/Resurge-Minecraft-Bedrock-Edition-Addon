@@ -1,17 +1,19 @@
 {
-  "blocks": {"g": "grass_block", "c": "cobblestone", "b": "crafting_table", "f": "furnace"},
+  "blocks": {"g": "grass_block", "c": "cobblestone", "p": "spruce_planks", "l": "spruce_log", "w": "glass", "b": "crafting_table"},
   "floors": [
-    ["gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg"],
-    ["", "", "..cccc.ccc", "..c.....bf", "..c.......", "..........", "..c.......", ""],
-    ["", "", "..cccc.ccc", "..c.......", "..c.......", "..........", "..c.......", ""],
-    ["", "", "..cccccccc", "..c.......", "..c.......", "..c.......", "..c.......", ""]
+    ["ggggggggg", "ggggggggg", "gggpppppp", "gggpppppp", "gggpppppp", "gggpppppp", "ggggggggg"],
+    ["", "..lccccccl", "..c.....b", "..c......", "..c......", "", ""],
+    ["", "..lccc.ccl", "..c......", "..c......", "", "", ""],
+    ["", "..lwwwwwwl", "..c......", "..c......", "..c......", "", ""]
   ],
   "mobs": [
-    ["zombie_raged", 6, 1, 2.2, "south"],
-    ["zombie_raged:iron_pickaxe", 2.2, 1, 5, "east"],
-    ["zombie_raged", 0.6, 1, 5.4, "east"],
-    ["zombie_raged:baby", 1, 1, 6.6, "east"],
-    ["player", 7, 1, 6, "north"]
+    ["zombie_raged:swing@0.1", 6.0, 1, 0.2, "south"],
+    ["zombie_raged:iron_pickaxe+swing@0.1", 1.25, 1, 4.1, "east"],
+    ["zombie_raged", 0.2, 1, 5.4, 60],
+    ["zombie_raged", 0.0, 1, 2.6, "east"],
+    ["zombie_raged", 4.4, 1, 0.0, "south"],
+    ["player:stone_sword", 6.6, 1, 4.2, "north"]
   ],
-  "motes": [["dust", 6, 1.4, 2.6, 0.4, 8], ["dust", 2.6, 1.4, 5, 0.4, 8]]
+  "motes": [["dust", 2.2, 2.1, 4.3, 0.35, 10], ["dust", 6.0, 2.1, 1.4, 0.35, 10]],
+  "yaw": -150
 }

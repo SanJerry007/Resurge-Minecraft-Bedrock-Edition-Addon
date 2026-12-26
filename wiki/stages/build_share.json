@@ -1,0 +1,15 @@
+{
+  "blocks": {"g": "grass_block", "c": "cobblestone", "d": "dirt", "s": "short_grass"},
+  "floors": [
+    ["gggggg", "gggggg", "gggggg", "gggggg", "gggggg"],
+    ["..cccc", "..cccc", "...d..", "s.....", "....s."],
+    ["..cccc", "..cccc", "....d."],
+    ["..cccc", "..cccc"],
+    ["..cccc", "..cccc"]
+  ],
+  "mobs": [
+    ["zombie:give@0.4", 1.2, 1, 3.0, 100],
+    ["zombie:give@0.4", 2.7, 1, 3.3, 280],
+    ["player:stone_sword", 3.6, 5, 0.6, 215]
+  ]
+}

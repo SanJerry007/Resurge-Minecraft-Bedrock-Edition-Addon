@@ -2,121 +2,121 @@
 title: 亡灵生物
 category: 生物机制, 游戏内容
 alias: Undead
-brief: 附加包中亡灵生物的共同特征
+brief: 亡灵生物的共同特征及其在附加包中的能力
 icon: item:minecraft:rotten_flesh
 ---
 {{vanilla page}}
 
-**亡灵生物（Undead）**是一种[[mcw:生物族群|生物族群]]，包括[[僵尸]]、[[骷髅]]及其变种。在附加包中，多数亡灵生物可以[[死而复生]]，部分会在[[满月]]和[[血月]]的夜晚[[狂暴]]。
+{{thumb|stage:undead_kinds|从左至右依次为僵尸、尸壳、极寒之噬、溺尸、骷髅、流浪者、沼骸和焦骷髅|width=340}}
+
+**亡灵生物（Undead）**是一种[[mcw:生物族群|生物族群]]，包括[[僵尸]]、[[骷髅]]及其变种，以及[[幻翼]]等生物。在附加包中，多数亡灵生物受到[[mcw:伤害|致命伤害]]时可能[[死而复生]]，部分亡灵生物还会[[狂暴]]。
 
 ## 生物列表
 
-{{thumb|stage:undead_kinds|八种未狂暴的亡灵生物|width=340}}
+下表列出由附加包加入或修改的亡灵生物，以及它们具有的能力：
 
-以下亡灵生物的行为或属性被附加包修改，或由附加包加入：
+| 亡灵生物 | [[#阳光下着火|在阳光下着火]] | [[#第二条命|第二条命]] | [[#狂暴|能够狂暴]] | [[#召集同类|召集同类]] | [[挖掘]]和[[搭建]] |
+|---|---|---|---|---|---|
+| {{EntityLink|僵尸}} | {{tc|yes}} | 狂暴或[[逝者不休]] | {{tc|yes}} | {{tc|yes}} | {{tc|yes}} |
+| {{EntityLink|尸壳}} | {{tc|no}} | 狂暴或逝者不休 | {{tc|yes}} | {{tc|yes}} | {{tc|yes}} |
+| {{EntityLink|极寒之噬}} | {{tc|yes}} | 封入[[浮冰]] | {{tc|yes}} | {{tc|yes}} | {{tc|yes}} |
+| {{EntityLink|溺尸}} | {{tc|no}} | 狂暴或逝者不休 | {{tc|yes}} | {{tc|yes}} | {{tc|no}} |
+| {{EntityLink|僵尸村民}} | {{tc|no}} | {{tc|none}} | {{tc|no}} | {{tc|yes}} | {{tc|no}} |
+| {{EntityLink|骷髅}} | {{tc|yes}} | 狂暴或[[死门]] | {{tc|yes}} | {{tc|yes}} | {{tc|no}} |
+| {{EntityLink|流浪者}} | {{tc|yes}} | 释放寒霜 | {{tc|no}} | {{tc|no}} | {{tc|no}} |
+| {{EntityLink|沼骸}} | {{tc|yes}} | 散播孢子 | {{tc|no}} | {{tc|no}} | {{tc|no}} |
+| {{EntityLink|焦骷髅}} | {{tc|no}} | 扬起沙尘 | {{tc|no}} | {{tc|no}} | {{tc|no}} |
+| {{EntityLink|幻翼}} | {{tc|yes}} | 从空中砸落 | {{tc|no}} | {{tc|no}} | {{tc|no}} |
+| {{EntityLink|僵尸马}} | {{tc|yes}} | {{tc|none}} | {{tc|no}} | {{tc|no}} | {{tc|no}} |
+| {{EntityLink|骷髅马}} | {{tc|no}} | {{tc|none}} | {{tc|no}} | {{tc|no}} | {{tc|no}} |
+| {{EntityLink|狂暴僵尸}}<br>{{EntityLink|狂暴尸壳}}<br>{{EntityLink|狂暴极寒之噬}}<br>{{EntityLink|狂暴溺尸}} | {{tc|no}} | {{tc|none}} | {{tc|yes|已狂暴}} | {{tc|yes}} | {{tc|yes}} |
+| {{EntityLink|狂暴骷髅}} | {{tc|no}} | {{tc|none}} | {{tc|yes|已狂暴}} | {{tc|yes}} | {{tc|no}} |
 
-{{Family list|undead}}
+[[凋灵]]、[[凋灵骷髅]]、[[僵尸猪灵]]、[[僵尸疣猪兽]]、[[僵尸鹦鹉螺]]和[[mcw:骆驼尸壳|骆驼尸傀]]同样属于亡灵生物，附加包没有为它们加入新的能力。
 
-[[凋灵]]、[[凋灵骷髅]]、[[僵尸猪灵]]和[[僵尸疣猪兽]]等原版亡灵生物没有被附加包修改。[[守夜人]]具有骷髅的外形，但平时不属于亡灵生物，只有在被玩家激怒后才成为亡灵生物。
+[[守夜人]]在守夜时不属于亡灵生物，变为敌对后则属于亡灵生物。
 
-## 特征
-
-### 原版特征
+## 共同特征
 
 亡灵生物具有以下来自原版的特征：
 
 - 被[[瞬间伤害]]治疗，被[[瞬间治疗]]伤害。
 - 免疫[[中毒]]和[[生命恢复]]效果。
-- 被带有[[mcw:亡灵杀手|亡灵杀手]]魔咒的武器攻击时，受到额外伤害。
+- 免疫[[霜冻]]效果，也不会被[[mcw:冰冻|冰冻]]。守夜人不具有该特征。
+- 带有[[mcw:亡灵杀手|亡灵杀手]]魔咒的[[mcw:武器|武器]]对其造成额外的伤害。
 - 不会[[mcw:溺水|溺水]]。
+- 不会成为[[凋灵]]的目标，也不会对凋灵造成伤害。
+
+## 能力
 
 ### 阳光下着火
 
-部分亡灵生物在白天暴露于阳光下时会[[mcw:着火|着火]]，[[狂暴]]生物均不会因阳光着火：
+{{thumb|stage:undead_sun|阳光下的僵尸和骷髅着火，尸壳和戴着头盔的僵尸没有着火|width=300}}
 
-{{wikitable|center}}
-| 亡灵生物 | 是否在阳光下着火 |
-|---|---|
-| {{EntityLink|僵尸}} | {{tc|yes}} |
-| {{EntityLink|极寒之噬}} | {{tc|yes}} |
-| {{EntityLink|僵尸骑士}}（僵尸马） | {{tc|yes}} |
-| {{EntityLink|骷髅}} | {{tc|yes}} |
-| {{EntityLink|流浪者}} | {{tc|yes}} |
-| {{EntityLink|沼骸}} | {{tc|yes}} |
-| {{EntityLink|幻翼}} | {{tc|yes}} |
-| {{EntityLink|尸壳}} | {{tc|no}} |
-| {{EntityLink|溺尸}} | {{tc|no}} |
-| {{EntityLink|僵尸村民}} | {{tc|no}} |
-| {{EntityLink|焦骷髅}} | {{tc|no}} |
-| {{EntityLink|骷髅骑兵}}（骷髅马） | {{tc|no}} |
-| 狂暴生物 | {{tc|no}} |
+部分亡灵生物在白天暴露于阳光下时会[[mcw:着火|着火]]。位于[[水]]、[[mcw:雨|雨]]或[[细雪]]中，或者头部穿戴了物品的生物不会着火。僵尸马的头部无法穿戴物品，穿着[[mcw:马铠|马铠]]时不会着火。
 
-原版中的溺尸和僵尸村民会在阳光下着火，在附加包中则不会。
+与原版不同，溺尸和僵尸村民不会在阳光下着火。
 
-### 死而复生
+### 第二条命
 {{main|死而复生}}
 
-僵尸、尸壳、溺尸、极寒之噬、骷髅、流浪者、沼骸、焦骷髅和幻翼受到[[mcw:伤害|致命伤害]]时，有概率不立即死亡，而是进入第二条命。概率由[[月亮等级]]决定：
+亡灵生物受到致命伤害时，进入第二条命的概率由[[月亮等级]]决定：
 
-{{Moon table|僵尸、尸壳、溺尸、极寒之噬、骷髅=pct config:rebirth/chance|流浪者、沼骸、焦骷髅=pct config:archer/last/chance|幻翼=pct config:phantom/dive_chance}}
+{{Moon table|僵尸、尸壳、极寒之噬、溺尸、骷髅=pct config:rebirth/chance|流浪者、沼骸、焦骷髅=pct config:archer/burst/chance|幻翼=pct config:phantom/crash/chance}}
 
-[[魂月]]期间，这些生物必定进入第二条命。处于第二条命的亡灵生物死亡时，可能掉落[[残魂]]。
+极寒之噬和幻翼立即开始第二条命。其他生物先倒在地上静止{{convert|config:second_life/still_ticks}}，期间不会受到伤害，也不会造成伤害。随后，僵尸、尸壳、溺尸和骷髅重新起身，流浪者、沼骸和焦骷髅不再起身，释放寒霜、孢子或沙尘后死亡。
 
 ### 狂暴
 {{main|狂暴}}
 
-僵尸、尸壳、极寒之噬、溺尸和骷髅可以转化为对应的狂暴生物。在满月和血月的夜晚，这五种生物会在{{config:moon_rage_seconds}}秒内陆续狂暴，并在天亮后恢复。
+僵尸、尸壳、极寒之噬、溺尸和骷髅各有一种狂暴形态。它们可能在受到致命伤害后狂暴，也会在[[满月]]和[[血月]]的夜晚陆续狂暴，并在天亮后恢复。
 
-### 呼唤同类
+### 召集同类
+{{main|生物关系}}
 
-{{thumb|stage:zombie_night|夜晚聚集的僵尸}}
+{{thumb|stage:undead_call|玩家攻击一只僵尸，附近的其他僵尸转向该玩家|width=300}}
 
-僵尸、尸壳、极寒之噬、溺尸、骷髅、[[僵尸村民]]和所有狂暴生物受到玩家攻击后，半径{{skeleton:component_groups/resurge:calling/minecraft:angry/broadcast_range}}格内的同类会将该玩家视为目标。被其他生物攻击时不会呼唤同类。
+能够召集同类的亡灵生物受到玩家的伤害后，半径{{zombie:component_groups/resurge:calling/minecraft:angry/broadcast_range}}格内的同种生物会将该玩家视为目标。受到其他生物的伤害时，它们不会召集同类。
+
+### 从地下爬出
+{{main|血月|墓碑}}
+
+{{thumb|stage:undead_rise|从各自生物群系的地面下爬出的骷髅、僵尸、尸壳和极寒之噬|width=300}}
+
+除溺尸外，在血月、[[守灵]]和[[遭遇]]中来袭的僵尸、骷髅及其变种会从地下爬出，条件是地面方块的[[mcw:硬度|硬度]]不超过{{config:tiers/normal/max_hardness}}，例如[[草方块]]、[[沙子]]和[[雪块]]。埋在墓碑前的亡灵生物苏醒时同样如此。
+
+爬出地面需要{{ticks config:climb/rise_ticks/0}}至{{ticks config:climb/rise_ticks/1}}秒，期间地面上扬起灰尘，正在爬出的生物不会受到伤害，也不会移动和攻击。
 
 ## 与其他生物的关系
 {{main|生物关系}}
 
-### 女巫
+{{thumb|stage:creeper_retreat|亡灵生物远离已经点燃的苦力怕|width=300}}
 
-{{thumb|stage:undead_witch|治疗亡灵生物的女巫}}
+[[女巫]]不会反击亡灵生物，并会向附近受伤的怪物投掷药瓶，使其恢复[[mcw:生命值|生命值]]。
 
-[[女巫]]会支援{{config:witch/range}}格内可以看见的亡灵生物，每{{config:witch/every_seconds}}秒投掷一瓶药水，影响落点{{config:witch/splash}}格内的所有亡灵生物：
+[[苦力怕]]点燃后，半径{{config:creeper/retreat}}格内的亡灵生物会向远离它的方向移动。
 
-- 有亡灵生物的[[mcw:生命值|生命值]]低于最大值的{{pct config:witch/heal_below}}时，女巫投掷疗伤药，恢复{{hp|config:witch/heal}}生命值。
-- 没有亡灵生物受伤，月亮等级不低于{{config:witch/fury_level}}，且附近有至少3只亡灵生物时，女巫投掷狂躁药，给予[[力量]]I和[[速度]]II，持续{{config:witch/fury_seconds}}秒。
+所有僵尸类生物都不会主动攻击处于[[尸臭]]状态的玩家，其中未狂暴的也不会主动攻击穿着全套[[尸皮套装]]的玩家。骷髅类生物不受两者影响。
 
-### 苦力怕
-
-{{thumb|stage:creeper_retreat|从被点燃的苦力怕旁退开的亡灵生物}}
-
-[[苦力怕]]被点燃后，半径{{config:creeper/retreat}}格内的亡灵生物会向远离它的方向退开。
-
-### 玩家
-
-处于尸臭状态的玩家不会被僵尸类生物视为目标，穿着全套[[尸皮套装]]的玩家不会被未狂暴的僵尸类生物视为目标，参见[[尸皮]]。骷髅类生物不受两者影响。
-
-玩家使用[[祭石]]提高生命值上限后的{{config:items/ritual_stone/hunted_minutes}}分钟内，追赶该玩家的僵尸会按满月的水平组成[[蜂群小队]]。
-
-[[守夜人之弓]]在夜间射出的箭对亡灵生物造成额外伤害，并给予[[缓慢]]II，持续{{config:items/night_watcher/slow_seconds}}秒：
-
-{{Moon table|额外伤害=config:items/night_watcher/bonus_damage}}
+[[守夜人之弓]]在夜间射出的箭会对亡灵生物造成额外的[[mcw:魔法伤害|魔法伤害]]，并使其获得[[缓慢]]II效果。
 
 ## 历史
 
-{{HistoryTable|0.1.0=修改了僵尸、尸壳和溺尸的属性、生成规则和掉落物。
-|0.1.1=加入了狂暴僵尸，僵尸现在会在满月时狂暴。
-|0.3.0=僵尸、尸壳、溺尸和骷髅现在会在受到致命伤害时复生。
-|0.4.0=更多亡灵生物现在可以死而复生。;;女巫现在会治疗和强化亡灵生物。;;亡灵生物现在会远离被点燃的苦力怕。;;亡灵生物现在只在受到玩家攻击时呼唤20格内的同类。}}
+{{HistoryTable|0.1.1=加入了狂暴僵尸。
+|0.1.8=加入了狂暴尸壳和狂暴溺尸。
+|0.2.9=加入了狂暴骷髅。
+|0.3.0=僵尸、尸壳、溺尸和骷髅受到致命伤害时，现在可能狂暴，或进入逝者不休、死门状态。;;僵尸和骷髅现在会在阳光下着火。;;亡灵生物与女巫不再互相攻击或反击。
+|0.4.0=加入了狂暴极寒之噬。;;极寒之噬、流浪者、沼骸、焦骷髅和幻翼现在也拥有第二条命。;;亡灵生物现在可以从地下爬出。;;亡灵生物现在会远离已经点燃的苦力怕。;;亡灵生物现在只在受到玩家的伤害时召集同类，范围为20格。}}
 
 ## 画廊
 
-{{gallery|mob:zombie_raged=狂暴僵尸|mob:skeleton_raged=狂暴骷髅|mob:zombie_horse=僵尸马|mob:phantom=幻翼|height=150}}
+{{gallery|stage:rage_kinds=能够狂暴的五种亡灵生物及其狂暴形态|stage:gravestone_family=从同一座坟墓中爬出的亡灵生物|mob:zombie_horse:rider=骑乘僵尸马的僵尸|mob:phantom=幻翼|height=170}}
 
 ## 参见
 
-- [[生物关系]]
 - [[死而复生]]
 - [[狂暴]]
+- [[生物关系]]
 - [[墓地]]
 
 ## 导航

@@ -1,11 +1,12 @@
 {
   "blocks": {"g": "grass_block", "p": "grass_path"},
   "floors": [
-    ["gggggggg", "ggppgggg", "gpppppgg", "ggpppggg", "gggggggg"]
+    ["gggggg", "gggppg", "ggpppg", "gpppgg", "gppggg", "gggggg"]
   ],
   "mobs": [
-    ["iron_golem", 5, 1, 1.8, "south"],
-    ["zombie_raged", 2, 1, 1.6, "east"],
-    ["husk_raged", 2.6, 1, 3.4, "east"]
-  ]
+    ["iron_golem", 3, 1, 2.7, 240],
+    ["zombie_raged:swing@0.2", 3.9, 1, 0.7, 204],
+    ["husk_raged", 0.9, 1, 3.4, 71]
+  ],
+  "motes": [["rust", 3.9, 2.2, 0.7, 0.6, 26], ["rust", 0.9, 2.2, 3.4, 0.6, 26]]
 }

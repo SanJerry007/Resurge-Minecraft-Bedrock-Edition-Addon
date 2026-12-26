@@ -1,0 +1,13 @@
+{
+  "blocks": {"g": "grass_block", "f": "fire"},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "ggggggggg"],
+    [".........", ".f.f.....", "........."]
+  ],
+  "mobs": [
+    ["zombie", 1.5, 1, 1.5, "south"],
+    ["skeleton:bow", 3.5, 1, 1.5, "south"],
+    ["husk", 5.5, 1, 1.5, "south"],
+    ["zombie:iron_helmet", 7.5, 1, 1.5, "south"]
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "blocks": {"s": "snow", "i": "packed_ice"},
+  "blocks": {"s": "snow", "i": "packed_ice", "g": "grass_block", "a": ["snow_layer", {"height": 1}]},
   "floors": [
     ["sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss"],
     [".........", ".........", ".........", ".........", "....i...."],
@@ -7,7 +7,7 @@
   ],
   "mobs": [
     ["frostbite", 4, 1, 4, "south"],
-    ["player:iron_pickaxe", 6.4, 1, 2.6, "west"]
+    ["player:iron_pickaxe+swing@0.12", 5.7, 1, 3.1, 242]
   ],
   "rings": [[4, 1, 4, 4]]
 }

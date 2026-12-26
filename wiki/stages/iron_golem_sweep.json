@@ -1,14 +1,10 @@
 {
-  "blocks": {"g": "grass_block"},
+  "blocks": {"g": "grass_block", "p": "grass_path", "c": "cobblestone", "o": "oak_planks", "l": ["oak_log", {"pillar_axis": "y"}], "n": "glass", "h": ["hay_block", {"pillar_axis": "y"}]},
   "floors": [
-    ["gggggggg", "gggggggg", "gggggggg", "gggggggg", "gggggggg", "gggggggg", "gggggggg"]
+    ["ggggggggg", "ggggggggg", "ggpgggggg", "ggpgggggg", "ppppppppp", "ppppppppp", "ggpgggggg", "ggpgggggg"],
+    ["lcclccl..", ".........", ".........", ".........", ".........", ".........", ".........", "........."],
+    ["lnolonl..", ".........", ".........", ".........", ".........", ".........", ".........", "........."],
+    ["loolool..", ".........", ".........", ".........", ".........", ".........", ".........", "........."]
   ],
-  "mobs": [
-    ["iron_golem:attacking", 3, 1, 1.6, "south"],
-    ["zombie", 3, 1.7, 4.2, "north"],
-    ["zombie", 1, 1.4, 4, "north"],
-    ["zombie", 5.2, 1.5, 3.6, -120],
-    ["zombie:baby", 4.2, 1.9, 5.4, "north"]
-  ],
-  "motes": [["dust", 3, 1.6, 3.6, 1.2, 14]]
+  "mobs": [["iron_golem", 3.9, 1, 2.6, 180], ["zombie", 3.3, 3.2, 4.9, 8], ["husk", 0.8, 1.4, 4.6, 60], ["zombie", 3.0, 1.4, 7.1, 12], ["zombie", 5.6, 1.5, 6.5, 340], ["creeper", 6.9, 1, 4.2, 300]]
 }

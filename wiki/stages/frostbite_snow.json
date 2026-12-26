@@ -1,0 +1,16 @@
+{
+  "blocks": {"s": "snow", "g": "grass_block", "p": "ice", "d": "dirt", "w": "spruce_log", "l": "spruce_leaves", "n": ["snow_layer", {"height": 0}]},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "gggggpppg", "ggggppppg", "ggggpppgg", "ggggggggg"],
+    ["nnnnnnnnn", "nwnnnnnnn", "nnnnn...n", "nnnn....n", "nnnn...nn", "nnnnnnnnn"],
+    ["lll......", "lwl......", "lll......", "", "", ""],
+    ["lll......", "lwl......", "lll......", "", "", ""],
+    [".l.......", "lll......", ".l.......", "", "", ""]
+  ],
+  "mobs": [
+    ["frostbite", 3.2, 1.1, 2.2, "south"],
+    ["frostbite:ice_ball", 5.2, 1, 3.2, 120],
+    ["frostbite:baby", 2.6, 1.1, 4.2, "east"],
+    ["frostbite", 6.9, 1.1, 1, 170]
+  ]
+}

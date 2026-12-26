@@ -1,0 +1,14 @@
+{
+  "blocks": {"g": "grass_block", "d": "coarse_dirt"},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "gggdggggg", "ggggddggg", "ggggggggg", "ggggggggg", "ggggggggg"]
+  ],
+  "mobs": [
+    ["player:iron_sword+swing@0.2", 4.2, 1, 5.2, 0],
+    ["zombie", 4.2, 1, 3.6, 180],
+    ["zombie", 1.0, 1, 1.6, 138],
+    ["zombie", 6.9, 1, 1.2, 214],
+    ["zombie", 8.2, 1, 4.2, 256],
+    ["zombie", 0.9, 1, 4.6, 100]
+  ]
+}

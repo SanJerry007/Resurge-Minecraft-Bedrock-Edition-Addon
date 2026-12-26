@@ -1,0 +1,11 @@
+{
+  "blocks": {"p": "prismarine_bricks", "r": "dark_prismarine", "s": "sea_lantern", "c": "prismarine", "w": "water"},
+  "floors": [
+    ["rrrrrrrrr", "rcccccccc", "rcpppcccc", "rcpspcccc", "rcpppcccc", "rcccccccc", "rcccccccc"],
+    ["wwwwwwwww", "wwwwwwwww", "wwp.....p", "ww.......", "ww.......", "ww.......", "wwp......"],
+    ["wwwwwwwww", "wwwwwwwww", "wws.....s", "ww.......", "ww.......", "ww.......", "wws......"],
+    ["wwwwwwwww", "wwwwwwwww", "wwp.....p", "ww.......", "ww.......", "ww.......", "wwp......"],
+    ["wwwwwwwww", "wwwwwwwww", "ww.......", "ww.......", "ww.......", "ww.......", "ww......."]
+  ],
+  "mobs": [["elder_guardian", 4.6, 1.5, 4.9, 130], ["guardian", 7.6, 1.7, 4.6, 140]]
+}

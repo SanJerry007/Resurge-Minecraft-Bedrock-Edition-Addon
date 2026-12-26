@@ -1,0 +1,10 @@
+{
+  "blocks": {"g": "grass_block", "i": "iron_block", "c": ["carved_pumpkin", {"minecraft:cardinal_direction": "south"}]},
+  "floors": [
+    ["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"],
+    [".......", "...i...", ".......", ".......", "......."],
+    [".......", "..iii..", ".......", ".......", "......."],
+    [".......", "...c...", ".......", ".......", "......."]
+  ],
+  "mobs": [["player:place@0.2", 1.6, 1, 3.9, 38]]
+}

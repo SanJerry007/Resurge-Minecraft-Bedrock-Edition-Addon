@@ -1,0 +1,22 @@
+{
+  "blocks": {"g": "grass_block", "t": ["torch", {"torch_facing_direction": "top"}], "s": "short_grass"},
+  "floors": [
+    ["gggggggggggg", "gggggggggggg", "gggggggggggg", "gggggggggggg", "gggggggggggg", "gggggggggggg", "gggggggggggg", "gggggggggggg", "gggggggggggg", "gggggggggggg"],
+    [".....s......", "t...........", "............", "..t.......s.", "............", "t...........", "...t........", ".........s..", ".t...t......", "........t..."]
+  ],
+  "mobs": [
+    ["player:iron_sword", 5.6, 1, 5.2, 50],
+    ["zombie", 7.2, 0.3, 0.9, 195],
+    ["skeleton", 9.1, 0.5, 0.6, 205],
+    ["zombie", 8.6, 0.9, 3.4, 235],
+    ["zombie", 10.9, 0.35, 1.5, 225],
+    ["skeleton", 11.1, 0.7, 3.6, 250]
+  ],
+  "motes": [
+    ["dust", 7.2, 1.3, 0.9, 0.5, 14],
+    ["dust", 9.1, 1.3, 0.6, 0.5, 14],
+    ["dust", 8.6, 1.2, 3.4, 0.5, 10],
+    ["dust", 10.9, 1.3, 1.5, 0.5, 14],
+    ["dust", 11.1, 1.3, 3.6, 0.5, 14]
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "blocks": {"t": "tuff_bricks", "c": "chiseled_tuff_bricks", "p": "polished_tuff", "u": "waxed_oxidized_cut_copper", "b": ["waxed_copper_bulb", {"lit": true}]},
+  "floors": [
+    ["ttttttttt", "ttttptttt", "tttpttttp", "ttputttpt", "tpttttput", "tttttpttt"],
+    ["ppppppppp", "p........", "p........", "p........", "p........", "p........"],
+    ["tttbttbtt", "t........", "t........", "b........", "t........", "t........"],
+    ["ccccccccc", "c........", "c........", "c........", "c........", "c........"]
+  ],
+  "mobs": [["breeze", 2.6, 1, 2.6, 110], ["player:bow", 7.4, 1, 4.3, 290], ["arrow", 5.0, 2.4, 3.45, 110]]
+}

@@ -1,6 +1,0 @@
-{
-  "blocks": {"g": "grass_block"},
-  "floors": [["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]],
-  "mobs": [["player:iron_sword", 1, 1, 2.4, "east"], ["zombie_horse:rider", 6.6, 1, 2, "west"]],
-  "motes": [["dust", 7.6, 1.2, 2, 0.7, 10]]
-}

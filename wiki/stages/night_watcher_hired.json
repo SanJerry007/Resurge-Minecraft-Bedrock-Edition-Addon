@@ -1,15 +1,8 @@
 {
-  "blocks": {"g": "grass_block", "h": ["resurge:watch_lamp", {"resurge:keeper": "hired"}]},
+  "blocks": {"g": "grass_block", "p": "grass_path", "h": ["resurge:watch_lamp", {"resurge:keeper": "hired"}]},
   "floors": [
-    ["gggggg", "gggggg", "gggggg", "gggggg", "gggggg"],
-    ["......", "......", ".h....", "......", "......"]
+    ["ggggggg", "ggggggg", "gggpppp", "ggggggg", "ggggggg"],
+    [".......", ".h.....", ".......", ".......", "......."]
   ],
-  "mobs": [
-    ["player", 4.2, 1, 2, "west"],
-    ["night_watcher", 1.4, 1, 3.5, "south"]
-  ],
-  "motes": [
-    ["frost", 1.4, 2.2, 3.5, 0.7, 14]
-  ],
-  "yaw": 135
+  "mobs": [["night_watcher", 1.5, 1, 3.1, 125], ["player", 5.9, 1, 2.6, 100]]
 }

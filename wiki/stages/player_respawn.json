@@ -1,12 +1,14 @@
 {
-  "blocks": {"g": "grass_block", "o": "oak_log", "v": "oak_leaves", "c": "cobblestone"},
+  "blocks": {"p": "oak_planks", "w": "cobblestone", "o": "oak_log", "b": ["bed", {"direction": 2, "head_piece_bit": false}], "h": ["bed", {"direction": 2, "head_piece_bit": true}], "c": "crafting_table", "g": "grass_block"},
   "floors": [
-    ["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"],
-    [".o.....", ".......", ".......", ".......", ".......", ".......", "......."],
-    [".o.....", ".......", ".......", ".......", ".......", ".......", "......."],
-    ["vvv....", "vvv....", ".......", ".......", ".......", ".......", "......."],
-    [".v.....", ".......", ".......", ".......", ".......", ".......", "......."]
+    ["pppppgg", "pppppgg", "pppppgg", "pppppgg", "ggggggg", "ggggggg"],
+    ["owwwo..", "wh..c..", "wb.....", "w......", "o......", "......."],
+    ["owwwo..", "w......", "w......", "w......", "o......", "......."],
+    ["owwwo..", "w......", "w......", "w......", "o......", "......."]
   ],
-  "mobs": [["player", 3.6, 1, 3.6, "south"], ["zombie", 6.2, 1, 2, "west"]],
-  "motes": [["ash", 3.6, 1.9, 3.6, 0.7, 16]]
+  "mobs": [
+    ["player", 2.6, 1, 2.2, 135],
+    ["zombie:swing@0.12", 2.7, 1, 4.1, 357],
+    ["zombie", 5.2, 1, 2.8, 283]
+  ]
 }

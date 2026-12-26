@@ -604,6 +604,8 @@ def all_recipes(c):
 @template('Moon table')
 def moon_table(c):
     """{{Moon table|label=reference|label=pct reference|blood=no}}: a row for every value that follows the moon. blood=no where a blood moon cannot be."""
+    if c.args:
+        raise Broken(f'{c.args[0]}: a row of the moon table is <label without links>=<reference>')
     last = 5 if c.kw.pop('blood', '') == 'no' else 6
     rows = [[c.text(label), *pack.moon_row(ref, c.page.id)[:last]] for label, ref in c.kw.items()]
     head = [f'{pictures.icon("moon", "血月" if i == 5 else PHASES[(4 + i) % 8], size=24)}<br>{c.text(name)}' for i, name in enumerate(LEVELS[:last])]
@@ -873,11 +875,15 @@ def shots(c, default, size):
 
 
 def per_state(found, fmt):
-    """Values with the state they belong to, one per line, the grown one before the young one."""
-    if len(found) == 1:
+    """Values with the state they belong to, one per line, the grown one before the young one. States of two words get a line each."""
+    if len(found) == 1 and not any(found[0][1]):
         return fmt(found[0][0])
-    states = lambda s: '、'.join(dict.fromkeys(x for x in s if x)) or '平时'
-    return '<br>'.join(f'{states(s)}：{fmt(v)}' for v, s in sorted(found, key=lambda x: '幼年' in ''.join(x[1])))
+    plain = '成年' if any('幼年' in s for _, s in found) else '平时'
+    lines = []
+    for v, s in sorted(found, key=lambda x: '幼年' in ''.join(x[1])):
+        states = list(dict.fromkeys(x or plain for x in s))
+        lines += [(x, v) for x in states] if '，' in ''.join(states) else [('、'.join(states), v)]
+    return '<br>'.join(f'{s}：{fmt(v)}' for s, v in lines)
 
 
 CLASSES = [('undead', '亡灵生物'), ('arthropod', 'mcw:节肢生物|节肢生物'), ('illager', '灾厄村民')]

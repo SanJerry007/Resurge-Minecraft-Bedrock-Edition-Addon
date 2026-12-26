@@ -1,45 +1,10 @@
 {
-  "blocks": {
-    "s": "snow",
-    "i": "packed_ice"
-  },
+  "blocks": {"s": "snow", "i": "packed_ice"},
   "floors": [
-    [
-      "ssssssss",
-      "ssssssss",
-      "ssssssss",
-      "ssssssss",
-      "ssssssss"
-    ],
-    [
-      "i.......",
-      "",
-      "",
-      "",
-      ""
-    ],
-    [
-      "i.......",
-      "",
-      "",
-      "",
-      ""
-    ]
+    ["sssssssss", "sssssssss", "sssssssss", "sssssssss", "sssssssss"],
+    ["i........", "", "", "", ""],
+    ["i........", "", "", "", ""]
   ],
-  "mobs": [
-    [
-      "frostbite:ice_ball",
-      1.4,
-      1,
-      2.6,
-      "east"
-    ],
-    [
-      "player",
-      6,
-      1,
-      2.4,
-      "west"
-    ]
-  ]
+  "mobs": [["frostbite:ice_ball+swing@0.12", 1.4, 1, 2.6, 88], ["player", 7, 1, 2.3, 268]],
+  "items": [["ice_ball", 4.4, 2.4, 2.4]]
 }

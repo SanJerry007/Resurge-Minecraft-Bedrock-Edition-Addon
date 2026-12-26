@@ -1,0 +1,12 @@
+{
+  "blocks": {"g": "grass_block", "d": "dirt", "s": "sand", "t": "short_grass", "p": "poppy", "o": "oxeye_daisy", "y": "dandelion", "f": "fern"},
+  "floors": [
+    ["ddddddddd", "ddddddddd", "ddddddddd", "ddddddddd", "ddddddddd", "ddddddddd"],
+    ["gssgggggg", "ggsssgggg", "ggggssggg", "gggggsssg", "ggggggggg", "ggggggggg"],
+    ["t...pt..y", ".t...t...", "..t.....t", ".t.o....t", "...t.t.t.", "t.p..o.t."]
+  ],
+  "mobs": [
+    ["husk_raged", 7, 2, 3, 95],
+    ["husk_raged", 3.2, 2, 1.1, 115]
+  ]
+}

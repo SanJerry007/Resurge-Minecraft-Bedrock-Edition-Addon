@@ -7,9 +7,8 @@
     ["wwwwwww", "wwwwwww", "wwwwwww", "wwwwwww", "wwwwwww"]
   ],
   "mobs": [
-    ["drowned_raged", 3, 1.6, 2, "south"],
-    ["drowned_raged", 0.8, 1.2, 3.2, "south"],
+    ["drowned_raged:swing@0.3", 3, 1.7, 2.3, "south"],
     ["boat", 3, 3.7, 2, "east"],
-    ["player", 3, 3.75, 2, "south"]
+    ["player", 3, 3.75, 2, "east"]
   ]
 }

@@ -1,52 +1,15 @@
 {
-  "blocks": {
-    "g": "grass_block",
-    "c": "cobblestone"
-  },
+  "blocks": {"g": "grass_block", "c": "cobblestone"},
   "floors": [
-    [
-      "ggggggg",
-      "ggggggg",
-      "ggggggg",
-      "ggggggg",
-      "ggggggg"
-    ],
-    [
-      "cccccc.",
-      "",
-      "",
-      "",
-      ""
-    ],
-    [
-      "cccccc.",
-      "",
-      "",
-      "",
-      ""
-    ],
-    [
-      "cccccc.",
-      "",
-      "",
-      "",
-      ""
-    ]
+    ["ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg", "ggggggg"],
+    ["ccccc.."],
+    ["ccccc.."],
+    ["ccccc.."]
   ],
   "mobs": [
-    [
-      "zombie_horse",
-      2.6,
-      1,
-      2,
-      "north"
-    ],
-    [
-      "zombie:iron_spear",
-      4.6,
-      1,
-      2.6,
-      "south"
-    ]
-  ]
+    ["zombie_horse:rear@0.35", 2.3, 1, 2.2, 0],
+    ["zombie:iron_spear+thrown@1.2", 2.6, 1, 5, 0],
+    ["player:iron_sword", 5.4, 1, 3.4, 250]
+  ],
+  "motes": [["dust", 2.3, 2, 1.25, 1.3, 45]]
 }

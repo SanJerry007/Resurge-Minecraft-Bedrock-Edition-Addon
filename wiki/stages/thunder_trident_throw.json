@@ -1,12 +1,12 @@
 {
-  "blocks": {"s": "sand", "w": "water"},
+  "blocks": {"g": "grass_block"},
   "floors": [
-    ["ssssssss", "ssssssss", "ssssssss", "ssssssss", "ssssssss", "ssssssss"],
-    ["...wwwww", "...wwwww", "..wwwwww", "..wwwwww", "...wwwww", "....wwww"]
+    ["gggggggg", "gggggggg", "gggggggg", "gggggggg", "gggggggg"]
   ],
   "mobs": [
-    ["player:thunder_trident", 0.6, 1, 3.4, "east"],
-    ["drowned_raged:trident", 5.4, 1, 1.6, -120],
-    ["drowned_raged:trident", 6.4, 1, 3.8, -100]
-  ]
+    ["player:swing@0.1", 1.3, 1, 3.2, 72.7],
+    ["zombie", 5.8, 1, 1.8, 252.7]
+  ],
+  "items": [["resurge:thunder_trident", 5.3, 2.1, 2.3]],
+  "bolts": [[5.8, 1, 1.8, 5]]
 }

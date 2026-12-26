@@ -1,14 +1,15 @@
 {
-  "blocks": {"g": "grass_block", "p": "grass_path", "c": "coarse_dirt", "l": "oak_leaves", "o": "oak_log"},
+  "blocks": {"g": "grass_block", "p": "grass_path", "c": "coarse_dirt", "l": "oak_leaves", "o": "oak_log", "s": "short_grass"},
   "floors": [
-    ["ggggggggg", "ggggggggg", "gpppppppg", "ggppppppg", "ggggggggg", "ggggggggg"],
-    ["..l......", "", "", "", "", ""]
+    ["gggggggg", "gppggggg", "gpppgggg", "ggpppggg", "gggpppgg", "ggggpppg", "gggggggg"],
+    ["l...s...", "", "", "s.......", "", "", ".s......"]
   ],
   "mobs": [
-    ["player", 7.6, 1, 2.4, "west"],
-    ["zombie_raged:iron_sword", 4.4, 1, 1.8, "east"],
-    ["husk_raged", 3, 1, 3, "east"],
-    ["zombie_raged", 2.8, 1, 4.2, "east"],
-    ["zombie_raged", 1, 1, 2.2, "east"]
-  ]
+    ["player", 6, 1, 5.2, 135],
+    ["zombie_raged:iron_sword", 4.1, 1, 2.7, 143],
+    ["husk_raged", 2.1, 1, 3.6, 112],
+    ["zombie_raged", 1.6, 1, 1.4, 131],
+    ["frostbite_raged", 4.2, 1, 0.6, 159]
+  ],
+  "motes": [["rust", 4.1, 2.2, 2.7, 0.6, 26], ["rust", 2.1, 2.2, 3.6, 0.6, 26], ["rust", 1.6, 2.2, 1.4, 0.6, 22], ["rust", 4.2, 2.2, 0.6, 0.6, 22]]
 }

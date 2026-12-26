@@ -1,0 +1,11 @@
+{
+  "blocks": {"d": "dark_oak_planks", "l": "dark_oak_log", "b": "birch_planks", "k": "bookshelf", "r": "red_carpet", "t": ["torch", {"torch_facing_direction": "north"}]},
+  "floors": [
+    ["dddddddd", "dddddddd", "dddddddd", "dddddddd", "dddddddd", "dddddddd", "dddddddd"],
+    ["lbbkkbbl", "b.......", "b.rrrrr.", "k.rrrrr.", "k.rrrrr.", "b.......", "l......."],
+    ["lbbkkbbl", "b.......", "b.......", "k.......", "k.......", "b.......", "l......."],
+    ["lbbbbbbl", "b.t...t.", "b.......", "b.......", "b.......", "b.......", "l......."],
+    ["lddddddl", "d.......", "d.......", "d.......", "d.......", "d.......", "l......."]
+  ],
+  "mobs": [["evocation_illager", 3.6, 1.06, 2.6, 150], ["vindicator", 2.2, 1, 5.2, 120], ["vindicator", 6.4, 1.06, 2.9, 165]]
+}

@@ -1,0 +1,10 @@
+{
+  "blocks": {"s": "sand", "b": "sandstone", "c": "cactus", "d": "deadbush"},
+  "floors": [
+    ["bbbbbb", "bbbbbb", "bbbbbb", "bbbbbb", "bbbbbb", "bbbbbb"],
+    ["ssssss", "ssssss", "ssssss", "ssssss", "ssssss", "ssssss"],
+    ["c....d", "......", "......", "......", "d.....", "......"],
+    ["c....."]
+  ],
+  "mobs": [["husk:fallen", 3.2, 2, 4.9, "east"], ["husk:fall_zombie@1.47", 3.2, 2, 2.9, "east"], ["husk_raged", 3.2, 2, 0.9, "east"]]
+}

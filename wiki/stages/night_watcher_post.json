@@ -1,20 +1,10 @@
 {
-  "blocks": {"g": "grass_block", "b": "stone_bricks", "c": "cobblestone", "k": "chiseled_stone_bricks", "l": ["resurge:watch_lamp", {"resurge:keeper": "own"}], "p": "spruce_planks"},
+  "blocks": {"b": "stone_bricks", "m": "mossy_stone_bricks", "k": "cracked_stone_bricks", "s": ["stone_brick_slab", {"minecraft:vertical_half": "bottom"}], "h": ["resurge:watch_lamp", {"resurge:keeper": "hired"}]},
   "floors": [
-    ["gggggggggggggggggg", "gggggggggggggggggg", "gggggggggggggggggg", "gggggggggggggggggg", "gggggggggggggggggg", "gggggggggggggggggg", "gggggggggggggggggg", "gggggggggggggggggg", "gggggggggggggggggg"],
-    ["..................", ".ccccccc..........", ".c.....c..........", ".c.....c..........", ".c.....c..........", ".c.....c..........", ".c.....c..........", ".ccccccc..........", ".................."],
-    ["..................", ".ccccccc..........", ".c.....c..........", ".c.....c..........", ".c.....c..........", ".c.....c..........", ".c.....c..........", ".ccccccc..........", ".................."],
-    ["..................", ".bbbbbbb..........", ".b.....b..........", ".b.....b..........", ".b.....b..........", ".b.....b..........", ".b.....b..........", ".bbbbbbb..........", ".................."],
-    ["kbbbbbbbk.........", "bpppppppb.........", "bpppppppb.........", "bpppppppb.........", "bpppppppb.........", "bpppppppb.........", "bpppppppb.........", "bpppppppb.........", "kbbbbbbbk........."],
-    ["b.b.b.b.b.........", "..................", "b.......b.........", "...bbb............", "b..bbb..b.........", "...bbb............", "b.......b.........", "..................", "b.b.b.b.b........."],
-    ["..................", "..................", "..................", "...bbb............", "...bbb............", "...bbb............", "..................", "..................", ".................."],
-    ["..................", "..................", "..................", "..................", "....l.............", "..................", "..................", "..................", ".................."]
+    ["bbmbb", "bbbbb", "kbbbb", "bbbmb"],
+    ["bbbbb", "mbbbk", "bbbbb", "bkbbb"],
+    ["sssss", "sh...", "s....", "s...."]
   ],
-  "mobs": [
-    ["night_watcher", 8, 5, 5, 80],
-    ["arrow", 11.2, 4.4, 5.4, 85],
-    ["zombie", 14.6, 1, 6.4, "west"],
-    ["skeleton", 16.4, 1, 4, "west"],
-    ["zombie:baby", 14, 1, 2.6, "west"]
-  ]
+  "mobs": [["night_watcher:draw@1.4", 3.9, 2, 2.3, 104], ["arrow", 6.3, 2.2, 2.95, 104], ["zombie", 9.2, 0, 3.6, 284], ["skeleton", 9.6, 0, 0.6, 265], ["zombie", 7.6, 0, 6.0, 305]],
+  "night": ""
 }

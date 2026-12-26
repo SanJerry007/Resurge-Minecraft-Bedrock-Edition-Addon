@@ -1,12 +1,7 @@
 {
   "blocks": {"g": "grass_block"},
   "floors": [
-    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]
+    ["ggggg", "ggggg", "ggggg", "ggggg", "ggggg", "ggggg", "ggggg"]
   ],
-  "mobs": [
-    ["night_watcher", 1, 1, 2, "east"],
-    ["arrow", 4.4, 2.4, 2, 90],
-    ["player:iron_sword", 7, 1, 2, "west"]
-  ],
-  "yaw": 135
+  "mobs": [["night_watcher:draw@1.4", 3.1, 1, 0.6, 190], ["arrow", 2.75, 2.4, 2.45, 190], ["player:shield+blocking", 2.25, 1, 5.3, 10]]
 }

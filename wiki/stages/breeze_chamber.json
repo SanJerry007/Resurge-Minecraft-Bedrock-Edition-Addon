@@ -1,0 +1,10 @@
+{
+  "blocks": {"t": "tuff_bricks", "c": "chiseled_tuff_bricks", "p": "polished_tuff", "s": "trial_spawner", "u": "waxed_oxidized_cut_copper", "b": ["waxed_copper_bulb", {"lit": true}], "k": "chiseled_tuff"},
+  "floors": [
+    ["ttttttttt", "ttkkktttt", "ttkpktutp", "ttkkkttpt", "tpttttptt", "tttutpttt", "ttttpttut", "tttpttttp"],
+    ["ppppppppp", "p........", "p..s.....", "p........", "p........", "p........", "p........", "p........"],
+    ["ttttbtttt", "t........", "t........", "t........", "b........", "t........", "t........", "t........"],
+    ["ccccccccc", "c........", "c........", "c........", "c........", "c........", "c........", "c........"]
+  ],
+  "mobs": [["breeze", 5.7, 1, 3.4, 150], ["player:iron_sword", 4.6, 1, 6.6, 20]]
+}

@@ -1,0 +1,17 @@
+{
+  "blocks": {
+    "c": "cobbled_deepslate", "p": "oak_planks", "l": ["lantern", {"hanging": false}], "t": "crafting_table",
+    "h": ["chest", {"minecraft:cardinal_direction": "south"}],
+    "b": ["bed", {"direction": 2, "head_piece_bit": true}], "f": ["bed", {"direction": 2, "head_piece_bit": false}]
+  },
+  "floors": [
+    ["cccccccc", "cccccccc", "cccccccc", "cccccccc", "cccccccc", "cccccccc"],
+    ["cccccccc", "cppppppp", "cppppppp", "cppppppp", "cppppppp", "cppppppp"],
+    ["cccccccc", "cppppppp", "cpht..b.", "cp....f.", "cp......", "cp......"],
+    ["cccccccc", "cppppppp", "cp.l....", "cp......", "cp......", "cp......"],
+    ["cccccccc", "cppppppp", "cp......", "cp......", "cp......", "cp......"],
+    ["cccccccc", "cppppppp", "cppppp..", "cppp....", "cpp.....", "cp......"],
+    ["cccccccc", "cccccc..", "cccc....", "ccc.....", "cc......", "c......."]
+  ],
+  "mobs": [["player:iron_sword", 5, 2, 4.4, 160]]
+}

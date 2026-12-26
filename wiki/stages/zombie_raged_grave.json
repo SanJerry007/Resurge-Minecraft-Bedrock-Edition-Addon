@@ -3,8 +3,8 @@
   "floors": [
     ["......", "......", "..e...", "..e...", "......"],
     ["gggpgg", "gpgggg", "gg.ggg", "gg.gpg", "ggggcg"],
-    ["f.....", "..s...", "....f.", "", ""]
+    ["f.....", "..s...", "", "", "f....."]
   ],
-  "mobs": [["zombie_raged:zombie_leather_chestplate", 2.5, 0.9, 3, 140], ["player", 4.2, 2, 4.4, 310]],
-  "motes": [["dust", 2.5, 2.2, 3, 0.7, 22]]
+  "mobs": [["zombie_raged:zombie_leather_chestplate", 2.4, 1, 3.1, 95], ["player", 5.1, 2, 2.6, 260]],
+  "motes": [["dust", 2.4, 2.4, 3.1, 0.7, 22]]
 }

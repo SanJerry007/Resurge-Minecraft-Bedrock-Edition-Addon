@@ -1,7 +1,7 @@
 {
   "blocks": {"g": "grass_block"},
   "floors": [["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]],
-  "mobs": [["drowned_raged:trident", 0.6, 1, 3, "south"], ["player", 8, 1, 5.4, 300]],
+  "mobs": [["drowned_raged:trident", 0.6, 1, 3, 108], ["player", 8, 1, 5.4, 300]],
   "rings": [[5, 1, 3, 3]],
   "bolts": [[5, 1, 3, 5]]
 }

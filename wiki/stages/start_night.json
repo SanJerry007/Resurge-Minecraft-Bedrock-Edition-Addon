@@ -1,0 +1,19 @@
+{
+  "blocks": {
+    "p": "oak_planks", "c": "cobblestone", "l": "oak_log",
+    "d": ["wooden_door", {"minecraft:cardinal_direction": "west", "upper_block_bit": false}], "D": ["wooden_door", {"minecraft:cardinal_direction": "west", "upper_block_bit": true}],
+    "t": ["torch", {"torch_facing_direction": "west"}]
+  },
+  "floors": [
+    ["lccl.", "c..c.", "c..d.", "lccl."],
+    ["lppl.", "p..pt", "p..D.", "lppl."],
+    ["pppp.", "pppp.", "pppp.", "pppp."]
+  ],
+  "mobs": [
+    ["player:stone_sword", 6, 0, 2.2, 75],
+    ["zombie", 9.6, 0, 1.6, -100],
+    ["zombie:baby", 9.7, 0, -0.5, -110],
+    ["skeleton", 11.6, 0, -0.8, -110]
+  ],
+  "night": "亏凸月"
+}

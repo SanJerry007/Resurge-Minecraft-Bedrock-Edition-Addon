@@ -1,0 +1,13 @@
+{
+  "blocks": {"s": "snow", "i": "packed_ice"},
+  "floors": [
+    ["sssssss", "sssssss", "sssssss", "sssssss", "sssssss"],
+    ["ii.....", "i......", "", "", ""],
+    ["i......", "", "", "", ""]
+  ],
+  "mobs": [
+    ["frostbite_raged", 1.6, 1, 2.4, 100],
+    ["snow_golem", 5, 1, 3, 280]
+  ],
+  "motes": [["rust", 1.6, 2.2, 2.4, 0.5, 20], ["rust", 1.6, 1.3, 2.4, 0.4, 8]]
+}

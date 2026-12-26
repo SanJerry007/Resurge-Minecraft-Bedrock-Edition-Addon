@@ -1,0 +1,14 @@
+{
+  "blocks": {"s": "snow", "m": "mud", "a": "sand"},
+  "floors": [
+    ["sssmmmaaa", "sssmmmaaa", "sssmmmaaa", "sssmmmaaa"]
+  ],
+  "mobs": [
+    ["skeleton_horse", 1.3, 1, 1.6, 200],
+    ["stray:iron_helmet+aim_left@0.4", 1.37, 1.62, 1.41, 200],
+    ["skeleton_horse", 4.3, 1, 1.6, 200],
+    ["bogged:iron_helmet+aim_left@0.4", 4.37, 1.62, 1.41, 200],
+    ["skeleton_horse", 7.3, 1, 1.6, 200],
+    ["parched:iron_helmet+aim_left@0.4", 7.37, 1.62, 1.41, 200]
+  ]
+}

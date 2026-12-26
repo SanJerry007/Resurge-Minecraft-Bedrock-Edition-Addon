@@ -1,0 +1,19 @@
+{
+  "blocks": {"g": "grass_block"},
+  "floors": [
+    ["ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg", "ggggggggg"]
+  ],
+  "mobs": [
+    ["player:iron_sword", 7.2, 1, 3, 255],
+    ["zombie:iron_helmet+fallen", 4.4, 1, 3.6, 80],
+    ["zombie:fallen", 1.4, 1, 1.5, 120],
+    ["skeleton:fallen", 4.2, 1, 1, 160],
+    ["spider:fallen", 1.3, 1, 3.9, 60],
+    ["zombie:fallen", 2.6, 1, 6, 100]
+  ],
+  "items": [
+    ["resurge:moon_debris", 4.6, 1, 4.9],
+    ["resurge:moon_debris", 5.7, 1, 4.6],
+    ["resurge:moon_debris", 5.4, 1, 5.7]
+  ]
+}

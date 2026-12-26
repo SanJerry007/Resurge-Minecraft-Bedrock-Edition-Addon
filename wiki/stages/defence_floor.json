@@ -1,0 +1,20 @@
+{
+  "blocks": {"g": "grass_block", "e": "dirt", "c": "cobblestone", "t": "crafting_table", "s": "short_grass"},
+  "floors": [
+    ["gggggeeeeee", "gggggeeeeee", "gggggeeeeee", "gggggeeeeee"],
+    [".s...eeeeee", ".....eeeeee", "........eee", "s.........."],
+    [".....eeeeee", ".....eeeeee", ".........ee", "..........."],
+    [".....gccccc", ".....gceeee", ".....gce..e", "..........."],
+    ["......ccccc", "......c...t", "......c....", "..........."],
+    ["......ccccc", "......c....", "......c....", "..........."],
+    ["......ccccc", "......c....", "......c....", "..........."]
+  ],
+  "mobs": [
+    ["zombie:swing@0.2", 8.4, 2, 2.6, 60],
+    ["zombie", 6.7, 1, 2.6, "east"],
+    ["zombie", 4.7, 1, 2.6, "east"],
+    ["zombie", 2.7, 1, 2.2, 100],
+    ["player:iron_sword", 8.5, 4, 1.5, 175]
+  ],
+  "motes": [["dust", 9.2, 3.6, 2.6, 0.4, 10]]
+}

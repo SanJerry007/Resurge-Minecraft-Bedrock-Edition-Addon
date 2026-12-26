@@ -1,0 +1,23 @@
+{
+  "blocks": {
+    "g": "grass_block", "s": "short_grass", "p": "oak_planks", "o": "oak_log", "c": "cobblestone", "w": "crafting_table", "l": ["lantern", {"hanging": true}],
+    "f": ["furnace", {"minecraft:cardinal_direction": "south"}], "h": ["chest", {"minecraft:cardinal_direction": "south"}],
+    "A": ["bed", {"direction": 2, "head_piece_bit": true}], "B": ["bed", {"direction": 2, "head_piece_bit": false}],
+    "t": ["torch", {"torch_facing_direction": "north"}],
+    "D": ["wooden_door", {"door_hinge_bit": false, "minecraft:cardinal_direction": "east", "open_bit": false, "upper_block_bit": false}],
+    "U": ["wooden_door", {"door_hinge_bit": false, "minecraft:cardinal_direction": "east", "open_bit": false, "upper_block_bit": true}]
+  },
+  "floors": [
+    ["ggggggggg", "ggggggggg", "ggggppppp", "ggggppppp", "ggggppppp", "ggggppppp", "ggggggggg"],
+    ["", "...cccccc", "...cwfhA.", "...c...B.", "...D.....", "...c.....", ".s......."],
+    ["", "...cppppp", "...p.t...", "...p.....", "...U.....", "...p....."],
+    ["", "...cppppp", "...p.....", "...p.....", "...p.....", "...p....."],
+    ["", "...pppppp", "...pppppp", "...ppp...", "...pp....", "...pp...."]
+  ],
+  "mobs": [
+    ["player:iron_sword", 6.2, 1, 4.6, 262],
+    ["zombie", 2, 1, 6.3, 42],
+    ["zombie", 1.3, 1, 4.6, 92],
+    ["spider", 6.4, 5, 2, 165]
+  ]
+}
