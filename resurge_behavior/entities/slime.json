@@ -125,6 +125,15 @@
 			}
 		},
 		"component_groups": {
+			"resurge:still": { // 不自己跳，往哪跳归脚本管
+				"minecraft:behavior.timer_flag_1": {
+					"priority": 0,
+					"cooldown_range": { "min": 0, "max": 0 },
+					"duration_range": { "min": 60, "max": 60 },
+					"control_flags": ["move", "look", "jump"]
+				},
+				"minecraft:timer": { "looping": false, "time": 2, "time_down_event": { "event": "resurge:stir" } } // 脚本中途断了，它自己缓过来
+			},
 			"minecraft:slime_aggressive": {
 				"minecraft:movement.jump": {
 					"jump_delay": [
@@ -297,6 +306,8 @@
 			}
 		},
 		"events": {
+			"resurge:still": { "add": { "component_groups": ["resurge:still"] } },
+			"resurge:stir": { "remove": { "component_groups": ["resurge:still"] } },
 			"minecraft:become_aggressive": {
 				"add": {
 					"component_groups": [
