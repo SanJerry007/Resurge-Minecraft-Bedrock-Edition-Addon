@@ -1,11 +1,13 @@
 // 亡灵：死而复生，和满月、血月里的狂暴。狂暴骷髅自己的本事在 raged_skeleton.js。
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
+import { TONE, motes } from '../core/fx.js';
 import { alive } from '../core/health.js';
-import { lying } from '../core/mind.js';
+import { during, lying } from '../core/mind.js';
 import { isRageNight } from '../core/moon.js';
 import { secondLife, spend } from '../core/second_life.js';
 import { everywhere } from '../core/senses.js';
+import { above } from '../core/space.js';
 
 const REBIRTH = CONFIG.rebirth;
 const CALM = ['minecraft:zombie', 'minecraft:husk', 'minecraft:frostbite', 'minecraft:drowned', 'minecraft:skeleton'];
@@ -74,10 +76,13 @@ world.afterEvents.entityHurt.subscribe(({ hurtEntity: mob, damageSource }) => {
   system.runTimeout(() => { if (mob.isValid) mob.triggerEvent('resurge:called'); }, 23);
 });
 
-const HUNTING = { // 猎杀开始的那一声，压得很低
+// ---- 猎杀：低低地吼一声，这几秒里身上一直往下掉锈红的碎屑 ----
+const HUNTING = {
   'resurge:zombie_raged': 'mob.zombie_raged.say', 'resurge:husk_raged': 'mob.husk_raged.ambient', 'resurge:frostbite_raged': 'mob.frostbite.ambient', 'resurge:drowned_raged': 'mob.drowned_raged.say',
 };
-world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
-  if (eventId === 'resurge:undying') spend(entity);
-  if (eventId === 'resurge:hunt_mode') entity.dimension.playSound(HUNTING[entity.typeId], entity.location, { pitch: 0.6, volume: 2 });
+world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity: mob, eventId }) => {
+  if (eventId === 'resurge:undying') spend(mob);
+  if (eventId !== 'resurge:hunt_mode') return;
+  mob.dimension.playSound(HUNTING[mob.typeId], mob.location, { pitch: 0.6, volume: 2 });
+  during(mob, CONFIG.hunt.seconds * 20, (n) => { if (n % 8 === 0) motes(mob.dimension, above(mob.location, 1.3), TONE.rust, 2, 0.4); });
 });

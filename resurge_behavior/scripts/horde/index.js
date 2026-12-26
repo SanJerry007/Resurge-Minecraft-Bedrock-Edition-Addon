@@ -6,7 +6,7 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { bagCount, dropBag, openBag } from '../core/bag.js';
-import { isBusy } from '../core/body.js';
+import { act, isBusy } from '../core/body.js';
 import { alive, beforeHurt } from '../core/health.js';
 import { lying } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
@@ -60,7 +60,10 @@ system.runInterval(() => {
       let group = groups.get(best.id);
       if (!group) groups.set(best.id, group = { target: best, members: [] });
       group.members.push(s);
-      if (s.tierName === 'raged' && now >= s.hunt && Math.random() < HUNT.chance_per_second[level] * SQUAD.think_seconds) mob.triggerEvent('resurge:hunt_mode');
+      if (s.tierName === 'raged' && now >= s.hunt && Math.random() < HUNT.chance_per_second[level] * SQUAD.think_seconds) {
+        mob.triggerEvent('resurge:hunt_mode');
+        act(mob, best.entity.getHeadLocation(), undefined, HUNT.stare_ticks); // 先停下来盯住你，再扑上去
+      }
     }
     for (const { target, members } of groups.values()) assignSquads(dim, members, target, level);
   }
