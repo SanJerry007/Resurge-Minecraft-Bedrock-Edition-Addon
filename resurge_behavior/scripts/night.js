@@ -43,7 +43,7 @@ function pick(mobs) {
   return mobs.find(([, weight]) => (roll -= weight) < 0)[0];
 }
 
-function localKind(dim, type, at) {
+export function localKind(dim, type, at) {
   const kinds = LOCAL[type], tags = kinds ? dim.getBiome(at)?.getTags() ?? [] : [];
   return kinds?.[tags.find((t) => kinds[t])] ?? type;
 }

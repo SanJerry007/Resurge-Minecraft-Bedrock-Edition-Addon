@@ -3,6 +3,7 @@
     python tools/structures.py
 """
 import math
+import random
 import re
 import struct
 from pathlib import Path
@@ -18,7 +19,8 @@ COLOR = {  # only for picture()
     'moonstone_bricks': (232, 226, 170), 'white_candle': (250, 240, 200), 'soul_lantern': (80, 220, 230), 'lantern': (255, 190, 80), 'watch_lamp': (140, 220, 255),
     'chest': (170, 110, 40), 'barrel': (140, 95, 50), 'crafting_table': (150, 100, 60), 'furnace': (90, 90, 90), 'bed': (50, 60, 160), 'ladder': (150, 115, 70),
     'spruce_planks': (115, 85, 48), 'spruce_stairs': (90, 62, 34), 'spruce_fence': (100, 72, 40), 'iron_bars': (150, 155, 155), 'iron_door': (210, 210, 210),
-    'lightning_rod': (200, 110, 80),
+    'lightning_rod': (200, 110, 80), 'gravestone': (150, 152, 160), 'coarse_dirt': (92, 66, 44), 'grass_block': (88, 122, 60), 'podzol': (96, 74, 40), 'gravel': (128, 124, 122),
+    'web': (225, 228, 230), 'dark_oak_log': (62, 48, 32), 'dark_oak_fence': (66, 44, 22),
 }
 
 
@@ -217,7 +219,66 @@ def watchtower():
     return b
 
 
-RUINS = [moon_altar, watchtower]
+def graveyard():
+    """A walled yard of graves in front of a small tomb. The dead wake in the dark."""
+    b, rng, end = Build(), random.Random(18), 16
+    b.fill((0, 1, 0), (end, 8, end), 'air')
+    for x in range(end + 1):
+        for z in range(end + 1):
+            b.set(x, 0, z, 'podzol' if rng.random() < 0.18 else 'grass_block')
+    # a broken wall with a gate
+    for i in range(end + 1):
+        for x, z in ((i, 0), (i, end), (0, i), (end, i)):
+            b.set(x, 0, z, 'cobblestone')
+            if i % 4 == 0:
+                b.fill((x, 1, z), (x, 2, z), BRICKS)
+                b.set(x, 3, z, 'stone_brick_slab', minecraft__vertical_half='bottom')
+            elif rng.random() < 0.85:
+                b.set(x, 1, z, 'cobblestone_wall')
+    b.fill((7, 1, 0), (9, 3, 0), 'air')
+    for x in (6, 10):
+        b.fill((x, 1, 0), (x, 3, 0), BRICKS)
+        b.set(x, 4, 0, 'soul_lantern', hanging=False)
+    for z in range(11):
+        b.set(8, 0, z, 'gravel')
+        b.set(rng.choice((7, 9)), 0, z, rng.choice(('gravel', 'cobblestone')))
+
+    def grave(x, z):
+        b.set(x, 1, z, 'resurge:gravestone', minecraft__cardinal_direction='north', resurge__asleep=True)
+        b.fill((x, 0, z - 2), (x, 0, z - 1), 'coarse_dirt')
+
+    for x in (2, 5, 11, 14):
+        for z in (5, 9):
+            grave(x, z)
+    # the tomb
+    b.fill((5, 0, 11), (11, 0, 16), 'deepslate_tiles')
+    b.fill((5, 1, 11), (11, 3, 16), BRICKS)
+    b.fill((6, 1, 12), (10, 3, 15), 'air')
+    for k in range(3):
+        for z in range(11, 17):
+            b.set(5 + k, 4 + k, z, 'stone_brick_stairs', weirdo_direction=STAIR['east'], upside_down_bit=False)
+            b.set(11 - k, 4 + k, z, 'stone_brick_stairs', weirdo_direction=STAIR['west'], upside_down_bit=False)
+            b.set(8, 7, z, 'stone_brick_slab', minecraft__vertical_half='bottom')
+        for z in (11, 16):
+            b.fill((6 + k, 4 + k, z), (10 - k, 4 + k, z), BRICKS)
+    b.set(8, 5, 11, MOONSTONE)
+    b.fill((8, 1, 11), (8, 2, 11), 'air')
+    grave(6, 15)
+    grave(10, 15)
+    b.chest(8, 1, 15, 'chests/graveyard', minecraft__cardinal_direction='north')
+    for x in (7, 9):
+        b.set(x, 1, 15, 'white_candle', candles=2, lit=False)
+    b.set(6, 3, 12, 'web')
+    b.set(10, 3, 15, 'web')
+    # a dead tree
+    b.fill((2, 1, 13), (2, 5, 13), 'dark_oak_log', pillar_axis='y')
+    b.set(3, 4, 13, 'dark_oak_log', pillar_axis='x')
+    for x, y, z in ((4, 4, 13), (4, 5, 13), (2, 6, 13), (1, 3, 13), (2, 5, 14)):
+        b.set(x, y, z, 'dark_oak_fence')
+    return b
+
+
+RUINS = [moon_altar, watchtower, graveyard]
 
 if __name__ == '__main__':
     for ruin in RUINS:

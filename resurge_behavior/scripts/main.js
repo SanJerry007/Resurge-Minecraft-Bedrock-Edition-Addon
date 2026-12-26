@@ -3,6 +3,7 @@ import './items.js';
 import './charms.js';
 import './night.js';
 import './commands.js';
+import './graves.js';
 import './horde/index.js';
 import './mobs/undead.js';
 import './mobs/zombie_villager.js';

@@ -7,8 +7,8 @@
 		"placement": {
 			"type": "minecraft:random_spread",
 			"salt": 20261225,
-			"spacing": 28,
-			"separation": 10,
+			"spacing": 24,
+			"separation": 8,
 			"spread_type": "linear"
 		},
 		"structures": [
@@ -18,6 +18,10 @@
 			},
 			{
 				"structure": "resurge:watchtower",
+				"weight": 1
+			},
+			{
+				"structure": "resurge:graveyard",
 				"weight": 1
 			}
 		]

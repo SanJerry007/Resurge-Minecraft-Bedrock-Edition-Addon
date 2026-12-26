@@ -86,6 +86,12 @@
 			"name": "哨塔",
 			"chests": ["watchtower", "watchtower_supply"],
 			"blocks": ["resurge:watch_lamp"]
+		},
+		"graveyard": {
+			"name": "墓地",
+			"chests": ["graveyard"],
+			"goods": ["blocks/grave"],
+			"blocks": ["resurge:gravestone"]
 		}
 	},
 	"mechanics": {

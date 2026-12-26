@@ -12,6 +12,9 @@
 		},
 		"resurge_watch_lamp_out": {
 			"textures": "textures/blocks/watch_lamp_out"
+		},
+		"resurge_gravestone": {
+			"textures": "textures/blocks/gravestone"
 		}
 	}
 }

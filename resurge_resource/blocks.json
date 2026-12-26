@@ -5,5 +5,8 @@
 	},
 	"resurge:watch_lamp": {
 		"sound": "lantern"
+	},
+	"resurge:gravestone": {
+		"sound": "stone"
 	}
 }

@@ -238,6 +238,23 @@ export default {
     "eclipse": { "seconds": 12, "heart_health": 20, "distance": [7, 11] }
   },
   "watcher": { "range": 28, "step": 4, "heal": 1, "forgive": 32 }, // 守夜人：看多远，离开灯多远，夜里每秒恢复多少生命，天亮后你离他多远才消气
+  "grave": { // 墓地里的坟，每座只醒一次
+    "range": 7, "light": 7, // 夜里走到这么近，坟上又没有灯照着，就可能醒
+    "chance": [0, 0.1, 0.2, 0.3, 0.5], // 每 1.5 秒醒来的概率，0 为叫不醒
+    "crowd": [0, 2, 3, 5, 8], // 周围已经有这么多亡灵时先不醒
+    "noise": 12, // 开箱子的动静传多远，听见的全会醒
+    "warn_ticks": 36, // 坟土抖动多久后爬出来
+    "stones": [ // 碑上的字写着里面是谁
+      { "text": "铁匠。盔甲是他自己打的。", "mobs": [{ "type": "minecraft:zombie", "gear": { "slot.weapon.mainhand": "iron_sword", "slot.armor.head": "iron_helmet", "slot.armor.chest": "iron_chestplate" } }] },
+      { "text": "弓手。箭袋随他下葬。", "mobs": [{ "type": "minecraft:skeleton", "gear": { "slot.armor.head": "leather_helmet" } }] },
+      { "text": "母亲和两个孩子。", "mobs": [{ "type": "minecraft:zombie" }, { "type": "minecraft:zombie", "event": "minecraft:as_baby" }, { "type": "minecraft:zombie", "event": "minecraft:as_baby" }] },
+      { "text": "矿工。手里还攥着镐。", "mobs": [{ "type": "minecraft:zombie", "gear": { "slot.weapon.mainhand": "iron_pickaxe" } }] },
+      { "text": "名字被人刮掉了。", "mobs": [{ "type": "resurge:zombie_raged" }] },
+      { "text": "兄弟俩，生前就爱打架。", "mobs": [{ "type": "minecraft:zombie", "gear": { "slot.weapon.mainhand": "stone_sword" } }, { "type": "minecraft:zombie", "gear": { "slot.weapon.mainhand": "wooden_axe" } }] },
+      { "text": "渔夫。三天后才捞上来。", "mobs": [{ "type": "minecraft:drowned" }] },
+      { "text": "空的，留给下一位。", "mobs": [], "loot": "blocks/empty_grave" }
+    ]
+  },
   "raged_skeleton": {
     "barrier_chance": [0.015625, 0.0208, 0.0278, 0.037, 0.0476], // 完全挡下一次伤害，并进入充能
     "barrier_chance_fatal": 0.2,

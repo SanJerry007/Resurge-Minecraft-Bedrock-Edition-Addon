@@ -217,6 +217,15 @@ def nights():
     return table(['月相', '夜晚', '来袭的生物', '最后一波的头领', '每波数量', '方向', '黎明奖励'], rows, 'stack')
 
 
+def graves():
+    rows = []
+    for stone in config()['grave']['stones']:
+        who = [mob_link(m['type'].split(':')[1]) + ('（幼年）' if m.get('event', '').endswith('baby') else '') + (f'<small>{"、".join(item_name(i) for i in m["gear"].values())}</small>' if 'gear' in m else '') for m in stone['mobs']]
+        goods = '' if who else '、'.join(item_link(n) + f' {num(c)}' for n, _, _, c, *_ in loot_rows(f'loot_tables/{stone["loot"]}.json'))
+        rows.append([stone['text'], '<br>'.join(f'{who.count(x)} 只{x}' for x in dict.fromkeys(who)) or f'没有人，留着{goods}'])
+    return table(['碑文', '里面'], rows)
+
+
 def captains(last):
     def link(who):
         short = who['type'].split(':')[1]
@@ -492,7 +501,7 @@ def loot_rows(table_path):
 
 def loot_table(table_path):
     rows = [[item_link(n, d) + (f'<small>{who}</small>' if who else ''), pct(p), num(c), more, '是' if kill else ''] for n, d, p, c, more, kill, who in loot_rows(table_path)]
-    if 'chests/' in table_path:
+    if 'chests/' in table_path or 'blocks/' in table_path:
         return table(['物品', '概率', '数量'], [r[:3] for r in rows])
     return table(['物品', '概率', '数量', '每级抢夺', '需玩家击杀'], rows, 'stack')
 
@@ -635,6 +644,8 @@ def sources(ident):
     for place, it in INDEX['places'].items():
         for chest in it['chests']:
             out += [f'<a href="#{place}">{it["name"]}</a>的箱子，{pct(p)}' for n, _, p, *_ in loot_rows(f'loot_tables/chests/{chest}.json') if n == ident]
+        for goods in it.get('goods', []):
+            out += [f'<a href="#{place}">{it["name"]}</a>的陪葬品，{pct(p)}' for n, _, p, *_ in loot_rows(f'loot_tables/{goods}.json') if n == ident]
         if ident in it.get('blocks', []):
             out.append(f'从<a href="#{place}">{it["name"]}</a>挖走')
     if ident == 'resurge:soul':
@@ -779,6 +790,8 @@ def fill(text, mob=None):
             return nights()
         if head == 'ruins':
             return num(read('worldgen/structure_sets/ruins.json')['minecraft:structure_set']['placement']['spacing'] * 16)
+        if head == 'graves':
+            return graves()
         if head == 'captains':
             return captains(value(rest, mob))
         if head == 'clock':
@@ -944,7 +957,8 @@ def mob_page(name):
 def place_page(name, it):
     chests = ''.join('<h2>箱子</h2>' + loot_table(f'loot_tables/chests/{c}.json') for c in it['chests'][:1])
     chests += ''.join('<h2>木桶</h2>' + loot_table(f'loot_tables/chests/{c}.json') for c in it['chests'][1:])
-    return f'<div class="lead"><img class="ruin" src="img/{name}.png" alt="{it["name"]}"><div>{prose(WIKI / f"places/{name}.md")}</div></div>' + chests
+    lead, more, rest = prose(WIKI / f'places/{name}.md').partition('<h3>')
+    return f'<div class="lead"><img class="ruin" src="img/{name}.png" alt="{it["name"]}"><div>{lead}</div></div>{more}{rest}{chests}'
 
 
 def home_data():
