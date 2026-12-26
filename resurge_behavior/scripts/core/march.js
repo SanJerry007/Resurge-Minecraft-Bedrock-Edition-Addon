@@ -7,15 +7,15 @@ import { SIDES, cell, center, distance } from './space.js';
 import { drive, standing } from './walker.js';
 
 const REPLAN = 100;
-const PACE = 0.42; // 全队统一的步速，一起到
 const WIDE = ['minecraft:ravager', 'minecraft:zombie_horse', 'minecraft:skeleton_horse', 'minecraft:spider', 'minecraft:slime'];
 const columns = new Set();
 
-export function march(mobs, target, until = 14) {
+// 走到离目标 until 格为止。pace 是全队统一的步速，一起到；写 0 就各走各的步子
+export function march(mobs, target, { until = 14, pace = 0.42 } = {}) {
   const units = mobs.map((mob) => {
     const unit = drive(mob);
     marching.add(mob.id);
-    unit.boost = PACE / (mob.getComponent('minecraft:movement')?.defaultValue ?? PACE);
+    if (pace) unit.boost = pace / (mob.getComponent('minecraft:movement')?.defaultValue ?? pace);
     if (WIDE.includes(mob.typeId)) unit.half = 0.8;
     return unit;
   });
@@ -40,7 +40,11 @@ function plan(column, now) {
     ? (x, y, z, _, at) => SIDES.reduce((cost, [dx, dz]) => cost + (at(x + dx, y + 1, z + dz).open ? 0 : 0.5), 0) : undefined;
   findPath({ dim, from: standing(dim, lead.location), to: cell(column.target.location), near: 3, extraCost }).then((path) => {
     column.lost = !path;
-    if (path) for (const unit of column.units) if (alive(unit.mob) && unit.follow(path.steps)) unit.watch = () => (column.target.isValid ? column.target.getHeadLocation() : undefined);
+    if (!path) return;
+    const units = column.units.filter((unit) => alive(unit.mob)), apart = units.filter((unit) => !unit.follow(path.steps));
+    column.units = units.filter((unit) => !apart.includes(unit));
+    for (const unit of column.units) unit.watch = () => (column.target.isValid ? column.target.getHeadLocation() : undefined);
+    if (apart.length) columns.add({ ...column, units: apart, due: apart.length < units.length ? 0 : now + REPLAN }); // 离这条路太远的，另走一条
   });
 }
 

@@ -1,13 +1,12 @@
 // 来袭：一队怪物从同一个方向赶到玩家身边。月亮活动和遭遇都用它。
 import { ItemStack, system, world } from '@minecraft/server';
 import CONFIG from './config.js';
-import { turn } from './core/body.js';
 import { climb, isSoft, under } from './core/climb.js';
 import { TONE, motes } from './core/fx.js';
 import { darkSpots, groundAt } from './core/ground.js';
 import { alive, beforeHurt, fell, healthOf } from './core/health.js';
 import { march } from './core/march.js';
-import { marching } from './core/mind.js';
+import { lying, marching, memoryOf } from './core/mind.js';
 import { FINAL, spend } from './core/second_life.js';
 import { WAVE, blockBetween, isWatching, playersIn } from './core/senses.js';
 import { above, around, cell, center, distance, flat, shift } from './core/space.js';
@@ -156,6 +155,19 @@ function arrive(target, { cast, spots, leaders, troop, angle, light }) {
   }, CONFIG.climb.rise_ticks[1]);
 }
 
+// 走散的，用自己平常的步子接着往这边走。原版的怪物追丢了人就走开，走到四十多格外会被游戏收走
+system.runInterval(() => {
+  const now = system.currentTick;
+  for (const { mobs } of troops) for (const mob of mobs) {
+    if (!alive(mob) || marching.has(mob.id) || lying.has(mob.id) || mob.isInWater || FLYING.includes(mob.typeId) || mob.getComponent('minecraft:riding')) continue;
+    const own = memoryOf(mob), [target] = playersIn(mob.dimension, { location: mob.location, maxDistance: 64, closest: 1 });
+    const squad = mob.typeId in CONFIG.mobs, far = squad ? CONFIG.squad.range : R.stray; // 僵尸族离得够近，自己会组队
+    if (!target || now < own.sought || distance(mob.location, target.location) < far) continue;
+    own.sought = now + 200;
+    march([mob], target, { pace: 0, until: squad ? far - 1 : undefined });
+  }
+}, 40);
+
 // 四周都够不着地面，比如住在天上：来的只有会飞的
 function fromAbove(lead, angle, count) {
   const middle = around(lead.location, angle, R.distance[0], -10);
@@ -209,15 +221,6 @@ world.afterEvents.entitySpawn.subscribe(({ entity: mob, cause }) => {
   mob.addTag(WAVE);
   for (const { mobs } of troops) if (mobs.some(({ id }) => id === old)) mobs.push(mob);
 });
-// 赶路的时候脸朝着走的方向
-system.runInterval(() => {
-  for (const { mobs } of troops) for (const mob of mobs) {
-    if (!marching.has(mob.id) || !mob.isValid) continue;
-    const { x, z } = mob.getVelocity();
-    turn(mob, x, z);
-  }
-}, 1);
-
 // 一队里的头领全倒下，剩下的当场一起倒下
 function lose(troop, id) {
   if (!troop.leaders.delete(id) || troop.leaders.size) return;
