@@ -70,7 +70,7 @@ v0.4.0 需要基岩版 1.26.70 或更高版本，不需要打开实验性玩法�
 
 ## 维护文档
 
-wiki 和游戏里月历的内容都由程序从附加包生成，改了数值不用再手动改文档。
+wiki 里的数值、表格和图片都由程序从附加包读出，改了数值不用再手动改文档。游戏里的月历不写数值，每种怪物的两三句话取自它的 wiki 页头。
 
 1. 修改行为包里的 JSON 或 [scripts/config.js](resurge_behavior/scripts/config.js)。
 2. 先运行一次 `pip install markdown-it-py numpy pillow`，再运行 `python tools/wiki.py`，打开 `site/index.html` 查看。如果某个页面引用的数值已经不存在，生成会停下并指出是哪一处。

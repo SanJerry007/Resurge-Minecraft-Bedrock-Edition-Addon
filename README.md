@@ -70,7 +70,7 @@ These commands need operator rights, or cheats in a single-player world. Phase n
 
 ## Maintain the Docs
 
-The Chinese wiki and the pages of the in-game almanac are generated from the pack, so a changed value never has to be copied into a document.
+The numbers, tables and pictures in the Chinese wiki are read from the pack, so a changed value never has to be copied into a document. The in-game almanac holds no numbers: its few sentences per creature come from the headers of the wiki pages.
 
 1. Edit the pack JSON or [scripts/config.js](resurge_behavior/scripts/config.js).
 2. Run `pip install markdown-it-py numpy pillow` once, then `python tools/wiki.py`, and open `site/index.html`. The build stops when a page refers to a value that no longer exists.
