@@ -18,7 +18,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
   const choose = (name, description, kind, names, run) => {
     registry.registerEnum(`resurge:${kind}`, names);
     command(name, description, { mandatoryParameters: [{ name: `resurge:${kind}`, type: CustomCommandParamType.Enum }] },
-      (origin, word) => (names.includes(word) ? run(origin, word) : sorry(`没有“${word}”，可以选：${names.join('、')}`)));
+      (origin, word) => (names.includes(word) ? run(origin, word) : sorry(`没有${word}，可以选：${names.join('、')}`)));
   };
   choose('night', '跳到这种月相的傍晚', 'phase', PHASES, (_, name) => {
     system.run(() => skipTo(PHASES.indexOf(name), DUSK - 100));
