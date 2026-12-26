@@ -7,7 +7,8 @@ import { bend, charge, facing, lane, pace, swing, yawTo } from '../core/charge.j
 import { TONE, motes } from '../core/fx.js';
 import { alive, beforeHurt } from '../core/health.js';
 import { march } from '../core/march.js';
-import { marching, memoryOf } from '../core/mind.js';
+import { lying, marching, memoryOf } from '../core/mind.js';
+import { saddle } from '../core/ride.js';
 import { fooled, playersIn } from '../core/senses.js';
 import { flat, shift } from '../core/space.js';
 import { hold } from '../core/walker.js';
@@ -25,7 +26,7 @@ const riderOf = (horse) => horse.getComponent('minecraft:rideable')?.getRiders()
 function bridle(horse) {
   if (horse.typeId === LANCER && !horse.hasComponent('minecraft:is_saddled')) for (const event of ['minecraft:on_tame', 'minecraft:horse_saddled']) horse.triggerEvent(event);
 }
-const reins = (rider) => (yaw) => { if (rider.isValid) rider.setRotation({ x: 0, y: yaw }); };
+const reins = (horse) => (yaw) => (riderOf(horse) ?? horse).setRotation({ x: 0, y: yaw });
 
 // 骑手扭过身去：side 是 1 往右看，-1 往左看，0 转回正前方。弓手连弓一起转过去。姿势一直保持到换下一个，或者掉下马
 function gaze(r, side) {
@@ -46,7 +47,7 @@ function lance(r) {
   gaze(r, 0);
   charge(horse, target, CHARGE, BODY, {
     attacker: rider,
-    face: reins(rider),
+    face: reins(horse),
     ready(n, { dir }) {
       if (n === 1) {
         horse.playAnimation('animation.resurge.paw');
@@ -76,15 +77,19 @@ system.runInterval(() => {
   const now = system.currentTick;
   for (const type of [LANCER, ARCHER]) for (const horse of world.getDimension('overworld').getEntities({ type })) {
     const own = memoryOf(horse), rider = riderOf(horse), target = rider && playersIn(horse.dimension, { location: horse.location, maxDistance: 48, closest: 8 }).find((p) => !fooled(rider, p));
-    if (own.charging) continue;
+    if (own.charging || lying.has(rider?.id)) continue; // 连人带马还没从土里爬出来，或者骑手正垂着头
     if (!target) { riding.delete(horse.id); continue; }
     bridle(horse);
-    const r = riding.get(horse.id) ?? { horse, rider, side: Math.random() < 0.5 ? 1 : -1, radius: CIRCLE.radius[0] + Math.random() * (CIRCLE.radius[1] - CIRCLE.radius[0]), yaw: horse.getRotation().y, speed: 0, look: 0 };
+    if (riding.get(horse.id)?.rider.id !== rider.id) {
+      riding.set(horse.id, { horse, rider, side: Math.random() < 0.5 ? 1 : -1, radius: CIRCLE.radius[0] + Math.random() * (CIRCLE.radius[1] - CIRCLE.radius[0]), yaw: horse.getRotation().y, speed: 0, look: 0 });
+      saddle(horse, BODY, reins(horse));
+    }
+    const r = riding.get(horse.id);
     r.target = target;
-    riding.set(horse.id, r);
     if (marching.has(horse.id)) continue;
     const from = horse.location, to = target.location, gap = flat(from, to), [near, far] = CHARGE.distance;
-    if (gap > CIRCLE.lost) { // 跟丢了就重新找路过去
+    if (gap > CIRCLE.lost && now >= (own.seek ?? 0)) { // 跟丢了就重新找路过去。没有路，就自己先往那边跑，过一会儿再找
+      own.seek = now + 100;
       march([horse], target);
       continue;
     }
@@ -116,12 +121,17 @@ system.runInterval(() => {
       r.speed = 0;
       continue;
     }
-    const p = horse.location, t = target.location, face = reins(rider), toward = yawTo(p, t);
-    if (marching.has(id)) { // 赶路的时候脸也朝着走的方向
-      const v = horse.getVelocity();
-      if (Math.hypot(v.x, v.z) > 0.05) face(r.yaw = swing(r.yaw, yawTo({ x: 0, z: 0 }, v), CIRCLE.turn * 2));
+    if (marching.has(id)) { // 赶路归 core/ride.js 管。记着它现在的方向和快慢，接手的时候不顿一下
+      const { x, z } = horse.getVelocity();
+      r.yaw = horse.getRotation().y;
+      r.speed = Math.min(CIRCLE.speed, Math.hypot(x, z));
       continue;
     }
+    if (lying.has(rider.id)) { // 慢慢停下来，等骑手缓过来
+      pace(horse, facing(r.yaw), r.speed = Math.max(0, r.speed - 0.05));
+      continue;
+    }
+    const p = horse.location, t = target.location, face = reins(horse), toward = yawTo(p, t);
     if (now % 5 === 0 || r.way === undefined) {
       const out = Math.max(-60, Math.min(60, (r.radius - flat(p, t)) * 20)), want = toward + r.side * (90 + out); // 太近往外跑，太远往里靠
       r.way = horse.isInWater ? want : openWay(r, want);

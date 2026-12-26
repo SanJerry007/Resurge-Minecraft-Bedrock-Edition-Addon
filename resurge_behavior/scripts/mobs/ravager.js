@@ -5,13 +5,13 @@ import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
 import { breadth, charge, facing, lane, yawTo } from '../core/charge.js';
 import { TONE, motes } from '../core/fx.js';
-import { alive, healthOf } from '../core/health.js';
+import { healthOf } from '../core/health.js';
 import { smash } from '../core/mend.js';
-import { marching, mind } from '../core/mind.js';
+import { during, memoryOf, mind } from '../core/mind.js';
+import { saddle } from '../core/ride.js';
 import { secondLife } from '../core/second_life.js';
 import { nearestPlayer } from '../core/senses.js';
 import { center, flat, shift } from '../core/space.js';
-import { hold } from '../core/walker.js';
 
 const R = CONFIG.ravager;
 const TYPE = 'minecraft:ravager';
@@ -20,7 +20,8 @@ const RUN_UP = 3; // 前面至少空出几格才冲
 const STAMPS = [5, 15, 25]; // 前蹄落地的那几刻，和 animations/charge 里的动作对上
 const HOLDS = /bed$|shelf$|hive$|nest$|campfire$|cauldron$|jukebox|noteblock|skull|head$|pot$|piston|banner$/; // 装着东西的，补不回原样，不去撞
 
-const ridersOf = (mob) => mob.getComponent('minecraft:rideable').getRiders();
+// 背上的掠夺者自己不转身，跟着坐骑一起转
+const face = (mob) => (yaw) => { for (const one of [mob, ...mob.getComponent('minecraft:rideable').getRiders()]) one.setRotation({ x: 0, y: yaw }); };
 
 // at 是墙跟前的落脚点。身子扫过的地方只隔着一层、又不太硬，就返回要撞开的格子。
 // 从脚下这一层看起，不行再抬高一格看：屋里的地板常常比外面高
@@ -47,9 +48,10 @@ function thin(dim, at, dir) {
 function ram(mob, target, done) {
   const dim = mob.dimension;
   let wall; // 会被撞开的那面墙，尘土从它上面往下掉，屋里的人也看得见
+  mob.triggerEvent('resurge:still');
   charge(mob, target, R, BODY, {
     done,
-    face(yaw) { for (const one of [mob, ...ridersOf(mob)]) one.setRotation({ x: 0, y: yaw }); },
+    face: face(mob),
     ready(n, { dir, steps, end }) {
       if (n === 1) {
         wall = end === 'wall' && steps.length ? thin(dim, steps.at(-1), dir) : undefined;
@@ -79,17 +81,18 @@ mind([TYPE], (mob, { target, gap, own, now }) => {
   const dim = mob.dimension, dir = facing(yawTo(from, to)), { steps, end } = lane(dim, from, dir, flat(from, to) - 1, BODY);
   if (end && (steps.length < RUN_UP * 2 || end === 'gap' || !thin(dim, steps.at(-1), dir))) return; // 过不去就不冲
   own.rest = now + R.every_seconds * 20;
-  ram(mob, target, () => { if (alive(mob)) hold(mob, R.rest_ticks); });
+  ram(mob, target, () => during(mob, R.rest_ticks, undefined, () => { // 喘气的时候不动，也不咬人
+    if (!mob.hasComponent('minecraft:is_stunned')) mob.triggerEvent('resurge:stir');
+  }));
 });
 
-// 背上的掠夺者自己不转身，赶路的时候让它跟着坐骑朝前看
 system.runInterval(() => {
   for (const mob of world.getDimension('overworld').getEntities({ type: TYPE })) {
-    if (!marching.has(mob.id)) continue;
-    const { y } = mob.getRotation();
-    for (const rider of ridersOf(mob)) rider.setRotation({ x: 0, y });
+    const own = memoryOf(mob);
+    if (!own.saddled) saddle(mob, BODY, face(mob));
+    own.saddled = true;
   }
-}, 2);
+}, 10);
 
 // 倒下之前再冲一次
 secondLife(TYPE, {

@@ -2,8 +2,8 @@
 // 尘土一起，路线就定了，不再跟着玩家变：往旁边让开就躲过了。
 import { kindAt } from './blocks.js';
 import { TONE, motes } from './fx.js';
-import { alive, beforeHurt } from './health.js';
-import { during, memoryOf } from './mind.js';
+import { alive } from './health.js';
+import { during, lying, memoryOf } from './mind.js';
 import { playersIn } from './senses.js';
 import { above, flat } from './space.js';
 
@@ -13,9 +13,9 @@ export const facing = (yaw) => ({ x: -Math.sin(yaw * DEGREE), z: Math.cos(yaw * 
 export const bend = (yaw, to) => ((to - yaw) % 360 + 540) % 360 - 180; // 从 yaw 转到 to 还差几度
 export const swing = (yaw, to, most) => yaw + Math.max(-most, Math.min(most, bend(yaw, to))); // 转过去，一次最多 most 度
 
-const halt = (mob) => mob.addEffect('slowness', 4, { amplifier: 9, showParticles: false }); // 压住原版 AI 自己的走动
+export const halt = (mob) => mob.addEffect('slowness', 4, { amplifier: 9, showParticles: false }); // 压住原版 AI 自己的走动
 const WALL = Infinity, GAP = -Infinity;
-const HIGH = /fence|_wall$/; // 有一格半高，跨不上去
+export const HIGH = /fence|_wall$/; // 有一格半高，跨不上去
 
 // 从高度 y 走进 (x, z) 这一列，脚落在多高：跨得上一格，下得去 drop 格。水和更深的坑都不去。第三格高的树叶不碍事
 function level(dim, x, y, z, tall, drop) {
@@ -58,17 +58,11 @@ export function lane(dim, from, dir, reach, { half, tall, drop = 3 }, seen = new
   return { steps };
 }
 
-// 每刻正好前进 speed 格，up 为真时跳上前面高出的一格。读到的速度还没有算这一刻的摩擦，要先扣掉
-export function pace(mob, dir, speed, up) {
+// 每刻正好前进 speed 格。rise 是前面高出几格，要跳上去，true 就是一格。读到的速度还没有算这一刻的摩擦，要先扣掉
+export function pace(mob, dir, speed, rise) {
   const v = mob.getVelocity(), grounded = mob.isOnGround, left = grounded ? 0.546 : 0.91;
-  mob.applyImpulse({ x: dir.x * speed - v.x * left, y: up && grounded ? 0.46 : 0, z: dir.z * speed - v.z * left });
+  mob.applyImpulse({ x: dir.x * speed - v.x * left, y: rise && grounded ? 0.18 + 0.28 * rise : 0, z: dir.z * speed - v.z * left });
 }
-
-// 从对准到停下，只有撞到的那一下算数，原版的扑咬不算
-beforeHurt((event) => {
-  const { cause, damagingEntity: by } = event.damageSource;
-  if (cause === 'entityAttack' && by && memoryOf(by).charging) event.cancel = true;
-});
 
 // c 是配置里的 { warn_ticks, past, turn, speed, damage, knock }，past 是冲过你身后几格。body 是身体的 { half, tall }，face(yaw) 让它转过去。
 // ready(n, way) 在扬尘的时候每刻调用一次，way 是 { dir, steps, end }：冲的方向，另外两个和 lane 返回的一样。
@@ -76,6 +70,7 @@ beforeHurt((event) => {
 export function charge(mob, target, c, body, { attacker = mob, face, ready, crash, done }) {
   const dim = mob.dimension, own = memoryOf(mob), hit = new Set();
   let yaw = mob.getRotation().y;
+  const fit = () => alive(attacker) && !lying.has(attacker.id); // 骑手倒下了就不冲了
   const stop = () => {
     own.charging = false;
     done?.();
@@ -101,7 +96,7 @@ export function charge(mob, target, c, body, { attacker = mob, face, ready, cras
     pace(mob, facing(yaw), Math.max(0, ease - n * 0.05));
     return n < 5 || Math.abs(bend(yaw, to)) > 1;
   }, () => {
-    if (!alive(attacker) || !target.isValid) return stop();
+    if (!fit() || !target.isValid) return stop();
     const from = mob.location, reach = flat(from, target.location) + c.past, dir = facing(yaw), way = { dir, ...lane(dim, from, dir, reach, body) }, { steps, end } = way;
     let length = steps.length / 2 + ({ wall: 2, gap: -body.half - 0.5 }[end] ?? 0); // 坑和水跟前收住脚
     during(mob, c.warn_ticks, (n) => {
@@ -111,7 +106,7 @@ export function charge(mob, target, c, body, { attacker = mob, face, ready, cras
       ready?.(n, way);
       if (n % 5 === 1) for (let i = 3; i < steps.length; i += 3) motes(dim, above(steps[i], 0.2), TONE.dust, 2, 0.5);
     }, () => {
-      if (!alive(attacker)) return stop();
+      if (!fit()) return stop();
       let far = 0, stuck = 0;
       during(mob, reach / c.speed * 2, (n) => {
         const p = mob.location, ran = flat(from, p), next = lane(dim, p, dir, body.half + c.speed * 5, body), free = next.steps.length / 2 - body.half;

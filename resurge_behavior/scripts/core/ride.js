@@ -1,0 +1,59 @@
+// 坐骑赶路。路线是照两条腿的身子算的，只有一格宽：大家伙一格一格地跟着走，会蹭着墙，还会搁在台阶边上走不动。
+// 所以坐骑只拿路线当方向：朝路线上直着走得到的最远一处拐过去，脸一直朝着走的方向。路线翻过栅栏的地方，它跳过去。
+import { HIGH, bend, facing, halt, lane, pace, swing, yawTo } from './charge.js';
+import { beforeHurt } from './health.js';
+import { lying } from './mind.js';
+import { SIDES, center, distance, flat, shift } from './space.js';
+import { drive } from './walker.js';
+
+const VIEW = [12, 8, 5, 3, 2]; // 先看路线上前面第几格走不走得到，走不到再看近一点的
+const ASIDE = [[0, 0], ...SIDES]; // 路线贴着墙，就走旁边一格
+const TURN = 10; // 每刻最多转多少度
+
+// 自己人射偏的箭伤不着坐骑：弓手们围着你，射偏的总落在对面那匹马身上
+beforeHurt((event) => {
+  const { cause, damagingEntity: by } = event.damageSource;
+  if (cause !== 'projectile' || !by?.isValid || !by.matches({ families: ['monster'] })) return;
+  if (event.hurtEntity.getComponent('minecraft:rideable')?.getRiders().some((r) => r.typeId !== 'minecraft:player')) event.cancel = true;
+});
+
+// 换上坐骑自己的走法，march 照旧把路线交给它。body 是身体的 { half, tall }，face(yaw) 让它转过去
+export function saddle(mob, body, face) {
+  const walker = drive(mob);
+  let last = 0, yaw, speed, goal;
+  walker.follow = (steps, end = steps.length - 1) => { // 离队伍的路线远一点也赶得上，不像走路的那样留在原地
+    const off = steps.map((step) => distance(mob.location, center(step)));
+    Object.assign(walker, { steps, end, at: Math.min(end, off.indexOf(Math.min(...off))) });
+    return true;
+  };
+  walker.tick = (now) => {
+    if (mob.getComponent('minecraft:rideable')?.getRiders().some(({ id }) => lying.has(id))) return halt(mob); // 骑手正垂着头，停下来等它缓过来
+    const { steps, end } = walker, dim = mob.dimension, p = mob.location, off = (i) => distance(p, center(steps[i]));
+    if (now > last + 1) { // 刚上路
+      yaw = mob.getRotation().y;
+      speed = 0;
+    }
+    if (now % 4 === 0 || now > last + 1) {
+      for (let i = walker.at + 1; i <= Math.min(walker.at + 5, end); i++) if (off(i) < off(walker.at)) walker.at = i;
+      const seen = new Map();
+      goal = VIEW.flatMap((n) => ASIDE.map(([x, z]) => shift(steps[Math.min(walker.at + n, end)], x, 0, z))).find((step) => {
+        const to = center(step), way = lane(dim, p, facing(yawTo(p, to)), flat(p, to), body, seen);
+        return !way.end && Math.abs((way.steps.at(-1) ?? p).y - step.y) < 1;
+      });
+    }
+    last = now;
+    halt(mob);
+    let step = goal, rise = 0;
+    if (!goal) { // 没有一处直着走得到，就顺着路线硬挤过去
+      const next = steps.findIndex((s, i) => i >= walker.at && (i === end || flat(p, center(s)) > 1.5));
+      for (const s of steps.slice(walker.at, next + 1)) if (s.y > p.y + 0.5) rise = Math.max(rise, HIGH.test(dim.getBlock(shift(s, 0, -1, 0))?.typeId) ? 1.5 : 1);
+      step = steps[next];
+    }
+    const to = center(step), there = flat(p, to) < 1, want = there ? yaw : yawTo(p, to), left = Math.abs(bend(yaw, want));
+    face(yaw = swing(yaw, want, TURN));
+    const top = there ? 0 : mob.getComponent('minecraft:movement').defaultValue * 0.6 * walker.boost; // 和队里别的一样快
+    const dir = facing(yaw), next = lane(dim, p, dir, body.half + top * 5, body), free = next.end ? next.steps.length / 2 - body.half : Infinity;
+    speed = Math.min(top * (goal && free < 0.5 ? 0 : Math.max(0.3, Math.cos(Math.min(90, left) * Math.PI / 180))), speed + 0.04);
+    pace(mob, dir, speed, goal ? next.steps.some((s) => s.y > p.y + 0.5) : rise);
+  };
+}
