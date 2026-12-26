@@ -21,6 +21,29 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:own_way": { // 和 components 里的一样。身子借给脚本时拿走，还的时候放回来
+				"minecraft:navigation.climb": {
+					"is_amphibious": true,
+					"can_pass_doors": true,
+					"can_walk": true,
+					"can_break_doors": true,
+					"can_walk_in_lava": true
+				}
+			},
+			"resurge:still": {
+				"minecraft:behavior.timer_flag_1": {
+					"priority": 0,
+					"cooldown_range": {
+						"min": 0,
+						"max": 0
+					},
+					"duration_range": {
+						"min": 60,
+						"max": 60
+					},
+					"control_flags": ["move", "look", "jump"]
+				}
+			},
 			"resurge:calling": {
 				"minecraft:angry": {
 					"duration": -1,
@@ -196,14 +219,21 @@
 					"value": 0.272
 				}
 			},
-			"resurge:out_biome_property": {
+			"resurge:off_sand": {
 				"minecraft:attack": {
 					"damage": 5,
 					"effect_name": "hunger",
 					"effect_duration": 30
+				},
+				"minecraft:damage_sensor": {
+					"triggers": [
+						{
+							"damage_multiplier": 0.92
+						}
+					]
 				}
 			},
-			"resurge:in_biome_property": {
+			"resurge:on_sand": {
 				"minecraft:attack": {
 					"damage": 6,
 					"effect_name": "hunger",
@@ -219,8 +249,12 @@
 					"effect_time": 8,
 					"mob_effect": "weakness"
 				},
-				"minecraft:knockback_resistance": {
-					"value": 0.16
+				"minecraft:damage_sensor": {
+					"triggers": [
+						{
+							"damage_multiplier": 0.84
+						}
+					]
 				}
 			},
 			"resurge:send_event": {
@@ -238,10 +272,9 @@
 							"min_activation_range": 0.0,
 							"max_activation_range": 32.0,
 							"cooldown_time": 0.0,
-							"cast_duration": 0.2,
+							"cast_duration": 0.8,
 							"look_at_target": true,
 							"weight": 233,
-							"particle_color": "#FFFF0000",
 							"start_sound_event": "ambient",
 							"filters": {
 								"all_of": [
@@ -255,13 +288,19 @@
 										"subject": "other",
 										"operator": "!=",
 										"value": "raged"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "zombie_villager"
 									}
 								]
 							},
 							"sequence": [
 								{
-									"event": "resurge:random_rage",
-									"sound_event": "ambient"
+									"base_delay": 0.7,
+									"event": "resurge:rage"
 								}
 							]
 						}
@@ -523,59 +562,7 @@
 				"value": 0 //标识普通状态
 			},
 			"minecraft:break_blocks": {
-				"breakable_blocks": [
-					//###怪物基础可破坏物品
-					"web",
-					"sweet_berry_bush",
-					"powder_snow",
-					//###动物与植物类物品
-					//#半实心方块
-					"chorus_plant",
-					"cocoa",
-					"waterlily",
-					//#全透明方块
-					"vine",
-					"glow_lichen",
-					"hanging_roots",
-					"azalea",
-					"flowering_azalea",
-					"beetroot",
-					"carrots",
-					"cave_vines",
-					"cave_vines_body_with_berries",
-					"cave_vines_head_with_berries",
-					"deadbush",
-					"yellow_flower",
-					"red_flower",
-					"double_plant",
-					"wither_rose",
-					"crimson_fungus",
-					"warped_fungus",
-					"tallgrass",
-					"double_plant",
-					"kelp",
-					"melon_stem",
-					"brown_mushroom",
-					"red_mushroom",
-					"nether_sprouts",
-					"nether_wart",
-					"potatoes",
-					"pumpkin_stem",
-					"crimson_roots",
-					"warped_roots",
-					"sapling",
-					"seagrass",
-					"sea_pickle",
-					"big_dripleaf",
-					"small_dripleaf_block",
-					"spore_blossom",
-					"reeds",
-					"sweet_berry_bush",
-					"twisting_vines",
-					"weeping_vines",
-					"wheat",
-					"mangrove_propagule"
-				]
+				"breakable_blocks": ["web", "sweet_berry_bush", "powder_snow"]
 			},
 			"minecraft:loot": {
 				"table": "loot_tables/entities/husk.json"
@@ -1152,31 +1139,37 @@
 			"minecraft:damage_sensor": {
 				"triggers": [
 					{
-						"on_damage": {
-							"filters": {
-								"any_of": [
-									{
-										"test": "is_biome",
-										"subject": "self",
-										"value": "desert"
-									},
-									{
-										"test": "is_biome",
-										"subject": "self",
-										"value": "beach"
-									}
-								]
-							}
-						},
-						"damage_multiplier": 0.84
-					},
-					{
 						"damage_multiplier": 0.92
 					}
 				]
 			}
 		},
 		"events": {
+			"resurge:still": {
+				"sequence": [
+					{
+						"add": {
+							"component_groups": ["resurge:own_way"]
+						}
+					},
+					{
+						"add": {
+							"component_groups": ["resurge:still"]
+						},
+						"remove": {
+							"component_groups": ["resurge:own_way"]
+						}
+					}
+				]
+			},
+			"resurge:stir": {
+				"add": {
+					"component_groups": ["resurge:own_way"]
+				},
+				"remove": {
+					"component_groups": ["resurge:still"]
+				}
+			},
 			"resurge:call": {
 				"add": {
 					"component_groups": ["resurge:calling"]
@@ -1347,74 +1340,21 @@
 					}
 				]
 			},
-			"resurge:out_biome": {
+			"resurge:off_sand": {
 				"add": {
-					"component_groups": ["resurge:out_biome_property"]
+					"component_groups": ["resurge:off_sand"]
 				},
 				"remove": {
-					"component_groups": ["resurge:in_biome_property"]
+					"component_groups": ["resurge:on_sand"]
 				}
 			},
-			"resurge:in_biome": {
+			"resurge:on_sand": {
 				"add": {
-					"component_groups": ["resurge:in_biome_property"]
+					"component_groups": ["resurge:on_sand"]
 				},
 				"remove": {
-					"component_groups": ["resurge:out_biome_property"]
+					"component_groups": ["resurge:off_sand"]
 				}
-			},
-			"resurge:random_rage": {
-				"randomize": [
-					{
-						"weight": 75
-					},
-					{
-						"weight": 25,
-						"sequence": [
-							{
-								"filters": {
-									"test": "has_component",
-									"operator": "!=",
-									"value": "minecraft:is_baby"
-								},
-								"add": {
-									"component_groups": ["resurge:adult_rage"]
-								}
-							},
-							{
-								"filters": {
-									"test": "has_component",
-									"value": "minecraft:is_baby"
-								},
-								"sequence": [
-									{
-										"filters": {
-											"test": "has_component",
-											"operator": "!=",
-											"value": "minecraft:behavior.find_mount"
-										},
-										"add": {
-											"component_groups": [
-												"resurge:baby_rage"
-											]
-										}
-									},
-									{
-										"filters": {
-											"test": "has_component",
-											"value": "minecraft:behavior.find_mount"
-										},
-										"add": {
-											"component_groups": [
-												"resurge:baby_jockey_rage"
-											]
-										}
-									}
-								]
-							}
-						]
-					}
-				]
 			},
 			"resurge:rage": {
 				"sequence": [
@@ -1633,9 +1573,9 @@
 				},
 				"queue_command": {
 					"command": [
-						"effect @s resistance 600 3 false",
-						"effect @s weakness 600 1 false",
-						"effect @s slowness 600 1 false"
+						"effect @s resistance 600 3 true",
+						"effect @s weakness 600 1 true",
+						"effect @s slowness 600 1 true"
 					]
 				}
 			},

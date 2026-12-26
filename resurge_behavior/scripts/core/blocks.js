@@ -1,4 +1,5 @@
 // 方块的性质：能不能穿过、能不能站、要挖多久、能不能当建材。
+import { system } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { HARDNESS, MATERIALS } from './hardness.js';
 
@@ -43,4 +44,16 @@ export function kindAt(dim, pos) {
 // 挖下来能装进背包的方块，返回放进背包的类型
 export function materialOf(typeId) {
   return materials.has(typeId) ? TURNS_INTO[typeId] ?? typeId : undefined;
+}
+
+export const areaOf = (dim, { x, z }) => `${dim.id} ${x >> 6} ${z >> 6}`; // 64×64 格算一片地方
+// 一片地方每秒最多 most 次。返回的函数还有名额就用掉一个，返回 true
+export function quota(most) {
+  const used = new Map();
+  system.runInterval(() => used.clear(), 20);
+  return (dim, at) => {
+    const area = areaOf(dim, at), n = used.get(area) ?? 0;
+    if (n < most) used.set(area, n + 1);
+    return n < most;
+  };
 }

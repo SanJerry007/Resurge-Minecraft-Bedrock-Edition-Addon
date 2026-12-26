@@ -8,6 +8,28 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:own_way": { // 和 components 里的一样。身子借给脚本时拿走，还的时候放回来
+				"minecraft:navigation.climb": {
+					"is_amphibious": true,
+					"can_pass_doors": true,
+					"can_break_doors": true,
+					"avoid_sun": false
+				}
+			},
+			"resurge:still": {
+				"minecraft:behavior.timer_flag_1": {
+					"priority": 0,
+					"cooldown_range": {
+						"min": 0,
+						"max": 0
+					},
+					"duration_range": {
+						"min": 60,
+						"max": 60
+					},
+					"control_flags": ["move", "look", "jump"]
+				}
+			},
 			"resurge:calling": {
 				"minecraft:angry": {
 					"duration": -1,
@@ -1061,6 +1083,31 @@
 			"minecraft:spawn_egg_interaction": {}
 		},
 		"events": {
+			"resurge:still": {
+				"sequence": [
+					{
+						"add": {
+							"component_groups": ["resurge:own_way"]
+						}
+					},
+					{
+						"add": {
+							"component_groups": ["resurge:still"]
+						},
+						"remove": {
+							"component_groups": ["resurge:own_way"]
+						}
+					}
+				]
+			},
+			"resurge:stir": {
+				"add": {
+					"component_groups": ["resurge:own_way"]
+				},
+				"remove": {
+					"component_groups": ["resurge:still"]
+				}
+			},
 			"resurge:call": {
 				"add": {
 					"component_groups": ["resurge:calling"]

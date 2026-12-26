@@ -16,7 +16,7 @@ export default {
       "bag_size": [0, 4, 8, 12, 16, 24], // 背包上限，为 0 时不挖也不搭
       "max_hardness": 1, // 能挖的最高硬度
       "dig_speed": 1,
-      "place_seconds": 0.8
+      "place_seconds": 0.6
     },
     "raged": {
       "start_blocks": [4, 8, 12, 16, 20, 28],
@@ -47,15 +47,16 @@ export default {
     "stuck_seconds": 1, // 这么久没有更接近目标，才开始挖和搭
     "miss_seconds": 3, // 到了跟前却这么久没打中，就当作打不着，另开一个口
     "drop": 8, // 挖穿屋顶或跳下悬崖，最多落这么深
-    "share_range": 8 // 运输在这个距离内把方块交给工兵
+    "share_range": 3 // 工兵的方块用完了，站在这个距离内的同伴递给他
   },
   "danger": { "seconds": 60, "radius": 3, "cost": 2 }, // 同伴死过的地方，寻路时绕开
   "limits": {
-    "digs_per_second": 10, // 全服上限
+    "digs_per_second": 10, // 一片地方（64×64 格）每秒最多挖几块、放几块
     "places_per_second": 10,
-    "placed_max": 400,
+    "placed_max": 250, // 一片地方最多同时有几块搭的方块、冻住的水面、变成沙的土地
+    "ice_max": 400,
+    "sand_max": 400,
     "placed_seconds": 60, // 搭的方块多久后碎裂
-    "ice_max": 400, // 全服同时冻住的水面
     "path_nodes": 2400 // 一次寻路最多展开的格子
   },
   "moon": { // 月亮活动：全世界一起的一天，天空换上活动的颜色。时间用游戏时间表示，6000 正午，13000 入夜，23000 天亮
@@ -190,35 +191,25 @@ export default {
     "chance": [0, 0.03125, 0.0625, 0.125, 0.25, 0.4],
     "rage_share": 0.6 // 复生后直接狂暴的占比，其余进入逝者不休或死门
   },
-  "hunt": { "chance_per_second": [0.01, 0.015, 0.02, 0.025, 0.03, 0.05], "seconds": 8 },
+  "hunt": { "chance_per_second": [0.01, 0.015, 0.02, 0.025, 0.03, 0.05], "stare_ticks": 14, "seconds": 8 }, // 先停下来盯着你看 stare_ticks 刻
   "moon_rage_seconds": 30, // 满月和血月开始后，普通亡灵在这么久之内陆续狂暴；天亮后同样陆续平静
   "death_door_reflect": 2, // 死门状态的骷髅每挨一下，打它的人也掉这么多血，盔甲挡不住
-  "dice": { // 僵尸村民提前掷好下一击的轻重，头顶的光就是点数
-    "range": 20, // 离你多近时看得见光
-    "faces": [ // share 是掷到的机会，伤害范围写在实体文件的同名组件组里
-      { "event": "resurge:dice_low", "share": 0.2, "color": "dust" },
-      { "event": "resurge:dice_mid", "share": 0.3, "color": "ash" },
-      { "event": "resurge:dice_high", "share": 0.5, "color": "rust" }
+  "dice": { // 僵尸村民提前掷好下一击的轻重，头顶的光越亮，这一下越重
+    "range": 24, // 离你多近时看得见光
+    "faces": [ // share 是掷到的机会，lights 是几点光，glow 是多亮。伤害范围写在实体文件的同名组件组里
+      { "event": "resurge:dice_low", "share": 0.2, "lights": 1, "glow": 0.4 },
+      { "event": "resurge:dice_mid", "share": 0.3, "lights": 3, "glow": 0.7 },
+      { "event": "resurge:dice_high", "share": 0.5, "lights": 9, "glow": 1 }
     ]
   },
-  "husk": {
-    "barren_seconds": 4, // 每隔多久让脚下的土壤贫瘠一级
-    "barren": {
-      "minecraft:farmland": "minecraft:podzol",
-      "minecraft:mud": "minecraft:dirt",
-      "minecraft:grass_block": "minecraft:dirt",
-      "minecraft:podzol": "minecraft:coarse_dirt",
-      "minecraft:dirt": "minecraft:coarse_dirt",
-      "minecraft:grass_path": "minecraft:coarse_dirt",
-      "minecraft:dirt_with_roots": "minecraft:coarse_dirt",
-      "minecraft:coarse_dirt": "minecraft:gravel",
-      "minecraft:gravel": "minecraft:sand"
-    }
+  "husk": { // 尸壳脚下的土地变成沙，长在上面的草也枯掉
+    "sand_seconds": 600, // 多久以后变回原来的样子
+    "soil": ["minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:mycelium", "minecraft:dirt_with_roots", "minecraft:mud", "minecraft:moss_block"],
+    "plants": ["minecraft:short_grass", "minecraft:fern", "minecraft:short_dry_grass", "minecraft:bush", "minecraft:leaf_litter", "minecraft:wildflowers", "minecraft:dandelion", "minecraft:poppy", "minecraft:azure_bluet", "minecraft:oxeye_daisy", "minecraft:cornflower"]
   },
   "frostbite": { // 两个数的依次是普通、狂暴形态
-    "path_radius": [2, 3], // 冻住多少格内的水面
+    "path_radius": [1, 2], // 冻住多少格内的水面
     "ice_seconds": 20, // 冻住的水面多久后化开
-    "ball_seconds": [3, 5], // 冰球打中后霜冻多久
     "seal_seconds": 3, // 把自己封在冰里多久
     "shatter_radius": 4, // 破冰时冻住多少格内的玩家
     "shatter_seconds": 5

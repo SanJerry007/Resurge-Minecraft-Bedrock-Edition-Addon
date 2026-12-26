@@ -1,0 +1,48 @@
+{
+	"format_version": "1.10.0",
+	"particle_effect": {
+		"description": {
+			"identifier": "resurge:dice",
+			"basic_render_parameters": {
+				"material": "particles_alpha",
+				"texture": "textures/particle/resurge_mote"
+			}
+		},
+		"components": {
+			"minecraft:emitter_lifetime_once": {},
+			"minecraft:emitter_rate_instant": { "num_particles": "variable.lights" },
+			"minecraft:emitter_shape_point": {
+				"offset": [
+					"0.035 * variable.lights * math.random(-1, 1)",
+					"0.02 * variable.lights * math.random(-1, 1)",
+					"0.035 * variable.lights * math.random(-1, 1)"
+				],
+				"direction": ["variable.x", 0.001, "variable.z"]
+			},
+			"minecraft:particle_lifetime_expression": { "max_lifetime": "math.random(0.55, 0.75)" },
+			"minecraft:particle_initial_speed": "variable.speed",
+			"minecraft:particle_motion_dynamic": {},
+			"minecraft:particle_appearance_billboard": {
+				"size": [
+					"0.08 * math.clamp(8 * math.min(variable.particle_age, variable.particle_lifetime - variable.particle_age), 0, 1)",
+					"0.08 * math.clamp(8 * math.min(variable.particle_age, variable.particle_lifetime - variable.particle_age), 0, 1)"
+				],
+				"facing_camera_mode": "lookat_xyz",
+				"uv": {
+					"texture_width": 16,
+					"texture_height": 4,
+					"uv": ["4 * math.floor(variable.particle_random_2 * 3.99)", 0],
+					"uv_size": [4, 4]
+				}
+			},
+			"minecraft:particle_appearance_tinting": {
+				"color": [
+					"variable.glow * (0.8 + 0.2 * math.sin(900 * variable.particle_age + 360 * variable.particle_random_1))",
+					"0.97 * variable.glow * (0.8 + 0.2 * math.sin(900 * variable.particle_age + 360 * variable.particle_random_1))",
+					"0.88 * variable.glow * (0.8 + 0.2 * math.sin(900 * variable.particle_age + 360 * variable.particle_random_1))",
+					1
+				]
+			}
+		}
+	}
+}

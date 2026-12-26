@@ -15,6 +15,28 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:own_way": { // 和 components 里的一样。身子借给脚本时拿走，还的时候放回来
+				"minecraft:navigation.climb": {
+					"is_amphibious": true,
+					"can_pass_doors": true,
+					"can_walk": true,
+					"can_break_doors": true
+				}
+			},
+			"resurge:still": {
+				"minecraft:behavior.timer_flag_1": {
+					"priority": 0,
+					"cooldown_range": {
+						"min": 0,
+						"max": 0
+					},
+					"duration_range": {
+						"min": 60,
+						"max": 60
+					},
+					"control_flags": ["move", "look", "jump"]
+				}
+			},
 			"resurge:calling": {
 				"minecraft:angry": {
 					"duration": -1,
@@ -187,10 +209,9 @@
 							"min_activation_range": 0.0,
 							"max_activation_range": 32.0,
 							"cooldown_time": 0.0,
-							"cast_duration": 0.2,
+							"cast_duration": 0.8,
 							"look_at_target": true,
 							"weight": 233,
-							"particle_color": "#FFFF0000",
 							"start_sound_event": "ambient",
 							"filters": {
 								"all_of": [
@@ -204,13 +225,19 @@
 										"subject": "other",
 										"operator": "!=",
 										"value": "raged"
+									},
+									{
+										"test": "is_family",
+										"subject": "other",
+										"operator": "!=",
+										"value": "zombie_villager"
 									}
 								]
 							},
 							"sequence": [
 								{
-									"event": "resurge:random_rage",
-									"sound_event": "ambient"
+									"base_delay": 0.7,
+									"event": "resurge:rage"
 								}
 							]
 						}
@@ -1093,6 +1120,31 @@
 			}
 		},
 		"events": {
+			"resurge:still": {
+				"sequence": [
+					{
+						"add": {
+							"component_groups": ["resurge:own_way"]
+						}
+					},
+					{
+						"add": {
+							"component_groups": ["resurge:still"]
+						},
+						"remove": {
+							"component_groups": ["resurge:own_way"]
+						}
+					}
+				]
+			},
+			"resurge:stir": {
+				"add": {
+					"component_groups": ["resurge:own_way"]
+				},
+				"remove": {
+					"component_groups": ["resurge:still"]
+				}
+			},
 			"resurge:call": {
 				"add": {
 					"component_groups": ["resurge:calling"]
@@ -1208,59 +1260,6 @@
 								"minecraft:start_drowned_transformation"
 							]
 						}
-					}
-				]
-			},
-			"resurge:random_rage": {
-				"randomize": [
-					{
-						"weight": 75
-					},
-					{
-						"weight": 25,
-						"sequence": [
-							{
-								"filters": {
-									"test": "has_component",
-									"operator": "!=",
-									"value": "minecraft:is_baby"
-								},
-								"add": {
-									"component_groups": ["resurge:adult_rage"]
-								}
-							},
-							{
-								"filters": {
-									"test": "has_component",
-									"value": "minecraft:is_baby"
-								},
-								"sequence": [
-									{
-										"filters": {
-											"test": "has_component",
-											"operator": "!=",
-											"value": "minecraft:behavior.find_mount"
-										},
-										"add": {
-											"component_groups": [
-												"resurge:baby_rage"
-											]
-										}
-									},
-									{
-										"filters": {
-											"test": "has_component",
-											"value": "minecraft:behavior.find_mount"
-										},
-										"add": {
-											"component_groups": [
-												"resurge:baby_jockey_rage"
-											]
-										}
-									}
-								]
-							}
-						]
 					}
 				]
 			},
@@ -1484,9 +1483,9 @@
 				},
 				"queue_command": {
 					"command": [
-						"effect @s resistance 600 3 false",
-						"effect @s weakness 600 1 false",
-						"effect @s slowness 600 1 false"
+						"effect @s resistance 600 3 true",
+						"effect @s weakness 600 1 true",
+						"effect @s slowness 600 1 true"
 					]
 				}
 			},

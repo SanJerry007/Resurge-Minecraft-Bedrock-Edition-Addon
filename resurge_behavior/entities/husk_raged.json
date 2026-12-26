@@ -15,6 +15,29 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:own_way": { // 和 components 里的一样。身子借给脚本时拿走，还的时候放回来
+				"minecraft:navigation.climb": {
+					"is_amphibious": true,
+					"can_pass_doors": true,
+					"can_walk": true,
+					"can_break_doors": true,
+					"can_walk_in_lava": true
+				}
+			},
+			"resurge:still": {
+				"minecraft:behavior.timer_flag_1": {
+					"priority": 0,
+					"cooldown_range": {
+						"min": 0,
+						"max": 0
+					},
+					"duration_range": {
+						"min": 60,
+						"max": 60
+					},
+					"control_flags": ["move", "look", "jump"]
+				}
+			},
 			"resurge:calling": {
 				"minecraft:angry": {
 					"duration": -1,
@@ -102,34 +125,31 @@
 					"value": 0.34
 				}
 			},
-			"resurge:out_biome_normal_knockback": {
+			"resurge:normal_knockback": {
 				"minecraft:knockback_resistance": {
 					"value": 0.32
 				}
 			},
-			"resurge:out_biome_hunt_knockback": {
+			"resurge:hunt_knockback": {
 				"minecraft:knockback_resistance": {
 					"value": 0.48
 				}
 			},
-			"resurge:in_biome_normal_knockback": {
-				"minecraft:knockback_resistance": {
-					"value": 0.48
-				}
-			},
-			"resurge:in_biome_hunt_knockback": {
-				"minecraft:knockback_resistance": {
-					"value": 0.64
-				}
-			},
-			"resurge:out_biome_property": {
+			"resurge:off_sand": {
 				"minecraft:attack": {
 					"damage": 7,
 					"effect_name": "hunger",
 					"effect_duration": 40
+				},
+				"minecraft:damage_sensor": {
+					"triggers": [
+						{
+							"damage_multiplier": 0.92
+						}
+					]
 				}
 			},
-			"resurge:in_biome_property": {
+			"resurge:on_sand": {
 				"minecraft:attack": {
 					"damage": 9,
 					"effect_name": "hunger",
@@ -144,16 +164,13 @@
 					"effect_range": 6,
 					"effect_time": 16,
 					"mob_effect": "weakness"
-				}
-			},
-			"resurge:normal_mark": {
-				"minecraft:mark_variant": {
-					"value": 0 //标识普通状态
-				}
-			},
-			"resurge:hunt_mark": {
-				"minecraft:mark_variant": {
-					"value": 1 //标识猎杀状态
+				},
+				"minecraft:damage_sensor": {
+					"triggers": [
+						{
+							"damage_multiplier": 0.84
+						}
+					]
 				}
 			},
 			"resurge:hunt_timer": {
@@ -226,57 +243,10 @@
 			},
 			"minecraft:break_blocks": {
 				"breakable_blocks": [
-					//###怪物基础可破坏物品
 					"web",
 					"sweet_berry_bush",
 					"powder_snow",
-					//###动物与植物类物品
-					//#半实心方块
-					"chorus_plant",
-					"cocoa",
-					"waterlily",
-					//#全透明方块
-					"vine",
-					"glow_lichen",
-					"hanging_roots",
-					"azalea",
-					"flowering_azalea",
-					"beetroot",
-					"carrots",
-					"cave_vines",
-					"cave_vines_body_with_berries",
-					"cave_vines_head_with_berries",
-					"deadbush",
-					"yellow_flower",
-					"red_flower",
-					"double_plant",
-					"wither_rose",
-					"crimson_fungus",
-					"warped_fungus",
-					"tallgrass",
-					"double_plant",
-					"kelp",
-					"melon_stem",
-					"brown_mushroom",
-					"red_mushroom",
-					"nether_sprouts",
-					"nether_wart",
-					"potatoes",
-					"pumpkin_stem",
-					"crimson_roots",
-					"warped_roots",
-					"sapling",
-					"seagrass",
-					"sea_pickle",
-					"big_dripleaf",
-					"small_dripleaf_block",
-					"spore_blossom",
-					"reeds",
-					"sweet_berry_bush",
-					"twisting_vines",
-					"weeping_vines",
-					"wheat",
-					"mangrove_propagule"
+					"turtle_egg"
 				]
 			},
 			"minecraft:loot": {
@@ -286,8 +256,8 @@
 				"table": "loot_tables/entities/zombie_equipment.json"
 			},
 			"minecraft:health": {
-				"value": 60,
-				"max": 60
+				"value": 55,
+				"max": 55
 			},
 			"minecraft:fire_immune": {},
 			"minecraft:attack": {
@@ -806,25 +776,6 @@
 			"minecraft:damage_sensor": {
 				"triggers": [
 					{
-						"on_damage": {
-							"filters": {
-								"any_of": [
-									{
-										"test": "is_biome",
-										"subject": "self",
-										"value": "desert"
-									},
-									{
-										"test": "is_biome",
-										"subject": "self",
-										"value": "beach"
-									}
-								]
-							}
-						},
-						"damage_multiplier": 0.84
-					},
-					{
 						"damage_multiplier": 0.92
 					}
 				]
@@ -839,6 +790,31 @@
 			"minecraft:rotation_locked_to_vehicle": {}
 		},
 		"events": {
+			"resurge:still": {
+				"sequence": [
+					{
+						"add": {
+							"component_groups": ["resurge:own_way"]
+						}
+					},
+					{
+						"add": {
+							"component_groups": ["resurge:still"]
+						},
+						"remove": {
+							"component_groups": ["resurge:own_way"]
+						}
+					}
+				]
+			},
+			"resurge:stir": {
+				"add": {
+					"component_groups": ["resurge:own_way"]
+				},
+				"remove": {
+					"component_groups": ["resurge:still"]
+				}
+			},
 			"resurge:call": {
 				"add": {
 					"component_groups": ["resurge:calling"]
@@ -980,172 +956,32 @@
 					}
 				]
 			},
-			"resurge:out_biome": {
-				"sequence": [
-					{
-						"add": {
-							"component_groups": ["resurge:out_biome_property"]
-						},
-						"remove": {
-							"component_groups": ["resurge:in_biome_property"]
-						}
-					},
-					{
-						"filters": {
-							"test": "is_mark_variant",
-							"value": 0
-						},
-						"add": {
-							"component_groups": [
-								"resurge:out_biome_normal_knockback"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"resurge:out_biome_hunt_knockback",
-								"resurge:in_biome_normal_knockback",
-								"resurge:in_biome_hunt_knockback"
-							]
-						}
-					},
-					{
-						"filters": {
-							"test": "is_mark_variant",
-							"value": 1
-						},
-						"add": {
-							"component_groups": [
-								"resurge:out_biome_hunt_knockback"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"resurge:out_biome_normal_knockback",
-								"resurge:in_biome_normal_knockback",
-								"resurge:in_biome_hunt_knockback"
-							]
-						}
-					}
-				]
+			"resurge:off_sand": {
+				"add": {
+					"component_groups": ["resurge:off_sand"]
+				},
+				"remove": {
+					"component_groups": ["resurge:on_sand"]
+				}
 			},
-			"resurge:in_biome": {
-				"sequence": [
-					{
-						"add": {
-							"component_groups": ["resurge:in_biome_property"]
-						},
-						"remove": {
-							"component_groups": ["resurge:out_biome_property"]
-						}
-					},
-					{
-						"filters": {
-							"test": "is_mark_variant",
-							"value": 0
-						},
-						"add": {
-							"component_groups": [
-								"resurge:in_biome_normal_knockback"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"resurge:out_biome_normal_knockback",
-								"resurge:out_biome_hunt_knockback",
-								"resurge:in_biome_hunt_knockback"
-							]
-						}
-					},
-					{
-						"filters": {
-							"test": "is_mark_variant",
-							"value": 1
-						},
-						"add": {
-							"component_groups": [
-								"resurge:in_biome_hunt_knockback"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"resurge:out_biome_normal_knockback",
-								"resurge:out_biome_hunt_knockback",
-								"resurge:in_biome_normal_knockback"
-							]
-						}
-					}
-				]
+			"resurge:on_sand": {
+				"add": {
+					"component_groups": ["resurge:on_sand"]
+				},
+				"remove": {
+					"component_groups": ["resurge:off_sand"]
+				}
 			},
 			"resurge:normal_mode": {
-				"sequence": [
-					{
-						"add": {
-							"component_groups": ["resurge:normal_mark"]
-						},
-						"remove": {
-							"component_groups": [
-								"resurge:hunt_mark",
-								"resurge:hunt_timer"
-							]
-						}
-					},
-					{
-						"filters": {
-							"none_of": [
-								{
-									"test": "is_biome",
-									"subject": "self",
-									"value": "desert"
-								},
-								{
-									"test": "is_biome",
-									"subject": "self",
-									"value": "beach"
-								}
-							]
-						},
-						"add": {
-							"component_groups": [
-								"resurge:out_biome_normal_knockback"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"resurge:out_biome_hunt_knockback",
-								"resurge:in_biome_normal_knockback",
-								"resurge:in_biome_hunt_knockback"
-							]
-						}
-					},
-					{
-						"filters": {
-							"any_of": [
-								{
-									"test": "is_biome",
-									"subject": "self",
-									"value": "desert"
-								},
-								{
-									"test": "is_biome",
-									"subject": "self",
-									"value": "beach"
-								}
-							]
-						},
-						"add": {
-							"component_groups": [
-								"resurge:in_biome_normal_knockback"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"resurge:out_biome_normal_knockback",
-								"resurge:out_biome_hunt_knockback",
-								"resurge:in_biome_hunt_knockback"
-							]
-						}
-					}
-				]
+				"add": {
+					"component_groups": ["resurge:normal_knockback"]
+				},
+				"remove": {
+					"component_groups": [
+						"resurge:hunt_knockback",
+						"resurge:hunt_timer"
+					]
+				}
 			},
 			"resurge:hunt_mode": {
 				"sequence": [
@@ -1157,91 +993,17 @@
 						},
 						"add": {
 							"component_groups": [
-								"resurge:hunt_mark",
+								"resurge:hunt_knockback",
 								"resurge:hunt_timer"
 							]
 						},
 						"remove": {
-							"component_groups": ["resurge:normal_mark"]
+							"component_groups": ["resurge:normal_knockback"]
 						},
 						"queue_command": {
 							"command": [
-								"effect @s absorption 8 3 false",
-								"effect @s resistance 8 0 false"
-							]
-						}
-					},
-					{
-						"filters": {
-							"all_of": [
-								{
-									"none_of": [
-										{
-											"test": "is_biome",
-											"subject": "self",
-											"value": "desert"
-										},
-										{
-											"test": "is_biome",
-											"subject": "self",
-											"value": "beach"
-										}
-									]
-								},
-								{
-									"test": "has_component",
-									"operator": "!=",
-									"value": "minecraft:timer"
-								}
-							]
-						},
-						"add": {
-							"component_groups": [
-								"resurge:out_biome_hunt_knockback"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"resurge:out_biome_normal_knockback",
-								"resurge:in_biome_normal_knockback",
-								"resurge:in_biome_hunt_knockback"
-							]
-						}
-					},
-					{
-						"filters": {
-							"all_of": [
-								{
-									"any_of": [
-										{
-											"test": "is_biome",
-											"subject": "self",
-											"value": "desert"
-										},
-										{
-											"test": "is_biome",
-											"subject": "self",
-											"value": "beach"
-										}
-									]
-								},
-								{
-									"test": "has_component",
-									"operator": "!=",
-									"value": "minecraft:timer"
-								}
-							]
-						},
-						"add": {
-							"component_groups": [
-								"resurge:in_biome_hunt_knockback"
-							]
-						},
-						"remove": {
-							"component_groups": [
-								"resurge:out_biome_normal_knockback",
-								"resurge:out_biome_hunt_knockback",
-								"resurge:in_biome_normal_knockback"
+								"effect @s absorption 8 3 true",
+								"effect @s resistance 8 0 true"
 							]
 						}
 					}
