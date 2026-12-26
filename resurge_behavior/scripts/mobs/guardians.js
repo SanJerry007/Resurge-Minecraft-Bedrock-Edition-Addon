@@ -14,6 +14,11 @@ import { hold } from '../core/walker.js';
 const { guardian: G, elder_guardian: E } = CONFIG;
 const GUARDIAN = 'minecraft:guardian', ELDER = 'minecraft:elder_guardian';
 const middle = (mob) => mob.getHeadLocation();
+// 悬在水里，不游也不沉
+function hover(mob) {
+  hold(mob, 4);
+  mob.applyImpulse({ x: 0, y: -mob.getVelocity().y, z: 0 });
+}
 
 // ---- 电网 ----
 const NET = G.net;
@@ -69,7 +74,7 @@ function lash(mob, reach) {
 function shock(mob, { warn_ticks: warn, radius, damage }, end) {
   const dim = mob.dimension;
   during(mob, warn, (n) => {
-    hold(mob, 4);
+    hover(mob);
     if (n % 9 === 1) dim.playSound('conduit.short', mob.location, { pitch: 0.7 + n / warn, volume: 2 });
     if (n % 2) lash(mob, radius);
   }, () => {
@@ -106,6 +111,7 @@ mind([ELDER], (mob, { target, gap, own, now }) => {
   const dim = mob.dimension;
   dim.playSound('mob.elderguardian.idle', mob.location, { pitch: 0.5, volume: 3 });
   during(mob, E.warn_ticks + E.pull_ticks, (n) => {
+    hover(mob);
     const at = middle(mob);
     if (target.isValid) mob.lookAt(target.getHeadLocation());
     if (n % 20 === 1) dim.playSound('bubble.downinside', at, { pitch: 0.7, volume: 3 });
