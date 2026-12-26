@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import moon_veil
 import pack
 import render
 from pack import Broken
@@ -148,17 +149,28 @@ def moon_of(name):
     return (PHASES[0], phase) if phase in tints() else (phase, event)
 
 
+@pack.cached
+def veils():
+    """What each event lays over the 32 by 32 pixels around the moon: one picture that multiplies it and one that is added."""
+    out = {}
+    for ident, e in pack.config()['moon']['events'].items():
+        im = np.asarray(Image.open(pack.ROOT / f'resurge_resource/textures/entity/moon_veil/{ident}.png').convert('RGBA')).astype(float) / 255
+        shade, light = (im[y:y + h, x:x + w] for x, y, w, h in (moon_veil.MOON_AT, moon_veil.RING_AT))
+        out[e['name']] = np.ones((32, 32, 3)) if ident == 'visitor' else shade[..., :3], light[..., :3] * light[..., 3:]
+    return out
+
+
 def disc(name):
-    """A moon without the night around it: light becomes opacity."""
+    """A moon without the night around it: light becomes opacity. The black disc of an eclipse is wider than the moon it covers."""
     phase, event = moon_of(name)
-    a = np.asarray(sheet()[PHASES.index(phase)]).astype(float) / 255
-    light = a.max(2)
-    colour = tints()[event] if event else np.ones(3)
-    full = np.asarray(sheet()[0]).max(2) > 60
-    fy, fx = np.nonzero(full)
-    y0, y1, x0, x1 = fy.min(), fy.max() + 1, fx.min(), fx.max() + 1
-    rgb = np.where(light[..., None] > 0, a / np.maximum(light[..., None], 1e-6), 0) * colour
-    out = np.dstack([rgb, light])[y0:y1, x0:x1]
+    a, dark, half = np.asarray(sheet()[PHASES.index(phase)]).astype(float) / 255, 0, 4
+    if event:
+        shade, light = veils()[event]
+        a, dark = np.minimum(a * shade + light, 1), 1 - shade.max(2)
+        if dark.max() > .5:
+            a, half = light, moon_veil.RIM
+    hides = np.maximum(a.max(2), dark)
+    out = np.dstack([a / np.maximum(hides[..., None], 1e-6), hides])[16 - half:16 + half, 16 - half:16 + half]
     return Image.fromarray((out * 255 + .5).astype(np.uint8), 'RGBA')
 
 
@@ -173,15 +185,15 @@ def small_moon(name):
     return out
 
 
-def corona(name, high, wide, x, y, half, step):
-    """The light an event adds around a moon with its middle at x, y, as tools/moon_veil.py draws it: up to 3.75 times as far as the disc."""
-    event = moon_of(name)[1]
-    if not event:
-        return 0
-    at = np.mgrid[0:high, 0:wide] + .5 - np.array([y, x])[:, None, None]
-    near = np.clip((3.75 - np.hypot(*(np.floor(at / step) + .5)) * step / half) / 2.67, 0, 1)
-    near[abs(at).max(0) < half] = 0
-    return tints()[event] ** 2 * 255 * .36 * near[..., None] ** 2
+def corona(name, high, wide, x, y, step):
+    """The light an event adds around a moon with its middle at x, y, every pixel of it drawn step wide."""
+    event, out = moon_of(name)[1], np.zeros((high, wide, 3))
+    if event and veils()[event][0].max(2).min() > 0:  # an eclipse has only its rim
+        row, col = np.mgrid[0:high, 0:wide]
+        row, col = (row - y) // step + 16, (col - x) // step + 16
+        near = (abs(row - 15.5) < 16) & (abs(col - 15.5) < 16) & (np.maximum(abs(row - 15.5), abs(col - 15.5)) > 4)
+        out[near] = veils()[event][1][row[near], col[near]] * 255
+    return out
 
 
 def sky(name):
@@ -192,7 +204,7 @@ def sky(name):
     size, out = 300, np.zeros((300, 300, 4), np.uint8)
     out[:] = NIGHT
     if event:
-        out[..., :3] = np.minimum(out[..., :3] + tints()[event] ** 2 * 255 * .1 + corona(name, 300, 300, 150, 150, 72, k), 255)
+        out[..., :3] = np.minimum(out[..., :3] + tints()[event] ** 2 * 255 * .1 + corona(name, size, size, size // 2, size // 2, k), 255)
     rng = np.random.default_rng(7)
     for x, y, b in zip(rng.integers(0, size // 3, 40) * 3, rng.integers(0, size // 3, 40) * 3, rng.integers(70, 190, 40)):
         out[y:y + 3, x:x + 3, :3] = b
@@ -206,8 +218,12 @@ def sky(name):
 PHASES = ['满月', '亏凸月', '下弦月', '残月', '新月', '蛾眉月', '上弦月', '盈凸月']
 
 
-DUSK = '0b1030', '1b2355', '3a3f86', '6d63a8', 'b48fb8', 'e3b9b2'  # from the top of the sky down to the hills
+SKIES = {None: ('0b1030', '1b2355', '3a3f86', '6d63a8', 'b48fb8', 'e3b9b2'),  # from the top of the sky down to the hills
+         '血月': ('120509', '210811', '350c19', '4d1220', '68192a', '842733'),
+         '日蚀': ('1c2a57', '22315f', '2a3a68', '354470', '434f78', '565d7f'),
+         '现身': ('2b2d31', '383b41', '4b4f57', '60656e', '757a83', '878c94')}
 GROUND = ('2f5a46', '274d3d', '376850', '1f4034', '417657')
+LIGHT = {None: (1, 1, 1), '血月': (.8, .5, .5), '日蚀': (.85, .85, .9), '现身': (.5, .47, .45)}  # on the ground
 
 
 def rgb(code):
@@ -215,23 +231,24 @@ def rgb(code):
 
 
 def landscape(event, seed, ground=126):
-    """A night with hills, 554 by 300 pixels. An event colours its sky and its moon. ground: where the meadow begins.
+    """A night with hills, 554 by 300 pixels. An event has a sky of its own: the eclipse is seen by day. ground: where the meadow begins.
 
     event may also be a phase, or both: 残月:血月."""
-    tint = tints().get(moon_of(event)[1])
+    kind = moon_of(event)[1] or None
     wide, high = 277, 150  # drawn at half the size
     rng = np.random.default_rng(sum(map(ord, seed)))
     x, y = np.arange(wide), np.arange(high)[:, None]
-    stops = np.array([rgb(c) for c in DUSK], float) * (1 if tint is None else .25 + .75 * tint)
+    stops = np.array([rgb(c) for c in SKIES[kind]], float)
     at = np.minimum(y / (ground - 9), .9999) * (len(stops) - 1)
     low, part = at.astype(int), (np.floor(at % 1 * 4 + (x + y) % 2 * .5) / 4)[..., None]  # four steps to the next colour, with a chequered edge
     out = stops[low] * (1 - part) + stops[low + 1] * part
-    for sx, sy, b in zip(rng.integers(0, wide, 190), rng.integers(0, high * 3 // 5, 190), rng.choice([.25, .45, .8], 190)):
+    stars = {'日蚀': 0, '现身': 60}.get(kind, 190)
+    for sx, sy, b in zip(rng.integers(0, wide, stars), rng.integers(0, high * 3 // 5, stars), rng.choice([.25, .45, .8], stars)):
         out[sy, sx] += (255 - out[sy, sx]) * b
     moon = disc(event)
     moon = moon.resize([n * (44 // moon.width) for n in moon.size], Image.NEAREST)
     left, top = wide * 4 // 5 - moon.width // 2, 40 - (126 - ground) * 3 // 4
-    out = np.minimum(out + corona(event, high, wide, left + moon.width / 2, top + moon.height / 2, moon.width / 2, 5), 255)
+    out = np.minimum(out + corona(event, high, wide, left + moon.width // 2, top + moon.height // 2, 5), 255)
     im = Image.fromarray(out.astype(np.uint8)).convert('RGBA')
     im.alpha_composite(moon, (left, top))
     out = np.asarray(im.convert('RGB')).astype(float).copy()
@@ -242,8 +259,9 @@ def landscape(event, seed, ground=126):
             for j in range(tall):
                 half = int(j % 4 * .9 + j * .18)
                 land[ridge[tx] - tall + j, max(0, tx - half):tx + half + 1] = True
-        out[land] = stops[1] * (.95 - .2 * k)
-    tones = np.array([rgb(c) for c in GROUND], float) * (1 if tint is None else .6 + .4 * tint)
+        far = (.8, .55, .25)[k] if kind == '现身' else 0  # how much of it the mist takes
+        out[land] = stops[1] * (.95 - .2 * k) * (1 - far) + stops[-1] * far
+    tones = np.array([rgb(c) for c in GROUND], float) * LIGHT[kind]
     soil = tones[np.repeat(rng.integers(0, len(tones), (high, wide // 3 + 1)), 3, 1)[:, :wide]]
     front = y >= ground + (3 * np.sin(4 * np.pi * x / wide + 1)).astype(int)
     out[front] = soil[front]
