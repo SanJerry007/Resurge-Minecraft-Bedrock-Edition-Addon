@@ -7,6 +7,8 @@ ids: moon_detector
 ---
 {{Infobox item|images=平常:item:resurge:moon_detector;血月:item:resurge:moon_detector_blood;日蚀:item:resurge:moon_detector_eclipse;现身:item:resurge:moon_detector_visitor;遭遇:item:resurge:moon_detector_noise;其他维度:item:resurge:moon_detector_dark}}
 
+{{quote|读数正常。|物品说明}}
+
 **月相检测仪（Moon Detector）**是一种显示当天[[月相]]的[[mcw:物品|物品]]，在发生[[月亮活动]]的日子会出现异常，并能指示[[遭遇]]来袭的方向。
 
 ## 获取

@@ -42,7 +42,7 @@ icon: item:resurge:ritual_stone
 |---|---|---|
 | 1 | {{EntityLink|僵尸}} | 无 |
 | 2 | {{EntityLink|骷髅}}<br>{{EntityLink|蜘蛛}} | 无 |
-| 3 | {{EntityLink|僵尸}}<br>{{EntityLink|骷髅}}<br>{{EntityLink|蜘蛛}} | {{config:captains/zombie_knight/0/count}}名[[僵尸骑士]]、{{config:captains/skeleton_rider/0/count}}名[[骷髅骑兵]]或{{config:captains/spider_jockey/0/count}}名[[蜘蛛骑士]] |
+| 3 | {{EntityLink|僵尸}}<br>{{EntityLink|骷髅}}<br>{{EntityLink|蜘蛛}} | {{config:captains/zombie_knight/0/count}}只[[僵尸骑士]]、{{config:captains/skeleton_rider/0/count}}只[[骷髅骑兵]]或{{config:captains/spider_jockey/0/count}}只[[蜘蛛骑士]] |
 
 在部分[[mcw:生物群系|生物群系]]中，来袭者会替换为当地的变种，例如[[沙漠]]中的僵尸会替换为[[尸壳]]。
 

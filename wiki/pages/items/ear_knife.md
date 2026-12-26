@@ -55,7 +55,6 @@ brief: 使怪物无法死而复生的近战武器
 | {{EntityLink|蠹虫}} | 钻入脚下的石头 |
 | {{EntityLink|旋风人}} | 变为旋风 |
 | {{EntityLink|守卫者}} | 放电 |
-| {{EntityLink|远古守卫者}} | 吞噬附近的守卫者 |
 | {{EntityLink|劫掠兽}} | 再次冲撞 |
 | {{EntityLink|唤魔者}} | 使用[[不死图腾]] |
 | {{EntityLink|卫道士}} | 倒地后重新站起，或被唤魔者唤醒 |

@@ -84,7 +84,7 @@ icon: mob:pillager
 
 ### 尸潮
 
-**尸潮（Horde）**发生在夜晚的[[mcw:村庄|村庄]]附近，来袭者为[[僵尸]]，由{{config:captains/zombie_knight/0/count}}名[[僵尸骑士]]带领。在积雪的生物群系中，僵尸替换为[[极寒之噬]]，在[[沙漠]]中替换为[[尸壳]]。
+**尸潮（Horde）**发生在夜晚的[[mcw:村庄|村庄]]附近，来袭者为[[僵尸]]，由{{config:captains/zombie_knight/0/count}}只[[僵尸骑士]]带领。在积雪的生物群系中，僵尸替换为[[极寒之噬]]，在[[沙漠]]中替换为[[尸壳]]。
 
 征兆为附近的[[钟]]每6秒自行响起1次，钟上同时落下灰尘。玩家水平40格、垂直12格内没有钟时，钟声从来袭的方向传来。
 
@@ -94,7 +94,7 @@ icon: mob:pillager
 
 {{thumb|stage:encounter_bones|沙漠中的骨雨，来袭的骷髅替换为焦骷髅|width=300}}
 
-**骨雨（Bone Rain）**发生在夜晚的[[平原]]、[[热带草原]]、[[沙漠]]、[[恶地]]、[[雪原]]、[[冰刺之地]]、[[冻河]]、[[冻洋]]和积雪的山地，来袭者为[[骷髅]]，由{{config:captains/skeleton_rider/0/count}}名[[骷髅骑兵]]带领。骷髅在积雪的生物群系中替换为[[流浪者]]，在沙漠中替换为[[焦骷髅]]。
+**骨雨（Bone Rain）**发生在夜晚的[[平原]]、[[热带草原]]、[[沙漠]]、[[恶地]]、[[雪原]]、[[冰刺之地]]、[[冻河]]、[[冻洋]]和积雪的山地，来袭者为[[骷髅]]，由{{config:captains/skeleton_rider/0/count}}只[[骷髅骑兵]]带领。骷髅在积雪的生物群系中替换为[[流浪者]]，在沙漠中替换为[[焦骷髅]]。
 
 征兆为每3秒落下的[[箭]]，每次最多3支，落在玩家周围5至12格处。箭不会落在任何玩家的3格以内，30秒后消失。
 
@@ -102,7 +102,7 @@ icon: mob:pillager
 
 {{thumb|stage:encounter_webs|森林中的蛛巢，树上出现蜘蛛网|width=300}}
 
-**蛛巢（Spider Nest）**发生在夜晚的[[森林]]、[[针叶林]]、[[丛林]]和它们的大多数变种，来袭者为[[蜘蛛]]和[[洞穴蜘蛛]]，由{{config:captains/spider_jockey/0/count}}名[[蜘蛛骑士]]带领。除头领外，来袭者的比例如下：
+**蛛巢（Spider Nest）**发生在夜晚的[[森林]]、[[针叶林]]、[[丛林]]和它们的大多数变种，来袭者为[[蜘蛛]]和[[洞穴蜘蛛]]，由{{config:captains/spider_jockey/0/count}}只[[蜘蛛骑士]]带领。除头领外，来袭者的比例如下：
 
 {{Cast table|webs}}
 
@@ -112,7 +112,7 @@ icon: mob:pillager
 
 {{thumb|stage:encounter_march|白天的行军，由骑着劫掠兽的掠夺者带领|width=300}}
 
-**行军（March）**发生在白天的平原、热带草原、沙漠和针叶林，来袭者为[[掠夺者]]和[[卫道士]]，由{{config:captains/ravager_rider/0/count}}名[[劫掠兽骑士]]带领。除头领外，来袭者的比例如下：
+**行军（March）**发生在白天的平原、热带草原、沙漠和针叶林，来袭者为[[掠夺者]]和[[卫道士]]，由{{config:captains/ravager_rider/0/count}}只[[劫掠兽骑士]]带领。除头领外，来袭者的比例如下：
 
 {{Cast table|march}}
 
@@ -122,7 +122,7 @@ icon: mob:pillager
 
 {{thumb|stage:encounter_tide|暗流中的溺尸和鹦鹉螺骑士接近船上的玩家|width=300}}
 
-**暗流（Undertow）**发生在海上，除{{time|22000}}至次日日出外全天均可发生，来袭者为溺尸，由{{config:captains/nautilus_rider/0/count}}名[[鹦鹉螺骑士]]带领。
+**暗流（Undertow）**发生在海上，除{{time|22000}}至次日日出外全天均可发生，来袭者为溺尸，由{{config:captains/nautilus_rider/0/count}}只[[鹦鹉螺骑士]]带领。
 
 征兆为玩家脚下每3秒传来1次的敲击木头的声音，同时冒出气泡。
 
