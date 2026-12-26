@@ -1,0 +1,14 @@
+{
+  "blocks": {"a": ["stone_brick_stairs", {"upside_down_bit": true, "weirdo_direction": 0}], "b": ["stone_brick_stairs", {"upside_down_bit": true, "weirdo_direction": 2}], "c": "stone_bricks", "d": "cobblestone", "e": ["stone_brick_stairs", {"upside_down_bit": true, "weirdo_direction": 1}], "f": ["ladder", {"facing_direction": 2}], "g": ["stone_brick_stairs", {"upside_down_bit": true, "weirdo_direction": 3}], "h": "spruce_planks", "i": "chiseled_stone_bricks", "j": ["stone_brick_slab", {"minecraft:vertical_half": "bottom"}], "k": "spruce_fence", "l": ["resurge:watch_lamp", {"resurge:keeper": "own"}]},
+  "floors": [
+    ["abbbbbbbb", "acdddddce", "ad.....de", "ad.....de", "ad.....de", "ad.....de", "ad..f..de", "acdddddce", "aggggggge"],
+    ["ccccccccc", "chhhhhhhc", "chhhhhhhc", "chhhhhhhc", "chhhhhhhc", "chhhhhhhc", "chhhfhhhc", "chhhhhhhc", "ccccccccc"],
+    ["ijjjjjjji", "jk.....kj", "j.......j", "j..ccc..j", "j..ccc..j", "j..ccc..j", "j.......j", "jk.....kj", "ijjjjjjji"],
+    [".........", ".k.....k.", ".........", "...ccc...", "...ccc...", "...ccc...", ".........", ".k.....k.", "........."],
+    [".........", ".k.....k.", ".........", ".........", "....l....", ".........", ".........", ".k.....k.", "........."],
+    [".........", ".k.....k.", ".........", ".........", ".........", ".........", ".........", ".k.....k.", "........."]
+  ],
+  "mobs": [
+    ["night_watcher", 7, 2, 4, "east"]
+  ]
+}

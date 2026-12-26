@@ -7,7 +7,7 @@ brief: 由溺尸狂暴后转化而成的水生敌对生物
 {{for|狂暴的触发条件和其他狂暴生物|狂暴}}
 
 {{Infobox entity|type=[[敌对生物]]
-|images=:mob:drowned_raged=成年+mob:drowned_raged:baby=幼年;持三叉戟:mob:drowned_raged:trident=持有雷霆三叉戟
+|images=空手:mob:drowned_raged=成年+mob:drowned_raged:baby=幼年;持三叉戟:mob:drowned_raged:trident=持有雷霆三叉戟
 |equipment={{slink||武装狂暴溺尸}}}}
 
 {{relevant tutorial|教程:防御会破坏方块的僵尸}}
@@ -163,6 +163,8 @@ brief: 由溺尸狂暴后转化而成的水生敌对生物
 
 ### 恢复
 
+{{thumb|stage:drowned_raged_night|血月夜晚的狂暴溺尸|width=300}}
+
 天亮后，因满月或血月转化的狂暴溺尸会在{{config:moon_rage_seconds}}秒内转化为溺尸，并保留装备。以其他方式产生的狂暴溺尸不会恢复。
 
 ## 音效
@@ -182,7 +184,7 @@ brief: 由溺尸狂暴后转化而成的水生敌对生物
 |0.2.6=狂暴溺尸每次只投掷1个三叉戟。;;将三叉戟的伤害由8降低至4，并使其在命中时爆炸和召唤闪电。
 |0.2.9=狂暴溺尸现在免疫闪电和爆炸伤害。;;狂暴溺尸现在会在下界少量生成。
 |0.3.0=狂暴溺尸现在会将手中的三叉戟转变为雷霆三叉戟。;;将投掷三叉戟的间隔由4秒延长至4至6秒。;;将近战攻击伤害由7提高至9。;;将击退抗性由0.5降低至0.32，在水中或雨中提高至0.48。;;将追踪范围由45格缩短至40格。;;将猎杀的持续时间由10秒缩短至8秒，并将恢复生命值改为获得抗性提升I。;;狂暴溺尸不再在满月时恢复生命值。;;加入了会骑乘其他生物的幼年狂暴溺尸。
-|0.4.0=加入了拖拽和掀船。;;投掷三叉戟时会预判玩家的移动方向。;;近战攻击会将水中的目标向下击退。;;狂暴溺尸不再瞬间破坏方块，改为按方块的硬度逐步破坏。;;将尸皮的掉落数量由0至2个改为1至3个。}}
+|0.4.0=加入了拖拽和掀船。;;投掷三叉戟时会预判玩家的移动方向。;;近战攻击会将水中的目标向下击退。;;狂暴溺尸不再瞬间破坏方块，改为按方块的硬度逐步破坏。;;将满月夜晚特有掉落物的概率由10%提高至25%，血月夜晚同样会掉落。;;将尸皮的掉落数量由0至2个改为1至3个。}}
 
 ## 你知道吗
 
@@ -190,7 +192,7 @@ brief: 由溺尸狂暴后转化而成的水生敌对生物
 
 ## 画廊
 
-{{gallery|mob:drowned_raged=成年狂暴溺尸|mob:drowned_raged:baby=幼年狂暴溺尸|mob:drowned_raged:trident=持有雷霆三叉戟的狂暴溺尸|mob:drowned_raged:chainmail_armor=穿着锁链盔甲的狂暴溺尸|mob:drowned_raged:golden_armor=穿着金质盔甲的狂暴溺尸|stage:drowned_raged_night=血月夜晚的狂暴溺尸}}
+{{gallery|mob:drowned_raged=成年狂暴溺尸|mob:drowned_raged:baby=幼年狂暴溺尸|mob:drowned_raged:trident=持有雷霆三叉戟的狂暴溺尸|mob:drowned_raged:chainmail_armor=穿着锁链盔甲的狂暴溺尸|mob:drowned_raged:golden_armor=穿着金质盔甲的狂暴溺尸}}
 
 ## 参见
 

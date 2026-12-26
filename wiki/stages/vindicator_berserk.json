@@ -1,0 +1,48 @@
+{
+ "blocks": {
+  "g": "grass_block"
+ },
+ "floors": [
+  [
+   "gggggg",
+   "gggggg",
+   "gggggg",
+   "gggggg",
+   "gggggg",
+   "gggggg"
+  ]
+ ],
+ "mobs": [
+  [
+   "vindicator:iron_axe",
+   2.8,
+   1,
+   2.8,
+   "south"
+  ],
+  [
+   "player:iron_sword",
+   2.8,
+   1,
+   5,
+   180
+  ],
+  [
+   "zombie",
+   4.8,
+   1,
+   2.6,
+   90
+  ]
+ ],
+ "sparks": [
+  [
+   "blood",
+   2.8,
+   2,
+   2.8,
+   0.8,
+   16
+  ]
+ ]
+}

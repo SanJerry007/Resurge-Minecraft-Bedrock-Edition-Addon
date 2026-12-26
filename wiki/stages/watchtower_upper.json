@@ -1,0 +1,10 @@
+{
+  "blocks": {"a": "stone_bricks", "b": "spruce_planks", "c": ["ladder", {"facing_direction": 2}], "d": "cobblestone", "e": ["bed", {"direction": 2, "head_piece_bit": true, "occupied_bit": false}], "f": ["chest", {"minecraft:cardinal_direction": "south"}], "g": ["bed", {"direction": 2, "head_piece_bit": false, "occupied_bit": false}], "h": ["lantern", {"hanging": false}], "i": "iron_bars"},
+  "floors": [
+    ["aaaaaa", "abbbbb", "abbbbb", "abbbbb", "abbbbb", "abbcbb"],
+    ["addddd", "de...f", "dg....", "d.....", "d.....", "d..c.h"],
+    ["addidd", "d.....", "d.....", "i.....", "d.....", "d..c.."],
+    ["addddd", "d.....", "d.....", "d.....", "d.....", "d..c.."]
+  ],
+  "mobs": []
+}

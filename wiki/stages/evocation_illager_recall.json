@@ -1,0 +1,59 @@
+{
+ "blocks": {
+  "g": "grass_block"
+ },
+ "floors": [
+  [
+   "ggggggg",
+   "ggggggg",
+   "ggggggg",
+   "ggggggg",
+   "ggggggg",
+   "ggggggg",
+   "ggggggg"
+  ]
+ ],
+ "mobs": [
+  [
+   "evocation_illager",
+   1.6,
+   1,
+   1.6,
+   "south"
+  ],
+  [
+   "pillager:crossbow",
+   4.8,
+   1,
+   4.2,
+   "south"
+  ]
+ ],
+ "rings": [
+  [
+   "void",
+   4.8,
+   1.1,
+   4.2,
+   1.2
+  ]
+ ],
+ "sparks": [
+  [
+   "void",
+   1.6,
+   3.3,
+   1.6,
+   0.5,
+   8
+  ],
+  [
+   "void",
+   4.8,
+   2,
+   4.2,
+   0.8,
+   14
+  ]
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "blocks": {
+  "g": "grass_block"
+ },
+ "floors": [
+  [
+   "ggggg",
+   "ggggg",
+   "ggggg",
+   "ggggg",
+   "ggggg"
+  ]
+ ],
+ "mobs": [
+  [
+   "ravager",
+   2.5,
+   1,
+   2.3,
+   "south"
+  ],
+  [
+   "pillager:crossbow",
+   2.5,
+   2.75,
+   2,
+   "south"
+  ]
+ ]
+}

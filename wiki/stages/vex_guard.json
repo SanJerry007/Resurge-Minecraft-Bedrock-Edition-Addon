@@ -1,0 +1,45 @@
+{
+ "blocks": {
+  "g": "grass_block"
+ },
+ "floors": [
+  [
+   "ggggggg",
+   "ggggggg",
+   "ggggggg",
+   "ggggggg",
+   "ggggggg",
+   "ggggggg"
+  ]
+ ],
+ "mobs": [
+  [
+   "evocation_illager",
+   1.6,
+   1,
+   2.6,
+   "south"
+  ],
+  [
+   "vex:iron_sword",
+   1.6,
+   3.1,
+   2.6,
+   "south"
+  ],
+  [
+   "vex:iron_sword",
+   3.4,
+   2.2,
+   1.4,
+   "south"
+  ],
+  [
+   "player:bow",
+   5.6,
+   1,
+   2.6,
+   90
+  ]
+ ]
+}

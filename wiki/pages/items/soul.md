@@ -21,7 +21,7 @@ brief: 由死过一次的怪物掉落的合成材料
 | 类别 | 生物 |
 |---|---|
 | 狂暴生物 | {{EntityLink|狂暴僵尸}}、{{EntityLink|狂暴尸壳}}、{{EntityLink|狂暴极寒之噬}}、{{EntityLink|狂暴溺尸}}、{{EntityLink|狂暴骷髅}} |
-| 僵尸类 | {{EntityLink|僵尸}}、{{EntityLink|尸壳}}、{{EntityLink|溺尸}} |
+| 僵尸类 | {{EntityLink|僵尸}}、{{EntityLink|尸壳}}、{{EntityLink|极寒之噬}}、{{EntityLink|溺尸}} |
 | 骷髅类 | {{EntityLink|骷髅}}、{{EntityLink|流浪者}}、{{EntityLink|沼骸}}、{{EntityLink|焦骷髅}} |
 | 节肢生物 | {{EntityLink|蜘蛛}}、{{EntityLink|洞穴蜘蛛}}（由小蜘蛛掉落）、{{EntityLink|蠹虫}}、{{EntityLink|末影螨}} |
 | 灾厄村民 | {{EntityLink|卫道士}}、{{EntityLink|唤魔者}}、{{EntityLink|劫掠兽}} |

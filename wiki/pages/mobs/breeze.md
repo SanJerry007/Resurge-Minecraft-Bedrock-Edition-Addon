@@ -24,6 +24,8 @@ brief: 会发射风弹并掀起狂风的敌对生物
 
 旋风人可以作为[[头领]]出现，每次2只，多名玩家聚集在一起时数量可能增加：
 
+{{thumb|stage:breeze_wings|遭遇“空袭”中的旋风人、苦力怕和幻翼}}
+
 - 玩家于夜间位于Y={{config:encounters/height}}及以上的高处时，可能发生由[[幻翼]]和[[苦力怕]]组成的[[遭遇]]“空袭”，由旋风人带领。
 - [[血月]]的最后一次来袭由随机的一组头领带领，旋风人是其中之一。
 
@@ -104,7 +106,7 @@ brief: 会发射风弹并掀起狂风的敌对生物
 
 ## 画廊
 
-{{gallery|mob:breeze=旋风人|stage:breeze_gust=掀起狂风|stage:breeze_storm=化为旋风}}
+{{gallery|mob:breeze=旋风人|stage:breeze_wings=空袭|stage:breeze_gust=掀起狂风|stage:breeze_storm=化为旋风}}
 
 ## 参见
 

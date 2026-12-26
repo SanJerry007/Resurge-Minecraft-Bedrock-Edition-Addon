@@ -80,7 +80,7 @@ brief: 由骷髅狂暴后转化而成的远程敌对生物
 | 箭 | 概率 | 伤害 | 命中时附加的效果 |
 |---|---|---|---|
 | 普通 | {{weight arrow_mob:events/resurge:skeleton_raged_arrow/randomize 0}} | {{range|2|8}} | 无 |
-| 漂浮 | {{weight arrow_mob:events/resurge:skeleton_raged_arrow/randomize 1}} | {{range|2|8}} | [[飘浮]]I |
+| 飘浮 | {{weight arrow_mob:events/resurge:skeleton_raged_arrow/randomize 1}} | {{range|2|8}} | [[飘浮]]I |
 
 两种箭的外观相同，射出{{arrow_mob:components/minecraft:timer/time}}秒后消失，无法拾取。
 
