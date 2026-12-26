@@ -3,11 +3,11 @@ import { system, world } from '@minecraft/server';
 import { bagCount } from '../core/bag.js';
 import { kindAt } from '../core/blocks.js';
 import { findPath } from '../core/path.js';
+import { keyOf, takePosts, wallsOf } from '../core/posts.js';
 import { canSee } from '../core/senses.js';
 import { SIDES, cell, center, distance, flat, shift } from '../core/space.js';
 import { isNearPath, standing } from '../core/walker.js';
-import { takePosts, wallsOf } from './posts.js';
-import { DANGER, DIG, SQUAD, THINK, deaths, keyOf, release, squads } from './state.js';
+import { DANGER, DIG, SQUAD, THINK, deaths, release, squads } from './state.js';
 
 const STUCK = SQUAD.stuck_seconds * 20;
 const HIT = 1.8; // 够得到目标的距离
@@ -229,7 +229,7 @@ export function command(q, now) {
     else s.walker.follow(steps);
   }
   const last = Math.min(working ? frontier - 2 : steps.length - 1, tower < 0 ? Infinity : tower - 1); // 其余的跟在后面，不进只能站一只的柱子
-  if (q.plan) takePosts(q, workers.filter((s) => !away(s)), waiting, last, mates(q).flatMap((o) => (o === q ? [] : o.members)));
+  if (q.plan) takePosts(q, workers.filter((s) => !away(s)), waiting, last, mates(q).flatMap((o) => (o === q ? [] : o.members))).forEach(release);
   for (const s of members) s.walker.watch = s.gaze;
 }
 

@@ -33,7 +33,7 @@ export function take(mob, ticks) {
 export function free(mob) {
   busy.delete(mob.id);
   if (!taken.delete(mob.id) || !mob.isValid) return;
-  if (LENT.has(mob.typeId)) mob.triggerEvent('resurge:stir'); else mob.removeEffect('slowness');
+  if (!LENT.has(mob.typeId)) mob.removeEffect('slowness'); else if (!lying.has(mob.id)) mob.triggerEvent('resurge:stir'); // 倒在地上的接着躺着，等它自己起来
 }
 system.runInterval(() => {
   const now = system.currentTick;

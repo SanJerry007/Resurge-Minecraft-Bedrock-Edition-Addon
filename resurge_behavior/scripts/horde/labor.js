@@ -6,11 +6,11 @@ import { face, isBusy, work } from '../core/body.js';
 import { chop } from '../core/dig.js';
 import { findPath } from '../core/path.js';
 import { isClear, placeBlock } from '../core/place.js';
+import { keyOf, reaches, wallsOf } from '../core/posts.js';
 import { SIDES, center, distance, shift } from '../core/space.js';
 import { arrived, hold, standing } from '../core/walker.js';
 import { rivalsOf } from './command.js';
-import { reaches, wallsOf } from './posts.js';
-import { DIG, SQUAD, THINK, WORK, keyOf, release } from './state.js';
+import { DIG, SQUAD, THINK, WORK, release } from './state.js';
 
 const DEEP = 5; // 前面有这么深，就先在边缘停下，等小队决定跳下去、绕路还是铺路
 

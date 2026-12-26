@@ -10,16 +10,23 @@ import { act, isBusy } from '../core/body.js';
 import { alive, beforeHurt } from '../core/health.js';
 import { lying } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
+import { wallsOf } from '../core/posts.js';
 import { fooled, playersIn, speedOf } from '../core/senses.js';
-import { distance } from '../core/space.js';
+import { center, distance } from '../core/space.js';
 import { Walker } from '../core/walker.js';
 import { assignSquads, command } from './command.js';
 import { build, gather, guardEdge } from './labor.js';
-import { gaze } from './posts.js';
 import { DANGER, MOBS, SQUAD, THINK, TIERS, WORK, ants, deaths, release, squads } from './state.js';
 
 const DIMENSIONS = ['overworld', 'nether', 'the_end'];
 const { hunt: HUNT } = CONFIG;
+
+// 站着的时候看哪里：工地，或者看得见的目标
+function gaze({ squad, sees, role }) {
+  const { dim, plan, target: { entity } } = squad, step = plan?.steps[plan.frontier], site = step && (wallsOf(dim, step)[0] ?? step.place);
+  if (site && !(sees && role === 'charger')) return center(site, 0.5);
+  return entity.isValid ? entity.getHeadLocation() : undefined;
+}
 
 function enlist(mob, level) {
   let s = ants.get(mob.id);
@@ -60,7 +67,7 @@ system.runInterval(() => {
       let group = groups.get(best.id);
       if (!group) groups.set(best.id, group = { target: best, members: [] });
       group.members.push(s);
-      if (s.tierName === 'raged' && now >= s.hunt && Math.random() < HUNT.chance_per_second[level] * SQUAD.think_seconds) {
+      if (s.tierName === 'raged' && now >= s.hunt && !lying.has(mob.id) && Math.random() < HUNT.chance_per_second[level] * SQUAD.think_seconds) {
         mob.triggerEvent('resurge:hunt_mode');
         act(mob, best.entity.getHeadLocation(), undefined, HUNT.stare_ticks); // 先停下来盯住你，再扑上去
       }

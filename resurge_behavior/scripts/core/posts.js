@@ -1,12 +1,13 @@
-// 站位：每只站自己的一格，不挤在一起。干活的看着工地，等着的盯着目标或者那面墙。
-import { kindAt } from '../core/blocks.js';
-import { blockBetween } from '../core/senses.js';
-import { SIDES, above, center, distance, same, shift } from '../core/space.js';
-import { DIG, keyOf, release } from './state.js';
+// 站位：一起沿着路线开路的，每只站自己的一格，不挤在一起。
+import CONFIG from '../config.js';
+import { kindAt } from './blocks.js';
+import { blockBetween } from './senses.js';
+import { SIDES, above, center, distance, same, shift } from './space.js';
 
 const CORNERS = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 
-export const reaches = (pos, c) => distance(above(pos, 1), center(c, 0.5)) <= DIG.reach;
+export const keyOf = (c) => `${c.x},${c.y},${c.z}`;
+export const reaches = (pos, c) => distance(above(pos, 1), center(c, 0.5)) <= CONFIG.dig.reach;
 // 这一步还没挖开的格子。从上往下挖，先看见脸
 export const wallsOf = (dim, step) => step.dig.filter((c) => !kindAt(dim, c).open).sort((a, b) => b.y - a.y);
 
@@ -24,8 +25,8 @@ function spots(dim, steps, i) {
   return [[0, 0], ...sides, ...CORNERS.filter(([x, z]) => clear(x, 0) && clear(0, z) && fits(x, z))].map(([x, z]) => [i, shift(at, x, 0, z)]);
 }
 
-// 给大家排位子。workers 里带头的站在工地跟前，其余的站到旁边够得着的地方，站不下的和 waiting 一起排在第 last 格后面。
-// others 是已经占着位子的别队队员
+// 给大家排位子，每只是 { walker, pos, feet, dist, post }，post 是它占着的那一格。workers 里带头的站在工地跟前，其余的站到旁边够得着的地方，
+// 站不下的和 waiting 一起排在第 last 格后面。others 是已经占着位子的别人。返回一处位子也没有的
 export function takePosts({ dim, plan: { steps, frontier } }, workers, waiting, last, others) {
   const taken = new Set(others.map((s) => s.post)), front = steps[Math.max(0, frontier - 1)], [lead, ...rest] = workers, seen = new Map();
   const around = (i) => { // 用到哪一格才去查，每格只查一次
@@ -58,12 +59,5 @@ export function takePosts({ dim, plan: { steps, frontier } }, workers, waiting, 
     yield* stay(s);
     for (let i = end; i > end - 7; i--) yield* around(i);
   };
-  for (const s of waiting.sort((a, b) => stay(b).length - stay(a).length || a.dist - b.dist)) if (!stand(s, row(s))) release(s);
-}
-
-// 站着的时候看哪里
-export function gaze(s) {
-  const { dim, plan, target: { entity } } = s.squad, step = plan?.steps[plan.frontier], site = step && (wallsOf(dim, step)[0] ?? step.place);
-  if (site && !(s.sees && s.role === 'charger')) return center(site, 0.5);
-  return entity.isValid ? entity.getHeadLocation() : undefined;
+  return waiting.sort((a, b) => stay(b).length - stay(a).length || a.dist - b.dist).filter((s) => !stand(s, row(s)));
 }
