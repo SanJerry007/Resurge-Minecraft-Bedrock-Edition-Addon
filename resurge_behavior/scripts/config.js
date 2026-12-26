@@ -266,7 +266,7 @@ export default {
     "last_chance": [0, 0.15, 0.3, 0.45, 0.6, 0.8]
   },
   "rider": {
-    "circle": { "radius": [10, 14], "speed": 0.28, "turn": 8, "lost": 26 }, // 绕着你跑的半径，每刻跑几格、最多转几度，离得比 lost 还远就重新找路
+    "circle": { "radius": [10, 14], "speed": 0.28, "turn": 8, "lost": 26 }, // 逆时针的绕里圈，顺时针的绕外圈，迎面不相撞。每刻跑几格、最多转几度，离得比 lost 还远就重新找路
     "charge": {
       "distance": [7, 18], "every_seconds": 8, "between_seconds": 3, // 离你多远时冲；同一匹马多久冲一次；几匹马轮流冲，前后至少隔多久
       "turn": 12, "warn_ticks": 26, // 对准你时每刻转几度，然后刨地扬尘多久

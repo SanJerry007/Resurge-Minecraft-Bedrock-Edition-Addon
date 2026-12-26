@@ -8,7 +8,7 @@ import { TONE, motes } from '../core/fx.js';
 import { alive, beforeHurt } from '../core/health.js';
 import { march } from '../core/march.js';
 import { lying, marching, memoryOf } from '../core/mind.js';
-import { saddle } from '../core/ride.js';
+import { room, saddle } from '../core/ride.js';
 import { fooled, playersIn } from '../core/senses.js';
 import { flat, shift } from '../core/space.js';
 import { drive, hold } from '../core/walker.js';
@@ -19,7 +19,7 @@ const BODY = { half: 0.7, tall: 3 };
 const LOOK = 5; // 往前看几格
 const FAN = [0, 25, -25, 50, -50, 80, -80, 115, -115, 150, -150, 180]; // 想走的方向走不通时，往两边偏多少度
 const STAMPS = [4, 12, 20]; // 蹄子落地的那几刻，和 animations/charge 里的动作对上
-const riding = new Map(); // 马 id -> { horse, rider, target, side, radius, yaw, speed, way, look }
+const riding = new Map(); // 马 id -> { horse, rider, target, side, yaw, speed, way, look }
 const turns = new Map(); // 玩家 id -> 到什么时候才轮到下一匹马冲他
 const riderOf = (horse) => horse.getComponent('minecraft:rideable')?.getRiders().find((r) => r.typeId !== 'minecraft:player');
 // 驯服过、有鞍的马朝哪边听骑手的，不然原版的寻路会把它的脸掰向你。骷髅马天生听话，僵尸马要先配好
@@ -81,7 +81,7 @@ system.runInterval(() => {
     if (!target) { riding.delete(horse.id); continue; }
     bridle(horse);
     if (riding.get(horse.id)?.rider.id !== rider.id) {
-      riding.set(horse.id, { horse, rider, side: Math.random() < 0.5 ? 1 : -1, radius: CIRCLE.radius[0] + Math.random() * (CIRCLE.radius[1] - CIRCLE.radius[0]), yaw: horse.getRotation().y, speed: 0, look: 0 });
+      riding.set(horse.id, { horse, rider, side: Math.random() < 0.5 ? 1 : -1, yaw: horse.getRotation().y, speed: 0, look: 0 });
       saddle(horse, BODY, reins(horse));
     }
     const r = riding.get(horse.id);
@@ -133,7 +133,7 @@ system.runInterval(() => {
     }
     const p = horse.location, t = target.location, face = reins(horse), toward = yawTo(p, t);
     if (now % 5 === 0 || r.way === undefined) {
-      const out = Math.max(-60, Math.min(60, (r.radius - flat(p, t)) * 20)), want = toward + r.side * (90 + out); // 太近往外跑，太远往里靠
+      const out = Math.max(-60, Math.min(60, (CIRCLE.radius[r.side > 0 ? 0 : 1] - flat(p, t)) * 20)), want = toward + r.side * (90 + out); // 太近往外跑，太远往里靠
       r.way = horse.isInWater ? want : openWay(r, want);
       if (r.way !== undefined && Math.abs(bend(r.way, want)) > 90 && now > (r.turned ?? 0)) { // 前面过不去了，换个方向绕
         r.side = -r.side;
@@ -144,7 +144,7 @@ system.runInterval(() => {
     face(r.yaw = swing(r.yaw, goal, CIRCLE.turn));
     gaze(r, Math.abs(bend(r.yaw, toward)) < 30 ? 0 : Math.sign(bend(r.yaw, toward)));
     const dir = facing(r.yaw), next = lane(horse.dimension, p, dir, BODY.half + CIRCLE.speed * 5, BODY), free = next.end ? next.steps.length / 2 - BODY.half : Infinity;
-    const top = r.way === undefined || (free < 0.5 && !horse.isInWater) ? 0 : CIRCLE.speed * Math.max(0.3, Math.cos(Math.min(90, off) * Math.PI / 180));
+    const top = r.way === undefined || (free < 0.5 && !horse.isInWater) ? 0 : CIRCLE.speed * room(horse, dir, BODY.half) * Math.max(0.3, Math.cos(Math.min(90, off) * Math.PI / 180));
     r.speed = Math.min(top, r.speed + 0.04);
     pace(horse, dir, r.speed, next.steps.some((s) => s.y > p.y + 0.5));
     if (r.speed && now % 12 === 0) horse.dimension.playSound('mob.horse.gallop', p);
