@@ -709,6 +709,7 @@ code {
 .wikitable caption { padding: 0 0 .2em; font-weight: 700; }
 .wikitable.center td { text-align: center; }
 .wikitable td.nowrap, .wikitable .nowrap > td { white-space: nowrap; }
+.wikitable td:first-child code { white-space: nowrap; }
 .wikitable .sprite.big img { width: 32px; height: 32px; vertical-align: middle; }
 .wikitable .pic { image-rendering: pixelated; margin-right: 6px; }
 .wikitable th.sort { padding: 0; }
