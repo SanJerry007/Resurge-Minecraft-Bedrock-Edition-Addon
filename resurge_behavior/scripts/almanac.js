@@ -43,7 +43,9 @@ const show = (p, form, then) => {
 function open(p) {
   const met = metBy(p), form = new ActionFormData().title('月历').body(cover());
   for (const id of met) form.button(PAGES[id].title, PAGES[id].icon);
+  if (!met.length) form.button('合上'); // 一个按钮都没有的页面，客户端会弹出报错
   show(p, form, (i) => {
+    if (!met.length) return;
     const { title, text } = PAGES[met[i]];
     show(p, new ActionFormData().title(title).body(text).button('返回'), () => open(p));
   });
