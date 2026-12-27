@@ -3,6 +3,7 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { aim, leadShots, shoot } from '../core/aim.js';
+import { face, isBusy } from '../core/body.js';
 import { TONE, motes, ring } from '../core/fx.js';
 import { alive, beforeHurt, healthOf } from '../core/health.js';
 import { linger } from '../core/linger.js';
@@ -30,9 +31,9 @@ const dying = (mob) => mob.getComponent('minecraft:mark_variant')?.value === 1; 
 const hushed = new Map(); // 生物 id -> { mob, until }
 export function hush(mob, ticks = 4) {
   if (!TYPES.includes(mob.typeId)) return;
-  const own = OWN.includes(mob.typeId), known = hushed.has(mob.id);
+  const own = OWN.includes(mob.typeId), known = hushed.get(mob.id), until = system.currentTick + (own ? ticks : 12);
   if (!known) mob.triggerEvent(own ? 'resurge:still' : 'minecraft:melee_mode');
-  if (own || !known) hushed.set(mob.id, { mob, until: system.currentTick + (own ? ticks : 12) });
+  if (!known || own && known.until < until) hushed.set(mob.id, { mob, until });
 }
 const stir = (mob) => { if (mob.isValid && OWN.includes(mob.typeId)) mob.triggerEvent('resurge:stir'); };
 system.runInterval(() => {
@@ -63,11 +64,10 @@ function stepBack(mob, { target, gap, own }) {
     at = mob.location;
     if (still % 10 === 5) hush(mob);
   }, () => {
-    own.fleeing = false;
     during(mob, STAND, () => {
-      if (over() || distance(mob.location, target.location) < CLOSE) return false;
+      if (over() || isBusy(mob) || distance(mob.location, target.location) < CLOSE) return false;
       hold(mob, 4);
-    });
+    }, () => { own.fleeing = false; });
   });
 }
 
@@ -87,6 +87,7 @@ function volley(group, target) {
   const dim = target.dimension, round = { size: 0 };
   const over = (mob) => lying.has(mob.id) || !alive(target) || target.dimension.id !== dim.id; // 它倒下了，或者你死了、走了
   group.forEach((mob, i) => {
+    const riding = mob.getComponent('minecraft:riding');
     hold(mob, VOLLEY.draw_ticks);
     mob.playAnimation('animation.resurge.draw');
     dim.playSound('crossbow.loading.start', mob.location, { pitch: 0.5, volume: 3 });
@@ -94,9 +95,9 @@ function volley(group, target) {
       if (over(mob)) return false;
       hush(mob);
       if (n % 6 === 0) motes(dim, above(mob.getHeadLocation(), -0.3), TONE.ash, 1, 0.4); // 绷紧的弦上落下来的灰
-      if (!mob.getComponent('minecraft:riding')) mob.lookAt(target.getHeadLocation()); // 马会跟着骑手转，骑手只转上半身
+      if (!riding && !isBusy(mob)) face(mob, target.getHeadLocation()); // 马会跟着骑手转，骑手只转上半身
     }, () => {
-      if (over(mob)) return;
+      if (over(mob) || !riding && !isWatching(mob, target.getHeadLocation(), 0.5)) return; // 正忙着躲点着的苦力怕，背过身去了
       const kind = kin(mob), aside = VOLLEY.fan * Math.ceil(i / 2) * (i % 2 ? 1 : -1);
       const velocity = aim(mob.getHeadLocation(), target, { speed: VOLLEY.speed[kind], gravity: A.gravity, lead: A.lead[moonLevel()], aside });
       const shot = shoot(mob, 'resurge:arrow_mob', velocity, OWN.includes(mob.typeId) ? `resurge:${kind}_arrow` : 'resurge:light_arrow');
@@ -125,7 +126,7 @@ export function think(mob, context) {
   stepBack(mob, context);
   linger(mob, target, () => !canSee(mob, target), () => {
     hold(mob, 4);
-    mob.lookAt(target.getHeadLocation());
+    face(mob, target.getHeadLocation());
   });
 }
 

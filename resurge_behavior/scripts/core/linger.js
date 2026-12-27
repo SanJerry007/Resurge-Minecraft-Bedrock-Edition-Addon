@@ -2,6 +2,7 @@
 // 你走开几步、走到它跟前，或者打它一下，它就接着做自己的事。
 import { system } from '@minecraft/server';
 import CONFIG from '../config.js';
+import { isBusy } from './body.js';
 import { alive } from './health.js';
 import { during, memoryOf } from './mind.js';
 import { distance } from './space.js';
@@ -17,7 +18,7 @@ export function linger(mob, target, idle, look) {
   own.lingering = true;
   during(mob, SECONDS * 20, () => {
     if (!alive(target) || own.hurt > now || !idle() || distance(target.location, from) > SLIP || distance(target.location, mob.location) < NEAR) return false;
-    look();
+    if (!isBusy(mob)) look(); // 正在躲点着的苦力怕的，让它躲
   }, () => {
     own.lingering = false;
     own.rest = undefined;
