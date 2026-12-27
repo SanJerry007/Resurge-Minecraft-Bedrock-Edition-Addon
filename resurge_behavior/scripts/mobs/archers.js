@@ -7,7 +7,7 @@ import { face, isBusy } from '../core/body.js';
 import { TONE, motes, ring } from '../core/fx.js';
 import { alive, beforeHurt, healthOf } from '../core/health.js';
 import { linger } from '../core/linger.js';
-import { during, lying, marching, mind } from '../core/mind.js';
+import { during, lying, marching, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { secondLife } from '../core/second_life.js';
 import { canSee, isWatching, playersIn } from '../core/senses.js';
@@ -87,7 +87,8 @@ function volley(group, target) {
   const dim = target.dimension, round = { size: 0 };
   const over = (mob) => lying.has(mob.id) || !alive(target) || target.dimension.id !== dim.id; // 它倒下了，或者你死了、走了
   group.forEach((mob, i) => {
-    const riding = mob.getComponent('minecraft:riding');
+    const riding = mob.getComponent('minecraft:riding'), own = memoryOf(mob);
+    own.drawing = true;
     hold(mob, VOLLEY.draw_ticks);
     mob.playAnimation('animation.resurge.draw');
     dim.playSound('crossbow.loading.start', mob.location, { pitch: 0.5, volume: 3 });
@@ -97,6 +98,7 @@ function volley(group, target) {
       if (n % 6 === 0) motes(dim, above(mob.getHeadLocation(), -0.3), TONE.ash, 1, 0.4); // 绷紧的弦上落下来的灰
       if (!riding && !isBusy(mob)) face(mob, target.getHeadLocation()); // 马会跟着骑手转，骑手只转上半身
     }, () => {
+      own.drawing = false;
       if (over(mob) || !riding && !isWatching(mob, target.getHeadLocation(), 0.5)) return; // 正忙着躲点着的苦力怕，背过身去了
       const kind = kin(mob), aside = VOLLEY.fan * Math.ceil(i / 2) * (i % 2 ? 1 : -1);
       const velocity = aim(mob.getHeadLocation(), target, { speed: VOLLEY.speed[kind], gravity: A.gravity, lead: A.lead[moonLevel()], aside });
@@ -112,7 +114,7 @@ function gather(mob, { target, now }) {
   const level = moonLevel();
   if (level < VOLLEY.level || now < (nextVolley.get(target.id) ?? 0)) return;
   const group = mob.dimension.getEntities({ families: ['skeleton'], location: target.location, maxDistance: VOLLEY.range })
-    .filter((e) => TYPES.includes(e.typeId) && !lying.has(e.id) && !marching.has(e.id) && !dying(e) && canSee(e, target) && armed(e));
+    .filter((e) => TYPES.includes(e.typeId) && !lying.has(e.id) && !marching.has(e.id) && !memoryOf(e).drawing && !dying(e) && canSee(e, target) && armed(e)); // 一张弓只瞄一个人
   const enough = group.length >= VOLLEY.size;
   nextVolley.set(target.id, now + (enough ? VOLLEY.every_seconds[level] * 20 : 1)); // 人不够时，这一轮里别的射手不用再数
   if (enough) volley(group.slice(0, VOLLEY.max), target);

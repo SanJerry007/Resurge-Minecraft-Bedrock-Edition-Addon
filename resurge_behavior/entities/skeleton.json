@@ -9,6 +9,9 @@
 		},
 		"component_groups": {
 			"resurge:own_way": { // 和 components 里的一样。停手时拿走，过后放回来，不然身子还会朝没走完的那条路偏
+				"minecraft:movement.basic": {
+					"max_turn": 60.0
+				},
 				"minecraft:navigation.walk": {
 					"is_amphibious": true,
 					"avoid_sun": true,
