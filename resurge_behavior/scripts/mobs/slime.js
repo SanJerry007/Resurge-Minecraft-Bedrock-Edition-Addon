@@ -14,7 +14,7 @@ import { above, between, cell, distance } from '../core/space.js';
 const S = CONFIG.slime;
 const TYPE = 'minecraft:slime', JOINED = 'resurge:joined'; // 合起来过的都带着这个标签
 const BIGGEST = 8, WIDTH = 0.52; // 最大几号，每一号多宽
-const HOPS = 2, HOP = 9, AIR = 8, UP = 0.36; // 合之前跳几下；几刻一跳，其中几刻在半空，离地的速度
+const HOPS = 2, HOP = 8, AIR = 7, UP = 0.32; // 合之前跳几下；几刻一跳，其中几刻在半空，离地的速度
 const sizeOf = (mob) => mob.getComponent('minecraft:variant')?.value; // 刚生出来的那一刻还没有
 
 // 这么宽的身子在 at 放不放得下
@@ -47,22 +47,22 @@ function join(mob, other, middle, size) {
   }
   during(mob, S.warn_ticks, (n) => {
     if (!alive(other)) return false;
-    const done = n - look - 1, beat = done % HOP, left = (HOPS - Math.floor(done / HOP)) * AIR - beat; // left 是还有几刻在半空，路都在半空走
+    const done = n - look - 1, beat = done < 0 ? HOP : done % HOP, left = (HOPS - Math.floor(done / HOP)) * AIR - beat; // left 是还有几刻在半空，路都在半空走
     if (n === 1 || beat === 0) {
       dim.playSound('dig.honey_block', middle, { pitch: 0.6, volume: 1.5 });
       motes(dim, above(middle, 0.3), TONE.mold, 4, size * WIDTH);
     }
     for (const e of both) {
-      const x = middle.x - e.location.x, z = middle.z - e.location.z, v = e.getVelocity(), pace = done >= 0 && beat < AIR ? 1 / left : 0;
+      const x = middle.x - e.location.x, z = middle.z - e.location.z, v = e.getVelocity(), pace = beat < AIR ? 1 / left : 0;
       take(e, 4);
       if (done < 0) steer(e, x, z);
-      e.applyImpulse({ x: x * pace - v.x, y: beat === 0 ? UP - v.y : 0, z: z * pace - v.z });
+      e.applyImpulse({ x: x * pace - v.x, y: beat === 0 ? UP - v.y : Math.min(0, (done < 0 ? 0 : UP) - v.y), z: z * pace - v.z }); // 它自己正要跳，就按住
     }
     return true;
   }, () => {
     for (const e of both) if (alive(e)) e.triggerEvent('resurge:stir');
     if (!alive(other) || distance(mob.location, other.location) > size * WIDTH + 1) return;
-    const health = healthOf(mob).currentValue + healthOf(other).currentValue, down = { ...middle, y: Math.max(mob.location.y, other.location.y) };
+    const health = healthOf(mob).currentValue + healthOf(other).currentValue, down = { ...middle, y: Math.min(middle.y, Math.max(mob.location.y, other.location.y)) };
     const at = fits(dim, down, size * 2 * WIDTH) ? down : middle; // 两块都跳下了台阶，就在下面合
     other.remove();
     mob.addTag(JOINED);
