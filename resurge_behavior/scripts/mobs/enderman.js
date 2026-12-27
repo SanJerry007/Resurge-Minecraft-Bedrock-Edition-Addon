@@ -8,6 +8,7 @@ import { during, lying, mind } from '../core/mind.js';
 import { secondLife } from '../core/second_life.js';
 import { blockBetween } from '../core/senses.js';
 import { around, cell, center, same } from '../core/space.js';
+import { hold } from '../core/walker.js';
 
 const { snuff: SNUFF, shadow: SHADOW } = CONFIG.enderman;
 const TYPE = 'minecraft:enderman';
@@ -64,14 +65,17 @@ secondLife(TYPE, {
   chance: SHADOW.chance,
   allow: (mob, { damagingEntity: killer }) => atHome(mob) && killer?.typeId === 'minecraft:player',
   begin(mob, killer) {
-    const dim = mob.dimension, at = mob.location, rotation = mob.getRotation();
+    const dim = mob.dimension, rotation = mob.getRotation();
     lying.add(mob.id);
     mob.triggerEvent('resurge:still');
-    dim.playSound('mob.endermen.death', at);
+    dim.playSound('mob.endermen.death', mob.location);
     mob.playAnimation('animation.resurge.lie_enderman');
-    during(mob, CONFIG.second_life.still_ticks, () => { mob.teleport(at, { rotation }); }, () => {
+    during(mob, CONFIG.second_life.still_ticks, () => {
+      hold(mob, 4);
+      mob.setRotation(rotation);
+    }, () => {
       lying.delete(mob.id);
-      crumble(dim, at, rotation.y);
+      crumble(dim, mob.location, rotation.y);
       mob.playAnimation('animation.resurge.stand');
       restore(mob, SHADOW.health);
       if (killer?.isValid) appear(mob, killer); else mob.triggerEvent('resurge:stir');
