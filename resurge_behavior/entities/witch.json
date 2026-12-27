@@ -16,7 +16,7 @@
 					"duration_range": { "min": 60, "max": 60 },
 					"control_flags": ["move", "look", "jump"]
 				},
-				"minecraft:movement": { "value": 0.0 } // 不然走到一半的路会接着走完
+				"minecraft:timer": { "looping": false, "time": 3, "time_down_event": { "event": "resurge:stir" } } // 脚本中途断了，她自己缓过来
 			},
 			"minecraft:celebrate": {
 				"minecraft:behavior.celebrate": {

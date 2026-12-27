@@ -16,7 +16,6 @@
 					"duration_range": { "min": 60, "max": 60 },
 					"control_flags": ["move", "look", "jump"]
 				},
-				"minecraft:teleport": { "random_teleport_cube": [0, 0, 0], "target_teleport_chance": 0.0, "light_teleport_chance": 0.0, "teleports_on_projectile_hit": false },
 				"minecraft:timer": { "looping": false, "time": 4, "time_down_event": { "event": "resurge:stir" } } // 脚本中途断了，它自己缓过来
 			},
 			"minecraft:enderman_calm": {
@@ -288,8 +287,14 @@
 		},
 
 		"events": {
-			"resurge:still": { "add": { "component_groups": ["resurge:still"] } },
-			"resurge:stir": { "remove": { "component_groups": ["resurge:still"] } },
+			"resurge:still": { // 会闪的本事在 not_riding 里，和骑着东西时一样收走
+				"add": { "component_groups": ["resurge:still"] },
+				"remove": { "component_groups": ["minecraft:not_riding"] }
+			},
+			"resurge:stir": {
+				"add": { "component_groups": ["minecraft:not_riding"] },
+				"remove": { "component_groups": ["resurge:still"] }
+			},
 			"minecraft:entity_spawned": {
 				"remove": {
 				},

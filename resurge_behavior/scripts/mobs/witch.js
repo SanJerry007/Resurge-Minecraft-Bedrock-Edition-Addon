@@ -14,27 +14,27 @@ import { hold } from '../core/walker.js';
 
 const W = CONFIG.witch;
 const TYPE = 'minecraft:witch', BREW = 'resurge:brew';
-const ARM = 6; // 从抬手到药瓶出手几刻，和动作一样长
+const ARM = 6, AFTER = 8; // 从抬手到药瓶出手几刻，和动作一样长；出手以后再看着它几刻
 const share = (e) => healthOf(e).currentValue / healthOf(e).effectiveMax;
 
 // ---- 扔药：先站住咕嘟一阵，看着那只受伤的，再抡起胳膊扔过去 ----
 function brew(mob, ally) {
   const dim = mob.dimension, ready = () => alive(ally) && !lying.has(mob.id);
   memoryOf(ally).cured = system.currentTick + W.warn_ticks; // 一只伤员同时只有一个女巫管
+  mob.triggerEvent('resurge:still');
   dim.playSound('random.potion.brewed', mob.location, { pitch: 0.7, volume: 1.5 });
-  during(mob, W.warn_ticks, (n) => {
+  during(mob, W.warn_ticks + AFTER, (n) => {
     if (!ready()) return false;
     speedOf(ally); // 从现在起记着它跑得多快，出手时好预判
     hold(mob, 4);
     face(mob, ally.getHeadLocation());
-    if (n % 3 === 0) motes(dim, above(mob.location, 1.2), TONE.mold, 1, 0.35);
+    if (n % 3 === 0 && n < W.warn_ticks) motes(dim, above(mob.location, 1.2), TONE.mold, 1, 0.35);
     if (n === W.warn_ticks - ARM) mob.playAnimation('animation.resurge.toss');
-    return true;
-  }, () => {
-    if (!ready()) return;
+    if (n !== W.warn_ticks) return true;
     dim.playSound('mob.witch.throw', mob.location);
     shoot(mob, BREW, aim(mob.getHeadLocation(), ally, { speed: 0.8, gravity: 0.05 }));
-  });
+    return true;
+  }, () => mob.triggerEvent('resurge:stir'));
 }
 
 mind([TYPE], (mob, { own, now }) => {
@@ -86,7 +86,6 @@ function gather(swarm, at) {
 }
 function appear(mob, at) {
   lying.delete(mob.id);
-  mob.triggerEvent('resurge:stir');
   mob.setDynamicProperty(FELL);
   mob.removeEffect('invisibility');
   mob.teleport(at, { facingLocation: nearestPlayer(mob, 32)?.getHeadLocation() });
