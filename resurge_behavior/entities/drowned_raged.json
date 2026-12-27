@@ -15,6 +15,11 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:own_move": { // 和 components 里的一样，也是借着的时候拿走。不拿走的话，身子还会被它带着转
+				"minecraft:movement.generic": {
+					"max_turn": 60.0
+				}
+			},
 			"resurge:still": { // 身子借给脚本，借着的时候连 resurge:hunter_mode 的寻路也拿走
 				"minecraft:behavior.timer_flag_1": {
 					"priority": 0,
@@ -982,7 +987,7 @@
 				"sequence": [
 					{
 						"add": {
-							"component_groups": ["resurge:hunter_mode"]
+							"component_groups": ["resurge:hunter_mode", "resurge:own_move"]
 						}
 					},
 					{
@@ -990,14 +995,14 @@
 							"component_groups": ["resurge:still"]
 						},
 						"remove": {
-							"component_groups": ["resurge:hunter_mode"]
+							"component_groups": ["resurge:hunter_mode", "resurge:own_move"]
 						}
 					}
 				]
 			},
 			"resurge:stir": {
 				"add": {
-					"component_groups": ["resurge:hunter_mode"]
+					"component_groups": ["resurge:hunter_mode", "resurge:own_move"]
 				},
 				"remove": {
 					"component_groups": ["resurge:still"]
