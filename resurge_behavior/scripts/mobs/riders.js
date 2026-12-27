@@ -20,6 +20,7 @@ const BODY = { half: 0.7, tall: 3 };
 const LOOK = [[5, 1], [5, 3], [2, 3]]; // 找路时往前看几格、肯往下跳几格。前一种走不通才试后一种
 const SHY = 8, BERTH = 2.2; // 前面有别的骑手，隔几格就开始让，错身时中间留几格
 const FAN = [0, 25, -25, 50, -50, 80, -80, 115, -115, 150, -150, 180]; // 想走的方向走不通时，往两边偏多少度
+const ROUND = Array.from({ length: 24 }, (_, i) => i * 15 - 180); // 大步的都走不通，就挨个方向细看
 const STAMPS = [4, 12, 20]; // 蹄子落地的那几刻，和 animations/charge 里的动作对上
 const riding = new Map(); // 马 id -> { horse, rider, target, side, yaw, speed, way, look, turning, beat }
 const turns = new Map(); // 玩家 id -> 到什么时候才轮到下一匹马冲他
@@ -126,11 +127,13 @@ function aside(horse, yaw) {
   return turn;
 }
 
-// 从想去的方向往两边找，离它最近、又不用急转弯的一条走得通的路
+// 从想去的方向往两边找，离它最近、又不用急转弯的一条走得通的路。左右都没有地方的窄桥上，先走完再说
 function openWay({ horse, yaw }, want) {
-  const cost = (off) => Math.abs(off) + Math.abs(bend(yaw, want + off)) / 2, fan = [...FAN].sort((a, b) => cost(a) - cost(b));
+  const open = (to, reach, drop, seen) => !lane(horse.dimension, horse.location, facing(to), reach, { ...BODY, drop }, seen).end;
+  if (open(yaw, 2, 1) && !open(yaw + 90, 1.5, 1) && !open(yaw - 90, 1.5, 1)) return yaw;
+  const cost = (off) => Math.abs(off) + Math.abs(bend(yaw, want + off)) / 2;
   for (const [reach, drop] of LOOK) {
-    const seen = new Map(), off = fan.find((o) => !lane(horse.dimension, horse.location, facing(want + o), reach, { ...BODY, drop }, seen).end);
+    const seen = new Map(), off = [...reach > 2 ? FAN : ROUND].sort((a, b) => cost(a) - cost(b)).find((o) => open(want + o, reach, drop, seen));
     if (off !== undefined) return want + off;
   }
 }
@@ -151,6 +154,7 @@ system.runInterval(() => {
       const { x, z } = horse.getVelocity();
       gaze(r, 0);
       r.yaw = horse.getRotation().y;
+      r.way = undefined;
       r.speed = Math.min(CIRCLE.speed, Math.hypot(x, z));
       continue;
     }
