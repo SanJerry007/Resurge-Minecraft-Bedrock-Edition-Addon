@@ -12,7 +12,7 @@ import { beforeHurt } from '../core/health.js';
 import { linger } from '../core/linger.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
-import { mountOf, speedOf } from '../core/senses.js';
+import { canSee, mountOf, speedOf } from '../core/senses.js';
 import { above, cell, center, distance, flat, shift } from '../core/space.js';
 import { bubbles, sparks } from '../core/sparks.js';
 
@@ -133,7 +133,7 @@ mind(TYPES, (mob, { target, own, now }) => {
   }
   const armed = mob.getComponent('minecraft:skin_id')?.value === 1; // 拿着三叉戟，见 entities/drowned.json
   linger(mob, target, () => mob.isInWater && !target.isInWater && !own.handsFull, () => {
-    if (armed) mob.addEffect('slowness', 4, { amplifier: 9, showParticles: false }); else take(mob, 4); // 扔三叉戟是它自己的本事，借走了身子就扔不出来
+    if (armed && canSee(mob, target)) mob.addEffect('slowness', 4, { amplifier: 9, showParticles: false }); else take(mob, 4); // 扔三叉戟是它自己的本事，借走了身子就扔不出来
     swim(mob, p);
     face(mob, target.getHeadLocation());
   });
