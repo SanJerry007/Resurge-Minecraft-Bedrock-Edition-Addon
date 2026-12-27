@@ -46,16 +46,16 @@ const attend = (mob, p, ticks, step, then) => during(mob, ticks, (n) => {
   step?.(n);
 }, then);
 
-leadShots([TYPE], { ...CONFIG.archer, prey: (mob) => (mob.hasTag(ANGRY) ? undefined : mob.dimension.getEntities({ ...FOES, location: mob.location })) });
+leadShots([TYPE], { ...CONFIG.archer, low: 0.2, prey: (mob) => (mob.hasTag(ANGRY) ? undefined : mob.dimension.getEntities({ ...FOES, location: mob.location })) });
 
 // 箭是从身前一格的地方飞出去的，怪物贴到了他身上，就会从它背后飞走。这样的箭挪到它身上再射
 world.afterEvents.entitySpawn.subscribe(({ entity: shot }) => {
   const projectile = shot.isValid ? shot.getComponent('minecraft:projectile') : undefined, mob = projectile?.owner;
   if (!mob?.isValid || mob.typeId !== TYPE || mob.hasTag(ANGRY)) return;
-  const eyes = mob.getHeadLocation(), [foe] = mob.dimension.getEntities({ ...FOES, location: mob.location, maxDistance: 1.2, closest: 1 });
+  const [foe] = mob.dimension.getEntities({ ...FOES, location: mob.location, maxDistance: 1.2, closest: 1 });
   if (!foe || flat(shot.location, foe.location) > 0.8) return;
-  const { x, y, z } = direction(eyes, above(foe.location, 1));
-  shot.teleport({ ...foe.location, y: eyes.y - 0.3 });
+  const middle = foe.getAABB().center, { x, y, z } = direction(mob.getHeadLocation(), middle);
+  shot.teleport(middle);
   projectile.shoot({ x: x * ARROW, y: y * ARROW, z: z * ARROW });
 });
 
@@ -76,12 +76,13 @@ function calm(mob) {
 // ---- 站位 ----
 // 该换到哪些地方去，越靠前越合适，不用换就返回 undefined。有怪物时，站在看得见它的地方；没有怪物，就待在灯旁边
 function postsFor(mob, dim, home) {
-  const lamp = center(home), own = memoryOf(mob), at = mob.location, foes = dim.getEntities({ ...FOES, location: home, closest: 8 });
+  const lamp = center(home), own = memoryOf(mob), at = mob.location, now = system.currentTick, foes = dim.getEntities({ ...FOES, location: home, closest: 8 });
   const nearest = (to) => (a, b) => distance(center(a), to) - distance(center(b), to), sees = (eyes, foe) => !blockBetween(dim, eyes, foe.getHeadLocation());
+  const clear = foes.some((foe) => sees(mob.getHeadLocation(), foe));
+  if (!clear) own.blind = now;
   if (!foes.length) return flat(at, lamp) < BESIDE ? undefined : spotsAt(dim, home).filter((c) => flat(center(c), lamp) < BESIDE).sort(nearest(at));
-  const idle = system.currentTick - Math.max(own.shot ?? 0, own.moved ?? 0) > 80; // 在这儿好一会儿没射出箭，换个地方，换个目标
-  if (!idle && foes.some((foe) => sees(mob.getHeadLocation(), foe))) return undefined;
-  if (idle) foes.sort(() => Math.random() - 0.5);
+  if (clear && now - Math.max(own.shot ?? 0, own.moved ?? 0, own.blind ?? 0) < 80) return undefined;
+  if (clear) foes.sort(() => Math.random() - 0.5); // 看得见，却好一会儿没射出箭，换个地方，换个目标
   const spots = spotsAt(dim, home).filter((c) => distance(center(c), at) > 1);
   return foes.map((foe) => spots.filter((c) => sees(center(c, 1.6), foe)).sort(nearest(foe.location))).find((posts) => posts.length);
 }
