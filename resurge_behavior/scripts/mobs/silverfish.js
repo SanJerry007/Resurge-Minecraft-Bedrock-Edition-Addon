@@ -70,7 +70,7 @@ function burrow(mob, hole, { cells, exit }, ticks) {
   lying.add(mob.id);
   during(mob, ticks - CREEP, (n) => {
     if (n <= entry) creep(mob, from, into, n / entry, center(exit)); else mob.teleport(center(cells[Math.floor((n - 1) / ticks * cells.length)], 0.3));
-    if (n === entry - 3) dig(dim, between(from, into, 0.5));
+    if (n === entry - 3) dig(dim, between(into, from, 0.5 / distance(from, into))); // 头碰到石头的地方
     if (n === entry) mob.addEffect('invisibility', ticks, { showParticles: false });
     scratch(dim, face, n);
     if (cells.every((c) => isRock(dim, c)) && kindAt(dim, exit).open) return;
@@ -82,7 +82,8 @@ function burrow(mob, hole, { cells, exit }, ticks) {
 }
 
 mind([TYPE], (mob, { target, gap, own, now }) => {
-  if (gap > S.range || now < (own.rest ?? 0) || canSee(mob, target)) return;
+  own.rest ??= now + Math.random() * 40; // 一群一起来的，不会一起钻
+  if (gap > S.range || now < own.rest || canSee(mob, target)) return;
   own.rest = now + S.rest_ticks;
   const dim = mob.dimension, at = above(mob.location, 0.15), way = tunnel(dim, at, above(target.location, 0.2));
   if (!way) return;

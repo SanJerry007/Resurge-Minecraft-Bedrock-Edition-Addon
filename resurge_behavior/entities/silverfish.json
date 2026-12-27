@@ -12,9 +12,7 @@
 			"resurge:out_of_wall": { // 从墙里钻出来的，是冲着人来的，一出来就找得到你
 				"minecraft:behavior.nearest_attackable_target": {
 					"priority": 2,
-					"attack_interval": {
-						"max": 1
-					},
+					"scan_interval": 2, // 刚爬出来就认准，不在墙根发愣
 					"entity_types": [
 						{
 							"filters": {
