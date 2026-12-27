@@ -11,11 +11,14 @@ import { BLOWS, think } from './archers.js';
 const RAGED = CONFIG.raged_skeleton;
 const TYPE = 'resurge:skeleton_raged';
 
+let heard = 0; // 上一声响在哪一刻。一群都亮着的时候不抢着响，免得吵成一片
 function crackle(mob, late) {
   system.runTimeout(() => {
     if (!mob.isValid) return;
-    mob.dimension.playSound('block.blastfurnace.fire_crackle', mob.location, { pitch: 1.3 + Math.random() * 0.4, volume: 2 });
     sparks(mob.dimension, above(mob.location, 1), 4, 0.6);
+    if (system.currentTick - heard < 3) return;
+    heard = system.currentTick;
+    mob.dimension.playSound('block.blastfurnace.fire_crackle', mob.location, { pitch: 1.3 + Math.random() * 0.4, volume: 2 });
   }, late);
 }
 
