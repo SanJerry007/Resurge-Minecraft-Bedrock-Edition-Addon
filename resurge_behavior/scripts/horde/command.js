@@ -229,10 +229,10 @@ export function command(q, now) {
   }
   const working = frontier < steps.length && q.canWork;
 
-  // 工兵：离工地近、背包里有货的优先，正在干的不轻易换
+  // 工兵：离工地近、背包里有货的优先，正在干的不轻易换，走不过去的排在最后
   const site = steps[Math.max(0, frontier - 1)], needHard = working ? hardest(dim, steps[frontier]) : -1;
   const ranked = working ? crew.filter((s) => s.able && s.tier.max_hardness >= needHard)
-    .map((s) => ({ s, cost: distance(s.pos, center(site)) - Math.min(bagCount(s.bag), 8) * 0.3 - (s.role === 'engineer' ? 3 : 0) - (s === q.head ? 1 : 0) + (s.dry > now ? 20 : 0) }))
+    .map((s) => ({ s, cost: distance(s.pos, center(site)) - Math.min(bagCount(s.bag), 8) * 0.3 - (s.role === 'engineer' ? 3 : 0) - (s === q.head ? 1 : 0) + (s.dry > now || s.walker.lost(steps) ? 20 : 0) }))
     .sort((a, b) => a.cost - b.cost).slice(0, SQUAD.engineers[level]).map((r) => r.s) : [];
   const stock = members.reduce((n, s) => n + bagCount(s.bag), 0);
   // 没人能走近工地，也没人在干活：这条路废了，下次绕开这一格

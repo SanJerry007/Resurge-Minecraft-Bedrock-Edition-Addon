@@ -98,8 +98,8 @@ export class Walker {
   // 沿 steps 走到第 end 格，再站到 post。从最近的一格加入，离得太远、或者中间隔着绕不过去的东西，返回 false
   follow(steps, end = steps.length - 1, post = undefined) {
     if (this.steps !== steps) {
+      if (this.lost(steps)) return false;
       const pos = this.mob.location;
-      if (this.cut?.steps === steps && distance(this.cut.from, pos) < 2 && system.currentTick < this.cut.until) return false;
       let best = -1, bestDist = JOIN;
       steps.slice(0, end + 1).forEach((p, i) => {
         const d = distance(pos, center(p));
@@ -145,6 +145,9 @@ export class Walker {
     this.release();
     this.cut = { steps, from: this.mob.location, until: system.currentTick + RETRY };
   }
+
+  // 刚发现从这里走不上这条路线
+  lost(steps) { return this.cut?.steps === steps && distance(this.cut.from, this.mob.location) < 2 && system.currentTick < this.cut.until; }
 
   get blocked() { return system.currentTick < this.rest; }
 
