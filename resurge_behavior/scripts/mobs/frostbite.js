@@ -56,6 +56,7 @@ function seal(mob, room) {
   if (!cells.length) return rise(mob);
   sealed.set(mob.id, own);
   dim.playSound('random.glass', at, { pitch: 0.5, volume: 2 });
+  mob.playAnimation('animation.resurge.sealed', { controller: 'resurge.pose' }); // 身子缩进冰里，只有两只手伸在外面
   during(mob, ticks, (n) => {
     if (cells.some((c) => dim.getBlock(c)?.typeId !== SHELL)) own.broken ??= n;
     if (own.broken < n - 1) return false; // 等到知道是谁砸的

@@ -109,7 +109,7 @@ almanac: 水面上多出一条冰路，是它走过来的。它走到哪儿冻�
 
 {{Moon table|触发概率=pct config:rebirth/chance}}
 
-触发后，极寒之噬先向远离攻击者的方向退开，落地后被浮冰封住，持续{{config:frostbite/seal_seconds}}秒。冰封期间，极寒之噬无法移动，地面上每{{convert|10}}出现一圈以它为中心、半径为{{config:frostbite/shatter_radius}}格的灰白色粒子，同时传出音高逐渐升高的玻璃破碎声。从触发到冰封结束，极寒之噬不会受到伤害，也不会造成伤害。
+触发后，极寒之噬先向远离攻击者的方向退开，落地后被浮冰封住，持续{{config:frostbite/seal_seconds}}秒。冰封期间，极寒之噬无法移动，只有双手露在浮冰外面，地面上每{{convert|10}}出现一圈以它为中心、半径为{{config:frostbite/shatter_radius}}格的灰白色粒子，同时传出音高逐渐升高的玻璃破碎声。从触发到冰封结束，极寒之噬不会受到伤害，也不会造成伤害。
 
 {{thumb|stage:frostbite_shatter|破冰而出的狂暴极寒之噬|width=300}}
 

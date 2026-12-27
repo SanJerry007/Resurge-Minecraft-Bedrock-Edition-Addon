@@ -852,6 +852,14 @@
 				}
 			}
 		},
+		"animation.resurge.sealed": {
+			"animation_length": 6,
+			"bones": {
+				"body": { "scale": 0.86 },
+				"rightarm": { "position": [0, 0, "query.is_baby ? -7 : -4.5"] },
+				"leftarm": { "position": [0, 0, "query.is_baby ? -7 : -4.5"] }
+			}
+		},
 		"animation.resurge.moan": {
 			"animation_length": 0.75,
 			"bones": {
