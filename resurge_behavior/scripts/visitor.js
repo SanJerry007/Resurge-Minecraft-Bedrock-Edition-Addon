@@ -55,7 +55,10 @@ export function dress(mob, { name, gear }) {
   }
   return mob;
 }
-const face = (mob, to) => turn(mob, to.x - mob.location.x, to.z - mob.location.z);
+const face = (mob, to) => {
+  mob.triggerEvent('resurge:stir');
+  turn(mob, to.x - mob.location.x, to.z - mob.location.z);
+};
 function stand(look, dim, at) {
   const mob = dress(dim.spawnEntity(FIGURE, at), look);
   figures.add(mob);
@@ -390,7 +393,8 @@ system.runInterval(() => {
   }
   for (const mob of figures) { // 被看着的时候只有头跟着人转，没人看才转身子
     if (!mob.isValid) figures.delete(mob);
-    else if (!watched(mob.dimension, mob.location)) for (const p of mob.dimension.getPlayers({ location: mob.location, closest: 1 })) face(mob, p.location);
+    else if (watched(mob.dimension, mob.location)) mob.triggerEvent('resurge:still');
+    else for (const p of mob.dimension.getPlayers({ location: mob.location, closest: 1 })) face(mob, p.location);
   }
   if (eventNow() !== 'visitor' || !world.gameRules.doMobSpawning) {
     for (const v of visits) if (v.mob?.isValid && watched(v.mob.dimension, v.mob.location)) watch(v); else end(v); // 天亮了还看着他，他就还在

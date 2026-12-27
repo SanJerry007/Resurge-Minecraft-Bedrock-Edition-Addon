@@ -15,6 +15,9 @@
 			}
 		},
 		"component_groups": {
+			"resurge:still": { // 身子不跟着头转
+				"minecraft:body_rotation_blocked": {}
+			},
 			"resurge:risen": {
 				"minecraft:movement": {
 					"value": 0.32
@@ -127,14 +130,30 @@
 			}
 		},
 		"events": {
+			"resurge:still": {
+				"add": {
+					"component_groups": ["resurge:still"]
+				}
+			},
+			"resurge:stir": {
+				"remove": {
+					"component_groups": ["resurge:still"]
+				}
+			},
 			"resurge:rise": {
 				"set_property": {
 					"resurge:risen": 1
+				},
+				"add": {
+					"component_groups": ["resurge:still"]
 				}
 			},
 			"resurge:risen": {
 				"set_property": {
 					"resurge:risen": 2
+				},
+				"remove": {
+					"component_groups": ["resurge:still"]
 				},
 				"add": {
 					"component_groups": ["resurge:risen"]

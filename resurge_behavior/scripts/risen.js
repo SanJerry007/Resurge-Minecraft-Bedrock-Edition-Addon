@@ -4,7 +4,6 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from './config.js';
 import { kindAt } from './core/blocks.js';
-import { turn } from './core/body.js';
 import { TONE, motes } from './core/fx.js';
 import { footing } from './core/ground.js';
 import { beforeHurt, fell, healthOf } from './core/health.js';
@@ -60,8 +59,7 @@ function headTo(dim, at) {
 }
 // 从土里出来，躺一会儿，直挺挺地起身，然后才认人
 function rise(id, { look, health }, dim, at) {
-  const mob = dress(dim.spawnEntity(FIGURE, at, { spawnEvent: 'resurge:rise' }), look), way = headTo(dim, at);
-  turn(mob, -Math.cos(way), -Math.sin(way));
+  const way = headTo(dim, at), mob = dress(dim.spawnEntity(FIGURE, at, { spawnEvent: 'resurge:rise', initialRotation: way * 180 / Math.PI + 90 }), look);
   up.set(id, mob);
   healthOf(mob).setCurrentValue(Math.min(healthOf(mob).effectiveMax, health));
   dim.playSound(`dig.${kindAt(dim, shift(at, 0, -1, 0)).dig?.sound ?? 'stone'}`, at, { pitch: 0.5 });
