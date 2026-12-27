@@ -132,6 +132,7 @@
 					"duration_range": { "min": 60, "max": 60 },
 					"control_flags": ["move", "look", "jump"]
 				},
+				"minecraft:movement.jump": { "jump_delay": [60, 60] }, // 光压住行为还不够，跳到一半的它落地后还会再弹一次
 				"minecraft:timer": { "looping": false, "time": 2, "time_down_event": { "event": "resurge:stir" } } // 脚本中途断了，它自己缓过来
 			},
 			"minecraft:slime_aggressive": {
@@ -307,7 +308,11 @@
 		},
 		"events": {
 			"resurge:still": { "add": { "component_groups": ["resurge:still"] } },
-			"resurge:stir": { "remove": { "component_groups": ["resurge:still"] } },
+			"resurge:stir": { "sequence": [
+				{ "remove": { "component_groups": ["resurge:still"] } },
+				{ "filters": { "test": "has_target" }, "add": { "component_groups": ["minecraft:slime_aggressive"] } },
+				{ "filters": { "test": "has_target", "value": false }, "add": { "component_groups": ["minecraft:slime_calm"] } }
+			] },
 			"minecraft:become_aggressive": {
 				"add": {
 					"component_groups": [
