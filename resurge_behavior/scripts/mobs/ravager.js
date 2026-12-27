@@ -50,7 +50,7 @@ function thin(dim, at, dir) {
 // 转回身来。脚下也跟着挪到格子的角上：两格宽的它从那里起步，站歪了的话，迈步之前会先拧过去踩那一点
 function wheel(mob, target) {
   const p = mob.location, x = Math.round(p.x) + 0.1 - p.x, z = Math.round(p.z) + 0.1 - p.z, far = Math.hypot(x, z) || 1;
-  if (target.isValid) face(mob)(swing(mob.getRotation().y, yawTo(p, target.location), WHEEL));
+  if (target.isValid) mob.setRotation({ x: 0, y: swing(mob.getRotation().y, yawTo(p, target.location), WHEEL) }); // 骑手看着自己的目标，不去转他
   pace(mob, { x: x / far, z: z / far }, Math.min(0.08, far * 0.3));
 }
 
