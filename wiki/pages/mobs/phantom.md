@@ -63,9 +63,9 @@ almanac: 先看见影子从头顶过去。它会往下扔小僵尸，站到屋�
 - 幻翼与玩家的水平距离不超过{{config:phantom/cargo/range}}格，且比玩家高至少{{config:phantom/cargo/height}}格。
 - 玩家头顶没有方块，且脚下1.5格内有地面或[[水]]。
 
-幻翼发出一声鸣叫，下方出现被它抓着的幼年僵尸，玩家所在的地面上则出现半径{{config:phantom/cargo/radius}}格的一圈白点和黑色的灰尘。{{convert|config:phantom/cargo/warn_ticks}}后，幻翼飞到圆圈的正上方并松开僵尸。僵尸落地时，仍处于圆圈内的玩家受到{{hp|config:phantom/cargo/damage}}伤害并被推开。圆圈出现后位置不再改变。
+幻翼发出一声鸣叫，下方出现被它抓着的幼年僵尸，玩家所在的地面上则出现半径{{config:phantom/cargo/radius}}格的一圈白点和黑色的灰尘。{{convert|config:phantom/cargo/warn_ticks}}后，幻翼飞到圆圈的正上方并松开僵尸。僵尸落地时，仍处于圆圈内的玩家受到{{hp|config:phantom/cargo/damage}}伤害并被推开。圆圈出现后位置不再改变。同一名玩家附近的多只幻翼不会同时投下僵尸。
 
-幼年僵尸在下落期间拥有[[抗性提升]]V，不会受到[[mcw:伤害#摔落伤害|摔落伤害]]，落地后与其他幼年僵尸相同。若幻翼在松开僵尸之前死亡，则僵尸从当时的位置落下，不会对玩家造成砸落的伤害。
+幼年僵尸在落地之前不会受到伤害，落地后与其他幼年僵尸相同。若幻翼在松开僵尸之前死亡，则僵尸从当时的位置落下，不会对玩家造成砸落的伤害。
 
 ### 第二条命
 {{main|死而复生}}
@@ -100,7 +100,7 @@ almanac: 先看见影子从头顶过去。它会往下扔小僵尸，站到屋�
 
 ## 画廊
 
-{{gallery|mob:phantom=幻翼|mob:phantom:plunge@0.4=升空的幻翼|mob:phantom:plunge@2=砸落的幻翼|mob:zombie:baby+dangle@0.3=被幻翼抓着的幼年僵尸|height=150}}
+{{gallery|mob:phantom=幻翼|mob:phantom:plunge@0.4=升空的幻翼|mob:phantom:plunge@1.4=砸落的幻翼|mob:zombie:baby+dangle@0.3=被幻翼抓着的幼年僵尸|height=150}}
 
 ## 参见
 

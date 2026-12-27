@@ -5,7 +5,7 @@ import { BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { take } from '../core/body.js';
 import { TONE, motes, ring } from '../core/fx.js';
-import { during, lying } from '../core/mind.js';
+import { during, getUp, layDown } from '../core/mind.js';
 import { freezeWater, isClear, placeBlock, recall } from '../core/place.js';
 import { secondLife } from '../core/second_life.js';
 import { playersIn } from '../core/senses.js';
@@ -39,7 +39,7 @@ function stagger(mob, killer) {
     const feet = standing(dim, mob.location);
     return [feet, shift(feet, 0, 1, 0)];
   };
-  lying.add(mob.id);
+  layDown(mob);
   if (killer) {
     const { x, z } = direction(killer.location, mob.location);
     mob.applyKnockback({ x: x * 0.6, z: z * 0.6 }, 0.3);
@@ -56,6 +56,7 @@ function seal(mob, room) {
   if (!cells.length) return rise(mob);
   sealed.set(mob.id, own);
   dim.playSound('random.glass', at, { pitch: 0.5, volume: 2 });
+  mob.playAnimation('animation.resurge.sealed', { controller: 'resurge.pose' }); // 身子缩进冰里，只有两只手伸在外面
   during(mob, ticks, (n) => {
     if (cells.some((c) => dim.getBlock(c)?.typeId !== SHELL)) own.broken ??= n;
     if (own.broken < n - 1) return false; // 等到知道是谁砸的
@@ -75,14 +76,14 @@ function shatter({ mob, cells, breaker }, at) {
   dim.playSound('random.glass', at, { pitch: 0.8, volume: 2 });
   motes(dim, above(at, 1), TONE.frost, 30, whole ? F.shatter_radius * 0.7 : 1);
   if (!whole) {
-    lying.delete(mob.id);
+    getUp(mob);
     return mob.applyDamage(1000, { cause: 'entityAttack', damagingEntity: breaker?.isValid ? breaker : undefined });
   }
   for (const p of playersIn(dim, { location: at, maxDistance: F.shatter_radius })) p.addEffect('freezing', F.shatter_seconds * 20, { amplifier: 1, showParticles: false });
   rise(mob);
 }
 function rise(mob) {
-  lying.delete(mob.id);
+  getUp(mob);
   mob.triggerEvent('resurge:rage');
 }
 secondLife(CALM, { chance: CONFIG.rebirth.chance, begin: stagger });

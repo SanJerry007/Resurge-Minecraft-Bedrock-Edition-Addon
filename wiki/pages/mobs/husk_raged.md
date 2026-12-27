@@ -172,7 +172,7 @@ brief: 将走过的土地变为沙子的亡灵敌对生物
 
 ## 音效
 
-{{Sound table|空闲时随机播放=mob.husk_raged.ambient 1.0 0.8–1.2|受伤=mob.husk_raged.hurt 1.0 0.8–1.2|死亡=mob.husk_raged.death 1.0 0.8–1.2|移动=mob.husk.step 0.35 1.0|猎杀开始=mob.husk_raged.ambient 2.0 0.6}}
+{{Sound table|空闲时随机播放=mob.husk_raged.ambient 1.0 0.8–1.2|受伤=mob.husk_raged.hurt 1.0 0.8–1.2|死亡=mob.husk_raged.death 1.0 0.8–1.2|移动=mob.husk.step 0.35 1.0|尸壳狂暴=mob.husk_raged.ambient 1.0 0.7|猎杀开始=mob.husk_raged.ambient 2.0 0.6}}
 
 ## 数据值
 

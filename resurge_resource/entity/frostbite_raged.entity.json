@@ -78,7 +78,16 @@
 					},
 					"use_item_progress_controller",
 					{
-						"zombie_attack_bare_hand_controller": "!v.melee_spear_equipped"
+						"zombie_attack_bare_hand_controller": "!v.melee_spear_equipped && !query.property('resurge:throwing')"
+					},
+					{
+						"arms_idle": "query.property('resurge:throwing') && !(query.is_baby && query.is_item_equipped(0))"
+					},
+					{
+						"baby_arms_idle": "query.property('resurge:throwing') && query.is_baby && query.is_item_equipped(0)"
+					},
+					{
+						"ranged_attack_rotations": "query.property('resurge:throwing') && v.attack_time >= 0.0"
 					},
 					"swimming_controller",
 					{
@@ -106,6 +115,9 @@
 				"bow_and_arrow": "animation.humanoid.bow_and_arrow",
 				"use_item_progress": "animation.humanoid.use_item_progress",
 				"zombie_attack_bare_hand": "animation.zombie.attack_bare_hand",
+				"arms_idle": "animation.frostbite.arms_idle",
+				"baby_arms_idle": "animation.frostbite.baby_arms_idle",
+				"ranged_attack_rotations": "animation.drowned.attack.rotations",
 				"swimming": "animation.zombie.swimming",
 				"humanoid_big_head_controller": "controller.animation.humanoid.baby_big_head",
 				"look_at_target_controller": "controller.animation.humanoid.look_at_target",

@@ -3,7 +3,7 @@ import { system } from '@minecraft/server';
 
 const until = new Map(); // 玩家 id -> 说到什么时候
 
-export function say(p, text, seconds = 2.5) {
+export function say(p, text, seconds = 3) { // 客户端自己过三秒就让字淡掉
   until.set(p.id, system.currentTick + seconds * 20);
   p.onScreenDisplay.setActionBar(text);
 }

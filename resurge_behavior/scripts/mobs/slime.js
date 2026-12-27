@@ -3,7 +3,7 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
-import { turn } from '../core/body.js';
+import { steer, take } from '../core/body.js';
 import { TONE, motes } from '../core/fx.js';
 import { alive, healthOf } from '../core/health.js';
 import { during, memoryOf, mind } from '../core/mind.js';
@@ -14,7 +14,7 @@ import { above, between, cell, distance } from '../core/space.js';
 const S = CONFIG.slime;
 const TYPE = 'minecraft:slime', JOINED = 'resurge:joined'; // 合起来过的都带着这个标签
 const BIGGEST = 8, WIDTH = 0.52; // 最大几号，每一号多宽
-const HOP = 8; // 几刻一跳
+const HOPS = 2, HOP = 8, AIR = 7, UP = 0.32; // 合之前跳几下；几刻一跳，其中几刻在半空，离地的速度
 const sizeOf = (mob) => mob.getComponent('minecraft:variant')?.value; // 刚生出来的那一刻还没有
 
 // 这么宽的身子在 at 放不放得下
@@ -24,43 +24,54 @@ function fits(dim, { x, y, z }, width) {
   return true;
 }
 
+let latest = 0; // 上一对是什么时候开始合的。同一只散出来的碎块不一起跳
 mind([TYPE], (mob, { now }) => {
   const wait = S.merge_seconds[moonLevel()] * 20, size = sizeOf(mob);
-  const ready = (e) => now - (memoryOf(e).piece ?? now) >= wait;
-  if (!wait || size === BIGGEST || !ready(mob)) return;
+  const ready = (e) => e.isOnGround && now - (memoryOf(e).piece ?? now) >= wait;
+  if (!wait || size === BIGGEST || !ready(mob) || now < latest + HOP) return;
   const other = mob.dimension.getEntities({ type: TYPE, location: mob.location, maxDistance: S.merge_range })
     .find((e) => e.id !== mob.id && alive(e) && sizeOf(e) === size && ready(e) && canSee(mob, e));
   if (!other) return;
   const a = mob.location, b = other.location, middle = { ...between(a, b, 0.5), y: Math.max(a.y, b.y) };
-  if (fits(mob.dimension, middle, size * 2 * WIDTH)) join(mob, other, middle, size);
+  if (!fits(mob.dimension, middle, size * 2 * WIDTH)) return;
+  latest = now;
+  join(mob, other, middle, size);
 });
 
 // 两块对着跳过来，粘成一只大一号的
 function join(mob, other, middle, size) {
-  const dim = mob.dimension, both = [mob, other];
-  for (const e of both) memoryOf(e).piece = system.currentTick + S.warn_ticks; // 没合成就从头等起，合成了也还能再合
+  const dim = mob.dimension, both = [mob, other], look = S.warn_ticks - HOPS * HOP; // 先转过去对着看这么久
+  for (const e of both) {
+    memoryOf(e).piece = system.currentTick + S.warn_ticks; // 没合成就从头等起，合成了也还能再合
+    e.triggerEvent('resurge:still');
+  }
   during(mob, S.warn_ticks, (n) => {
     if (!alive(other)) return false;
-    if (n % HOP === 1) {
+    const done = n - look - 1, beat = done < 0 ? HOP : done % HOP, left = (HOPS - Math.floor(done / HOP)) * AIR - beat; // left 是还有几刻在半空，路都在半空走
+    if (n === 1 || beat === 0) {
       dim.playSound('dig.honey_block', middle, { pitch: 0.6, volume: 1.5 });
       motes(dim, above(middle, 0.3), TONE.mold, 4, size * WIDTH);
     }
     for (const e of both) {
-      const x = middle.x - e.location.x, z = middle.z - e.location.z, v = e.getVelocity(), left = S.warn_ticks - n + 1;
-      turn(e, x, z);
-      e.applyImpulse({ x: x / left - v.x, y: n % HOP === 1 && e.isOnGround ? 0.3 : 0, z: z / left - v.z });
+      const x = middle.x - e.location.x, z = middle.z - e.location.z, v = e.getVelocity(), pace = beat < AIR ? 1 / left : 0;
+      take(e, 4);
+      if (done < 0) steer(e, x, z);
+      e.applyImpulse({ x: x * pace - v.x, y: beat === 0 ? UP - v.y : Math.min(0, (done < 0 ? 0 : UP) - v.y), z: z * pace - v.z }); // 它自己正要跳，就按住
     }
     return true;
   }, () => {
+    for (const e of both) if (alive(e)) e.triggerEvent('resurge:stir');
     if (!alive(other) || distance(mob.location, other.location) > size * WIDTH + 1) return;
-    const health = healthOf(mob).currentValue + healthOf(other).currentValue;
+    const health = healthOf(mob).currentValue + healthOf(other).currentValue, down = { ...middle, y: Math.min(middle.y, Math.max(mob.location.y, other.location.y)) };
+    const at = fits(dim, down, size * 2 * WIDTH) ? down : middle; // 两块都跳下了台阶，就在下面合
     other.remove();
     mob.addTag(JOINED);
     mob.triggerEvent(`resurge:grow_${size * 2}`);
-    mob.teleport(middle);
+    mob.teleport(at);
+    mob.playAnimation('animation.resurge.swell');
     system.run(() => { if (alive(mob)) healthOf(mob).setCurrentValue(health); });
-    dim.playSound('mob.slime.big', middle, { pitch: 0.7, volume: 1.5 });
-    motes(dim, above(middle, size * WIDTH), TONE.mold, 12, size * WIDTH);
+    dim.playSound('mob.slime.big', at, { pitch: 0.7, volume: 1.5 });
+    motes(dim, above(at, size * WIDTH), TONE.mold, 12, size * WIDTH);
   });
 }
 

@@ -3,7 +3,7 @@ import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { TONE, motes } from '../core/fx.js';
 import { alive } from '../core/health.js';
-import { during, lying } from '../core/mind.js';
+import { during, lying, memoryOf } from '../core/mind.js';
 import { isRageNight } from '../core/moon.js';
 import { FINAL, secondLife, spend } from '../core/second_life.js';
 import { everywhere } from '../core/senses.js';
@@ -21,7 +21,7 @@ const VOICES = { // 倒下和起来的声音
 // ---- 死而复生：大多直接狂暴，其余进入逝者不休（僵尸族）或死门（骷髅） ----
 for (const type of CALM.filter((t) => !OWN_WAY.includes(t))) {
   secondLife(type, {
-    chance: REBIRTH.chance, fall: type === 'minecraft:drowned' ? 'drowned' : 'zombie', voice: VOICES[type],
+    chance: REBIRTH.chance, fall: type === 'minecraft:drowned' ? 'drowned' : 'zombie', voice: VOICES[type], drop: (mob) => mob.triggerEvent('resurge:fallen'), // 转化到一半的也停下
     begin: (mob) => mob.triggerEvent(Math.random() < REBIRTH.rage_share ? 'resurge:rage' : 'resurge:undying'),
   });
 }
@@ -77,13 +77,34 @@ world.afterEvents.entityHurt.subscribe(({ hurtEntity: mob, damageSource }) => {
   system.runTimeout(() => { if (mob.isValid) mob.triggerEvent('resurge:called'); }, 23);
 });
 
-// ---- 猎杀：低低地吼一声，这几秒里身上一直往下掉锈红的碎屑 ----
-const HUNTING = {
-  'resurge:zombie_raged': 'mob.zombie_raged.say', 'resurge:husk_raged': 'mob.husk_raged.ambient', 'resurge:frostbite_raged': 'mob.frostbite.ambient', 'resurge:drowned_raged': 'mob.drowned_raged.say',
-};
-world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity: mob, eventId }) => {
-  if (eventId === 'resurge:undying') spend(mob);
-  if (eventId !== 'resurge:hunt_mode') return;
-  mob.dimension.playSound(HUNTING[mob.typeId], mob.location, { pitch: 0.6, volume: 2 });
-  during(mob, CONFIG.hunt.seconds * 20, (n) => { if (n % 8 === 0) motes(mob.dimension, above(mob.location, 1.3), TONE.rust, 2, 0.4); });
-});
+// ---- 逝者不休：头往后一仰，喊完这一声，附近就有一只跟着狂暴。没有叫得动的，就不喊了 ----
+const MOAN = 15; // 一声接一声，隔多少刻。喊和狂暴写在实体文件的 resurge:send_event 里，这里只管动作
+const RESTLESS = 'resurge:restless'; // 它们自己是叫不动的
+const HEARERS = { maxDistance: 32, families: ['zombie'], excludeFamilies: ['raged', 'zombie_villager'], excludeTags: ['resurge:captain', 'resurge:lying', RESTLESS] };
+function moan(mob) {
+  spend(mob);
+  if (mob.typeId === 'minecraft:skeleton') return; // 骷髅的同名事件是死门，它不喊
+  mob.addTag(RESTLESS);
+  during(mob, 600, (n) => { if (n % MOAN === 4 && mob.dimension.getEntities({ ...HEARERS, location: mob.location }).length) mob.playAnimation('animation.resurge.moan'); });
+}
+
+// ---- 狂暴：换身子的那一下低吼一声，震落一层锈红的碎屑；天亮后变回去，碎屑又落一层，没有声音。猎杀：吼得更响，这几秒里碎屑一直往下掉 ----
+const VOICE = { zombie: 'mob.zombie_raged.say', husk: 'mob.husk_raged.ambient', frostbite: 'mob.frostbite.ambient', drowned: 'mob.drowned_raged.say', skeleton: 'mob.skeleton_raged.say' };
+const growl = (mob, options) => mob.dimension.playSound(VOICE[mob.typeId.split(':')[1].replace('_raged', '')], mob.location, options);
+const shed = (mob) => motes(mob.dimension, above(mob.getHeadLocation(), -0.6), TONE.rust, 14, 0.5);
+function rage(mob) {
+  const own = memoryOf(mob);
+  if (own.raging || lying.has(mob.id) || mob.hasTag('resurge:captain')) return; // 几只一起喊它，也只吼一声
+  own.raging = true;
+  growl(mob, { pitch: 0.7 });
+  shed(mob);
+}
+function calm(mob) {
+  if (RAGING.includes(mob.typeId)) shed(mob); // 没来得及狂暴的，只是不再发抖
+}
+function hunt(mob) {
+  growl(mob, { pitch: 0.6, volume: 2 });
+  during(mob, CONFIG.hunt.seconds * 20, (n) => { if (n % 4 === 0) motes(mob.dimension, above(mob.getHeadLocation(), -0.3), TONE.rust, 2, 0.4); });
+}
+const TURNS = { 'resurge:undying': moan, 'resurge:rage': rage, 'resurge:moon_rage': rage, 'resurge:calm': calm, 'resurge:hunt_mode': hunt };
+world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity: mob, eventId }) => { if (mob.isValid) TURNS[eventId]?.(mob); });

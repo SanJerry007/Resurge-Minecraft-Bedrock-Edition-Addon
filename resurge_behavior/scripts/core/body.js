@@ -12,9 +12,11 @@ const GESTURES = { swing: { low: 4, length: 8 }, place: { low: 3, length: 4 }, g
 // 这些生物的实体文件里有 resurge:still 和 resurge:stir，身子能整个借给脚本：它自己不走、不看、也不出手，还了才接着做自己的事。
 // 其余的只能用缓慢效果压住脚步，头还是会被原版 AI 往回带
 const LENT = new Set([
-  'minecraft:zombie', 'minecraft:husk', 'minecraft:frostbite', 'minecraft:zombie_villager_v2',
-  'resurge:zombie_raged', 'resurge:husk_raged', 'resurge:frostbite_raged', 'resurge:drowned_raged', 'minecraft:vindicator',
+  'minecraft:zombie', 'minecraft:husk', 'minecraft:frostbite', 'minecraft:drowned', 'minecraft:zombie_villager_v2',
+  'resurge:zombie_raged', 'resurge:husk_raged', 'resurge:frostbite_raged', 'resurge:drowned_raged',
+  'minecraft:vindicator', 'minecraft:pillager', 'minecraft:evocation_illager', 'minecraft:guardian',
 ]);
+const STILLED = new Set([...LENT, 'minecraft:skeleton']); // 骷髅只在倒在地上的时候借
 const taken = new Map(); // 借来的生物 id -> { mob, until, look }，look 是上一刻让它看的方向
 const level = new Set(); // 正用着平地寻路的生物 id
 
@@ -26,7 +28,7 @@ export function take(mob, ticks) {
   if (!own) {
     taken.set(mob.id, own = { mob });
     level.delete(mob.id);
-    if (lent) mob.triggerEvent('resurge:still');
+    if (lent || (lying.has(mob.id) && STILLED.has(mob.typeId))) mob.triggerEvent('resurge:still');
   }
   if (!lent) mob.addEffect('slowness', ticks, { amplifier: 9, showParticles: false });
   own.until = now + ticks;
@@ -35,7 +37,8 @@ export function take(mob, ticks) {
 export function free(mob) {
   busy.delete(mob.id);
   if (!taken.delete(mob.id) || !mob.isValid) return;
-  if (!LENT.has(mob.typeId)) mob.removeEffect('slowness'); else if (!lying.has(mob.id)) mob.triggerEvent('resurge:stir'); // 倒在地上的接着躺着，等它自己起来
+  if (!LENT.has(mob.typeId)) mob.removeEffect('slowness');
+  if (STILLED.has(mob.typeId) && !lying.has(mob.id)) mob.triggerEvent('resurge:stir'); // 倒在地上的接着躺着，等它自己起来
 }
 system.runInterval(() => {
   const now = system.currentTick;
@@ -51,7 +54,7 @@ export function tread(mob, gap) {
 
 // ---- 转头 ----
 const yawOf = (x, z) => Math.atan2(z, x) * 180 / Math.PI - 90;
-const bend = (d) => ((d % 360) + 540) % 360 - 180;
+export const bend = (d) => ((d % 360) + 540) % 360 - 180; // 转成 -180 到 180
 const within = (d, most) => Math.max(-most, Math.min(most, d));
 
 // 朝那个方向转一步，返回转之前上下、左右各差多少度。没借来的一步转到位，免得每刻都被它自己带回去
@@ -75,6 +78,19 @@ export function face(mob, at) {
 export function steer(mob, x, z, at) {
   const [, side] = rotate(mob, yawOf(x, z), at ? aim(mob, at).pitch : 0), left = Math.max(0, side - TURN) * Math.PI / 180;
   return Math.max(0, Math.cos(left * 1.5));
+}
+// 原版 AI 站着的时候，身子常常不跟着它看的东西转。每刻调用一次，慢慢转过去看着 at
+export function gaze(mob, at) {
+  const { yaw, pitch } = aim(mob, at), { y } = mob.getRotation();
+  mob.setRotation({ x: pitch, y: y + within(bend(yaw - y), 12) });
+}
+// 趁它站着，这样看上 ticks 刻。at() 说现在该看哪里，不说就不看了；它自己一走动也不看了
+export function regard(mob, ticks, at) {
+  during(mob, ticks, () => {
+    const { x, z } = mob.getVelocity(), to = Math.hypot(x, z) < 0.02 && at();
+    if (to) gaze(mob, to);
+    return !!to;
+  });
 }
 // 脸转向水平方向 (x, z)
 export function turn(mob, x, z) {
@@ -114,7 +130,7 @@ export function work(mob, at, gesture, done, begin) {
 // 看着 at，同时做一个手势。原版 AI 几刻就会把头转回去，所以这段时间里每刻都要再看一眼。
 // gesture 是 animations/body 里的手势：swing 挥一下，place 双手往下按，give 递出去；不写就只是看着
 export function act(mob, at, gesture, ticks = 8) {
-  const look = () => { face(mob, at); };
+  const look = () => !lying.has(mob.id) && (face(mob, at), true); // 倒下去就不看了
   if (gesture) mob.playAnimation(`animation.resurge.${gesture}`);
   if (LENT.has(mob.typeId)) return engage(mob, ticks, look);
   look();
@@ -138,5 +154,5 @@ export function stare(villagers, at, seconds) {
 }
 // 借着身子的时候退出了世界，回来要接着动
 world.afterEvents.entityLoad.subscribe(({ entity }) => {
-  if (LENT.has(entity.typeId) || entity.typeId === 'minecraft:villager_v2') entity.triggerEvent('resurge:stir');
+  if (STILLED.has(entity.typeId) || entity.typeId === 'minecraft:villager_v2') entity.triggerEvent('resurge:stir');
 });

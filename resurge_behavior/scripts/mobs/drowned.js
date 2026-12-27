@@ -4,7 +4,7 @@
 import { BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { leadShots } from '../core/aim.js';
-import { act, face } from '../core/body.js';
+import { act, face, free, take } from '../core/body.js';
 import { kindAt } from '../core/blocks.js';
 import { ring } from '../core/fx.js';
 import { footing } from '../core/ground.js';
@@ -12,7 +12,7 @@ import { beforeHurt } from '../core/health.js';
 import { linger } from '../core/linger.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
-import { mountOf, speedOf } from '../core/senses.js';
+import { canSee, mountOf, speedOf } from '../core/senses.js';
 import { above, cell, center, distance, flat, shift } from '../core/space.js';
 import { bubbles, sparks } from '../core/sparks.js';
 
@@ -56,10 +56,9 @@ function under(mob, at) {
   const p = mob.location, d = flat(p, at) || 1, out = Math.min(d, 0.6) / d;
   return shift(at, (p.x - at.x) * out, -2, (p.z - at.z) * out);
 }
-// 朝 at 游，同时压住原版 AI 自己的游动
+// 朝 at 游
 function swim(mob, at) {
   const p = mob.location, v = mob.getVelocity(), d = distance(p, at) || 1, k = Math.min(SWIM, d) / d;
-  mob.addEffect('slowness', 4, { amplifier: 9, showParticles: false });
   mob.applyImpulse({ x: (at.x - p.x) * k - v.x, y: (at.y - p.y) * k - v.y, z: (at.z - p.z) * k - v.z });
 }
 
@@ -72,7 +71,10 @@ beforeHurt((event) => {
 function hands(mob, ticks, step) {
   const own = memoryOf(mob), since = system.currentTick;
   own.handsFull = true;
-  during(mob, ticks, (n) => !(own.hurt > since) && step(n), () => { own.handsFull = false; });
+  during(mob, ticks, (n) => !(own.hurt > since) && step(n), () => {
+    own.handsFull = false;
+    free(mob);
+  });
 }
 
 function capsize(mob, boat) {
@@ -80,6 +82,7 @@ function capsize(mob, boat) {
   hands(mob, knocks * gap, (n) => {
     if (!boat.isValid || distance(boat.location, from) > slip) return false;
     const hull = boat.location, beat = n % gap;
+    take(mob, 4);
     swim(mob, under(mob, hull));
     if (beat === 1) act(mob, hull, 'swing', gap);
     if (beat === HIT) {
@@ -105,6 +108,7 @@ function grab(mob, target) {
     if (!target.isValid || !target.isInWater) return false;
     const feet = target.location, below = under(mob, feet);
     if (n > GRAB.warn_ticks && distance(mob.location, below) > GRAB.hold) return false; // 没追上，或者被你挣开了
+    take(mob, 4);
     swim(mob, below);
     if (n % 8 === 1) act(mob, feet);
     if (n % 3 === 0) bubbles(dim, feet, 5, 0.6);
@@ -115,7 +119,9 @@ function grab(mob, target) {
 
 const deep = (e) => [1, 2].every((h) => !kindAt(e.dimension, cell(above(e.location, -h))).floor); // 底下两格都没有东西挡着，它钻得进去
 mind(TYPES, (mob, { target, own, now }) => {
-  if (own.handsFull || !mob.isInWater || mob.getComponent('minecraft:riding')) return;
+  const seat = mountOf(mob);
+  if (seat?.typeId.includes('boat')) face(mob, target.getHeadLocation()); // 被带上了船，原版不会让它转过来
+  if (seat || own.handsFull || !mob.isInWater) return;
   const boat = mountOf(target), { x, z } = speedOf(target), at = (boat ?? target).location, p = mob.location;
   if (now >= (spared.get(target.id) ?? 0) && distance(p, under(mob, at)) <= REACH && deep(boat ?? target)) {
     const still = boat?.typeId.includes('boat') && Math.hypot(x, z) < CAPSIZE.still_speed;
@@ -125,7 +131,9 @@ mind(TYPES, (mob, { target, own, now }) => {
       return;
     }
   }
-  linger(mob, target, () => mob.isInWater && !own.handsFull, () => { // 拿着三叉戟的照样扔
+  const armed = mob.getComponent('minecraft:skin_id')?.value === 1; // 拿着三叉戟，见 entities/drowned.json
+  linger(mob, target, () => mob.isInWater && !target.isInWater && !own.handsFull, () => {
+    if (armed && canSee(mob, target)) mob.addEffect('slowness', 4, { amplifier: 9, showParticles: false }); else take(mob, 4); // 扔三叉戟是它自己的本事，借走了身子就扔不出来
     swim(mob, p);
     face(mob, target.getHeadLocation());
   });

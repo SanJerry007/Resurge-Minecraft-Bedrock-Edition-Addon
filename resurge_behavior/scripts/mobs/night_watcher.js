@@ -3,7 +3,7 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { leadShots } from '../core/aim.js';
-import { turn } from '../core/body.js';
+import { gaze } from '../core/body.js';
 import { footing } from '../core/ground.js';
 import { beforeHurt, heal, healthOf, restore } from '../core/health.js';
 import { say } from '../core/hud.js';
@@ -11,8 +11,8 @@ import { during, memoryOf } from '../core/mind.js';
 import { eventOn, isNight, phaseOn } from '../core/moon.js';
 import { findPath } from '../core/path.js';
 import { blockBetween, everywhere, isWatching } from '../core/senses.js';
-import { above, center, distance, flat, same, shift } from '../core/space.js';
-import { drive, hold, standing } from '../core/walker.js';
+import { above, center, direction, distance, flat, same, shift } from '../core/space.js';
+import { arrived, drive, hold, standing } from '../core/walker.js';
 import { consume, mainhand } from '../items.js';
 
 const W = CONFIG.watcher;
@@ -20,6 +20,8 @@ const TYPE = 'resurge:night_watcher', LAMP = 'resurge:watch_lamp', KEEPER = 'res
 const HOME = 'resurge:lamp', HIRED = 'resurge:hired', ANGRY = 'resurge:angry';
 const DRAWN = 72; // 比这更远的生物，游戏不画
 const BESIDE = 3; // 离灯这么近就算在灯旁边
+const ARROW = 1.6; // 箭每刻飞多远
+const DRAW = 30; // 翻脸以后先站在原地拉弓，不然他会一直走到你身上才停下
 const FOES = { families: ['monster'], excludeFamilies: ['enderman', 'creaking'], maxDistance: W.range };
 const AROUND = Array.from({ length: W.step * 8 }, (_, i) => { // 灯周围一圈圈往外，八个方向
   const a = i * Math.PI / 4, r = Math.floor(i / 8) + 1;
@@ -37,20 +39,34 @@ const seen = (dim, feet) => dim.getPlayers({ location: feet, maxDistance: DRAWN 
   const eyes = p.getHeadLocation();
   return isWatching(p, above(feet, 1), 0.3) && [0.4, 1.7].some((height) => !blockBetween(dim, eyes, above(feet, height)));
 });
-// 停下手里的事，看着他
+// 停下手里的事，慢慢转过来看着他
 const attend = (mob, p, ticks, step, then) => during(mob, ticks, (n) => {
   hold(mob, 4);
-  if (p.isValid) mob.lookAt(p.getHeadLocation());
+  if (p.isValid) gaze(mob, p.getHeadLocation());
   step?.(n);
 }, then);
 
-leadShots([TYPE], { ...CONFIG.archer, prey: (mob) => (mob.hasTag(ANGRY) ? undefined : mob.dimension.getEntities({ ...FOES, location: mob.location })) });
+leadShots([TYPE], { ...CONFIG.archer, low: 0.2, prey: (mob) => (mob.hasTag(ANGRY) ? undefined : mob.dimension.getEntities({ ...FOES, location: mob.location })) });
+
+// 箭是从身前一格的地方飞出去的，怪物贴到了他身上，就会从它背后飞走。这样的箭挪到它身上再射
+world.afterEvents.entitySpawn.subscribe(({ entity: shot }) => {
+  const projectile = shot.isValid ? shot.getComponent('minecraft:projectile') : undefined, mob = projectile?.owner;
+  if (!mob?.isValid || mob.typeId !== TYPE || mob.hasTag(ANGRY)) return;
+  const [foe] = mob.dimension.getEntities({ ...FOES, location: mob.location, maxDistance: 1.2, closest: 1 });
+  if (!foe || flat(shot.location, foe.location) > 0.8) return;
+  const middle = foe.getAABB().center, { x, y, z } = direction(mob.getHeadLocation(), middle);
+  shot.teleport(middle);
+  projectile.shoot({ x: x * ARROW, y: y * ARROW, z: z * ARROW });
+});
 
 // ---- 翻脸：他先转过来看着你，不说话。天亮了、你也走远了，他就回去守灯 ----
 function betray(mob, by) {
   if (mob.hasTag(ANGRY)) return;
   mob.addTag(ANGRY);
-  attend(mob, by, W.stare_ticks, undefined, () => mob.triggerEvent('resurge:betrayed'));
+  attend(mob, by, W.stare_ticks, undefined, () => {
+    mob.triggerEvent('resurge:betrayed');
+    hold(mob, DRAW);
+  });
 }
 function calm(mob) {
   mob.removeTag(ANGRY);
@@ -60,26 +76,24 @@ function calm(mob) {
 // ---- 站位 ----
 // 该换到哪些地方去，越靠前越合适，不用换就返回 undefined。有怪物时，站在看得见它的地方；没有怪物，就待在灯旁边
 function postsFor(mob, dim, home) {
-  const lamp = center(home), own = memoryOf(mob), at = mob.location, foes = dim.getEntities({ ...FOES, location: home, closest: 8 });
+  const lamp = center(home), own = memoryOf(mob), at = mob.location, now = system.currentTick, foes = dim.getEntities({ ...FOES, location: home, closest: 8 });
   const nearest = (to) => (a, b) => distance(center(a), to) - distance(center(b), to), sees = (eyes, foe) => !blockBetween(dim, eyes, foe.getHeadLocation());
+  const clear = foes.some((foe) => sees(mob.getHeadLocation(), foe));
+  if (!clear) own.blind = now;
   if (!foes.length) return flat(at, lamp) < BESIDE ? undefined : spotsAt(dim, home).filter((c) => flat(center(c), lamp) < BESIDE).sort(nearest(at));
-  const idle = system.currentTick - Math.max(own.shot ?? 0, own.moved ?? 0) > 80; // 在这儿好一会儿没射出箭，换个地方，换个目标
-  if (!idle && foes.some((foe) => sees(mob.getHeadLocation(), foe))) return undefined;
-  if (idle) foes.sort(() => Math.random() - 0.5);
+  if (clear && now - Math.max(own.shot ?? 0, own.moved ?? 0, own.blind ?? 0) < 80) return undefined;
+  if (clear) foes.sort(() => Math.random() - 0.5); // 看得见，却好一会儿没射出箭，换个地方，换个目标
   const spots = spotsAt(dim, home).filter((c) => distance(center(c), at) > 1);
   return foes.map((foe) => spots.filter((c) => sees(center(c, 1.6), foe)).sort(nearest(foe.location))).find((posts) => posts.length);
 }
 
 function walk(mob, steps) {
-  const own = memoryOf(mob), walker = drive(mob);
+  const own = memoryOf(mob), walker = drive(mob), { currentValue: whole } = healthOf(mob);
   own.walking = true;
   mob.triggerEvent('resurge:walk');
   walker.follow(steps);
-  during(mob, 120, () => {
-    const v = mob.getVelocity();
-    turn(mob, v.x, v.z);
-    return !walker.done && !own.listening && !mob.hasTag(ANGRY);
-  }, () => {
+  // 走到了就停。半路上挨了打也停，好转过来还手
+  during(mob, 120, () => !arrived(mob.location, steps.at(-1)) && healthOf(mob).currentValue >= whole && !own.listening && !mob.hasTag(ANGRY), () => {
     walker.release();
     mob.triggerEvent('resurge:on_duty');
     own.walking = false;
@@ -92,10 +106,11 @@ function move(mob, dim, posts) {
     mob.teleport(center(hidden));
     own.moved = system.currentTick;
   } else if (posts.length) {
+    const lamp = homeOf(mob), wrong = (c) => overLadder(dim, c) || same(shift(c, 0, -1, 0), lamp); // 不从灯上踩过去
     own.walking = true;
-    findPath({ dim, from: standing(dim, mob.location), to: posts[Math.floor(Math.random() * Math.min(posts.length, 6))], near: 0 }).then((path) => {
+    findPath({ dim, from: standing(dim, mob.location), to: posts[Math.floor(Math.random() * Math.min(posts.length, 6))], near: 0, extraCost: (x, y, z) => (wrong({ x, y, z }) ? 10 : 0) }).then((path) => {
       own.walking = false;
-      if (mob.isValid && path?.complete && !path.steps.some((c) => overLadder(dim, c))) walk(mob, path.steps); // 走不过去，下一次换一处试试
+      if (mob.isValid && path?.complete && !path.steps.some(wrong)) walk(mob, path.steps); // 走不过去，下一次换一处试试
     });
   }
 }

@@ -54,7 +54,7 @@ const USE = {
   },
   'resurge:moon_silk'(p) {
     effects(p, [['slow_falling', 0], ['jump_boost', 2], ['speed', 0]], I.moon_silk.seconds);
-    p.dimension.playSound('mob.phantom.swoop', p.location);
+    p.dimension.playSound('armor.equip_elytra', p.location, { pitch: 0.7 });
   },
   'resurge:zombie_leather': smear,
   'resurge:moon_gift'(p) {

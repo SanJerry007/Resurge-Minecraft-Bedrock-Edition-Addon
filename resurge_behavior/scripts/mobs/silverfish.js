@@ -7,11 +7,13 @@ import { TONE, motes } from '../core/fx.js';
 import { restore } from '../core/health.js';
 import { during, lying, mind } from '../core/mind.js';
 import { secondLife } from '../core/second_life.js';
-import { WAVE, canSee } from '../core/senses.js';
-import { above, between, cell, center, distance, same, shift } from '../core/space.js';
+import { WAVE, canSee, nearestPlayer } from '../core/senses.js';
+import { above, between, cell, center, distance, flat, same, shift } from '../core/space.js';
 
 const S = CONFIG.silverfish;
 const TYPE = 'minecraft:silverfish';
+const CREEP = 6; // 钻进去、爬出来至少几刻
+const PACE = 0.25; // 爬到墙边每刻多远
 const FACES = { Up: [0, 1, 0], Down: [0, -1, 0], North: [0, 0, -1], South: [0, 0, 1], East: [1, 0, 0], West: [-1, 0, 0] };
 
 // 用镐挖、又不太硬的方块才钻得动
@@ -42,44 +44,54 @@ function scratch(dim, face, n) {
   if (n % 4 === 0) motes(dim, face, TONE.dust, 3, 0.45);
   if (n % 10 === 1) dim.playSound('mob.silverfish.step', face, { pitch: 0.6, volume: 2 });
 }
-function burst(dim, face) {
-  motes(dim, face, TONE.dust, 10, 0.4);
-  dim.playSound('dig.stone', face, { pitch: 0.8, volume: 0.7 });
-  dim.playSound('mob.silverfish.say', face);
+function dig(dim, at) {
+  motes(dim, at, TONE.dust, 10, 0.4);
+  dim.playSound('dig.stone', at, { pitch: 0.8, volume: 0.7 });
+}
+// 穿过石头的表面，从 from 爬到 to，t 从 0 到 1。直上直下的时候，脸朝着 ahead
+function creep(mob, from, to, t, ahead) {
+  const { x, z } = flat(from, to) > 0.3 ? { x: to.x * 2 - from.x, z: to.z * 2 - from.z } : ahead, at = between(from, to, t);
+  mob.teleport(at, { facingLocation: { x, y: at.y, z } });
 }
 
-// 钻进石头，走过 cells，ticks 刻以后从 exit 出来。在里面的时候看不见它，也打不着它
-function burrow(mob, { cells, exit }, ticks) {
-  const dim = mob.dimension, face = faceOf(cells.at(-1), exit);
-  motes(dim, mob.location, TONE.dust, 10, 0.4);
+// 从 mouth 爬出来，到 exit 里
+function emerge(mob, mouth, exit) {
+  const dim = mob.dimension, face = faceOf(mouth, exit), ahead = nearestPlayer(mob, S.range)?.location ?? face;
   lying.add(mob.id);
-  mob.addEffect('invisibility', ticks + 20, { showParticles: false });
-  during(mob, ticks, (n) => {
-    mob.teleport(center(cells[Math.floor((n - 1) / ticks * cells.length)], 0.3));
+  mob.removeEffect('invisibility');
+  mob.triggerEvent('resurge:out_of_wall');
+  dig(dim, face);
+  dim.playSound('mob.silverfish.say', face);
+  during(mob, CREEP, (n) => { creep(mob, center(mouth, 0.1), center(exit, 0.1), n / CREEP, ahead); }, () => lying.delete(mob.id));
+}
+// 从 hole 爬进石头，走过 cells，ticks 刻以后从 exit 出来。在里面的时候看不见它，也打不着它
+function burrow(mob, hole, { cells, exit }, ticks) {
+  const dim = mob.dimension, from = mob.location, into = center(hole, 0.4), mouth = cells.at(-1), face = faceOf(mouth, exit), entry = Math.max(CREEP, Math.ceil(distance(from, into) / PACE));
+  lying.add(mob.id);
+  during(mob, ticks - CREEP, (n) => {
+    if (n <= entry) creep(mob, from, into, n / entry, center(exit)); else mob.teleport(center(cells[Math.floor((n - 1) / ticks * cells.length)], 0.3));
+    if (n === entry - 3) dig(dim, between(into, from, 0.5 / distance(from, into))); // 头碰到石头的地方
+    if (n === entry) mob.addEffect('invisibility', ticks, { showParticles: false });
     scratch(dim, face, n);
     if (cells.every((c) => isRock(dim, c)) && kindAt(dim, exit).open) return;
     motes(dim, face, TONE.rust, 8, 0.4);
     dim.playSound('mob.silverfish.kill', face);
     dim.spawnEntity('minecraft:xp_orb', face);
     mob.kill();
-  }, () => {
-    lying.delete(mob.id);
-    mob.removeEffect('invisibility');
-    mob.teleport(center(exit, 0.1));
-    mob.triggerEvent('resurge:out_of_wall');
-    burst(dim, face);
-  });
+  }, () => emerge(mob, mouth, exit));
 }
 
 mind([TYPE], (mob, { target, gap, own, now }) => {
-  if (gap > S.range || now < (own.rest ?? 0) || canSee(mob, target)) return;
+  own.rest ??= now + Math.random() * 40; // 一群一起来的，不会一起钻
+  if (gap > S.range || now < own.rest || canSee(mob, target)) return;
   own.rest = now + S.rest_ticks;
   const dim = mob.dimension, at = above(mob.location, 0.15), way = tunnel(dim, at, above(target.location, 0.2));
-  // 脚下是石头就直接钻下去，不然先走到墙边
-  if (!way || distance(center(way.cells[0]), at) > 2.5 && !isRock(dim, under(mob))) return;
+  if (!way) return;
+  const far = distance(center(way.cells[0]), at), sink = isRock(dim, under(mob));
+  if (far > 2.5 && !sink) return;
   const ticks = Math.round(S.warn_ticks + distance(at, center(way.exit)) * S.ticks_per_block);
   own.rest += ticks;
-  burrow(mob, way, ticks);
+  burrow(mob, sink && far > 1.2 ? under(mob) : way.cells[0], way, ticks); // 墙不在跟前，脚下是石头就从脚下钻
 });
 
 // 致命一击之后缩回脚下的石头里，过一会儿从原地出来
@@ -87,8 +99,9 @@ secondLife(TYPE, {
   chance: S.dive_chance,
   allow: (mob) => isRock(mob.dimension, under(mob)),
   begin(mob) {
+    const hole = under(mob);
     restore(mob, 1);
-    burrow(mob, { cells: [under(mob)], exit: cell(mob.location) }, S.dive_ticks);
+    burrow(mob, hole, { cells: [hole], exit: above(hole, 1) }, S.dive_ticks);
   },
 });
 
@@ -118,10 +131,9 @@ export function infest(target, count) {
     }
     scratch(dim, face, ++n);
     if (n < S.infest_ticks || (n - S.infest_ticks) % S.gap_ticks) return undefined;
-    const mob = dim.spawnEntity(TYPE, center(exit, 0.1));
+    const mob = dim.spawnEntity(TYPE, center(mouth, 0.1));
     mob.addTag(WAVE);
-    mob.triggerEvent('resurge:out_of_wall');
-    burst(dim, face);
+    emerge(mob, mouth, exit);
     return --left || system.clearRun(run);
   }, 1);
 }

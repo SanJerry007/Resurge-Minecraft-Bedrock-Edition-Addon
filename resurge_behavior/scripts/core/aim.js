@@ -11,10 +11,10 @@ export function lob(from, at, { speed, gravity }) {
   return { x: (at.x - from.x) / t, y: (at.y - from.y) / t + gravity * t / 2, z: (at.z - from.z) / t };
 }
 
-// lead 从 0（瞄你现在的位置）到 1（瞄你将要到的位置）。aside 是往旁边偏的格数，用来封走位
-export function aim(from, target, { speed, gravity, lead = 1, aside = 0 }) {
+// lead 从 0（瞄你现在的位置）到 1（瞄你将要到的位置）。aside 是往旁边偏的格数，用来封走位。low 是至少瞄到离脚多高，不然射很矮的生物会射到它跟前的地上
+export function aim(from, target, { speed, gravity, lead = 1, aside = 0, low = -1 }) {
   const head = target.getHeadLocation(), v = speedOf(target), t = flat(from, head) / speed;
-  const at = { x: head.x + v.x * t * lead, y: head.y - 0.5, z: head.z + v.z * t * lead }, d = flat(from, at) || 1;
+  const at = { x: head.x + v.x * t * lead, y: Math.max(head.y - 0.5, target.location.y + low), z: head.z + v.z * t * lead }, d = flat(from, at) || 1;
   return lob(from, { x: at.x - (at.z - from.z) / d * aside, y: at.y, z: at.z + (at.x - from.x) / d * aside }, { speed, gravity });
 }
 
@@ -57,7 +57,7 @@ function befriend(shot, mob) {
 system.runInterval(() => { for (const { shot, mob } of allied.values()) spare(shot, mob); }, 1);
 
 // 让这些生物射出的箭和三叉戟都会预判：射出的瞬间重新瞄准。lead 和 spread 随月相变化，prey(mob) 给出它在打谁，没有就是玩家
-const leaders = new Map(); // 类型 -> { gravity, lead, spread, prey }
+const leaders = new Map(); // 类型 -> { gravity, lead, spread, prey, low }
 export const leadShots = (types, spec) => types.forEach((type) => leaders.set(type, spec));
 
 world.afterEvents.entitySpawn.subscribe(({ entity: shot }) => {
@@ -76,6 +76,6 @@ world.afterEvents.entitySpawn.subscribe(({ entity: shot }) => {
   });
   if (!target) return;
   const level = moonLevel(), off = () => (Math.random() - 0.5) * spec.spread[level];
-  const w = aim(shot.location, target, { speed, gravity: spec.gravity, lead: spec.lead[level] });
+  const w = aim(shot.location, target, { speed, gravity: spec.gravity, lead: spec.lead[level], low: spec.low });
   projectile.shoot({ x: w.x + off(), y: w.y + off() * 0.5, z: w.z + off() });
 });

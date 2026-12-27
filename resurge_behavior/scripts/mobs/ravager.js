@@ -3,7 +3,7 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
-import { breadth, charge, facing, lane, yawTo } from '../core/charge.js';
+import { breadth, charge, facing, lane, pace, swing, yawTo } from '../core/charge.js';
 import { TONE, motes } from '../core/fx.js';
 import { healthOf } from '../core/health.js';
 import { smash } from '../core/mend.js';
@@ -17,6 +17,8 @@ const R = CONFIG.ravager;
 const TYPE = 'minecraft:ravager';
 const BODY = { half: 1, tall: 3 };
 const RUN_UP = 3; // 前面至少空出几格才冲
+const WHEEL = 15; // 冲完转回身来，每刻最多转几度
+const APART = 20; // 几只在一起，下一只至少晚这么多刻才低头，一只一只地冲过来
 const STAMPS = [5, 15, 25]; // 前蹄落地的那几刻，和 animations/charge 里的动作对上
 const HOLDS = /bed$|shelf$|hive$|nest$|campfire$|cauldron$|jukebox|noteblock|skull|head$|pot$|piston|banner$/; // 装着东西的，补不回原样，不去撞
 
@@ -45,13 +47,28 @@ function thin(dim, at, dir) {
   return undefined;
 }
 
-function ram(mob, target, done) {
-  const dim = mob.dimension;
+// 转回身来。脚下也跟着挪到格子的角上：两格宽的它从那里起步，站歪了的话，迈步之前会先拧过去踩那一点
+function wheel(mob, target) {
+  const p = mob.location, x = Math.round(p.x) + 0.1 - p.x, z = Math.round(p.z) + 0.1 - p.z, far = Math.hypot(x, z) || 1;
+  if (target.isValid) mob.setRotation({ x: 0, y: swing(mob.getRotation().y, yawTo(p, target.location), WHEEL) }); // 骑手看着自己的目标，不去转他
+  pace(mob, { x: x / far, z: z / far }, Math.min(0.08, far * 0.3));
+}
+
+function ram(mob, target) {
+  const dim = mob.dimension, own = memoryOf(mob);
   let wall; // 会被撞开的那面墙，尘土从它上面往下掉，屋里的人也看得见
   mob.triggerEvent('resurge:still');
   charge(mob, target, R, BODY, {
-    done,
     face: face(mob),
+    done() {
+      if (own.last) return void (mob.isValid && mob.kill());
+      during(mob, R.rest_ticks, (n) => { // 喘气的时候不走，也不咬人，缓过来了才慢慢转回身
+        if (own.charging || mob.hasComponent('minecraft:is_stunned')) return false;
+        if (n === R.rest_ticks) mob.triggerEvent('resurge:stir');
+        if (n > R.rest_ticks - 180 / WHEEL) wheel(mob, target);
+        return true;
+      });
+    },
     ready(n, { dir, steps, end }) {
       if (n === 1) {
         wall = end === 'wall' && steps.length ? thin(dim, steps.at(-1), dir) : undefined;
@@ -80,10 +97,10 @@ mind([TYPE], (mob, { target, gap, own, now }) => {
   if (own.charging || now < (own.rest ?? 0) || gap < near || gap > far || Math.abs(to.y - from.y) > 3) return;
   const dim = mob.dimension, dir = facing(yawTo(from, to)), { steps, end } = lane(dim, from, dir, flat(from, to) - 1, BODY);
   if (end && (steps.length < RUN_UP * 2 || end === 'gap' || !thin(dim, steps.at(-1), dir))) return; // 过不去就不冲
+  if (dim.getEntities({ type: TYPE, location: from, maxDistance: far }).some((one) => now - memoryOf(one).began < APART)) return;
+  own.began = now;
   own.rest = now + R.every_seconds * 20;
-  ram(mob, target, () => during(mob, R.rest_ticks, undefined, () => { // 喘气的时候不动，也不咬人
-    if (!mob.hasComponent('minecraft:is_stunned')) mob.triggerEvent('resurge:stir');
-  }));
+  ram(mob, target);
 });
 
 system.runInterval(() => {
@@ -94,13 +111,14 @@ system.runInterval(() => {
   }
 }, 10);
 
-// 倒下之前再冲一次
+// 倒下之前再冲一次。正冲着的，这一次就是最后一次
 secondLife(TYPE, {
   chance: R.last_chance,
   begin(mob) {
-    const target = nearestPlayer(mob, 32);
+    const own = memoryOf(mob), target = nearestPlayer(mob, 32);
     if (!target) return void mob.kill();
     healthOf(mob).setCurrentValue(1);
-    ram(mob, target, () => { if (mob.isValid) mob.kill(); });
+    own.last = true;
+    if (!own.charging) ram(mob, target);
   },
 });

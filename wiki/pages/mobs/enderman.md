@@ -91,9 +91,9 @@ almanac: 火把灭了一路，是它走过去了，过一会儿自己会亮。�
 
 {{Moon table|触发概率=pct config:enderman/shadow/chance}}
 
-倒地的末影人在{{convert|config:second_life/still_ticks}}内静止不动，也不会受到伤害，随后身体化为黑色的灰尘。与此同时，末影人出现在玩家身后{{config:enderman/shadow/distance}}格处，面向玩家，[[mcw:生命值|生命值]]变为最大值的{{pct config:enderman/shadow/health}}。若玩家周围没有能够容纳末影人的空间，则它出现在倒下的位置。
+倒地的末影人在{{convert|config:second_life/still_ticks}}内静止不动，也不会受到伤害，随后身体化为黑色的灰尘。与此同时，末影人出现在玩家身后{{config:enderman/shadow/distance}}格处，面向玩家，[[mcw:生命值|生命值]]变为最大值的{{pct config:enderman/shadow/health}}。若玩家身后和两侧没有能够容纳末影人的空间，或这些位置被方块遮挡，则它出现在倒下的位置。
 
-出现后，末影人发出低沉的叫声，{{convert|config:enderman/shadow/wait_ticks}}后开始攻击玩家。每只末影人只进行一次判定，物品和经验在其最终死亡时掉落。
+出现后，末影人发出低沉的叫声，{{convert|config:enderman/shadow/wait_ticks}}后开始攻击玩家；在此期间受到伤害时，它立即开始攻击。每只末影人只进行一次判定，物品和经验在其最终死亡时掉落。
 
 ## 音效
 

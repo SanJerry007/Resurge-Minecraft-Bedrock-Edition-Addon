@@ -23,9 +23,8 @@
 			"minecraft:pushable_by_block": {},
 			"minecraft:jump.static": {},
 			"minecraft:movement.basic": {},
-			"minecraft:navigation.climb": { "can_path_over_water": true },
 			"minecraft:conditional_bandwidth_optimization": {},
-			"minecraft:timer": { "looping": false, "time": 60, "time_down_event": { "event": "minecraft:despawn", "target": "self" } },
+			"minecraft:timer": { "looping": false, "time": 60, "time_down_event": { "event": "resurge:wither", "target": "self" } },
 			"minecraft:despawn": { "despawn_from_distance": {} },
 			"minecraft:behavior.float": { "priority": 0 },
 			"minecraft:behavior.hurt_by_target": { "priority": 1 },
@@ -50,10 +49,21 @@
 			"minecraft:behavior.random_look_around": { "priority": 7 }
 		},
 		"component_groups": {
-			"minecraft:gone": { "minecraft:instant_despawn": {} }
+			"resurge:own_way": {
+				"minecraft:navigation.climb": { "can_path_over_water": true }
+			},
+			"resurge:level_way": { // 贴着目标时用的寻路。会爬墙的那种在人跟前会一直往上蹦
+				"minecraft:navigation.walk": { "can_path_over_water": true }
+			},
+			"resurge:withering": {
+				"minecraft:damage_over_time": { "damage_per_hurt": 4, "time_between_hurt": 0.05 }
+			}
 		},
 		"events": {
-			"minecraft:despawn": { "add": { "component_groups": ["minecraft:gone"] } }
+			"minecraft:entity_spawned": { "add": { "component_groups": ["resurge:own_way"] } },
+			"resurge:level": { "add": { "component_groups": ["resurge:level_way"] }, "remove": { "component_groups": ["resurge:own_way"] } },
+			"resurge:climb": { "add": { "component_groups": ["resurge:own_way"] }, "remove": { "component_groups": ["resurge:level_way"] } },
+			"resurge:wither": { "add": { "component_groups": ["resurge:withering"] } }
 		}
 	}
 }

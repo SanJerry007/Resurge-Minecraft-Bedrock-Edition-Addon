@@ -245,6 +245,18 @@
 										"subject": "other",
 										"operator": "!=",
 										"value": "resurge:captain"
+									},
+									{
+										"test": "has_tag",
+										"subject": "other",
+										"operator": "!=",
+										"value": "resurge:lying"
+									},
+									{
+										"test": "has_tag",
+										"subject": "other",
+										"operator": "!=",
+										"value": "resurge:restless"
 									}
 								]
 							},
@@ -1002,7 +1014,7 @@
 				"must_reach": false,
 				"must_see": false, //因filter内部进行了定义，此处实际无效
 				"must_see_forget_duration": 20.0,
-				"persist_time": 3,
+				"persist_time": 0.5,
 				"reselect_targets": true,
 				"within_radius": 48.0, //因定义了follow_range，此处实际无效
 				"entity_types": [
@@ -1290,9 +1302,18 @@
 				"sequence": [
 					{
 						"filters": {
-							"test": "has_tag",
-							"operator": "!=",
-							"value": "resurge:captain" // 头领不会狂暴，不然整队都散了
+							"all_of": [
+								{
+									"test": "has_tag",
+									"operator": "!=",
+									"value": "resurge:captain" // 头领不会狂暴，不然整队都散了
+								},
+								{
+									"test": "has_tag",
+									"operator": "!=",
+									"value": "resurge:lying" // 刚被喊到就倒下了的，也不算
+								}
+							]
 						},
 						"sequence": [
 							{
@@ -1508,6 +1529,19 @@
 						}
 					}
 				]
+			},
+			"resurge:fallen": {
+				"remove": { // 正要变成别的亡灵的，不变了
+					"component_groups": [
+						"minecraft:start_drowned_transformation",
+						"minecraft:convert_to_drowned",
+						"minecraft:convert_to_baby_drowned",
+						"resurge:convert_to_baby_jockey_drowned",
+						"minecraft:start_frostbite_transformation",
+						"minecraft:convert_to_frostbite",
+						"minecraft:convert_to_frostbite_baby"
+					]
+				}
 			},
 			"resurge:undying": {
 				"add": {

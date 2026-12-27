@@ -2,41 +2,45 @@
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { aim, shoot } from '../core/aim.js';
+import { face } from '../core/body.js';
 import { TONE, motes } from '../core/fx.js';
 import { footing } from '../core/ground.js';
 import { alive, heal, healthOf, restore } from '../core/health.js';
-import { during, lying, mind } from '../core/mind.js';
+import { during, lying, memoryOf, mind } from '../core/mind.js';
 import { secondLife } from '../core/second_life.js';
-import { canSee, speedOf } from '../core/senses.js';
+import { canSee, nearestPlayer, speedOf } from '../core/senses.js';
 import { above, center } from '../core/space.js';
+import { hold } from '../core/walker.js';
 
 const W = CONFIG.witch;
 const TYPE = 'minecraft:witch', BREW = 'resurge:brew';
-const ARM = 6; // 从抬手到药瓶出手几刻，和动作一样长
+const ARM = 6, AFTER = 8; // 从抬手到药瓶出手几刻，和动作一样长；出手以后再看着它几刻
 const share = (e) => healthOf(e).currentValue / healthOf(e).effectiveMax;
 
-// ---- 扔药：先咕嘟一阵，看着那只受伤的，再抡起胳膊扔过去 ----
+// ---- 扔药：先站住咕嘟一阵，看着那只受伤的，再抡起胳膊扔过去 ----
 function brew(mob, ally) {
   const dim = mob.dimension, ready = () => alive(ally) && !lying.has(mob.id);
+  memoryOf(ally).cured = system.currentTick + W.warn_ticks; // 一只伤员同时只有一个女巫管
+  mob.triggerEvent('resurge:still');
   dim.playSound('random.potion.brewed', mob.location, { pitch: 0.7, volume: 1.5 });
-  during(mob, W.warn_ticks, (n) => {
+  during(mob, W.warn_ticks + AFTER, (n) => {
     if (!ready()) return false;
     speedOf(ally); // 从现在起记着它跑得多快，出手时好预判
-    mob.lookAt(ally.getHeadLocation());
-    if (n % 3 === 0) motes(dim, above(mob.location, 1.2), TONE.mold, 1, 0.35);
+    hold(mob, 4);
+    face(mob, ally.getHeadLocation());
+    if (n % 3 === 0 && n < W.warn_ticks) motes(dim, above(mob.location, 1.2), TONE.mold, 1, 0.35);
     if (n === W.warn_ticks - ARM) mob.playAnimation('animation.resurge.toss');
-    return true;
-  }, () => {
-    if (!ready()) return;
+    if (n !== W.warn_ticks) return true;
     dim.playSound('mob.witch.throw', mob.location);
     shoot(mob, BREW, aim(mob.getHeadLocation(), ally, { speed: 0.8, gravity: 0.05 }));
-  });
+    return true;
+  }, () => mob.triggerEvent('resurge:stir'));
 }
 
 mind([TYPE], (mob, { own, now }) => {
   if (now < (own.brew ?? 0)) return;
   const [ally] = mob.dimension.getEntities({ families: ['monster'], location: mob.location, maxDistance: W.range })
-    .filter((e) => e.id !== mob.id && alive(e) && !lying.has(e.id) && share(e) < W.heal_below && canSee(mob, e)).sort((a, b) => share(a) - share(b));
+    .filter((e) => e.id !== mob.id && alive(e) && !lying.has(e.id) && share(e) < W.heal_below && !(memoryOf(e).cured > now) && canSee(mob, e)).sort((a, b) => share(a) - share(b));
   if (!ally) return;
   own.brew = now + W.every_seconds * 20;
   brew(mob, ally);
@@ -84,7 +88,7 @@ function appear(mob, at) {
   lying.delete(mob.id);
   mob.setDynamicProperty(FELL);
   mob.removeEffect('invisibility');
-  mob.teleport(at);
+  mob.teleport(at, { facingLocation: nearestPlayer(mob, 32)?.getHeadLocation() });
 }
 // 飞到一半，人走远了或者世界关了：再见到她时，她就在倒下的地方，蝙蝠不留
 world.afterEvents.entityLoad.subscribe(({ entity }) => {

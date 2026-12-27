@@ -56,6 +56,11 @@
 					}
 				}
 			},
+			"resurge:own_move": { // 也是拿走再放回来。不拿走的话，拿着冰球的那些借来以后，身子还会被它带着转，和该看的方向差出几十度
+				"minecraft:movement.basic": {
+					"max_turn": 60.0
+				}
+			},
 			"resurge:still": {
 				"minecraft:behavior.timer_flag_1": {
 					"priority": 0,
@@ -698,7 +703,7 @@
 				"must_reach": false,
 				"must_see": false,
 				"must_see_forget_duration": 20.0,
-				"persist_time": 5,
+				"persist_time": 0.5,
 				"reselect_targets": true,
 				"within_radius": 60.0,
 				"entity_types": [
@@ -836,7 +841,7 @@
 				"sequence": [
 					{
 						"add": {
-							"component_groups": ["resurge:own_way"]
+							"component_groups": ["resurge:own_way", "resurge:own_move"]
 						},
 						"remove": {
 							"component_groups": ["resurge:level_way"]
@@ -849,6 +854,7 @@
 						"remove": {
 							"component_groups": [
 								"resurge:own_way",
+								"resurge:own_move",
 								"resurge:thrower"
 							]
 						}
@@ -875,7 +881,7 @@
 				"sequence": [
 					{
 						"add": {
-							"component_groups": ["resurge:own_way"]
+							"component_groups": ["resurge:own_way", "resurge:own_move"]
 						},
 						"remove": {
 							"component_groups": ["resurge:still", "resurge:level_way"]

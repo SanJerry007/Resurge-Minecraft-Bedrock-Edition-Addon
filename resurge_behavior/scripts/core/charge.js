@@ -39,10 +39,11 @@ export function breadth(dir, half) {
 }
 
 // 贴着地面从 from 朝 dir 走 reach 格。steps 是每半格的落脚点，走不通时 end 是 'wall' 或 'gap'。
-// 身体宽 half * 2、高 tall，肯往下跳 drop 格。seen 记下看过的列，连着看几个方向时共用一份
+// 身体宽 half * 2、高 tall，肯往下跳 drop 格。seen 记下看过的列，连着看几个方向时共用一份。
+// 站在边沿上、身子中间已经悬空的，肯先挪一格回到实处
 export function lane(dim, from, dir, reach, { half, tall, drop = 3 }, seen = new Map()) {
   const steps = [], sides = breadth(dir, half);
-  let y = Math.floor(from.y + 0.5);
+  let y = Math.floor(from.y + 0.5), hung = level(dim, Math.floor(from.x), y, Math.floor(from.z), tall, drop) === GAP;
   for (let d = 0.5; d <= reach; d += 0.5) {
     const p = { x: from.x + dir.x * d, z: from.z + dir.z * d };
     const feet = sides.map((side) => {
@@ -51,8 +52,10 @@ export function lane(dim, from, dir, reach, { half, tall, drop = 3 }, seen = new
       return seen.get(key);
     });
     if (feet.includes(WALL)) return { steps, end: 'wall' };
-    if (feet[(feet.length - 1) / 2] === GAP) return { steps, end: 'gap' };
-    y = Math.max(...feet);
+    const gap = feet[(feet.length - 1) / 2] === GAP, top = Math.max(...feet);
+    if (gap && (!hung || d > 1 || top === GAP)) return { steps, end: 'gap' };
+    hung &&= gap;
+    y = top;
     steps.push({ ...p, y });
   }
   return { steps };

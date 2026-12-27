@@ -1,11 +1,12 @@
-// 灾厄村民。掠夺者放完箭就地立起木板，躲在后面装填。卫道士的斧头劈得开木门木墙，第二条命是一阵狂怒，流光了血才停。
+// 灾厄村民。掠夺者放完箭就地立起木板，躲在后面低头装填，装好了再往旁边迈一步，探出身来。卫道士的斧头劈得开木门木墙，第二条命是一阵狂怒，流光了血才停。
 // 唤魔者在场，倒下的掠夺者和卫道士就还能再站起来，所以先放倒他。他自己带着一个不死图腾。
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { leadShots } from '../core/aim.js';
 import { kindAt } from '../core/blocks.js';
-import { act } from '../core/body.js';
+import { act, face, free, gaze, regard } from '../core/body.js';
 import { breach, endBreach } from '../core/breach.js';
+import { halt } from '../core/charge.js';
 import { TONE, motes } from '../core/fx.js';
 import { alive, beforeHurt, healthOf, restore } from '../core/health.js';
 import { during, lying, memoryOf, mind } from '../core/mind.js';
@@ -24,30 +25,51 @@ const PLANK = 'minecraft:dark_oak_planks';
 const finish = (mob, killer) => mob.applyDamage(1000, killer?.isValid ? { cause: 'entityAttack', damagingEntity: killer } : undefined);
 
 // ---- 掠夺者 ----
+const PLACED = 14; // 从这一刻起木板已经立好了
+const STRIDE = 1.3; // 躲进去的步子比平常快
+const REACH = 7.8, AIM = 60; // 这么近就射得到了（射程在实体文件里，是 8 格）；从木板后面走出来，最多用这么多刻射出下一箭
 // 从 from 看向 to，四个方向里最正的一个
 const facing = (from, to) => SIDES.map(([x, z]) => [x, z, x * (to.x - from.x) + z * (to.z - from.z)]).sort((a, b) => b[2] - a[2])[0];
 
 function takeCover(mob, target, own) {
-  const dim = mob.dimension, feet = standing(dim, mob.location), old = own.cover;
-  if (old && kindAt(dim, old).floor && distance(old, feet) < P.return_distance) { // 跑回上次的木板后面
-    const [dx, dz] = facing(old, target.location);
-    findPath({ dim, from: feet, to: shift(old, -dx, 0, -dz), near: 0 }).then((path) => {
-      if (!path?.complete || !alive(mob)) return;
-      const walker = drive(mob);
-      walker.follow(path.steps);
-      during(mob, P.reload_ticks, () => { if (walker.done && target.isValid) mob.lookAt(target.getHeadLocation()); }, () => walker.release());
-    });
-    return;
-  }
-  const [dx, dz] = facing(feet, target.location), front = shift(feet, dx, 0, dz), top = shift(front, 0, 1, 0);
-  if (!world.gameRules.mobGriefing || !kindAt(dim, shift(front, 0, -1, 0)).floor || !kindAt(dim, top).open) return;
+  const dim = mob.dimension, feet = standing(dim, mob.location), since = system.currentTick;
+  const again = own.cover && kindAt(dim, own.cover).floor && distance(own.cover, feet) < P.return_distance; // 上次的木板还在旁边，就跑回它后面
+  const [dx, dz] = facing(again ? own.cover : feet, target.location);
+  const front = again ? own.cover : shift(feet, dx, 0, dz), top = shift(front, 0, 1, 0), behind = shift(front, -dx, 0, -dz);
+  if (!again && (!world.gameRules.mobGriefing || !kindAt(dim, shift(front, 0, -1, 0)).floor || !kindAt(dim, top).open)) return;
+  const walker = drive(mob), covered = () => own.hid === since && !(own.hurt > since) && !lying.has(mob.id) && target.isValid && kindAt(dim, front).floor; // 挨了打就不躲了
+  const hide = (steps) => {
+    walker.boost = STRIDE;
+    walker.follow(steps);
+    walker.watch = () => center(front, 0.9);
+  };
   own.cover = front;
-  during(mob, P.reload_ticks, (n) => { // 看着那里放下一块，再往上放一块
-    if (lying.has(mob.id)) return false;
-    hold(mob, 4);
-    const at = n < 9 ? front : top;
-    if (n === 1 || n === 9) act(mob, center(at, 0.5), 'place');
-    return (n !== 4 && n !== 12) || placeBlock(dim, at, PLANK, { seconds: P.cover_seconds, by: mob });
+  if (again) findPath({ dim, from: feet, to: behind, near: 0 }).then((path) => { if (path?.complete && covered()) hide(path.steps); });
+  during(mob, P.reload_ticks, (n) => {
+    if (!again && n < PLACED) { // 看着那里放下一块，再往上放一块
+      hold(mob, 4);
+      const at = n < 9 ? front : top;
+      if (n === 1 || n === 9) act(mob, center(at, 0.5), 'place', 5);
+      return !(own.hurt > since) && ((n !== 4 && n !== 12) || placeBlock(dim, at, PLANK, { seconds: P.cover_seconds, by: mob }));
+    }
+    if (!covered()) return false;
+    if (!again && n === PLACED) {
+      hide([behind]);
+      walker.settled = center(behind); // 已经站在那里了，不用为了站正再转身挪半步
+    }
+    if (walker.done && walker.settled && face(mob, center(front, 0.9))) walker.release(); // 躲好了就把身子还给他，他自己会装填
+    if (!walker.steps && n < P.reload_ticks - 4) halt(mob); // 只是不让他走出去。压一次管四刻
+    return true;
+  }, () => {
+    walker.boost = 1;
+    walker.release();
+    during(mob, AIM, () => { // 他从木板后面走出来，射得到人就站住，不再往前凑
+      if (!covered()) return false;
+      if (distance(mob.location, target.location) > REACH || !canSee(mob, target)) return true;
+      halt(mob);
+      gaze(mob, target.getHeadLocation());
+      return true;
+    });
   });
 }
 
@@ -105,9 +127,14 @@ function fall(mob, killer) {
   memoryOf(mob).raised = true;
   lying.add(mob.id);
   bodies.set(mob.id, { mob, killer, since, until: since + E.fallen_seconds * 20 });
-  mob.triggerEvent('resurge:still');
   mob.dimension.playSound(`${voice}.death`, mob.location);
   mob.playAnimation(`animation.resurge.lie_${shape}`);
+}
+
+// 掠夺者是走着倒下的，原版还会带着他往前挪，所以连脚步也压住
+function rest(mob) {
+  hold(mob, 4);
+  halt(mob);
 }
 
 function rise(mob) {
@@ -115,9 +142,9 @@ function rise(mob) {
   bodies.delete(mob.id);
   mob.dimension.playSound(`${voice}.idle`, mob.location, { pitch: 0.6, volume: 1.5 });
   mob.playAnimation(`animation.resurge.rise_${shape}`);
-  during(mob, RISE, undefined, () => {
+  during(mob, RISE, () => rest(mob), () => {
     lying.delete(mob.id);
-    mob.triggerEvent('resurge:stir');
+    free(mob);
     restore(mob, E.raised_health);
   });
 }
@@ -126,7 +153,7 @@ system.runInterval(() => {
   const now = system.currentTick;
   for (const [id, { mob, killer, since, until }] of bodies) {
     if (alive(mob) && now < until && calledBy(mob)) {
-      hold(mob, 4);
+      rest(mob);
       if ((now - since) % REST === 0) mob.playAnimation(`animation.resurge.rest_${FALLEN[mob.typeId].shape}`);
       continue;
     }
@@ -137,7 +164,8 @@ system.runInterval(() => {
 }, 1);
 
 // ---- 唤魔者：转向倒下的一个，举起双手，三秒以后他站起来。打中唤魔者就断了，过一阵他还会再试 ----
-mind([EVOKER], (mob, { own, now }) => {
+mind([EVOKER], (mob, { target, own, now }) => {
+  if (canSee(mob, target)) regard(mob, 10, () => !own.calling && target.isValid && !mob.getComponent('minecraft:riding') && target.getHeadLocation()); // 站着的时候转过来，对着你
   if (now < (own.rest ?? 0)) return;
   const dim = mob.dimension, body = [...bodies.values()].find(({ mob: one, since, caller }) => now - since > STILL && !(caller && alive(caller))
     && one.dimension.id === dim.id && distance(one.location, mob.location) < E.range && !blockBetween(dim, mob.getHeadLocation(), above(one.location, 0.5)));
@@ -146,20 +174,22 @@ mind([EVOKER], (mob, { own, now }) => {
 
 function call(mob, own, body) {
   const dim = mob.dimension, { mob: one } = body, now = system.currentTick;
+  own.calling = true;
   own.rest = now + E.ritual_ticks + E.cooldown_seconds * 20;
   body.caller = mob;
   body.until = Math.max(body.until, now + E.ritual_ticks + 20);
-  mob.triggerEvent('resurge:still');
-  mob.lookAt(one.location);
   mob.playAnimation('animation.resurge.call');
   dim.playSound('mob.evocation_illager.prepare_wololo', mob.location, { pitch: 0.7, volume: 2 });
   during(mob, E.ritual_ticks, (n) => {
     if (own.hurt > now || lying.has(mob.id) || !bodies.has(one.id)) return false;
+    hold(mob, 4);
+    face(mob, above(one.location, 0.3));
     if (n % 4 === 0) motes(dim, above(one.location, 0.3), TONE.dust, 3, 0.7);
     return true;
   }, () => {
     body.caller = undefined;
-    mob.triggerEvent('resurge:stir');
+    own.calling = false;
+    free(mob);
     if (lying.has(mob.id)) return;
     if (own.hurt > now) return void mob.playAnimation('animation.resurge.stand');
     if (!bodies.has(one.id)) return;
@@ -176,6 +206,3 @@ secondLife(EVOKER, {
     motes(mob.dimension, above(mob.location, 1), TONE.dust, 20, 0.7);
   },
 });
-
-// 躺着的时候退出了世界，回来是站着的
-world.afterEvents.entityLoad.subscribe(({ entity }) => { if (FALLEN[entity.typeId] || entity.typeId === EVOKER) entity.triggerEvent('resurge:stir'); });

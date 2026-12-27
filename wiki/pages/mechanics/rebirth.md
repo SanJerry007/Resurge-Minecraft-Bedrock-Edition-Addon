@@ -63,7 +63,7 @@ icon: item:resurge:ear_knife
 
 {{thumb|stage:rebirth_rise|倒地的僵尸起身，并转化为狂暴僵尸|width=300}}
 
-多数怪物在判定成功后倒在地上，同时发出死亡时的叫声。倒地的怪物在{{convert|config:second_life/still_ticks}}内静止不动，不会受到伤害，也不会造成伤害。正在[[mcw:骑乘|骑乘]]其他生物的怪物仍坐在坐骑上，上身前倾并垂下头；位于水中的怪物保持原来的姿势。两者静止的时间相同。
+多数怪物在判定成功后发出死亡时的叫声并倒在地上，身体落地时发出闷响，扬起少量灰尘。倒地的怪物在{{convert|config:second_life/still_ticks}}内静止不动，不会受到伤害，也不会造成伤害。身后没有足够的空间时，怪物先转向能够躺下的一侧再倒下；位于浅水中的怪物倒在水底。四周都没有足够的空间，或者正在[[mcw:骑乘|骑乘]]其他生物时，怪物停在原处，上身前倾并垂下头，静止的时间相同。位于深水中的怪物同样如此，并逐渐沉向水底。骑在倒地的怪物身上的生物会掉下来。[[僵尸]]、[[尸壳]]或[[溺尸]]正在转化为其他亡灵时倒地，转化随之中止。
 
 静止结束后的表现取决于生物的种类：
 
@@ -103,7 +103,7 @@ icon: item:resurge:ear_knife
 
 {{thumb|stage:zombie_undying|处于逝者不休状态的僵尸使附近的同类接连狂暴|width=300}}
 
-**逝者不休（Undying）**是僵尸、尸壳和溺尸起身后的一种状态。处于该状态的生物站在原地，注视目标并发出呻吟，每次呻吟使半径{{zombie:component_groups/resurge:send_event/minecraft:behavior.send_event/event_choices/0/max_activation_range}}格内的一只僵尸、尸壳、极寒之噬或溺尸转化为对应的[[狂暴]]生物。第一次转化发生在约1秒后，此后约每0.75秒一次。[[头领]]不会被转化。附近没有可以转化的生物时，它缓慢地走向目标。
+**逝者不休（Undying）**是僵尸、尸壳和溺尸起身后的一种状态。处于该状态的生物站在原地，注视目标，反复仰头发出呻吟，每次呻吟使半径{{zombie:component_groups/resurge:send_event/minecraft:behavior.send_event/event_choices/0/max_activation_range}}格内的一只僵尸、尸壳、极寒之噬或溺尸转化为对应的[[狂暴]]生物。第一次转化发生在约1秒后，此后约每0.75秒一次。[[头领]]、倒在地上或被封入浮冰的生物，以及同样处于该状态的生物不会被转化。附近没有可以转化的生物时，它缓慢地走向目标。
 
 该状态使生物每秒失去{{hp|2}}生命值，直至死亡，并持续拥有以下[[mcw:状态效果|状态效果]]：{{effects zombie:events/resurge:undying/queue_command/command}}。在此期间，生物不会[[挖掘]]和[[搭建]]。
 

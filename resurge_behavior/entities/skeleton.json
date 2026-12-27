@@ -8,6 +8,26 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:own_way": { // 和 components 里的一样。停手时拿走，过后放回来，不然身子还会朝没走完的那条路偏
+				"minecraft:movement.basic": {
+					"max_turn": 60.0
+				},
+				"minecraft:navigation.walk": {
+					"is_amphibious": true,
+					"avoid_sun": true,
+					"avoid_water": true,
+					"can_swim": true,
+					"can_path_over_water": true
+				}
+			},
+			"resurge:still": { // 停下手里的事，不走、不转、也不放箭
+				"minecraft:behavior.timer_flag_1": {
+					"priority": 0,
+					"cooldown_range": { "min": 0, "max": 0 },
+					"duration_range": { "min": 60, "max": 60 },
+					"control_flags": ["move", "look", "jump"]
+				}
+			},
 			"resurge:calling": {
 				"minecraft:angry": {
 					"duration": -1,
@@ -84,7 +104,7 @@
 					"value": 0 //标识普通状态
 				},
 				"minecraft:behavior.melee_box_attack": {
-					"priority": 1,
+					"priority": 2,
 					"track_target": true,
 					"speed_multiplier": 1.0
 				},
@@ -125,7 +145,7 @@
 					"value": 0 //标识普通状态
 				},
 				"minecraft:behavior.avoid_mob_type": {
-					"priority": 0,
+					"priority": 1,
 					"entity_types": [
 						{
 							"filters": {
@@ -167,7 +187,7 @@
 					"ignore_visibility": false
 				},
 				"minecraft:behavior.ranged_attack": {
-					"priority": 1,
+					"priority": 2,
 					"attack_interval": {
 						"min": 0.8,
 						"max": 2.4
@@ -229,7 +249,7 @@
 			},
 			"resurge:death_door_melee_mode": {
 				"minecraft:behavior.melee_box_attack": {
-					"priority": 1,
+					"priority": 2,
 					"track_target": true,
 					"speed_multiplier": 1.0,
 					"cooldown_time": 0.5
@@ -252,7 +272,7 @@
 			},
 			"resurge:death_door_ranged_mode": {
 				"minecraft:behavior.avoid_mob_type": {
-					"priority": 0,
+					"priority": 1,
 					"entity_types": [
 						{
 							"filters": {
@@ -294,7 +314,7 @@
 					"ignore_visibility": false
 				},
 				"minecraft:behavior.ranged_attack": {
-					"priority": 1,
+					"priority": 2,
 					"attack_interval": {
 						"min": 0.4,
 						"max": 1.2
@@ -858,6 +878,14 @@
 			}
 		},
 		"events": {
+			"resurge:still": {
+				"sequence": [
+					{ "add": { "component_groups": ["resurge:own_way"] } },
+					{ "add": { "component_groups": ["resurge:still"] }, "remove": { "component_groups": ["resurge:own_way"] } }
+				]
+			},
+			"resurge:stir": { "add": { "component_groups": ["resurge:own_way"] }, "remove": { "component_groups": ["resurge:still"] } },
+			"resurge:fallen": { "trigger": "got_out_of_powder_snow" }, // 正要变成流浪者的，不变了
 			"resurge:call": {
 				"add": {
 					"component_groups": ["resurge:calling"]

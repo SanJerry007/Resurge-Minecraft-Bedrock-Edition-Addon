@@ -1,6 +1,7 @@
 // 来袭：一队怪物从同一个方向赶到玩家身边。月亮活动和遭遇都用它。
 import { ItemStack, system, world } from '@minecraft/server';
 import CONFIG from './config.js';
+import { kindAt } from './core/blocks.js';
 import { climb, isSoft, under } from './core/climb.js';
 import { TONE, motes } from './core/fx.js';
 import { darkSpots, groundAt } from './core/ground.js';
@@ -18,8 +19,12 @@ const RISES = /zombie|husk|frostbite|skeleton|stray|bogged|parched/; // 从土�
 const SEA = 'minecraft:drowned'; // 从水里来的都是溺尸
 const CAPTAIN = 'resurge:captain';
 const RETINUE = 3; // 一个方向至少来几只。再挤，头领也会到
+const SEATED = 6; // 几刻以后骑手都坐好了
+const SUNK = 6; // 水里来的最多从水面下几格浮上来
+const LANDED = 3; // 岸上的怪物过河时，离人这么近才放手
 const PAUSE = 10; // 头领倒下之后，静多久，剩下的才一起倒下
 const CHECK = 40; // 隔多久看一次有没有走散的
+const MOVED = 6; // 听见叫声以后走开这么远，来的地方就重新找
 const troops = new Set(); // 带着头领来的每一队：{ mobs: 全部成员, leaders: 还站着的头领的 id, coming: 还有几路没到 }
 export const beaten = (troop) => !troop.coming && !troop.mobs.some(alive);
 const listeners = [];
@@ -126,6 +131,13 @@ function offstage(target, angle, count, light) {
   return best.length ? best : far;
 }
 
+// 水里的不在水面上冒出来，从底下浮上来
+function sunk(dim, spot) {
+  let y = spot.y;
+  while (spot.y - y < SUNK && kindAt(dim, { ...spot, y: y - 1 }).water) y--;
+  return center({ ...spot, y });
+}
+
 // 从一个方向来的一队，leaders 是跟着来的头领
 function arrive(target, { cast, spots, leaders, troop, angle, light }) {
   const dim = target.dimension, mobs = [], fliers = [], risen = [];
@@ -139,7 +151,7 @@ function arrive(target, { cast, spots, leaders, troop, angle, light }) {
     }
     const rises = !spot.sea && RISES.test(type) && isSoft(dim, shift(spot, 0, -1, 0));
     if (!rises && !spot.sea) hidden ??= offstage(target, angle, spots.length, light);
-    const far = !rises && !spot.sea && hidden.length && hidden[mobs.length % hidden.length], at = far ? shift(center(far), jitter(), 0, jitter()) : center(spot); // 几只挤一处的，别叠在一起
+    const far = !rises && !spot.sea && hidden.length && hidden[mobs.length % hidden.length], at = far ? shift(center(far), jitter(), 0, jitter()) : spot.sea ? sunk(dim, spot) : center(spot); // 几只挤一处的，别叠在一起
     const from = rises ? under(at, !!who) : at;
     const mob = who ? captain(dim, who, from, troop) : dim.spawnEntity(spot.sea ? SEA : localKind(dim, type, spot), from);
     mobs.push(mob);
@@ -149,14 +161,12 @@ function arrive(target, { cast, spots, leaders, troop, angle, light }) {
   }
   for (const mob of [...mobs, ...fliers]) mob.addTag(WAVE);
   troop.mobs.push(...mobs, ...fliers);
-  // 僵尸族自己会组队赶路，水里的自己会游。别的分两路走：爬出来的，和从看不见的地方来的
-  const walkers = mobs.filter((m) => !(m.typeId in CONFIG.mobs) && !m.isInWater);
-  system.runTimeout(() => {
-    for (const from of [true, false]) {
-      const column = walkers.filter((m) => alive(m) && risen.includes(m) === from);
-      if (column.length) march(column, target);
-    }
-  }, CONFIG.climb.rise_ticks[1]);
+  // 僵尸族自己会组队赶路。别的分两路走：从看不见的地方来的马上动身，爬出来的等都站起来。水里的直接游过来
+  for (const mob of mobs) if (mob.typeId === SEA) swim(mob, target, R.stray - 6);
+  for (const [up, wait] of [[false, SEATED], [true, CONFIG.climb.rise_ticks[1]]]) system.runTimeout(() => {
+    const column = mobs.filter((m) => alive(m) && risen.includes(m) === up && !(m.typeId in CONFIG.mobs) && !m.isInWater);
+    if (column.length) march(column, target);
+  }, wait);
 }
 
 // 走散的，用自己平常的步子接着往这边走，水里的游过来。原版的怪物追丢了人就走开，走到四十多格外会被游戏收走
@@ -166,7 +176,8 @@ system.runInterval(() => {
     if (!alive(mob) || marching.has(mob.id) || lying.has(mob.id) || FLYING.includes(mob.typeId) || mob.getComponent('minecraft:riding')) continue;
     const own = memoryOf(mob), [target] = playersIn(mob.dimension, { location: mob.location, maxDistance: 64, closest: 1 });
     if (mob.isInWater) {
-      if (target && distance(mob.location, target.location) > R.stray) swim(mob, target, { until: R.stray - 6, ticks: CHECK });
+      own.sought = 0; // 上了岸马上接着走
+      if (target && !own.lingering && distance(mob.location, target.location) > R.stray) swim(mob, target, mob.typeId === SEA ? R.stray - 6 : LANDED); // 岸上的怪物泡在水里自己上不来，一直送到岸上
       continue;
     }
     const squad = mob.typeId in CONFIG.mobs, far = squad ? CONFIG.squad.range : R.stray; // 僵尸族离得够近，自己会组队
@@ -180,6 +191,12 @@ system.runInterval(() => {
 export function summon() {
   const night = isNight();
   return () => world.getDifficulty() !== 'Peaceful' && (!night || isNight());
+}
+
+// 那个方向 away 格外的地面，扬起的土从那里来。找不到就和他一样高
+export function groundFrom({ dimension, location }, angle, away) {
+  const at = around(location, angle, away), feet = groundAt(dimension, Math.floor(at.x), Math.floor(at.z));
+  return feet ? center(feet) : at;
 }
 
 // 四周都够不着地面，比如住在天上：来的只有会飞的
@@ -204,18 +221,23 @@ export function raid(party, { cast, size, sides = 1, leader, angle, light, sea, 
     if (!way || sea && !way.spots.length) break;
     const aloft = !way.spots.length, swims = way.spots.filter((spot) => spot.sea).length > way.spots.length / 2; // 一路来的，要么都在岸上，要么都在水里
     const kinds = aloft ? [[FLYING[0], 1]] : swims ? [[SEA, 1]] : cast;
-    const spots = aloft ? fromAbove(lead, way.angle, each) : way.spots.filter((spot) => !spot.sea !== swims);
+    const at = lead.location, sift = ({ spots }) => spots.filter((spot) => !spot.sea !== swims);
+    // 这几秒里他跑开了，就从他现在站的地方，再往那个方向找
+    const spotsFor = (who) => {
+      if (aloft) return fromAbove(who, way.angle, each);
+      return sift(distance(who.location, at) > MOVED ? toward(who, way.angle, each, { light, sea: swims }) : way);
+    };
     const boss = !i && leader && !aloft ? CAPTAINS[swims ? R.sea_captain : leader] : [];
     const leaders = boss.flatMap((who) => Array(Math.round(who.count * crowd)).fill(who));
     taken.push(way.angle);
     const from = around(lead.location, way.angle, 16), voices = [...new Set([...boss.map((who) => who.type), ...kinds.map(([type]) => type)].map((type) => R.voices[type]))].filter(Boolean);
     voices.forEach((voice, n) => system.runTimeout(() => dim.playSound(voice, from, { volume: 4, pitch: 0.7 }), 1 + i * 15 + n * 12));
-    if (!swims) motes(dim, from, TONE.dust, 24, 3);
+    if (!swims) motes(dim, groundFrom(lead, way.angle, 16), TONE.dust, 24, 3);
     troop.coming++;
     system.runTimeout(() => {
       troop.coming--;
       const here = party.filter((p) => p.isValid && p.dimension.id === dim.id);
-      if (here.length && due()) arrive(here[i % here.length], { cast: kinds, spots, leaders, troop, angle: way.angle, light });
+      if (here.length && due()) arrive(here[i % here.length], { cast: kinds, spots: spotsFor(here[0]), leaders, troop, angle: way.angle, light });
     }, R.warn_seconds * 20 + i * 15);
   }
   return troop;

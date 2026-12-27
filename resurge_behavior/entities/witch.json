@@ -9,6 +9,15 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:still": { // 停下手里的事，头和身子都不动，脚本让她看哪她就一直看着哪
+				"minecraft:behavior.timer_flag_1": {
+					"priority": 0,
+					"cooldown_range": { "min": 0, "max": 0 },
+					"duration_range": { "min": 60, "max": 60 },
+					"control_flags": ["move", "look", "jump"]
+				},
+				"minecraft:timer": { "looping": false, "time": 3, "time_down_event": { "event": "resurge:stir" } } // 脚本中途断了，她自己缓过来
+			},
 			"minecraft:celebrate": {
 				"minecraft:behavior.celebrate": {
 					"priority": 5,
@@ -432,6 +441,8 @@
 			}
 		},
 		"events": {
+			"resurge:still": { "add": { "component_groups": ["resurge:still"] } },
+			"resurge:stir": { "remove": { "component_groups": ["resurge:still"] } },
 			"minecraft:spawn_for_raid": {
 				"add": {
 					"component_groups": [

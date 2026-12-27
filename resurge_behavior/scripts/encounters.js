@@ -8,13 +8,13 @@ import { alive } from './core/health.js';
 import { eventOn, moonLevel } from './core/moon.js';
 import { placeBlock } from './core/place.js';
 import { mountOf, playersIn } from './core/senses.js';
-import { SIDES, around, cell, center, shift } from './core/space.js';
+import { SIDES, above, around, cell, center, shift } from './core/space.js';
 import { darken, ready } from './dark.js';
-import { depthOf, parties, raid, scout, summon, tagsAt } from './raid.js';
+import { depthOf, groundFrom, parties, raid, scout, summon, tagsAt } from './raid.js';
 
 const E = CONFIG.encounters, KINDS = E.kinds, WARN = E.warn_seconds * 20;
 const MET = 'resurge:met'; // 玩家上一次遭遇是第几天
-const running = new Set(); // { id, party, angle, from, due, until, on: 还来不来 }，作罢了就从这里拿掉
+const running = new Set(); // { id, party, angle, from, due, until, on: 还来不来, troop: 到了的那一队 }，作罢了就从这里拿掉
 
 const nearby = (p, min, max) => around(p.location, Math.random() * Math.PI * 2, min + Math.random() * (max - min));
 
@@ -49,7 +49,8 @@ const SIGNS = {
     if (n % 4 === 0) p.dimension.playSound('raid.horn', from, { pitch: 0.8, volume: 5 });
     motes(p.dimension, from, TONE.dust, 16, 2.5);
   },
-  tide(p) { // 有人敲船底
+  tide(p) { // 有人敲船底。上了岸就听不见了
+    if (!p.isInWater && !mountOf(p)) return;
     const at = shift(p.location, 0, -0.6, 0);
     for (let i = 0; i < 12; i++) p.dimension.spawnParticle('minecraft:basic_bubble_particle', shift(at, Math.random() * 3 - 1.5, 0, Math.random() * 3 - 1.5));
     p.dimension.playSound('hit.wood', at, { pitch: 0.5, volume: 2 });
@@ -64,10 +65,10 @@ function gather(id, party) {
   const it = { angle, due, until: due + E.fade_seconds * 20, on: () => wanted() && alive(lead) && lead.dimension.id === 'minecraft:overworld' };
   const still = () => running.has(it) && it.on();
   for (let n = 0; n * E.sign_ticks < WARN; n++) {
-    system.runTimeout(() => { if (still()) SIGNS[id](lead, around(lead.location, angle, 14, 1), n); }, 1 + n * E.sign_ticks);
+    system.runTimeout(() => { if (still()) SIGNS[id](lead, above(groundFrom(lead, angle, 14), 1), n); }, 1 + n * E.sign_ticks);
   }
   system.runTimeout(() => {
-    if (still()) raid(party.filter((p) => p.isValid && p.dimension.id === lead.dimension.id), { cast, size, leader, angle, light, sea });
+    if (still()) it.troop = raid(party.filter((p) => p.isValid && p.dimension.id === lead.dimension.id), { cast, size, leader, angle, light, sea });
   }, WARN - CONFIG.raid.warn_seconds * 20);
   return it;
 }
@@ -92,10 +93,15 @@ export function encounter(id, party) {
   for (const p of party) p.setDynamicProperty(MET, world.getDay());
   return true;
 }
+// 它们在 p 的哪个方向：到了以后看它们都在哪儿，还没到就是预兆说的那边
+function heading({ angle, troop }, p) {
+  const at = p.location, met = troop?.mobs.filter(alive) ?? [], sum = (axis) => met.reduce((all, mob) => all + mob.location[axis] - at[axis], 0);
+  return met.length ? Math.atan2(sum('z'), sum('x')) : angle;
+}
 // 这位玩家身边的遭遇，给月相检测仪看：strength 从 0 涨到 1
 export function near(p) {
   const it = [...running].find(({ party }) => party.some((q) => q.id === p.id));
-  return it && { id: it.id, angle: it.angle, strength: Math.min(1, (system.currentTick - it.from) / (it.due - it.from)) };
+  return it && { id: it.id, angle: heading(it, p), strength: Math.min(1, (system.currentTick - it.from) / (it.due - it.from)) };
 }
 
 system.runInterval(() => {

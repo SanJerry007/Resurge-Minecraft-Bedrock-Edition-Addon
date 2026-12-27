@@ -11,6 +11,7 @@
 					"ambient": "mob.zombie_raged.say",
 					"death": "mob.zombie_raged.death",
 					"hurt": "mob.zombie_raged.hurt",
+					"block.turtle_egg.attack": "mob.zombie.destroy_egg",
 					"step": {
 						"volume": 0.45,
 						"pitch": 1.0,
@@ -25,6 +26,7 @@
 					"ambient": "mob.husk_raged.ambient",
 					"hurt": "mob.husk_raged.hurt",
 					"death": "mob.husk_raged.death",
+					"block.turtle_egg.attack": "mob.zombie.destroy_egg",
 					"step": {
 						"volume": 0.35,
 						"pitch": 1.0,
@@ -40,6 +42,7 @@
 					"hurt": "mob.frostbite.hurt",
 					"death": "mob.frostbite.death",
 					"shoot": "mob.frostbite.shoot",
+					"block.turtle_egg.attack": "mob.zombie.destroy_egg",
 					"step": {
 						"volume": 0.45,
 						"pitch": 1.0,
@@ -57,6 +60,7 @@
 					"ambient.in.water": "mob.drowned_raged.say_water",
 					"hurt.in.water": "mob.drowned_raged.hurt_water",
 					"death.in.water": "mob.drowned_raged.death_water",
+					"block.turtle_egg.attack": "mob.zombie.destroy_egg",
 					"step": "mob.drowned.step"
 				}
 			},

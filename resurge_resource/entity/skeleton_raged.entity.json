@@ -94,7 +94,7 @@
 				}
 			],
 			"render_controllers": [
-				"controller.render.zombie_raged",
+				"controller.render.enderman",
 				{ "controller.render.creeper_armor": "query.is_powered" }
 			],
 			"enable_attachables": true
