@@ -18,6 +18,7 @@ export function heal(e, amount) {
 // 就此死去，算在 killer 头上：经验和只有玩家才打得出的东西照掉
 export const finish = (mob, killer) => mob.applyDamage(1000, killer?.isValid ? { cause: 'entityAttack', damagingEntity: killer } : undefined);
 // 叫停：这些怪物当场一起倒下，身上什么也不掉。掉不掉东西要到这一刻的末尾才算，所以规则下一刻再改回来
+export const FELLED = 'resurge:felled'; // 被叫倒的带着这个标签
 let quiet = false;
 export function fell(mobs) {
   const rules = world.gameRules, loot = rules.doMobLoot;
@@ -29,7 +30,10 @@ export function fell(mobs) {
       quiet = false;
     });
   }
-  for (const mob of mobs) if (alive(mob)) mob.kill();
+  for (const mob of mobs) if (alive(mob)) {
+    mob.addTag(FELLED);
+    mob.kill();
+  }
 }
 
 const rules = [];

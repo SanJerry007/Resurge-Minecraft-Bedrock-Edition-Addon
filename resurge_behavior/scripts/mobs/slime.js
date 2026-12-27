@@ -5,7 +5,7 @@ import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
 import { steer, take } from '../core/body.js';
 import { TONE, motes } from '../core/fx.js';
-import { alive, healthOf } from '../core/health.js';
+import { FELLED, alive, healthOf } from '../core/health.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { canSee } from '../core/senses.js';
@@ -93,14 +93,16 @@ function join(mob, other, middle, size) {
   });
 }
 
-// 原版在它消失的那一刻生出碎块
-const spent = new Set(); // 刚散掉的、合起来过的，都在哪里
+// 原版在它消失的那一刻生出碎块。被叫倒的不留碎块；合起来过的，碎块不会再合
+const spent = new Set(); // 刚消失的这两种：{ at 在哪里, felled }
 world.beforeEvents.entityRemove.subscribe(({ removedEntity: mob }) => {
-  if (mob.typeId !== TYPE || !mob.hasTag(JOINED)) return;
-  const at = mob.location;
-  spent.add(at);
-  system.runTimeout(() => spent.delete(at), 2);
+  if (mob.typeId !== TYPE || !mob.hasTag(JOINED) && !mob.hasTag(FELLED)) return;
+  const one = { at: mob.location, felled: mob.hasTag(FELLED) };
+  spent.add(one);
+  system.runTimeout(() => spent.delete(one), 2);
 });
 world.afterEvents.entitySpawn.subscribe(({ entity: mob, cause }) => {
-  if (cause === 'Born' && mob.isValid && mob.typeId === TYPE && ![...spent].some((at) => distance(at, mob.location) < 1)) memoryOf(mob).piece = system.currentTick;
+  if (cause !== 'Born' || !mob.isValid || mob.typeId !== TYPE) return;
+  const from = [...spent].find(({ at }) => distance(at, mob.location) < 1);
+  if (from?.felled) mob.remove(); else if (!from) memoryOf(mob).piece = system.currentTick;
 });
