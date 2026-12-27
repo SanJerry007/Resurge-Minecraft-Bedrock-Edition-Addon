@@ -21,7 +21,7 @@ const VOICES = { // 倒下和起来的声音
 // ---- 死而复生：大多直接狂暴，其余进入逝者不休（僵尸族）或死门（骷髅） ----
 for (const type of CALM.filter((t) => !OWN_WAY.includes(t))) {
   secondLife(type, {
-    chance: REBIRTH.chance, fall: type === 'minecraft:drowned' ? 'drowned' : 'zombie', voice: VOICES[type],
+    chance: REBIRTH.chance, fall: type === 'minecraft:drowned' ? 'drowned' : 'zombie', voice: VOICES[type], event: type === 'minecraft:skeleton' ? undefined : 'resurge:fallen',
     begin: (mob) => mob.triggerEvent(Math.random() < REBIRTH.rage_share ? 'resurge:rage' : 'resurge:undying'),
   });
 }

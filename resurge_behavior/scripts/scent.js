@@ -32,8 +32,8 @@ function suited(p) {
 
 world.afterEvents.entityHurt.subscribe(({ hurtEntity, damageSource: { damagingEntity: by } }) => {
   if (by?.typeId !== 'minecraft:player' || !hurtEntity.isValid || !hurtEntity.matches({ families: ['zombie'] })) return;
-  if (by.hasTag(SCENT)) washOff(by);
-  if (by.removeTag(DISGUISE)) shed(by, TONE.dust, 0.5);
+  const seen = by.removeTag(DISGUISE);
+  if (by.hasTag(SCENT)) washOff(by); else if (seen) shed(by, TONE.dust, 0.5);
   exposed.set(by.id, system.currentTick + SUIT.exposed_seconds * 20);
 });
 

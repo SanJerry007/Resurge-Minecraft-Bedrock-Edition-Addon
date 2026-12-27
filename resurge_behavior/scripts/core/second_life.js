@@ -1,7 +1,7 @@
 // 第二条命：受到致命一击时，按月相决定是死去，还是倒在地上，静一会儿，直挺挺地起来，接着做刚才的事。
 //   secondLife('minecraft:zombie', { chance: [0, ...], fall: 'zombie', voice: ['mob.zombie.death', 'mob.zombie.say'], begin(mob, killer) {} })
 //   fall 是哪种体型的倒法（animations/body 里的 fall_ 和 lie_），不写就不倒，马上 begin。骑着东西的、周围躺不下的，在原地垂下头
-//   voice 是倒下和起来时的声音，起来的那声低一截。last: true 表示它不再起来，躺着做完最后一件事
+//   voice 是倒下和起来时的声音，起来的那声低一截。last: true 表示它不再起来，躺着做完最后一件事。event 是倒下时触发的实体事件
 // 每只生物只掷一次骰。躺着的时候它不动、不出声，打不着它，它也打不着人；血量停在被打之前。死在割耳刀下的没有第二条命。
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
@@ -51,12 +51,13 @@ function thud(mob, yaw, long) {
   for (const part of [0, 0.5, 1]) motes(mob.dimension, along(part), TONE.dust, 4, 0.5);
 }
 
-function lie(mob, { fall, voice = [], last }, then) {
+function lie(mob, { fall, voice = [], last, event }, then) {
   const dim = mob.dimension, { x, y } = mob.getRotation(), riding = mountOf(mob), young = mob.getComponent('minecraft:is_baby');
   const shape = young ? 'baby' : fall, long = LONG[shape] ?? 1.8, yaw = riding ? undefined : bed(mob, long), turn = yaw === undefined ? 0 : bend(yaw - y);
   let spot, down = yaw === undefined || mob.isInWater;
   free(mob);
   layDown(mob);
+  if (event) mob.triggerEvent(event);
   mob.getComponent('minecraft:rideable')?.ejectRiders(); // 骑在它身上的，先掉下来
   memoryOf(mob).hurt = system.currentTick; // 做到一半的事也停下
   if (voice[0]) dim.playSound(voice[0], mob.location);

@@ -1656,10 +1656,7 @@
 					}
 				]
 			},
-			"resurge:undying": {
-				"add": {
-					"component_groups": ["resurge:send_event"]
-				},
+			"resurge:fallen": {
 				"remove": { // 正要变成别的亡灵的，不变了
 					"component_groups": [
 						"resurge:start_husk_transformation",
@@ -1670,6 +1667,11 @@
 						"minecraft:convert_to_zombie",
 						"minecraft:convert_to_baby_zombie"
 					]
+				}
+			},
+			"resurge:undying": {
+				"add": {
+					"component_groups": ["resurge:send_event"]
 				},
 				"queue_command": {
 					"command": [

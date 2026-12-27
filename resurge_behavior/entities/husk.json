@@ -1641,10 +1641,7 @@
 					}
 				]
 			},
-			"resurge:undying": {
-				"add": {
-					"component_groups": ["resurge:send_event"]
-				},
+			"resurge:fallen": {
 				"remove": { // 正要变成别的亡灵的，不变了
 					"component_groups": [
 						"minecraft:start_zombie_transformation",
@@ -1653,6 +1650,11 @@
 						"resurge:convert_to_baby_jockey_zombie",
 						"minecraft:start_frostbite_transformation"
 					]
+				}
+			},
+			"resurge:undying": {
+				"add": {
+					"component_groups": ["resurge:send_event"]
 				},
 				"queue_command": {
 					"command": [

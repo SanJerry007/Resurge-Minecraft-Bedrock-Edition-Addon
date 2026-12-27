@@ -1530,10 +1530,7 @@
 					}
 				]
 			},
-			"resurge:undying": {
-				"add": {
-					"component_groups": ["resurge:send_event"]
-				},
+			"resurge:fallen": {
 				"remove": { // 正要变成别的亡灵的，不变了
 					"component_groups": [
 						"minecraft:start_drowned_transformation",
@@ -1544,6 +1541,11 @@
 						"minecraft:convert_to_frostbite",
 						"minecraft:convert_to_frostbite_baby"
 					]
+				}
+			},
+			"resurge:undying": {
+				"add": {
+					"component_groups": ["resurge:send_event"]
 				},
 				"queue_command": {
 					"command": [
