@@ -2,7 +2,7 @@
 import CONFIG from '../config.js';
 import { TONE, motes } from '../core/fx.js';
 import { footing } from '../core/ground.js';
-import { restore } from '../core/health.js';
+import { healthOf, restore } from '../core/health.js';
 import { burning, snuff } from '../core/lights.js';
 import { during, lying, mind } from '../core/mind.js';
 import { secondLife } from '../core/second_life.js';
@@ -46,15 +46,16 @@ function crumble(dim, { x, y, z }, yaw) {
   for (const far of [0.4, 1.4, 2.4]) motes(dim, { x: x + Math.sin(a) * far, y: y + 0.3, z: z - Math.cos(a) * far }, TONE.black, 12, 0.5);
 }
 function appear(mob, killer) {
-  const dim = mob.dimension, at = behind(dim, killer) ?? mob.location, stand = () => mob.teleport(at, { facingLocation: killer.getHeadLocation() });
+  const dim = mob.dimension, at = behind(dim, killer) ?? mob.location, health = healthOf(mob).currentValue;
+  const stand = () => mob.teleport(at, { facingLocation: killer.getHeadLocation() }), struck = () => healthOf(mob).currentValue < health;
   stand();
   during(mob, SHADOW.wait_ticks, (n) => {
-    if (!killer.isValid) return false;
+    if (!killer.isValid || struck()) return false; // 挨了打就不等了
     stand();
     if (n === 10) dim.playSound('mob.endermen.idle', at, { pitch: 0.6 });
     return true;
   }, () => {
-    if (killer.isValid) provoke(mob, killer);
+    if (killer.isValid && !struck()) provoke(mob, killer);
     mob.triggerEvent('resurge:stir');
   });
 }
