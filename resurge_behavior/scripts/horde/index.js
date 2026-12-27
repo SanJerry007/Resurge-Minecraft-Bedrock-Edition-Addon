@@ -8,13 +8,14 @@ import CONFIG from '../config.js';
 import { bagCount, dropBag, hold, openBag } from '../core/bag.js';
 import { engage, face, isBusy, tread } from '../core/body.js';
 import { alive, beforeHurt } from '../core/health.js';
-import { lying } from '../core/mind.js';
+import { linger } from '../core/linger.js';
+import { lying, marching } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { wallsOf } from '../core/posts.js';
 import { FINAL } from '../core/second_life.js';
-import { fooled, mountOf, playersIn, speedOf } from '../core/senses.js';
+import { canSee, fooled, mountOf, playersIn, speedOf } from '../core/senses.js';
 import { center, distance } from '../core/space.js';
-import { Walker } from '../core/walker.js';
+import { Walker, hold as stay } from '../core/walker.js';
 import { assignSquads, command, survey } from './command.js';
 import { build, gather, guardEdge } from './labor.js';
 import { DANGER, MOBS, SQUAD, THINK, TIERS, WORK, ants, deaths, release, squads } from './state.js';
@@ -55,6 +56,17 @@ function enlist(mob, level) {
   return s;
 }
 
+// 狂暴的隔着墙也知道你在哪。手上没有活、又看不见你的时候，原版的寻路会让它在原地一趟趟地掉头，这时站住，脸朝着你等
+function wait(s) {
+  const { mob, walker, squad: { target: { entity } } } = s;
+  if (!entity.isValid) return;
+  s.blind = s.free && !walker.steps && !marching.has(mob.id) && !canSee(mob, entity);
+  linger(mob, entity, () => s.blind && !walker.steps, () => {
+    stay(mob, 4);
+    face(mob, entity.getHeadLocation());
+  });
+}
+
 // 小队只追玩家和友善生物。撞见村民会咬，那是实体 JSON 里的索敌规则，不值得为他们拆墙
 const targetsIn = (dim) => [...playersIn(dim), ...dim.getEntities({ families: ['friend'] })].map((e) => ({ id: e.id, entity: e, pos: e.location, speed: speedOf(e) }));
 
@@ -92,7 +104,10 @@ system.runInterval(() => {
     if (q.members.length) survey(q, now);
     else squads.delete(id);
   }
-  for (const q of squads.values()) command(q, now);
+  for (const q of squads.values()) {
+    command(q, now);
+    for (const s of q.members) if (s.climbs && s.tierName === 'raged') wait(s);
+  }
 }, THINK);
 
 system.runInterval(() => {
