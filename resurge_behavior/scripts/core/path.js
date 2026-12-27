@@ -64,7 +64,7 @@ function explorer({ dim, from, to, near = 1, beside = false, maxHardness = -1, d
       const k = at(x, y, z);
       if (k.open) continue;
       if (!k.dig || k.dig.hardness > maxHardness || (only && k.dig.sound !== only)) return undefined;
-      cost += k.dig.seconds / digSpeed;
+      if (!k.door || !dig.some((c) => c.x === x && c.z === z && at(x, c.y, z) === k)) cost += k.dig.seconds / digSpeed; // 门破开一半，另一半也就没了，只算一半的工夫
       dig.push({ x, y, z });
     }
     return { cost, dig };

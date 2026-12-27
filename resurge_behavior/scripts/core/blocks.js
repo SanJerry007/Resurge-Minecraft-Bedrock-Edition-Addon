@@ -37,7 +37,7 @@ export function kindAt(dim, pos) {
   let kind = kinds.get(block.typeId);
   if (!kind) {
     const liquid = block.isLiquid, open = !liquid && (block.isAir || !block.isLiquidBlocking('Water'));
-    kind = { open, liquid, water: liquid && block.typeId.endsWith('water'), floor: !open && !liquid, dig: open || liquid ? undefined : digInfo(block) };
+    kind = { open, liquid, water: liquid && block.typeId.endsWith('water'), floor: !open && !liquid, dig: open || liquid ? undefined : digInfo(block), door: block.typeId.endsWith('_door') };
     kinds.set(block.typeId, kind);
   }
   return kind;
