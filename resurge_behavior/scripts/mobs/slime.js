@@ -62,15 +62,16 @@ function join(mob, other, middle, size) {
   }, () => {
     for (const e of both) if (alive(e)) e.triggerEvent('resurge:stir');
     if (!alive(other) || distance(mob.location, other.location) > size * WIDTH + 1) return;
-    const health = healthOf(mob).currentValue + healthOf(other).currentValue;
+    const health = healthOf(mob).currentValue + healthOf(other).currentValue, down = { ...middle, y: Math.max(mob.location.y, other.location.y) };
+    const at = fits(dim, down, size * 2 * WIDTH) ? down : middle; // 两块都跳下了台阶，就在下面合
     other.remove();
     mob.addTag(JOINED);
     mob.triggerEvent(`resurge:grow_${size * 2}`);
-    mob.teleport(middle);
+    mob.teleport(at);
     mob.playAnimation('animation.resurge.swell');
     system.run(() => { if (alive(mob)) healthOf(mob).setCurrentValue(health); });
-    dim.playSound('mob.slime.big', middle, { pitch: 0.7, volume: 1.5 });
-    motes(dim, above(middle, size * WIDTH), TONE.mold, 12, size * WIDTH);
+    dim.playSound('mob.slime.big', at, { pitch: 0.7, volume: 1.5 });
+    motes(dim, above(at, size * WIDTH), TONE.mold, 12, size * WIDTH);
   });
 }
 

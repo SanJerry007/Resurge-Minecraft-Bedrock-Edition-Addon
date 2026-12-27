@@ -31,12 +31,12 @@ mind([TYPE], (mob) => {
 });
 
 // ---- 影子：倒下的那个化成灰，它站到凶手身后，过一会儿才动手 ----
-// 凶手身后站得下它、一回头就看得见的地方
+// 凶手身后站得下它、一回头就看得见的地方，那里还没有别的末影人
 function behind(dim, killer) {
   const { x, z } = killer.getViewDirection(), eyes = killer.getHeadLocation();
   for (const turn of [0, 0.7, -0.7, 1.4, -1.4]) {
     const c = cell(around(killer.location, Math.atan2(-z, -x) + turn, SHADOW.distance)), feet = footing(dim, c.x, c.y, c.z, { reach: 4, height: 3 });
-    if (feet && !blockBetween(dim, eyes, center(feet, 2.5))) return center(feet);
+    if (feet && !blockBetween(dim, eyes, center(feet, 2.5)) && !dim.getEntities({ type: TYPE, location: center(feet), maxDistance: 1 }).length) return center(feet);
   }
   return undefined;
 }
@@ -46,10 +46,11 @@ function crumble(dim, { x, y, z }, yaw) {
   for (const far of [0.4, 1.4, 2.4]) motes(dim, { x: x + Math.sin(a) * far, y: y + 0.3, z: z - Math.cos(a) * far }, TONE.black, 12, 0.5);
 }
 function appear(mob, killer) {
-  const dim = mob.dimension, at = behind(dim, killer) ?? mob.location;
+  const dim = mob.dimension, at = behind(dim, killer) ?? mob.location, stand = () => mob.teleport(at, { facingLocation: killer.getHeadLocation() });
+  stand();
   during(mob, SHADOW.wait_ticks, (n) => {
     if (!killer.isValid) return false;
-    mob.teleport(at, { facingLocation: killer.getHeadLocation() });
+    stand();
     if (n === 10) dim.playSound('mob.endermen.idle', at, { pitch: 0.6 });
     return true;
   }, () => {
