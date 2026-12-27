@@ -48,6 +48,7 @@ icon: block:minecraft:command_block
 | 执行失败，其他原因 | “要由主世界里的生存玩家使用” |
 | 执行成功，遭遇开始 | “有动静了” |
 | 执行成功，灭灯无法开始 | “要在地下{{config:encounters/depth}}格以下，身边至少点着{{config:encounters/kinds/dark/lights}}支火把” |
+| 执行成功，暗流无法开始 | “附近没有够深的水” |
 | 执行成功，其他遭遇无法开始 | “附近没有它们能站的地方” |
 
 执行成功时的提示只向执行者显示。

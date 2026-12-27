@@ -10,6 +10,8 @@ const { moon: { dusk: DUSK, dawn: DAWN, events: EVENTS }, encounters: { kinds: K
 const done = (message) => ({ status: CustomCommandStatus.Success, message });
 const sorry = (message) => ({ status: CustomCommandStatus.Failure, message });
 const byName = (table, name) => Object.keys(table).find((id) => table[id].name === name);
+// 这里不适合它们的时候，告诉用指令的人还差什么
+const LACKS = { dark: `要在地下${DEEP}格以下，身边至少点着${KINDS.dark.lights}支火把`, tide: '附近没有够深的水' };
 const unlessPeaceful = (run) => (...args) => (world.getDifficulty() === 'Peaceful' ? sorry('和平难度下没有怪物，也没有月亮活动') : run(...args));
 
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
@@ -32,13 +34,14 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
   choose('encounter', '半分钟后遭遇一群怪物', 'kind', Object.values(KINDS).map((k) => k.name), unlessPeaceful(({ sourceEntity: who }, name) => {
     const party = parties().find((found) => found.some((p) => p.id === who?.id));
     if (!party) return sorry('要由主世界里的生存玩家使用');
-    const id = byName(KINDS, name), why = id === 'dark' ? `要在地下${DEEP}格以下，身边至少点着${KINDS.dark.lights}支火把` : '附近没有它们能站的地方';
+    const id = byName(KINDS, name);
     party.sort((a, b) => (b.id === who.id) - (a.id === who.id)); // 冲着用指令的人来
-    system.run(() => who.sendMessage(encounter(id, party) ? '有动静了' : why));
+    system.run(() => who.sendMessage(encounter(id, party) ? '有动静了' : LACKS[id] ?? '附近没有它们能站的地方'));
     return done();
   }));
   command('raid', '像血月那样立刻来袭一次，填 true 带上头领', { optionalParameters: [{ name: 'last', type: CustomCommandParamType.Boolean }] }, unlessPeaceful((_, last) => {
     if (!isNight()) return sorry('天还亮着，怪物不会来');
+    if (!parties().length) return sorry('主世界里没有生存玩家');
     system.run(() => strike(last));
     return done('它们来了');
   }));
