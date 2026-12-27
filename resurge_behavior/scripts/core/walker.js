@@ -4,7 +4,7 @@ import { kindAt } from './blocks.js';
 import { engage, face, free, isBusy, steer, take } from './body.js';
 import { HIGH } from './charge.js';
 import { alive } from './health.js';
-import { lying } from './mind.js';
+import { lying, memoryOf } from './mind.js';
 import { findPath } from './path.js';
 import { SIDES, cell, center, distance, flat, same, shift } from './space.js';
 
@@ -70,10 +70,11 @@ function dodge({ mob, half }, x, z) {
   return [x, z];
 }
 
-// 推一把，让它这一刻以每刻 (x, z) 的速度走
+// 推一把，让它这一刻以每刻 (x, z) 的速度走。速度要到下一刻才变，一刻里推第二次，只补上和头一次差的那一点，不然会越推越远
 function push(mob, x, z, y = 0) {
-  const v = mob.getVelocity();
+  const own = memoryOf(mob), tick = system.currentTick, v = own.pushed?.tick === tick ? own.pushed : mob.getVelocity();
   mob.applyImpulse({ x: x - v.x, y, z: z - v.z });
+  own.pushed = { tick, x, z };
 }
 
 export class Walker {
