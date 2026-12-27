@@ -143,7 +143,9 @@ function crumble(mob, context) {
   const { currentValue: left, effectiveMax: full } = healthOf(mob);
   stepBack(mob, context);
   motes(mob.dimension, above(mob.location, 1), TONE.ash, 2 + Math.round((1 - left / full) * 6), 0.4);
-  if (Math.random() < 0.7) mob.dimension.playSound('hit.bone_block', mob.location, { pitch: 0.5 + Math.random() * 0.3, volume: 0.8 }); // 骨头响得没有拍子
+  during(mob, 10, () => { // 骨头响得没有拍子
+    if (Math.random() < 0.08) mob.dimension.playSound('hit.bone_block', mob.location, { pitch: 0.5 + Math.random() * 0.3, volume: 0.8 });
+  });
 }
 world.afterEvents.entityDie.subscribe(({ deadEntity: mob }) => { // 散架
   if (!mob.isValid || !dying(mob)) return;
