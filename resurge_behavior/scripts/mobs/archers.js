@@ -49,26 +49,28 @@ system.runInterval(() => {
 }, 2);
 world.afterEvents.entityLoad.subscribe(({ entity }) => stir(entity)); // 停着的时候退出了世界，回来要接着动
 
+const FELT = 8, CLOSE = 5, STAND = 20; // 离你多近才算在躲你，多近不能再站着，站定多少刻
+// 站住脚。原版的射手重新拉弓之前，总要先朝你走上几步，一来二去就走到你跟前了
+function stand(mob, target, done) {
+  during(mob, STAND, () => {
+    if (!target.isValid || lying.has(mob.id) || isBusy(mob) || distance(mob.location, target.location) < CLOSE) return false;
+    hold(mob, 4);
+  }, done);
+}
+
 // 后退：跑开几步，站定，转身放箭。原版的后退有两处毛病：跑到头时你要是还在跟前，它就一直背对着你站着，挨了打才醒；
 // 甩开你以后，它又会掉头朝你跑回来。所以背着身站住了就让它停一下手，重新拿主意；转过身来就站住脚
-const FELT = 8, CLOSE = 5, STAND = 20; // 离你多近才算在躲你，多近不能再站着，站定多少刻
 function stepBack(mob, { target, gap, own }) {
   const facing = (cos = 0.5) => isWatching(mob, target.getHeadLocation(), cos);
   if (own.fleeing || gap > FELT || facing(0) || !canSee(mob, target)) return;
-  const over = () => !target.isValid || lying.has(mob.id);
   let at = mob.location, still = 0;
   own.fleeing = true;
   during(mob, 200, () => {
-    if (over() || facing()) return false;
+    if (!target.isValid || lying.has(mob.id) || facing()) return false;
     still = distance(at, mob.location) < 0.02 ? still + 1 : 0;
     at = mob.location;
     if (still % 10 === 5) hush(mob);
-  }, () => {
-    during(mob, STAND, () => {
-      if (over() || isBusy(mob) || distance(mob.location, target.location) < CLOSE) return false;
-      hold(mob, 4);
-    }, () => { own.fleeing = false; });
-  });
+  }, () => stand(mob, target, () => { own.fleeing = false; }));
 }
 
 // ---- 齐射 ----
@@ -106,6 +108,7 @@ function volley(group, target) {
       round.size++;
       flying.set(shot.id, { round, tip: VOLLEY.tips[kind] });
       dim.playSound('random.bow', mob.location, { pitch: 0.8, volume: 2 });
+      stand(mob, target);
     });
   });
 }
