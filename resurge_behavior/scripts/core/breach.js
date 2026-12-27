@@ -22,13 +22,16 @@ function stand(s, dim, steps, next) {
   crew.set(s.walker.mob.id, s);
 }
 
+// 门劈开一半，另一半也就没了，所以只算一半的工夫，不然他会绕开门去劈旁边的墙
+const door = (dim, speed) => (x, y, z, changed) => (changed && dim.getBlock({ x, y, z })?.typeId.endsWith('_door') ? -kindAt(dim, { x, y, z }).dig.seconds / speed : 0);
+
 // only 限定能挖的种类，例如 'wood' 只挖斧头能砍的方块
 export function breach(mob, target, now, { maxHardness, digSpeed, only }) {
   const dim = mob.dimension, own = memoryOf(mob), job = own.breach, feet = standing(dim, mob.location);
   if (job?.planning) return;
   if (!job || now >= job.due || distance(job.goal, target.location) > 4) {
     const next = own.breach = { planning: true, goal: target.location };
-    findPath({ dim, from: feet, to: standing(dim, target.location), maxHardness, digSpeed, only }).then((path) => {
+    findPath({ dim, from: feet, to: standing(dim, target.location), maxHardness, digSpeed, only, extraCost: door(dim, digSpeed) }).then((path) => {
       next.planning = false;
       next.steps = path?.steps;
       next.due = system.currentTick + (path ? REPLAN : RETRY);
