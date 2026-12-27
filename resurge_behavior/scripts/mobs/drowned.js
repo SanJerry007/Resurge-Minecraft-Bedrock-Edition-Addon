@@ -13,7 +13,7 @@ import { linger } from '../core/linger.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { canSee, mountOf, speedOf } from '../core/senses.js';
-import { above, cell, center, distance, flat, shift } from '../core/space.js';
+import { above, around, cell, center, distance, flat, shift } from '../core/space.js';
 import { bubbles, sparks } from '../core/sparks.js';
 
 const { every_seconds: EVERY, reach: REACH, swim: SWIM, capsize: CAPSIZE, grab: GRAB, trident: TRIDENT, bolt: BOLT } = CONFIG.drowned;
@@ -91,7 +91,7 @@ function capsize(mob, boat) {
       bubbles(dim, above(hull, -0.5), 16, 1.3); // 从船两边冒上来
     }
     if (n < knocks * gap) return true;
-    const angle = Math.random() * Math.PI * 2;
+    const p = mob.location, angle = Math.atan2(hull.z - p.z, hull.x - p.x) + (Math.random() - 0.5) * 2; // 往它对面那一侧弹开，免得落下来把它也载走
     boat.getComponent('minecraft:rideable').ejectRiders();
     boat.setRotation({ x: 0, y: boat.getRotation().y + 180 });
     boat.applyImpulse({ x: Math.cos(angle) * aside, y: up, z: Math.sin(angle) * aside });
@@ -117,10 +117,20 @@ function grab(mob, target) {
   });
 }
 
+// 船碰到什么都会带上，把它也带了上去。水里的就从船边翻下去，先挑朝着你的那边；岸上的下不来，只转头看着你
+function leave(mob, boat, target) {
+  const dim = mob.dimension, at = boat.location, t = target.location, angle = Math.atan2(t.z - at.z, t.x - at.x);
+  const side = boat.isInWater && [-1.8, -0.6].flatMap((h) => [0, 1, -1, 2].map((k) => around(at, angle + k * Math.PI / 2, 1.5, h))).find((to) => !kindAt(dim, cell(to)).floor);
+  if (!side) { face(mob, target.getHeadLocation()); return; }
+  boat.getComponent('minecraft:rideable').ejectRider(mob);
+  mob.teleport(side);
+  bubbles(dim, side, 10, 0.6);
+}
+
 const deep = (e) => [1, 2].every((h) => !kindAt(e.dimension, cell(above(e.location, -h))).floor); // 底下两格都没有东西挡着，它钻得进去
 mind(TYPES, (mob, { target, own, now }) => {
   const seat = mountOf(mob);
-  if (seat?.typeId.includes('boat')) face(mob, target.getHeadLocation()); // 被带上了船，原版不会让它转过来
+  if (seat?.typeId.includes('boat')) leave(mob, seat, target);
   if (seat || own.handsFull || !mob.isInWater) return;
   const boat = mountOf(target), { x, z } = speedOf(target), at = (boat ?? target).location, p = mob.location;
   if (now >= (spared.get(target.id) ?? 0) && distance(p, under(mob, at)) <= REACH && deep(boat ?? target)) {
@@ -133,9 +143,9 @@ mind(TYPES, (mob, { target, own, now }) => {
   }
   const armed = mob.getComponent('minecraft:skin_id')?.value === 1; // 拿着三叉戟，见 entities/drowned.json
   linger(mob, target, () => mob.isInWater && !own.handsFull, () => {
-    const sees = canSee(mob, target);
+    const sees = canSee(mob, target), on = mountOf(target), aim = on ? deep(on) && under(mob, on.location) : target.isInWater && target.location;
     if (armed && sees) mob.addEffect('slowness', 4, { amplifier: 9, showParticles: false }); else take(mob, 4); // 扔三叉戟是它自己的本事，借走了身子就扔不出来
-    swim(mob, sees && !armed && target.isInWater ? target.location : p); // 看得见水里的你，就直直游过来
+    swim(mob, sees && !armed && aim || p); // 看得见水里的你，就直直游过来；你坐在船上，就游到船底下
     face(mob, target.getHeadLocation());
   });
 });

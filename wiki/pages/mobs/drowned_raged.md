@@ -126,7 +126,7 @@ brief: 投掷的三叉戟会引来闪电的水生亡灵敌对生物
 
 {{thumb|stage:drowned_raged_capsize|在船底敲击的狂暴溺尸|width=230}}
 
-玩家乘坐的船静止或缓慢移动，且船底以下两格均没有方块阻挡时，船底附近{{config:drowned/reach}}格内的狂暴溺尸会潜至船底敲击。狂暴溺尸每隔{{convert|config:drowned/capsize/knock_ticks}}敲击一次，每次敲击都会使船身晃动，船的两侧冒出气泡。第{{config:drowned/capsize/knocks}}次敲击后，船上的乘客被抛入水中，船转向并弹起，但不会损坏。狂暴溺尸受到伤害，或船移动超过{{config:drowned/capsize/slip}}格时，敲击中止。
+玩家乘坐的船静止或缓慢移动，且船底以下两格均没有方块阻挡时，船底附近{{config:drowned/reach}}格内的狂暴溺尸会潜至船底敲击。未持有三叉戟的狂暴溺尸看见静止的船上的玩家时，会从水中游到船底。狂暴溺尸每隔{{convert|config:drowned/capsize/knock_ticks}}敲击一次，每次敲击都会使船身晃动，船的两侧冒出气泡。第{{config:drowned/capsize/knocks}}次敲击后，船上的乘客被抛入水中，船转向并弹起，但不会损坏。狂暴溺尸受到伤害，或船移动超过{{config:drowned/capsize/slip}}格时，敲击中止。水中的空船载起狂暴溺尸时，狂暴溺尸会立即离开并潜入水中。
 
 拖拽和掀船共用冷却时间，由[[溺尸]]和狂暴溺尸共同计算。同一名玩家两次受到影响的最短间隔由月亮等级决定：
 
