@@ -15,6 +15,13 @@
 			}
 		},
 		"component_groups": {
+			"resurge:gaze": { // 头跟着人转
+				"minecraft:behavior.look_at_player": {
+					"priority": 7,
+					"look_distance": 64.0,
+					"probability": 1.0
+				}
+			},
 			"resurge:still": { // 身子不跟着头转
 				"minecraft:body_rotation_blocked": {}
 			},
@@ -122,14 +129,14 @@
 					{ "slot": "slot.armor.legs", "drop_chance": 0.0 },
 					{ "slot": "slot.armor.feet", "drop_chance": 0.0 }
 				]
-			},
-			"minecraft:behavior.look_at_player": {
-				"priority": 7,
-				"look_distance": 64.0,
-				"probability": 1.0
 			}
 		},
 		"events": {
+			"minecraft:entity_spawned": {
+				"add": {
+					"component_groups": ["resurge:gaze"]
+				}
+			},
 			"resurge:still": {
 				"add": {
 					"component_groups": ["resurge:still"]
@@ -143,20 +150,14 @@
 			"resurge:rise": {
 				"set_property": {
 					"resurge:risen": 1
-				},
-				"add": {
-					"component_groups": ["resurge:still"]
 				}
 			},
 			"resurge:risen": {
 				"set_property": {
 					"resurge:risen": 2
 				},
-				"remove": {
-					"component_groups": ["resurge:still"]
-				},
 				"add": {
-					"component_groups": ["resurge:risen"]
+					"component_groups": ["resurge:gaze", "resurge:risen"]
 				}
 			}
 		}
