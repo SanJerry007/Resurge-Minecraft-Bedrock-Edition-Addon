@@ -8,6 +8,15 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:own_way": { // 和 components 里的一样。停手时拿走，过后放回来，不然身子还会朝没走完的那条路偏
+				"minecraft:navigation.walk": {
+					"is_amphibious": true,
+					"avoid_sun": true,
+					"avoid_water": true,
+					"can_swim": true,
+					"can_path_over_water": true
+				}
+			},
 			"resurge:still": { // 停下手里的事，不走、不转、也不放箭
 				"minecraft:behavior.timer_flag_1": {
 					"priority": 0,
@@ -866,8 +875,13 @@
 			}
 		},
 		"events": {
-			"resurge:still": { "add": { "component_groups": ["resurge:still"] } },
-			"resurge:stir": { "remove": { "component_groups": ["resurge:still"] } },
+			"resurge:still": {
+				"sequence": [
+					{ "add": { "component_groups": ["resurge:own_way"] } },
+					{ "add": { "component_groups": ["resurge:still"] }, "remove": { "component_groups": ["resurge:own_way"] } }
+				]
+			},
+			"resurge:stir": { "add": { "component_groups": ["resurge:own_way"] }, "remove": { "component_groups": ["resurge:still"] } },
 			"resurge:call": {
 				"add": {
 					"component_groups": ["resurge:calling"]

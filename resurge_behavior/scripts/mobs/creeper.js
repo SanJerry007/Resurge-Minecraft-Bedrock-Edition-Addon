@@ -11,6 +11,7 @@ import { secondLife } from '../core/second_life.js';
 import { blockBetween } from '../core/senses.js';
 import { SIDES, between, cell, center, distance, same, shift } from '../core/space.js';
 import { arrived, drive, flee, hold, standing } from '../core/walker.js';
+import { hush } from './archers.js';
 
 const C = CONFIG.creeper, { grass: GRASS } = C;
 const TYPE = 'minecraft:creeper';
@@ -163,7 +164,10 @@ world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity, eventId }) => {
   system.runTimeout(() => {
     if (!entity.isValid) return;
     const from = entity.location;
-    for (const ally of entity.dimension.getEntities({ families: ['undead'], location: from, maxDistance: C.retreat })) flee(ally, from, 18);
+    for (const ally of entity.dimension.getEntities({ families: ['undead'], location: from, maxDistance: C.retreat })) {
+      hush(ally, 18); // 射手不停手的话，会侧着身子滑出去
+      flee(ally, from, 18);
+    }
   }, 10);
 }, { entityTypes: [TYPE] });
 

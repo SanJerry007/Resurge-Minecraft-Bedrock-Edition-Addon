@@ -26,18 +26,19 @@ const armed = (mob) => mob.runCommand('testfor @s[hasitem={item=bow,location=slo
 const dying = (mob) => mob.getComponent('minecraft:mark_variant')?.value === 1; // 在死门里
 
 // ---- 停手 ----
-// 自己的骷髅停得住：不走、不转、也不放箭，过几刻自己接着动。原版的几种没有这个事件，隔半秒切一下近战，弓就总得从头拉起
+// 射手这几刻里不走、不转、也不放箭，过后自己接着动。原版的几种没有这样的事件，隔半秒切一下近战，弓就总得从头拉起
 const hushed = new Map(); // 生物 id -> { mob, until }
-function hush(mob) {
+export function hush(mob, ticks = 4) {
+  if (!TYPES.includes(mob.typeId)) return;
   const own = OWN.includes(mob.typeId), known = hushed.has(mob.id);
   if (!known) mob.triggerEvent(own ? 'resurge:still' : 'minecraft:melee_mode');
-  if (own || !known) hushed.set(mob.id, { mob, until: system.currentTick + (own ? 4 : 12) });
+  if (own || !known) hushed.set(mob.id, { mob, until: system.currentTick + (own ? ticks : 12) });
 }
 const stir = (mob) => { if (mob.isValid && OWN.includes(mob.typeId)) mob.triggerEvent('resurge:stir'); };
 system.runInterval(() => {
   for (const id of lying) { // 倒在地上的一直停着
     const mob = world.getEntity(id);
-    if (mob && TYPES.includes(mob.typeId)) hush(mob);
+    if (mob) hush(mob);
   }
   for (const [id, { mob, until }] of hushed) {
     if (system.currentTick < until) continue;
@@ -51,8 +52,8 @@ world.afterEvents.entityLoad.subscribe(({ entity }) => stir(entity)); // 停着�
 // 甩开你以后，它又会掉头朝你跑回来。所以背着身站住了就让它停一下手，重新拿主意；转过身来就站住脚
 const FELT = 8, CLOSE = 5, STAND = 20; // 离你多近才算在躲你，多近不能再站着，站定多少刻
 function stepBack(mob, { target, gap, own }) {
-  const facing = () => isWatching(mob, target.getHeadLocation(), 0.5);
-  if (own.fleeing || gap > FELT || facing() || !canSee(mob, target)) return;
+  const facing = (cos = 0.5) => isWatching(mob, target.getHeadLocation(), cos);
+  if (own.fleeing || gap > FELT || facing(0) || !canSee(mob, target)) return;
   const over = () => !target.isValid || lying.has(mob.id);
   let at = mob.location, still = 0;
   own.fleeing = true;
@@ -60,7 +61,7 @@ function stepBack(mob, { target, gap, own }) {
     if (over() || facing()) return false;
     still = distance(at, mob.location) < 0.02 ? still + 1 : 0;
     at = mob.location;
-    if (still === 5) hush(mob);
+    if (still % 10 === 5) hush(mob);
   }, () => {
     own.fleeing = false;
     during(mob, STAND, () => {
