@@ -11,9 +11,12 @@ import { BLOWS, think } from './archers.js';
 const RAGED = CONFIG.raged_skeleton;
 const TYPE = 'resurge:skeleton_raged';
 
-function crackle(mob) {
-  mob.dimension.playSound('block.blastfurnace.fire_crackle', mob.location, { pitch: 1.3 + Math.random() * 0.4, volume: 2 });
-  sparks(mob.dimension, above(mob.location, 1), 4, 0.6);
+function crackle(mob, late) {
+  system.runTimeout(() => {
+    if (!mob.isValid) return;
+    mob.dimension.playSound('block.blastfurnace.fire_crackle', mob.location, { pitch: 1.3 + Math.random() * 0.4, volume: 2 });
+    sparks(mob.dimension, above(mob.location, 1), 4, 0.6);
+  }, late);
 }
 
 // 亮几秒，灭几秒，快要亮的时候先噼啪响
@@ -23,7 +26,7 @@ function pulse(mob, own, now) {
     mob.triggerEvent('resurge:lost_power');
   }
   if (now < own.turn) {
-    if (own.lit || own.turn - now <= RAGED.warn_ticks) crackle(mob);
+    if (own.lit || own.turn - now <= RAGED.warn_ticks) crackle(mob, own.lit ? Math.floor(Math.random() * 8) : 0); // 亮着的时候响得没有拍子
     return;
   }
   own.lit = !own.lit;
