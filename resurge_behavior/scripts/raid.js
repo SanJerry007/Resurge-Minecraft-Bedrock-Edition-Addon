@@ -26,6 +26,7 @@ const PAUSE = 10; // 头领倒下之后，静多久，剩下的才一起倒下
 const CHECK = 40; // 隔多久看一次有没有走散的
 const MOVED = 6; // 听见叫声以后走开这么远，来的地方就重新找
 const HIGH = 10, ALOFT = 20; // 够不着地面的时候，会飞的从人头顶上几格来；平时离地面几格
+const ROOF = 7; // 头顶上比这还厚的不是屋顶，是在地底下
 const troops = new Set(); // 带着头领来的每一队：{ mobs: 全部成员, leaders: 还站着的头领的 id, coming: 还有几路没到 }
 export const beaten = (troop) => !troop.coming && !troop.mobs.some(alive);
 const listeners = [];
@@ -217,7 +218,7 @@ function fromAbove({ dimension: dim, location }, angle, count) {
 // 在地底下：地上的够不着他，会飞的也进不去
 export function buried(p) {
   const depth = depthOf(p);
-  return depth >= CONFIG.encounters.depth || depth > HIGH && !scout(p, 1).spots.length;
+  return depth >= CONFIG.encounters.depth || depth > ROOF && !scout(p, 1).spots.length;
 }
 
 // 向一伙人派出一队怪物。cast 是 [[类型, 权重], ...]，leader 是头领的名字，angle 是已经定好的方向，sea 为真时只从水里来，
@@ -235,7 +236,7 @@ export function raid(party, { cast, size, sides = 1, leader, angle, light, sea, 
     const way = angle !== undefined && !i ? toward(lead, angle, each, { light, sea }) : scout(lead, each, { taken, light, sea });
     if (!way || sea && !way.spots.length) break;
     const aloft = !way.spots.length;
-    if (aloft && depthOf(lead) > HIGH) break; // 他钻到地底下去了
+    if (aloft && depthOf(lead) > ROOF) break; // 他钻到地底下去了
     const swims = way.spots.filter((spot) => spot.sea).length > way.spots.length / 2; // 一路来的，要么都在岸上，要么都在水里
     const kinds = aloft ? [[FLYING[0], 1]] : swims ? [[SEA, 1]] : cast;
     const at = lead.location, sift = ({ spots }) => spots.filter((spot) => !spot.sea !== swims);
