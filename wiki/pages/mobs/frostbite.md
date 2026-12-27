@@ -10,7 +10,7 @@ almanac: 水面上多出一条冰路，是它走过来的。它走到哪儿冻�
 
 {{Infobox entity|type=[[敌对生物]]
 |images=空闲:mob:frostbite=成年+mob:frostbite:baby=幼年;手持冰球:mob:frostbite:ice_ball;武装:mob:frostbite:iron_armor+iron_sword
-|damage=**近战攻击：**<br>{{AutoDmg|@:component_groups/minecraft:melee_mode/minecraft:attack/damage}}<br>附加霜冻II（{{@:component_groups/minecraft:melee_mode/minecraft:attack/effect_duration}}秒）<br>**远程攻击：**<br>[[冰球]]
+|damage=**近战攻击：**<br>{{AutoDmg|@:component_groups/minecraft:melee_mode/minecraft:attack/damage}}<br>附加霜冻II（{{@:component_groups/minecraft:melee_mode/minecraft:attack/effect_duration}}秒）<br>**远程攻击（[[冰球]]）：**<br>{{AutoDmg|2}}
 |speed=成年：{{@:components/minecraft:movement/value}}<br>幼年：{{@:component_groups/minecraft:frostbite_baby/minecraft:movement/value}}
 |equipment=冰球（{{weight @:events/minecraft:entity_spawned/randomize/0/randomize 0}}）
 |second={{slink||冰封}}}}
@@ -128,7 +128,7 @@ almanac: 水面上多出一条冰路，是它走过来的。它走到哪儿冻�
 
 {{thumb|stage:frostbite_ball|向玩家投掷冰球的极寒之噬|width=300}}
 
-手持冰球的极寒之噬在目标距离超过{{@:component_groups/minecraft:mode_switcher/minecraft:target_nearby_sensor/outside_range}}格时投掷冰球，投掷的同时继续接近目标；目标进入{{@:component_groups/minecraft:mode_switcher/minecraft:target_nearby_sensor/inside_range}}格内后，它改用近战攻击。冰球的射程为{{@:component_groups/minecraft:ranged_mode_normal/minecraft:behavior.ranged_attack/attack_range/max}}格，会击退命中的目标，造成的伤害随飞行速度提高。两次投掷的间隔由[[mcw:难度|难度]]决定：
+手持冰球的极寒之噬在目标距离超过{{@:component_groups/minecraft:mode_switcher/minecraft:target_nearby_sensor/outside_range}}格时投掷冰球，投掷的同时继续接近目标；目标进入{{@:component_groups/minecraft:mode_switcher/minecraft:target_nearby_sensor/inside_range}}格内后，它改用近战攻击。冰球的射程为{{@:component_groups/minecraft:ranged_mode_normal/minecraft:behavior.ranged_attack/attack_range/max}}格，会击退命中的目标，在普通难度下造成{{hp|2}}伤害。两次投掷的间隔由[[mcw:难度|难度]]决定：
 
 {{wikitable|center}}
 | 难度 | 间隔 |

@@ -7,7 +7,7 @@ brief: 破冰而出、会冻结水面的亡灵敌对生物
 {{for|狂暴的触发条件和其他狂暴生物|狂暴}}
 
 {{Infobox entity|type=[[敌对生物]]
-|damage=<b>近战攻击：</b><br>{{AutoDmg|@:components/minecraft:attack/damage}}<br>附加霜冻II（{{@:components/minecraft:attack/effect_duration}}秒）<br><b>远程攻击：</b><br>[[冰球]]，最高{{hp|4}}
+|damage=<b>近战攻击：</b><br>{{AutoDmg|@:components/minecraft:attack/damage}}<br>附加霜冻II（{{@:components/minecraft:attack/effect_duration}}秒）<br><b>远程攻击（[[冰球]]）：</b><br>{{AutoDmg|2}}
 |images=空手:mob:frostbite_raged=成年+mob:frostbite_raged:baby=幼年;手持冰球:mob:frostbite_raged:ice_ball;持矛:mob:frostbite_raged:iron_spear}}
 
 {{relevant tutorial|教程:防御会破坏方块的僵尸}}
@@ -99,7 +99,7 @@ brief: 破冰而出、会冻结水面的亡灵敌对生物
 
 手持[[冰球]]的狂暴极寒之噬会向目标投掷冰球。冰球来自转化之前手持的物品，或由狂暴极寒之噬自行拾取，相比武器，它更倾向于手持冰球。
 
-目标在{{@:components/minecraft:target_nearby_sensor/outside_range}}格外时，狂暴极寒之噬每{{@:component_groups/resurge:thrower/minecraft:behavior.ranged_attack/attack_interval/min}}至{{@:component_groups/resurge:thrower/minecraft:behavior.ranged_attack/attack_interval/max}}秒投掷一个冰球，射程为{{@:component_groups/resurge:thrower/minecraft:behavior.ranged_attack/attack_range/max}}格，投掷的同时继续接近目标；目标进入{{@:components/minecraft:target_nearby_sensor/inside_range}}格内后，它改用近战攻击。冰球会击退命中的目标，造成的伤害随飞行速度提高，最高为{{hp|4}}。
+目标在{{@:components/minecraft:target_nearby_sensor/outside_range}}格外时，狂暴极寒之噬每{{@:component_groups/resurge:thrower/minecraft:behavior.ranged_attack/attack_interval/min}}至{{@:component_groups/resurge:thrower/minecraft:behavior.ranged_attack/attack_interval/max}}秒投掷一个冰球，射程为{{@:component_groups/resurge:thrower/minecraft:behavior.ranged_attack/attack_range/max}}格，投掷的同时继续接近目标；目标进入{{@:components/minecraft:target_nearby_sensor/inside_range}}格内后，它改用近战攻击。冰球会击退命中的目标，在普通难度下造成{{hp|2}}伤害。
 
 ### 猎杀
 {{main|猎杀}}
