@@ -49,6 +49,7 @@ function lie(mob, { fall, voice = [], last }, then) {
   let spot;
   free(mob);
   layDown(mob);
+  mob.getComponent('minecraft:rideable')?.ejectRiders(); // 骑在它身上的，先掉下来
   memoryOf(mob).hurt = system.currentTick; // 做到一半的事也停下
   if (voice[0]) dim.playSound(voice[0], mob.location);
   mob.playAnimation(`animation.resurge.${last ? 'lie' : 'fall'}_${yaw === undefined ? 'rider' : shape}`, { controller: 'resurge.pose' });

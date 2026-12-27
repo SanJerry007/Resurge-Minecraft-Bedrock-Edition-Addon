@@ -157,7 +157,7 @@ almanac: 船底有人敲，水面冒泡，是它在下面。它会掀翻停着�
 
 {{Moon table|触发概率=pct config:rebirth/chance}}
 
-倒地的溺尸在{{convert|config:second_life/still_ticks}}内静止不动，随后用{{convert|config:second_life/rise_ticks}}起身，在此期间不会受到伤害，也不会造成伤害。位于浅水中的溺尸倒在水底；位于深水中或正在骑乘的溺尸不会倒下，而是上身前倾并垂下头，在原处停留相同的时间。此后，溺尸有{{pct config:rebirth/rage_share}}的概率转化为狂暴溺尸，其余情况下进入[[逝者不休]]状态，表现与处于该状态的僵尸相同。
+倒地的溺尸在{{convert|config:second_life/still_ticks}}内静止不动，随后用{{convert|config:second_life/rise_ticks}}起身，在此期间不会受到伤害，也不会造成伤害。位于浅水中的溺尸倒在水底；位于深水中或正在骑乘的溺尸不会倒下，而是上身前倾并垂下头，停留的时间相同，在深水中逐渐沉向水底。此后，溺尸有{{pct config:rebirth/rage_share}}的概率转化为狂暴溺尸，其余情况下进入[[逝者不休]]状态，表现与处于该状态的僵尸相同。
 
 以下溺尸会直接死亡：
 
