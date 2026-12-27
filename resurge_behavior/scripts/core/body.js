@@ -13,7 +13,8 @@ const GESTURES = { swing: { low: 4, length: 8 }, place: { low: 3, length: 4 }, g
 // 其余的只能用缓慢效果压住脚步，头还是会被原版 AI 往回带
 const LENT = new Set([
   'minecraft:zombie', 'minecraft:husk', 'minecraft:frostbite', 'minecraft:zombie_villager_v2',
-  'resurge:zombie_raged', 'resurge:husk_raged', 'resurge:frostbite_raged', 'resurge:drowned_raged', 'minecraft:vindicator',
+  'resurge:zombie_raged', 'resurge:husk_raged', 'resurge:frostbite_raged', 'resurge:drowned_raged',
+  'minecraft:vindicator', 'minecraft:pillager', 'minecraft:evocation_illager',
 ]);
 const taken = new Map(); // 借来的生物 id -> { mob, until, look }，look 是上一刻让它看的方向
 const level = new Set(); // 正用着平地寻路的生物 id
@@ -75,6 +76,19 @@ export function face(mob, at) {
 export function steer(mob, x, z, at) {
   const [, side] = rotate(mob, yawOf(x, z), at ? aim(mob, at).pitch : 0), left = Math.max(0, side - TURN) * Math.PI / 180;
   return Math.max(0, Math.cos(left * 1.5));
+}
+// 原版 AI 站着的时候，身子常常不跟着它看的东西转。每刻调用一次，慢慢转过去看着 at
+export function gaze(mob, at) {
+  const { yaw, pitch } = aim(mob, at), { y } = mob.getRotation();
+  mob.setRotation({ x: pitch, y: y + within(bend(yaw - y), 12) });
+}
+// 趁它站着，这样看上 ticks 刻。at() 说现在该看哪里，不说就不看了；它自己一走动也不看了
+export function regard(mob, ticks, at) {
+  during(mob, ticks, () => {
+    const { x, z } = mob.getVelocity(), to = Math.hypot(x, z) < 0.02 && at();
+    if (to) gaze(mob, to);
+    return !!to;
+  });
 }
 // 脸转向水平方向 (x, z)
 export function turn(mob, x, z) {

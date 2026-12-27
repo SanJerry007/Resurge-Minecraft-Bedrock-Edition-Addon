@@ -2,6 +2,7 @@
 import { system } from '@minecraft/server';
 import { kindAt } from './blocks.js';
 import { chop } from './dig.js';
+import { alive } from './health.js';
 import { memoryOf } from './mind.js';
 import { findPath } from './path.js';
 import { keyOf, reaches, takePosts } from './posts.js';
@@ -9,6 +10,7 @@ import { center, distance } from './space.js';
 import { drive, standing } from './walker.js';
 
 const REPLAN = 160, RETRY = 80;
+let beat = 0;
 const crew = new Map(); // 正在开路的生物 id -> { walker, pos, feet, post, seen }，seen 是上次思考的时间
 
 // 站到自己的位子上：离得最近的站到墙跟前，别的站到旁边
@@ -40,7 +42,8 @@ export function breach(mob, target, now, { maxHardness, digSpeed, only }) {
   walker.watch = () => (wall ? center(wall, 0.5) : target.isValid ? target.getHeadLocation() : undefined);
   if (!wall || !walker.settled || !reaches(mob.location, wall)) return;
   job.due = now + REPLAN;
-  chop(mob, { speed: digSpeed, target: wall });
+  own.beat ??= beat = (beat + 3) % 10; // 几只一起劈，各有各的节拍
+  system.runTimeout(() => { if (alive(mob) && own.breach === job) chop(mob, { speed: digSpeed, target: wall }); }, own.beat);
 }
 
 export function endBreach(mob) {

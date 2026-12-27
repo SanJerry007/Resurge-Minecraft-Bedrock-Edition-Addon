@@ -85,7 +85,7 @@ almanac: 倒下的同伴又站起来，是他在叫，先找到他。他举着�
 | <span class="nowrap">召唤恼鬼</span> | 16格内的恼鬼少于8只 | 在自身周围召唤3只恼鬼 | 17秒 |
 | <span class="nowrap">绵羊变色</span> | 16格内有蓝色的[[mcw:绵羊|绵羊]] | 将其变为红色 | 5秒 |
 
-唤魔者的攻击目标、反击规则以及对[[嘎枝]]的躲避与掠夺者相同，参见[[灾厄村民]]。除此之外，唤魔者会远离{{@:components/minecraft:behavior.avoid_mob_type/entity_types/0/max_dist}}格内的玩家。
+唤魔者的攻击目标、反击规则以及对[[嘎枝]]的躲避与掠夺者相同，参见[[灾厄村民]]。除此之外，唤魔者会远离{{@:components/minecraft:behavior.avoid_mob_type/entity_types/0/max_dist}}格内的玩家，并在站立时转身面向能够看见的最近的玩家。
 
 ### 月亮活动
 {{main|月亮活动}}
