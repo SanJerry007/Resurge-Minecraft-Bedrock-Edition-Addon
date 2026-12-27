@@ -42,6 +42,7 @@ secondLife('minecraft:breeze', {
     let at; // 落地以后钉在离地一点点的地方，踩着地它会跳走
     storms.add(mob.id);
     healthOf(mob).setCurrentValue(1);
+    mob.triggerEvent('resurge:still');
     mob.playAnimation('animation.resurge.whirlwind');
     dim.playSound('mob.breeze.inhale', mob.location, { pitch: 0.5, volume: 3 });
     during(mob, STORM.warn_ticks + STORM.ticks, (n) => {
@@ -56,10 +57,6 @@ secondLife('minecraft:breeze', {
       mob.kill();
     });
   },
-});
-// 化成旋风以后不再吐风弹
-world.afterEvents.entitySpawn.subscribe(({ entity }) => {
-  if (entity.isValid && entity.typeId === 'minecraft:breeze_wind_charge_projectile' && storms.has(entity.getComponent('minecraft:projectile').owner?.id)) entity.remove();
 });
 // 还转着就被打中，当场散掉
 world.afterEvents.entityDie.subscribe(({ deadEntity: mob }) => {
