@@ -83,7 +83,7 @@ icon: moon:血月
 | [[沙漠]] | {{EntityLink|尸壳}} | {{EntityLink|焦骷髅}} |
 | [[沼泽]]、[[红树林沼泽]] | {{EntityLink|僵尸}} | {{EntityLink|沼骸}} |
 
-玩家四周的陆地不足时，来袭者可以从水中出现，从水中出现的全部为[[溺尸]]。玩家四周既没有符合上述条件的地面，也没有足够深的水时，来袭者全部为[[幻翼]]，出现在高于玩家10格的空中。
+玩家四周的陆地不足时，来袭者可以从水中出现，从水中出现的全部为[[溺尸]]。玩家四周既没有符合上述条件的地面，也没有足够深的水时，来袭者全部为[[幻翼]]，出现在高于玩家10格的空中。若该处的地面更高，则出现在地面上方。
 
 来袭的僵尸族不会主动攻击村民，参见[[生物关系]]。
 
@@ -98,9 +98,9 @@ icon: moon:血月
 
 {{thumb|stage:blood_moon_silverfish|蠹虫从石墙的同一处依次钻出|width=300}}
 
-处于地表以下{{config:encounters/depth}}格及更深处的玩家不会受到上述来袭。取而代之，每名这样的玩家每次受到{{config:moon/events/blood/size}}只[[蠹虫]]的攻击，数量不受玩家人数和已有怪物的影响。
+处于地表以下{{config:encounters/depth}}格及更深处的玩家不会受到上述来袭。处于地表以下超过10格，且四周既没有符合上述条件的地面，也没有足够深的水时，同样如此。头顶有水体时，以水底作为地表。取而代之，每名这样的玩家每次受到{{config:moon/events/blood/size}}只[[蠹虫]]的攻击，数量不受玩家人数和已有怪物的影响。
 
-玩家{{config:silverfish/wall/1}}格内能够看见的一处石墙先传出{{ticks config:silverfish/infest_ticks}}秒的爬行声，并落下灰尘，随后蠹虫从中依次钻出，每{{ticks config:silverfish/gap_ticks}}秒1只。石墙由需要[[mcw:镐|镐]]挖掘且[[mcw:硬度|硬度]]不超过{{config:silverfish/hardness}}的方块组成。该处的方块被破坏，或者出口被堵住时，剩余的蠹虫从另一处石墙钻出。附近没有石墙时，不会出现蠹虫。
+玩家{{config:silverfish/wall/1}}格内能够看见的一处石墙先传出{{ticks config:silverfish/infest_ticks}}秒的爬行声，并落下灰尘，随后蠹虫从中依次钻出，每{{ticks config:silverfish/gap_ticks}}秒1只。附近有多处石墙时，优先选择蠹虫钻出后能够直接走到玩家身边的一处。石墙由需要[[mcw:镐|镐]]挖掘且[[mcw:硬度|硬度]]不超过{{config:silverfish/hardness}}的方块组成。该处的方块被破坏，或者出口被堵住时，剩余的蠹虫从另一处石墙钻出。附近没有石墙时，不会出现蠹虫。
 
 ### 生物强化
 {{main|月亮}}

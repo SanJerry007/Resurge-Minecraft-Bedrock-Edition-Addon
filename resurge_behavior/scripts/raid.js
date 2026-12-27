@@ -4,7 +4,7 @@ import CONFIG from './config.js';
 import { kindAt } from './core/blocks.js';
 import { climb, isSoft, under } from './core/climb.js';
 import { TONE, motes } from './core/fx.js';
-import { darkSpots, groundAt } from './core/ground.js';
+import { bedAt, darkSpots, groundAt, topAt } from './core/ground.js';
 import { alive, beforeHurt, fell, healthOf } from './core/health.js';
 import { march, swim } from './core/march.js';
 import { lying, marching, memoryOf } from './core/mind.js';
@@ -25,6 +25,7 @@ const LANDED = 3; // 岸上的怪物过河时，离人这么近才放手
 const PAUSE = 10; // 头领倒下之后，静多久，剩下的才一起倒下
 const CHECK = 40; // 隔多久看一次有没有走散的
 const MOVED = 6; // 听见叫声以后走开这么远，来的地方就重新找
+const HIGH = 10, ALOFT = 20; // 够不着地面的时候，会飞的从人头顶上几格来；平时离地面几格
 const troops = new Set(); // 带着头领来的每一队：{ mobs: 全部成员, leaders: 还站着的头领的 id, coming: 还有几路没到 }
 export const beaten = (troop) => !troop.coming && !troop.mobs.some(alive);
 const listeners = [];
@@ -41,10 +42,10 @@ export function localKind(dim, type, at) {
   const kinds = LOCAL[type];
   return kinds?.[tagsAt(dim, at).find((t) => kinds[t])] ?? type;
 }
-// 离地面有多深，在地面以上是负数
+// 离地面有多深，在地面以上、在水里都是负数
 export function depthOf({ dimension: dim, location: at }) {
-  const ground = groundAt(dim, Math.floor(at.x), Math.floor(at.z));
-  return ground ? ground.y - at.y : 0;
+  const bed = bedAt(dim, Math.floor(at.x), Math.floor(at.z));
+  return bed ? bed.y + 1 - at.y : 0;
 }
 
 // 主世界里的玩家，离得近的算一伙
@@ -146,7 +147,7 @@ function arrive(target, { cast, spots, leaders, troop, angle, light }) {
     if (distance(spot, target.location) < R.distance[0] / 2) continue; // 你自己走过去了
     const who = leaders.pop(), type = who?.type ?? pick(cast);
     if (!who && FLYING.includes(type)) {
-      fliers.push(dim.spawnEntity(type, above(center(spot), 20)));
+      fliers.push(dim.spawnEntity(type, above(center(spot), ALOFT)));
       continue;
     }
     const rises = !spot.sea && RISES.test(type) && isSoft(dim, shift(spot, 0, -1, 0));
@@ -199,10 +200,24 @@ export function groundFrom({ dimension, location }, angle, away) {
   return feet ? center(feet) : at;
 }
 
-// 四周都够不着地面，比如住在天上：来的只有会飞的
-function fromAbove(lead, angle, count) {
-  const middle = around(lead.location, angle, R.distance[0], -10);
-  return Array.from({ length: count }, () => cell(shift(middle, Math.random() * 12 - 6, 0, Math.random() * 12 - 6)));
+// 四周都够不着地面，比如住在天上：来的只有会飞的。先从他听见叫声的那边来，被山挡着扑不过来，就挪到他头顶上去
+function fromAbove({ dimension: dim, location }, angle, count) {
+  const top = (p) => (topAt(dim, Math.floor(p.x), Math.floor(p.z))?.y ?? -Infinity) + 3;
+  let high = location.y + HIGH;
+  const ways = [R.distance[0], 15, 9].map((away) => {
+    const at = around(location, angle, away);
+    return { ...at, y: high = Math.max(high, top(at)) };
+  });
+  const from = ways.find((at) => !blockBetween(dim, at, above(location, 1))) ?? ways[0];
+  return Array.from({ length: count }, () => {
+    const at = shift(from, Math.random() * 8 - 4, 0, Math.random() * 8 - 4);
+    return cell({ ...at, y: Math.max(at.y, top(at)) - ALOFT });
+  });
+}
+// 在地底下：地上的够不着他，会飞的也进不去
+export function buried(p) {
+  const depth = depthOf(p);
+  return depth >= CONFIG.encounters.depth || depth > HIGH && !scout(p, 1).spots.length;
 }
 
 // 向一伙人派出一队怪物。cast 是 [[类型, 权重], ...]，leader 是头领的名字，angle 是已经定好的方向，sea 为真时只从水里来，
@@ -219,7 +234,9 @@ export function raid(party, { cast, size, sides = 1, leader, angle, light, sea, 
   for (let i = 0; i < ways; i++) {
     const way = angle !== undefined && !i ? toward(lead, angle, each, { light, sea }) : scout(lead, each, { taken, light, sea });
     if (!way || sea && !way.spots.length) break;
-    const aloft = !way.spots.length, swims = way.spots.filter((spot) => spot.sea).length > way.spots.length / 2; // 一路来的，要么都在岸上，要么都在水里
+    const aloft = !way.spots.length;
+    if (aloft && depthOf(lead) > HIGH) break; // 他钻到地底下去了
+    const swims = way.spots.filter((spot) => spot.sea).length > way.spots.length / 2; // 一路来的，要么都在岸上，要么都在水里
     const kinds = aloft ? [[FLYING[0], 1]] : swims ? [[SEA, 1]] : cast;
     const at = lead.location, sift = ({ spots }) => spots.filter((spot) => !spot.sea !== swims);
     // 这几秒里他跑开了，就从他现在站的地方，再往那个方向找

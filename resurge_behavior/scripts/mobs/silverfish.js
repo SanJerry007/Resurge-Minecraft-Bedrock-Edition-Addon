@@ -3,6 +3,7 @@
 import { system } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
+import { facing, lane, yawTo } from '../core/charge.js';
 import { TONE, motes } from '../core/fx.js';
 import { restore } from '../core/health.js';
 import { during, lying, mind } from '../core/mind.js';
@@ -106,16 +107,21 @@ secondLife(TYPE, {
 });
 
 // ---- 躲在地底的玩家：同一面石墙里钻出来 count 只，一只接一只 ----
-// 他看得见的一面石墙，太近的留到最后
+// 从 exit 出来，贴着地面走得到他跟前，中间没有沟和坎
+function reaches(dim, exit, { location: to }) {
+  const from = center(exit), { steps, end } = lane(dim, from, facing(yawTo(from, to)), flat(from, to), { half: 0.2, tall: 1 });
+  return !end && Math.abs((steps.at(-1) ?? from).y - to.y) < 2;
+}
+// 他看得见的一面石墙：先挑出来以后走得到他跟前的，太近的往后排
 function wallNear(target) {
   const dim = target.dimension, head = target.getHeadLocation(), turn = Math.random() * Math.PI * 2, found = [];
   for (let i = 0; i < 16; i++) {
     const a = turn + i * Math.PI / 8, hit = dim.getBlockFromRay(head, { x: Math.cos(a), y: -0.15, z: Math.sin(a) }, { maxDistance: S.wall[1] * 2 });
     if (!hit || !isRock(dim, hit.block.location)) continue;
     const mouth = hit.block.location, exit = shift(mouth, ...FACES[hit.face]), gap = distance(head, center(mouth, 0.5));
-    if (gap <= S.wall[1] && kindAt(dim, exit).open) found.push({ mouth, exit, gap });
+    if (gap <= S.wall[1] && kindAt(dim, exit).open) found.push({ mouth, exit, worth: reaches(dim, exit, target) * 2 + (gap > S.wall[0]) });
   }
-  return found.find(({ gap }) => gap > S.wall[0]) ?? found[0];
+  return found.sort((a, b) => b.worth - a.worth)[0];
 }
 
 export function infest(target, count) {

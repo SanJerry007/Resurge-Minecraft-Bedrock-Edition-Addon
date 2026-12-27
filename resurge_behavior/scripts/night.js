@@ -11,7 +11,7 @@ import { eventNow, eventOn, isNight, moonLevel, moonward, openness } from './cor
 import { WAVE, blockBetween, isWatching, playersIn } from './core/senses.js';
 import { around, cell, center, distance, shift } from './core/space.js';
 import { infest } from './mobs/silverfish.js';
-import { depthOf, onLeaderDown, parties, pick, raid } from './raid.js';
+import { buried, onLeaderDown, parties, pick, raid } from './raid.js';
 
 const { events: EVENTS, dusk: DUSK, dawn: DAWN } = CONFIG.moon, { blood: BLOOD } = EVENTS;
 const CRYSTAL = 'resurge:scarlet_crystal', BED = 'minecraft:bed';
@@ -38,7 +38,7 @@ function mix(cast, kinds) {
 function attack({ cast, mix: kinds, size, sides, leaders }, last) {
   const groups = parties();
   for (const party of groups) {
-    const deep = party.filter((p) => depthOf(p) >= CONFIG.encounters.depth), open = party.filter((p) => !deep.includes(p));
+    const deep = party.filter(buried), open = party.filter((p) => !deep.includes(p));
     for (const p of deep) infest(p, size);
     if (open.length) raid(open, { cast: mix(cast, kinds), size, sides, leader: last ? leaders[Math.floor(Math.random() * leaders.length)] : undefined, share: 1 / groups.length });
   }

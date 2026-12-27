@@ -24,7 +24,7 @@ almanac: 墙里有抓挠声，往下掉灰，它就要从那儿钻出来。石�
 
 {{thumb|stage:silverfish_raid|从洞穴的石墙中钻出的蠹虫|width=280}}
 
-[[血月]]的来袭者出现时，位于地表以下{{config:encounters/depth}}格或更深处的玩家不会遇到地面上的怪物，而是遇到从石墙中钻出的蠹虫，每次{{config:moon/events/blood/size}}只。它们从玩家能够看见的一面石墙中钻出，该石墙与玩家相距不超过{{config:silverfish/wall/1}}格；若附近没有这样的石墙，则不会出现蠹虫。
+[[血月]]的来袭者出现时，位于[[血月#地下深处|地下深处]]的玩家不会遇到地面上的怪物，而是遇到从石墙中钻出的蠹虫，每次{{config:moon/events/blood/size}}只。它们从玩家能够看见的一面石墙中钻出，该石墙与玩家相距不超过{{config:silverfish/wall/1}}格；若附近没有这样的石墙，则不会出现蠹虫。
 
 出现之前，墙面冒出沙尘状的[[mcw:粒子|粒子]]，并传出爬行声。{{convert|config:silverfish/infest_ticks}}后，第一只蠹虫钻出，此后每{{convert|config:silverfish/gap_ticks}}钻出一只。若该处的方块被破坏，或其外侧被方块堵住，则剩余的蠹虫改为从另一处墙面钻出。
 
