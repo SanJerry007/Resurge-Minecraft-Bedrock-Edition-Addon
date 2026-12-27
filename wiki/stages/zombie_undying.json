@@ -4,5 +4,5 @@
     ["gggggggg", "ggdggggg", "ggddgggg", "gggggggg", "gggggggg", "gggggggg"],
     ["ffff....", "f.....s.", ".s......", "........", "......s.", "...s...."]
   ],
-  "mobs": [["zombie", 2.6, 1, 2.2, 129], ["zombie_raged", 4.6, 1, 0.9, 163], ["zombie_raged:baby", 1.0, 1, 4.0, 103], ["zombie", 6.6, 1, 1.4, 190], ["player:iron_sword", 6.0, 1, 5.0, 309]]
+  "mobs": [["zombie:left_dirt", 2.6, 1, 2.2, 129], ["zombie_raged:left_cobblestone", 4.6, 1, 0.9, 163], ["zombie_raged:baby", 1.0, 1, 4.0, 103], ["zombie:left_dirt", 6.6, 1, 1.4, 190], ["player:iron_sword", 6.0, 1, 5.0, 309]]
 }

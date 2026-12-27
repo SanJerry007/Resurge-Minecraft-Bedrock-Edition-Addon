@@ -847,12 +847,12 @@ def below(model, name):
     return out
 
 
-def mob_layers(ident, queries=(), variables=(), play=None, also=(), pose=(), hide=(), hold=None, wear=(), cap=None, now=0.0, skip=(), older=None, only=None):
+def mob_layers(ident, queries=(), variables=(), play=None, also=(), pose=(), hide=(), hold=None, wear=(), cap=None, carry=None, now=0.0, skip=(), older=None, only=None):
     """What a client entity draws, layer by layer, in the state given by query values.
 
     play replaces the animations the entity would run by itself, also adds some to them, pose sets bone rotations on top, hide lists bones to
     leave out, skip render controllers to leave out, hold is an item id for the right hand, wear lists pieces of armour,
-    cap is a block for the head, older the file of an old vanilla definition to use instead of the current one, only a
+    cap is a block for the head, carry one for the left hand, older the file of an old vanilla definition to use instead of the current one, only a
     bone to draw with what hangs on it.
     """
     desc = load(fetch(older))['minecraft:client_entity']['description'] if older else client(ident)
@@ -904,6 +904,11 @@ def mob_layers(ident, queries=(), variables=(), play=None, also=(), pose=(), hid
     if cap:  # 10 units wide, 0.5 above the neck, as Java draws the snow golem's pumpkin
         m = body[1]['head'] @ slide(*body[0]['bones']['head']['pivot']) @ slide(0, 0.5, 0) @ matrix(scale=(0.625,) * 3)
         out += [Layer([turned(rows, m)], block_pixels(path), (16, 16)) for path, rows in block_faces(cap, {'minecraft:cardinal_direction': 'north'})]
+    if carry:  # as Java draws a block in a hand: 3/8 of its size, one edge towards the front
+        arm = body[0]['bones']['leftitem']['parent'].lower()
+        m = body[1]['leftitem'] @ slide(*body[0]['bones'][arm]['pivot']) @ np.diag([1, -1, 1, 1]) @ spin(x=-90, y=180) @ slide(-1, 2, -10)
+        m = m @ slide(0, 2.5, 0) @ spin(x=75, y=45) @ matrix(scale=(0.375,) * 3) @ np.diag([1, -1, 1, 1]) @ slide(0, -8, 0)
+        out += [Layer([turned(rows, m)], block_pixels(path), (16, 16)) for path, rows in block_faces(carry, {})]
     return out
 
 

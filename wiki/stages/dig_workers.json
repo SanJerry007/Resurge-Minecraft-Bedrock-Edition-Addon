@@ -7,9 +7,9 @@
     [".....dd", ".....dd", ".....dd", ".....dd", ".....dd"]
   ],
   "mobs": [
-    ["zombie_raged:swing@0.1", 3.8, 1, 2, "east"],
-    ["husk_raged:swing@0.2", 3.8, 1, 0.7, 115],
-    ["frostbite_raged:swing@0.05", 3.8, 1, 3.3, 65]
+    ["zombie_raged:swing@0.1+left_cobblestone", 3.8, 1, 2, "east"],
+    ["husk_raged:swing@0.2+left_cobblestone", 3.8, 1, 0.7, 115],
+    ["frostbite_raged:swing@0.05+left_cobblestone", 3.8, 1, 3.3, 65]
   ],
   "motes": [["dust", 4.5, 2.1, 2, 0.4, 14]],
   "yaw": 130

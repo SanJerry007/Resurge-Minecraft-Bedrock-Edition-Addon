@@ -9,9 +9,9 @@
     [".....ccc", ".....ccc"]
   ],
   "mobs": [
-    ["zombie:swing@0.2", 2, 1, 2.2, 215],
-    ["zombie:iron_shovel+swing@0.1", 3.5, 2, 3.9, 285],
-    ["zombie:swing@0.2", 0.4, 2, 1.3, 130],
+    ["zombie:swing@0.2+left_dirt", 2, 1, 2.2, 215],
+    ["zombie:iron_shovel+swing@0.1+left_dirt", 3.5, 2, 3.9, 285],
+    ["zombie:swing@0.2+left_dirt", 0.4, 2, 1.3, 130],
     ["zombie:baby", 4.7, 2, 2.6, "east"],
     ["player:stone_sword", 6, 6, 0.6, 215]
   ],

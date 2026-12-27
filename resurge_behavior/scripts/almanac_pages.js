@@ -26,7 +26,7 @@ export const PAGES = {
   stray: { title: "流浪者", icon: "textures/items/spawn_eggs/spawn_egg_stray", text: "地上有霜，是它站过。它也凑齐了一起放箭，中箭的人走不快。倒下时可能炸开一圈霜，打完退开几步。" },
   vindicator: { title: "卫道士", icon: "textures/items/spawn_eggs/spawn_egg_vindicator", text: "木墙木门他都劈得开，石头劈不开。倒下以后他有时会再疯一阵，血自己会流光，躲过去就行。" },
   witch: { title: "女巫", icon: "textures/items/spawn_eggs/spawn_egg_witch", text: "先听见冒泡的声音。谁受伤了，她就给谁扔药，先放倒她。倒下以后她有时会散成一群蝙蝠，只有掉灰的那只是真的。" },
-  zombie: { title: "僵尸", icon: "textures/items/spawn_eggs/spawn_egg_zombie", text: "墙上多出洞，或者墙边多出一排台阶，是它们来过。它们成队来，有的挖，有的搭，先打正在动手的那几只。倒下的可能再站起来：变红的跑得快得多；站着不动、只盯着你的，会让旁边的一只只变红，先把它解决。" },
+  zombie: { title: "僵尸", icon: "textures/items/spawn_eggs/spawn_egg_zombie", text: "墙上多出洞，或者墙边多出一排台阶，是它们来过。它们成队来，有的挖，有的搭，手里捧着的就是下一块。先打正在动手的那几只。倒下的可能再站起来：变红的跑得快得多；站着不动、只盯着你的，会让旁边的一只只变红，先把它解决。" },
   zombie_horse: { title: "僵尸骑士", icon: "textures/items/spawn_eggs/spawn_egg_zombie_horse", text: "先听见蹄声。它绕着你跑，瞄准了直冲过来，背后有墙就等着，临了让开，它会撞下马。带队来的时候，骑马的都倒了，跟来的也一起倒。" },
   zombie_villager_v2: { title: "僵尸村民", icon: "textures/items/spawn_eggs/spawn_egg_zombie_villager", text: "它头顶飘着几点白光，光点越多越亮，下一拳越重。它每挨一下，光点就会重新变一次。它还治得好，用虚弱药水和金苹果。" },
 };

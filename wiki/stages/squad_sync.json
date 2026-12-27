@@ -7,11 +7,11 @@
     ["", "..lwwwwwwl", "..c......", "..c......", "..c......", "", ""]
   ],
   "mobs": [
-    ["zombie_raged:swing@0.1", 6.0, 1, 0.2, "south"],
-    ["zombie_raged:iron_pickaxe+swing@0.1", 1.25, 1, 4.1, "east"],
-    ["zombie_raged", 0.2, 1, 5.4, 60],
-    ["zombie_raged", 0.0, 1, 2.6, "east"],
-    ["zombie_raged", 4.4, 1, 0.0, "south"],
+    ["zombie_raged:swing@0.1+left_cobblestone", 6.0, 1, 0.2, "south"],
+    ["zombie_raged:iron_pickaxe+swing@0.1+left_cobblestone", 1.25, 1, 4.1, "east"],
+    ["zombie_raged:left_cobblestone", 0.2, 1, 5.4, 60],
+    ["zombie_raged:left_cobblestone", 0.0, 1, 2.6, "east"],
+    ["zombie_raged:left_cobblestone", 4.4, 1, 0.0, "south"],
     ["player:stone_sword", 6.6, 1, 4.2, "north"]
   ],
   "motes": [["dust", 2.2, 2.1, 4.3, 0.35, 10], ["dust", 6.0, 2.1, 1.4, 0.35, 10]],

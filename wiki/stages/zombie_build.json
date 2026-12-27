@@ -52,14 +52,14 @@
   ],
   "mobs": [
     [
-      "zombie",
+      "zombie:left_dirt",
       6,
       4,
       1.4,
       "west"
     ],
     [
-      "zombie",
+      "zombie:left_dirt",
       6,
       3,
       3,
@@ -73,7 +73,7 @@
       "north"
     ],
     [
-      "zombie",
+      "zombie:left_dirt",
       7.4,
       1,
       4.6,

@@ -5,7 +5,7 @@
 //   突击(charger)   有路就交给原版 AI 直接冲，路线打通的部分跟着走
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
-import { bagCount, dropBag, openBag } from '../core/bag.js';
+import { bagCount, dropBag, hold, openBag } from '../core/bag.js';
 import { engage, face, isBusy, tread } from '../core/body.js';
 import { alive, beforeHurt } from '../core/health.js';
 import { lying } from '../core/mind.js';
@@ -29,6 +29,11 @@ function gaze({ squad, sees, role }) {
   if (site && !(sees && role === 'charger')) return center(site, 0.5);
   return entity.isValid ? entity.getHeadLocation() : undefined;
 }
+
+// 变成溺尸以后不再搭东西，手里的方块不带过去
+world.afterEvents.entitySpawn.subscribe(({ entity, cause }) => {
+  if (cause === 'Event' && entity.isValid && entity.typeId === 'minecraft:drowned') hold(entity, {});
+});
 
 function enlist(mob, level) {
   let s = ants.get(mob.id);
@@ -78,7 +83,10 @@ system.runInterval(() => {
         engage(mob, HUNT.stare_ticks, () => { if (entity.isValid) face(mob, entity.getHeadLocation()); }); // 先停下来盯住你，再扑上去
       }
     }
-    for (const { target, members } of groups.values()) assignSquads(dim, members, target, level);
+    for (const { target, members } of groups.values()) {
+      assignSquads(dim, members, target, level);
+      for (const s of members) if (s.free) hold(s.mob, s.bagSize && world.gameRules.mobGriefing ? s.bag : {}); // 追起人来，就把要垫的那一块捧在手里
+    }
   }
   for (const [id, q] of squads) {
     if (q.members.length) survey(q, now);

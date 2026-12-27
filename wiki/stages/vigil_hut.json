@@ -12,8 +12,8 @@
   ],
   "mobs": [
     ["player:iron_sword", 4.5, 1, 4.5, 170],
-    ["zombie", 3.4, 5, 3.3, 135],
-    ["zombie", 0.8, 1, 6.4, 75],
-    ["zombie", 1.6, 1, 8, 40]
+    ["zombie:left_dirt", 3.4, 5, 3.3, 135],
+    ["zombie:left_dirt", 0.8, 1, 6.4, 75],
+    ["zombie:left_dirt", 1.6, 1, 8, 40]
   ]
 }

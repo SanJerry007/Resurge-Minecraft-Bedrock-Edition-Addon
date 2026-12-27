@@ -6,7 +6,7 @@
     ["k...bbbbh", "....b....", "....b....", ".........", ""],
     ["....cccch", "....c....", "....c....", "....c....", ""]
   ],
-  "mobs": [["husk_raged:swing@0.2", 3.4, 1, 3.7, "east"], ["husk_raged:swing@0.12", 3.3, 1, 2.7, 100], ["husk_raged", 2.0, 1, 4.2, "east"], ["husk_raged:iron_spear", 1.5, 1, 2.6, "east"], ["player:stone_sword", 7.2, 1, 2.8, "west"]],
+  "mobs": [["husk_raged:swing@0.2+left_cobblestone", 3.4, 1, 3.7, "east"], ["husk_raged:swing@0.12+left_cobblestone", 3.3, 1, 2.7, 100], ["husk_raged:left_cobblestone", 2.0, 1, 4.2, "east"], ["husk_raged:iron_spear+left_cobblestone", 1.5, 1, 2.6, "east"], ["player:stone_sword", 7.2, 1, 2.8, "west"]],
   "motes": [["dust", 4.0, 2.1, 3.4, 0.3, 10]],
   "yaw": 150
 }

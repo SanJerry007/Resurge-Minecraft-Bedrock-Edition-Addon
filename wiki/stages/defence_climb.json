@@ -7,9 +7,9 @@
     ["....cccccc", "....c.....", "....c.....", "..........", ""]
   ],
   "mobs": [
-    ["zombie", 3.68, 2.2, 3.1, "east"],
-    ["zombie", 4.5, 4, 1.4, 120],
-    ["zombie", 1.2, 1, 4, 80],
+    ["zombie:left_dirt", 3.68, 2.2, 3.1, "east"],
+    ["zombie:left_dirt", 4.5, 4, 1.4, 120],
+    ["zombie:left_dirt", 1.2, 1, 4, 80],
     ["player:iron_sword", 7.4, 1, 2.9, 285]
   ]
 }

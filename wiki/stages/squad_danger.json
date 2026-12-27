@@ -5,9 +5,9 @@
     ["ggggggggggg", "ggggggggggg", "ggggggggggg", "ggggggggggg", "gggglgggggg", "ggggggggggg", "ggggggggggg", "ggggggggggg", "ggggggggggg"]
   ],
   "mobs": [
-    ["zombie", 0.6, 2, 3, "south"],
-    ["zombie", 1.6, 2, 7, "east"],
-    ["zombie", 4.6, 2, 8, "east"],
+    ["zombie:left_dirt", 0.6, 2, 3, "south"],
+    ["zombie:left_dirt", 1.6, 2, 7, "east"],
+    ["zombie:left_dirt", 4.6, 2, 8, "east"],
     ["zombie:baby", 7.6, 2, 7.2, "east"],
     ["player", 9.6, 2, 4, "west"]
   ],

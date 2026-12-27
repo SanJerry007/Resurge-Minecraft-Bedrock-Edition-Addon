@@ -6,7 +6,7 @@
     ["k...bbbbb", "....b....", "....b....", ".........", ""],
     ["....ccccc", "....c....", "....c....", "....c....", ""]
   ],
-  "mobs": [["husk:swing@0.2", 3.4, 1, 3.4, "east"], ["husk", 1.8, 1, 2.6, "east"], ["husk:baby", 1.0, 1, 4.0, "east"], ["player:stone_sword", 7.2, 1, 2.8, "west"]],
+  "mobs": [["husk:swing@0.2+left_dirt", 3.4, 1, 3.4, "east"], ["husk:left_dirt", 1.8, 1, 2.6, "east"], ["husk:baby", 1.0, 1, 4.0, "east"], ["player:stone_sword", 7.2, 1, 2.8, "west"]],
   "motes": [["dust", 4.0, 2.1, 3.4, 0.3, 8]],
   "yaw": 150
 }

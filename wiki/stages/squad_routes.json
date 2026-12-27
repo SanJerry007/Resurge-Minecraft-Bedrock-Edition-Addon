@@ -8,15 +8,15 @@
   ],
   "mobs": [
     ["player", 5, 1, 5, "south"],
-    ["zombie_raged", 4.2, 1, 8.8, "north"],
-    ["zombie_raged", 5.8, 1, 9, "north"],
-    ["zombie_raged", 5, 1, 10, "north"],
-    ["zombie_raged", 4.4, 1, 1, "south"],
-    ["zombie_raged", 6, 1, 0.8, "south"],
-    ["zombie_raged", 0.8, 1, 4.4, "east"],
-    ["zombie_raged", 1, 1, 6, "east"],
-    ["zombie_raged", 9.2, 1, 4.4, "west"],
-    ["zombie_raged", 9, 1, 6, "west"]
+    ["zombie_raged:left_cobblestone", 4.2, 1, 8.8, "north"],
+    ["zombie_raged:left_cobblestone", 5.8, 1, 9, "north"],
+    ["zombie_raged:left_cobblestone", 5, 1, 10, "north"],
+    ["zombie_raged:left_cobblestone", 4.4, 1, 1, "south"],
+    ["zombie_raged:left_cobblestone", 6, 1, 0.8, "south"],
+    ["zombie_raged:left_cobblestone", 0.8, 1, 4.4, "east"],
+    ["zombie_raged:left_cobblestone", 1, 1, 6, "east"],
+    ["zombie_raged:left_cobblestone", 9.2, 1, 4.4, "west"],
+    ["zombie_raged:left_cobblestone", 9, 1, 6, "west"]
   ],
   "pitch": 50
 }

@@ -70,7 +70,7 @@ def full_id(name):
 
 
 def mob_layers(name):
-    """What to draw for zombie, zombie:baby, zombie:fallen, zombie:swing@0.2 or zombie:iron_armor+iron_sword: states, moves, suits and pieces of armour and what it holds."""
+    """What to draw for zombie, zombie:baby, zombie:fallen, zombie:swing@0.2 or zombie:iron_armor+iron_sword: states, moves, suits and pieces of armour, what it holds and, as left_dirt, the block in its left hand."""
     name, _, states = name.partition(':')
     ident = full_id(name)
     if states in render.VARIANTS.get(ident, {}):
@@ -92,6 +92,8 @@ def mob_layers(name):
             how['wear'] = tuple(f'{kind if ":" in kind else "minecraft:" + kind}_{x}' for x in ARMOUR)
         elif part.endswith(ARMOUR):
             how['wear'] = (*how.get('wear', ()), render.full(part))
+        elif part.startswith('left_'):
+            how['carry'] = render.full(part[5:])
         else:
             how['hold'] = render.full(part)
     return render.mob_layers(ident, **how)

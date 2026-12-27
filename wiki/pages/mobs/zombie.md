@@ -3,7 +3,7 @@ title: 僵尸
 category: 实体, 敌对生物, 亡灵生物
 alias: Zombie, 幼年僵尸
 brief: 会挖开墙壁、搭建阶梯的常见亡灵敌对生物
-almanac: 墙上多出洞，或者墙边多出一排台阶，是它们来过。它们成队来，有的挖，有的搭，先打正在动手的那几只。倒下的可能再站起来：变红的跑得快得多；站着不动、只盯着你的，会让旁边的一只只变红，先把它解决。
+almanac: 墙上多出洞，或者墙边多出一排台阶，是它们来过。它们成队来，有的挖，有的搭，手里捧着的就是下一块。先打正在动手的那几只。倒下的可能再站起来：变红的跑得快得多；站着不动、只盯着你的，会让旁边的一只只变红，先把它解决。
 ---
 {{vanilla page}}
 {{for|由僵尸转化而成的狂暴生物|狂暴僵尸}}
@@ -133,7 +133,7 @@ almanac: 墙上多出洞，或者墙边多出一排台阶，是它们来过。�
 
 {{Dig table|dirt|sand|glass}}
 
-僵尸每{{config:tiers/normal/place_seconds}}秒可以放置一个方块，放置的方块会在{{config:limits/placed_seconds}}秒后碎裂。僵尸生成时携带一定数量的[[泥土]]，并会将挖下的方块收入背包：
+僵尸每{{config:tiers/normal/place_seconds}}秒可以放置一个方块，放置的方块会在{{config:limits/placed_seconds}}秒后碎裂。僵尸生成时携带一定数量的[[泥土]]，并会将挖下的方块收入背包。追踪目标时，它的副手会拿着下一个要放置的方块。
 
 {{Moon table|生成时携带的方块=config:tiers/normal/start_blocks|背包容量=config:tiers/normal/bag_size|每支小队的成员上限=config:squad/size}}
 

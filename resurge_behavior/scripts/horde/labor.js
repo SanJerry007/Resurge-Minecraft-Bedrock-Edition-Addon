@@ -1,7 +1,7 @@
 // 干活：挖、铺、垫、备料、互相接济。
 import { system } from '@minecraft/server';
-import { bagCount, giveBlocks, putInBag } from '../core/bag.js';
-import { hardnessOf, kindAt, materialOf } from '../core/blocks.js';
+import { bagCount, giveBlocks, putInBag, topOf } from '../core/bag.js';
+import { kindAt, materialOf } from '../core/blocks.js';
 import { face, isBusy, work } from '../core/body.js';
 import { chop } from '../core/dig.js';
 import { findPath } from '../core/path.js';
@@ -119,13 +119,13 @@ function hops({ dimension, location }, target) {
   return c.y >= target.y && kindAt(dimension, shift(c, 0, 2, 0)).open;
 }
 
-// 放一块背包里最硬的方块，不容易被玩家挖断。jump 为真时先跳起来，趁身子在半空垫到脚下。同伴占着那一格，就一起跳，跳不开就等它走
+// 放下手里捧着的那块。jump 为真时先跳起来，趁身子在半空垫到脚下。同伴占着那一格，就一起跳，跳不开就等它走
 function put(s, target, now, jump) {
   const { mob, bag, squad } = s, crowd = () => blockers(mob.dimension, target, mob);
   if (crowd().some((e) => e.typeId === 'minecraft:player' || !hops(e, target))) return;
   s.ready = now + s.tier.place_seconds * 20;
   work(mob, center(target, 0.5), 'place', () => {
-    const [type] = Object.keys(bag).sort((a, b) => hardnessOf.get(b) - hardnessOf.get(a));
+    const type = topOf(bag);
     if ((jump && mob.location.y < target.y + 0.95) || !placeBlock(mob.dimension, target, type, { by: mob })) return;
     putInBag(mob, bag, type, -1);
     if (squad.plan) squad.plan.busyAt = system.currentTick;

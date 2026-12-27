@@ -8,10 +8,10 @@
     ["vvvvv....", "vvvvvc...", "vvvvv....", "vvvvv....", "", ""]
   ],
   "mobs": [
-    ["zombie_raged:place@0.15", 6, 4, 1.2, 260],
-    ["zombie_raged", 6, 3, 3, "north"],
-    ["zombie_raged", 6, 2, 4, "north"],
-    ["zombie_raged", 7.4, 1, 4.6, "west"],
+    ["zombie_raged:place@0.15+left_cobblestone", 6, 4, 1.2, 260],
+    ["zombie_raged:left_cobblestone", 6, 3, 3, "north"],
+    ["zombie_raged:left_cobblestone", 6, 2, 4, "north"],
+    ["zombie_raged:left_cobblestone", 7.4, 1, 4.6, "west"],
     ["player", 1.6, 5, 1.4, "east"]
   ],
   "motes": [["dust", 5, 5.1, 1, 0.4, 8]]

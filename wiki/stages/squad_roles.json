@@ -8,10 +8,10 @@
     ["......lccl", "......c...", "......c...", "......c...", "", "", ""]
   ],
   "mobs": [
-    ["zombie_raged:iron_pickaxe+swing@0.1", 5.2, 2, 3.1, "east"],
-    ["zombie_raged:iron_shovel+swing@0.2", 1.2, 1, 4.2, 125],
-    ["zombie_raged", 3.6, 2, 2.2, "east"],
-    ["zombie_raged", 2.4, 2, 1.4, "east"],
+    ["zombie_raged:iron_pickaxe+swing@0.1+left_cobblestone", 5.2, 2, 3.1, "east"],
+    ["zombie_raged:iron_shovel+swing@0.2+left_cobblestone", 1.2, 1, 4.2, 125],
+    ["zombie_raged:left_cobblestone", 3.6, 2, 2.2, "east"],
+    ["zombie_raged:left_cobblestone", 2.4, 2, 1.4, "east"],
     ["zombie_raged:baby", 3.4, 2, 4.0, "east"],
     ["player:stone_sword", 8.5, 2, 2.9, "west"]
   ],

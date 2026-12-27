@@ -4,6 +4,6 @@
     ["gggggggg", "gggggggg", "gpppppgg", "ggpppppp", "gggggggg"],
     ["f.f..s..", "", "", "", "..s....."]
   ],
-  "mobs": [["zombie_raged", 2.4, 1, 2.3, 97], ["player:iron_sword+swing@0.05", 6.2, 1, 2.8, 277]],
+  "mobs": [["zombie_raged:left_cobblestone", 2.4, 1, 2.3, 97], ["player:iron_sword+swing@0.05", 6.2, 1, 2.8, 277]],
   "motes": [["rust", 2.4, 2.2, 2.3, 0.5, 16], ["rust", 2.4, 1.3, 2.3, 0.4, 8]]
 }

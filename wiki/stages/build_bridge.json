@@ -7,9 +7,9 @@
     ["ggg.....ggg", "ggg.....ggg", "gggdddd.ggg", "ggg.....ggg", "ggg.....ggg"]
   ],
   "mobs": [
-    ["zombie:place@0.14", 5.1, 4, 2, "east"],
-    ["zombie", 3.6, 4, 2, "east"],
-    ["zombie", 1.4, 4, 1.4, "east"],
+    ["zombie:place@0.14+left_dirt", 5.1, 4, 2, "east"],
+    ["zombie:left_dirt", 3.6, 4, 2, "east"],
+    ["zombie:left_dirt", 1.4, 4, 1.4, "east"],
     ["zombie:baby", 1.4, 4, 3, "east"],
     ["player:stone_sword", 9, 4, 2, "west"]
   ],

@@ -7,10 +7,10 @@
     [".....lpppl", ".....p....", ".....p....", ".....p....", ""]
   ],
   "mobs": [
-    ["zombie_raged:swing@0.2", 4.4, 1, 3.6, "east"],
-    ["frostbite_raged:swing@0.12", 4.2, 1, 2.2, 115],
-    ["husk_raged", 2.6, 1, 3.9, "east"],
-    ["zombie_raged", 1.6, 1, 2.4, 100],
+    ["zombie_raged:swing@0.2+left_cobblestone", 4.4, 1, 3.6, "east"],
+    ["frostbite_raged:swing@0.12+left_cobblestone", 4.2, 1, 2.2, 115],
+    ["husk_raged:left_cobblestone", 2.6, 1, 3.9, "east"],
+    ["zombie_raged:left_cobblestone", 1.6, 1, 2.4, 100],
     ["player:stone_sword", 8.2, 1, 2.8, "west"]
   ],
   "motes": [["dust", 5.0, 2.1, 3.4, 0.35, 12], ["rust", 4.4, 2.2, 3.6, 0.55, 22], ["rust", 4.2, 2.2, 2.2, 0.55, 22], ["rust", 1.6, 2.2, 2.4, 0.55, 22]],
