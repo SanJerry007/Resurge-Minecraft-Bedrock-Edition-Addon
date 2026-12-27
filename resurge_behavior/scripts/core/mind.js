@@ -20,7 +20,7 @@ export function getUp(mob) {
   lying.delete(mob.id);
   if (mob.isValid) mob.removeTag(DOWN);
 }
-world.afterEvents.entityLoad.subscribe(({ entity }) => entity.removeTag(DOWN)); // 躺着的时候退出了世界
+world.afterEvents.entityLoad.subscribe(({ entity }) => { if (entity.isValid) entity.removeTag(DOWN); }); // 躺着的时候退出了世界。别的规则可能刚把它收走
 
 export const mind = (types, think) => types.forEach((type) => minds.set(type, think));
 export function memoryOf(mob) {

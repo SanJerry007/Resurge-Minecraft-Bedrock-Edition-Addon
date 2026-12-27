@@ -92,6 +92,7 @@ function appear(mob, at) {
 }
 // 飞到一半，人走远了或者世界关了：再见到她时，她就在倒下的地方，蝙蝠不留
 world.afterEvents.entityLoad.subscribe(({ entity }) => {
+  if (!entity.isValid) return;
   if (entity.hasTag(BAT)) return entity.remove();
   const at = entity.typeId === TYPE && entity.getDynamicProperty(FELL);
   if (at) appear(entity, at);

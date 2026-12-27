@@ -142,7 +142,7 @@ system.runInterval(() => {
   if (isNight() && event.gifts) bless(event);
 }, 20);
 // 天亮时没有加载的，回来时也已经不在了
-world.afterEvents.entityLoad.subscribe(({ entity }) => { if (!isNight() && entity.hasTag(WAVE)) entity.remove(); });
+world.afterEvents.entityLoad.subscribe(({ entity }) => { if (!isNight() && entity.isValid && entity.hasTag(WAVE)) entity.remove(); });
 
 // 这样的夜里睡不着，床只能用来设重生点
 system.runInterval(() => {

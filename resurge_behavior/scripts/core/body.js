@@ -156,5 +156,5 @@ export function stare(villagers, at, seconds) {
 }
 // 借着身子的时候退出了世界，回来要接着动
 world.afterEvents.entityLoad.subscribe(({ entity }) => {
-  if (STILLED.has(entity.typeId) || entity.typeId === 'minecraft:villager_v2') entity.triggerEvent('resurge:stir');
+  if (entity.isValid && (STILLED.has(entity.typeId) || entity.typeId === 'minecraft:villager_v2')) entity.triggerEvent('resurge:stir');
 });
