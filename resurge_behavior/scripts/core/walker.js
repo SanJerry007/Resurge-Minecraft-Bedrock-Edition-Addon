@@ -121,16 +121,15 @@ export class Walker {
 
   // 直着走不到路线上，就找一段路绕过去。找路的时候还照原来的走
   join() {
-    const { mob, steps, at } = this, dim = mob.dimension, pos = mob.location, step = steps[at];
+    const { mob, steps, at } = this, dim = mob.dimension, pos = mob.location, from = standing(dim, pos), step = steps[at];
     this.way = this.settled = undefined;
-    this.seeking = Math.abs(pos.y - step.y) > 1.5 || (flat(pos, center(step)) >= 1.5 && !straight(dim, pos, step, this.half));
+    this.seeking = Math.abs(from.y - step.y) > 1 || (flat(pos, center(step)) >= 1.5 && !straight(dim, pos, step, this.half));
     if (!this.seeking) return;
-    findPath({ dim, from: standing(dim, pos), to: step, near: 0, limit: AROUND }).then((found) => {
+    findPath({ dim, from, to: step, near: 0, limit: AROUND }).then((found) => {
       if (this.steps !== steps || !mob.isValid) return;
       this.seeking = false;
       if (!found?.complete) return this.drop();
-      this.way = Object.assign(new Walker(mob), { boost: this.boost, half: this.half, wait: BRIEF });
-      this.way.follow(found.steps);
+      this.way = Object.assign(new Walker(mob), { steps: found.steps, end: found.steps.length - 1, boost: this.boost, half: this.half, wait: BRIEF });
     });
   }
 
@@ -165,7 +164,7 @@ export class Walker {
     take(mob, 10);
     if (isBusy(mob)) return;
     const off = (i) => distance(pos, center(steps[i]));
-    while (this.at < this.end && (arrived(pos, steps[this.at]) || off(this.at + 1) < off(this.at))) this.at++;
+    while (this.at < this.end && (arrived(pos, steps[this.at]) || (mob.isOnGround && off(this.at + 1) < off(this.at)))) this.at++;
     // 平地上能斜着切过去就不沿格子拐弯
     if (now % 4 === 0 && mob.isOnGround) for (let i = Math.min(this.at + LOOK, this.end); i > this.at; i--) {
       if (off(i) > LOOK) continue;
@@ -173,7 +172,8 @@ export class Walker {
       if (level && onto(pos, steps[i]) && straight(dim, pos, steps[i], this.half)) { this.at = i; break; }
     }
     const step = this.done && this.post && (off(this.at) < 1.6 || straight(dim, pos, this.post, this.half)) ? this.post : steps[this.at], aim = center(step), d = flat(pos, aim);
-    if (d > JOIN + LOOK || pos.y < step.y - 3) return this.release(); // 掉队了，重新归队
+    if (d > JOIN + LOOK) return this.release(); // 掉队了，重新归队
+    if (mob.isOnGround && pos.y < step.y - 1.5 && standing(dim, pos).y < step.y - 1) return this.join(); // 从路上掉下来了
     const home = this.done && step === (this.post ?? steps[this.at]) && d < (this.settled && distance(this.settled, aim) < 0.1 ? LOOSE : NEAR);
     this.settled = home && onto(pos, step) ? aim : undefined;
     if (this.settled || (home && pos.y > step.y)) return this.stand(); // 正往下落的也是

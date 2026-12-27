@@ -174,7 +174,8 @@ export function command(q, now) {
   }
   // 有人已经打上了，就换掉队的里面最近的一只带路，把剩下的也带过去。洞口太窄挤不进去的，另开一个口
   const contact = members.some(fighting), behind = members.filter((s) => s.free && !fighting(s) && (s.dist > CLOSE || helpless(s)));
-  const enough = nearest(members).dist <= CLOSE && mates(q).flatMap((o) => o.members).filter((s) => now - s.blow < FLURRY).length >= ENOUGH; // 后面的等着补位就行
+  if (nearest(members).dist <= CLOSE && mates(q).flatMap((o) => o.members).filter((s) => now - s.blow < FLURRY).length >= ENOUGH) q.enoughAt = now;
+  const enough = now - q.enoughAt < FLURRY; // 后面的等着补位就行，不用一会儿动手一会儿又停下
   if (q.contact !== contact) q.best = Infinity;
   q.contact = contact;
   if (enough || (contact && !behind.length)) { // 都打上了，各打各的。没修完的路留着，有谁够不着了再接着修

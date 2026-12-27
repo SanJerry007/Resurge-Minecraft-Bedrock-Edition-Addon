@@ -10,7 +10,7 @@ const AHEAD = 4 * WALK, RISE = 2 * CLIMB; // 估算剩余时间，故意往多�
 const LIMIT = CONFIG.limits.path_nodes;
 const SLICE = 40; // 每次展开这么多格就歇一下，不卡服务器
 const SPAN = 256; // 以起点为中心的搜索范围
-const TURN = 8; // 搭台阶时往回看几步
+const TURN = 8; // 往回看几步
 
 class Heap {
   items = [];
@@ -97,9 +97,15 @@ function explorer({ dim, from, to, near = 1, beside = false, maxHardness = -1, d
     return false;
   };
 
+  // 脚下这块是不是前几步已经挖掉了
+  const hollow = (node, x, y, z) => {
+    for (let n = node, i = 0; n && i < TURN; n = n.parent, i++) if (n.dig?.some((c) => c.x === x && c.y === y && c.z === z)) return true;
+    return false;
+  };
+
   const visit = (node, x, y, z, cost, dig, place, pillar) => {
     if (!inside(x, y, z) || (beside && x === to.x && z === to.z && Math.abs(y - to.y) <= 1)) return;
-    if (place && !pillar && chokes(node, place)) return;
+    if (place ? !pillar && chokes(node, place) : hollow(node, x, y - 1, z)) return;
     const used = node.used + (place ? 1 : 0);
     if (place) cost += placeSeconds + (used > blocks ? CONFIG.dig.seconds_per_hardness : 0); // 方块不够时算上去挖的时间
     const g = node.g + cost + (extraCost?.(x, y, z, !!place || !!dig?.length, at) ?? 0), i = index(x, y, z), old = seen.get(i);

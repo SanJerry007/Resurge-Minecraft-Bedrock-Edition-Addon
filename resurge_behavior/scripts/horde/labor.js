@@ -113,10 +113,16 @@ function supply(s, now) {
   }
 }
 
-// 放一块背包里最硬的方块，不容易被玩家挖断。jump 为真时先跳起来，趁身子在半空垫到脚下。同伴占着那一格，就一起跳
+// 占着一格的同伴能不能跳起来让开：站得不比它低，头顶上也有地方
+function hops({ dimension, location }, target) {
+  const c = standing(dimension, location);
+  return c.y >= target.y && kindAt(dimension, shift(c, 0, 2, 0)).open;
+}
+
+// 放一块背包里最硬的方块，不容易被玩家挖断。jump 为真时先跳起来，趁身子在半空垫到脚下。同伴占着那一格，就一起跳，跳不开就等它走
 function put(s, target, now, jump) {
   const { mob, bag, squad } = s, crowd = () => blockers(mob.dimension, target, mob);
-  if (crowd().some((e) => e.typeId === 'minecraft:player')) return;
+  if (crowd().some((e) => e.typeId === 'minecraft:player' || !hops(e, target))) return;
   s.ready = now + s.tier.place_seconds * 20;
   work(mob, center(target, 0.5), 'place', () => {
     const [type] = Object.keys(bag).sort((a, b) => hardnessOf.get(b) - hardnessOf.get(a));
