@@ -74,7 +74,7 @@ also: thrown_thunder_trident
 
 ## 音效
 
-{{Sound table|玩家/掷出雷霆三叉戟=item.trident.throw 1 1|玩家/雷霆三叉戟命中实体=item.trident.hit 1 1|玩家/雷霆三叉戟命中方块=item.trident.hit_ground 1 1|玩家/雷霆三叉戟返回=item.trident.return 1 1}}
+{{Sound table|玩家/掷出雷霆三叉戟=item.trident.throw 1 1|玩家/雷霆三叉戟命中实体=item.trident.hit 1 1|玩家/雷霆三叉戟命中方块=item.trident.hit_ground 1 1|玩家/雷霆三叉戟返回=item.trident.return 1 1|玩家/耐久度耗尽=random.break 1 1}}
 
 ## 数据值
 

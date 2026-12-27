@@ -3,7 +3,7 @@
 import { system } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { face } from '../core/body.js';
-import { alive } from '../core/health.js';
+import { alive, finish } from '../core/health.js';
 import { during, lying, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { secondLife } from '../core/second_life.js';
@@ -74,7 +74,7 @@ system.runInterval(() => {
     if (weave(net)) continue;
     nets.delete(net);
     const left = [net.a, net.b].find(alive);
-    left?.dimension.playSound('conduit.deactivate', left.location, { pitch: 1.4 });
+    left?.dimension.playSound('conduit.deactivate', left.location, { pitch: 1.4, volume: 0.4 });
   }
 }, STEP);
 
@@ -102,11 +102,11 @@ function shock(mob, { warn_ticks: warn, radius, damage }, end) {
 secondLife(GUARDIAN, {
   chance: G.shock_chance,
   allow: (mob) => mob.isInWater,
-  begin(mob) {
+  begin(mob, killer) {
     lying.add(mob.id);
     mob.playAnimation('animation.resurge.limp');
     mob.dimension.playSound('mob.guardian.death', mob.location, { pitch: 0.6, volume: 2 });
-    shock(mob, G.shock, () => mob.kill());
+    shock(mob, G.shock, () => finish(mob, killer));
   },
 });
 

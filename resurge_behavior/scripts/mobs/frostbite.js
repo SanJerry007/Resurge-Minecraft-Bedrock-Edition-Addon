@@ -5,6 +5,7 @@ import { BlockVolume, system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { take } from '../core/body.js';
 import { TONE, motes, ring } from '../core/fx.js';
+import { finish } from '../core/health.js';
 import { during, getUp, layDown } from '../core/mind.js';
 import { freezeWater, isClear, placeBlock, recall } from '../core/place.js';
 import { secondLife } from '../core/second_life.js';
@@ -77,7 +78,7 @@ function shatter({ mob, cells, breaker }, at) {
   motes(dim, above(at, 1), TONE.frost, 30, whole ? F.shatter_radius * 0.7 : 1);
   if (!whole) {
     getUp(mob);
-    return mob.applyDamage(1000, { cause: 'entityAttack', damagingEntity: breaker?.isValid ? breaker : undefined });
+    return finish(mob, breaker);
   }
   for (const p of playersIn(dim, { location: at, maxDistance: F.shatter_radius })) p.addEffect('freezing', F.shatter_seconds * 20, { amplifier: 1, showParticles: false });
   rise(mob);

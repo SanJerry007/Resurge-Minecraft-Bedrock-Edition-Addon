@@ -60,7 +60,7 @@ almanac: 箭会被它弹开，走近了打。倒下时它有时会变成一阵�
 |---|---|---|
 | 旋转 | {{convert|config:breeze/storm/warn_ticks}} | 灰白色的尘土环绕旋风人上升，旋风逐渐变大，不影响周围的生物 |
 | 吸引 | {{convert|config:breeze/storm/ticks}} | {{config:breeze/storm/range}}格内能被旋风人看见的玩家和其他生物被拉向旋风的中心 |
-| 消散 | 瞬间 | 旋风消失，旋风人死亡并正常掉落物品，但不会掉落月亮碎片 |
+| 消散 | 瞬间 | 旋风消失，旋风人死亡 |
 
 在吸引阶段，与旋风中心的水平距离不足{{config:breeze/storm/radius}}格的生物获得[[飘浮]]VI效果，被卷向空中，直至高出旋风人{{config:breeze/storm/height}}格。被卷起的生物落地时可能受到摔落伤害。
 
@@ -78,7 +78,7 @@ almanac: 箭会被它弹开，走近了打。倒下时它有时会变成一阵�
 
 ## 音效
 
-{{Sound table|在地面上空闲时随机播放=mob.breeze.idle_ground 0.8–1.0 0.7–1.1|在空中时随机播放=mob.breeze.idle_air 0.8–1.0 0.7–1.1|准备跳跃=mob.breeze.charge 1.0 1.0|跳跃=mob.breeze.jump 1.0 1.0|从高处落地=mob.breeze.land 1.0 1.0|发射风弹=mob.breeze.shoot 1.5 1.0–1.2|反弹弹射物=mob.breeze.deflect 1.0 1.0|受伤=mob.breeze.hurt 1.0 1.0|死亡=mob.breeze.death 1.0 1.0|化为旋风=mob.breeze.inhale 3.0 0.5|旋风旋转=mob.breeze.whirl 3.0 0.6|旋风消散=wind_charge.burst 2.0 0.6}}
+{{Sound table|在地面上空闲时随机播放=mob.breeze.idle_ground 0.8–1.0 0.7–1.1|在空中时随机播放=mob.breeze.idle_air 0.8–1.0 0.7–1.1|准备跳跃=mob.breeze.charge 1.0 1.0|跳跃=mob.breeze.jump 1.0 1.0|从高处落地=mob.breeze.land 1.0 1.0|发射风弹=mob.breeze.shoot 1.5 1.0–1.2|反弹弹射物=mob.breeze.deflect 1.0 1.0|受伤=mob.breeze.hurt 1.0 1.0|死亡=mob.breeze.death 1.0 1.0|化为旋风=mob.breeze.inhale 3.0 0.5|旋风旋转=mob.breeze.idle_air 3.0 0.6|旋风消散=wind_charge.burst 2.0 0.6}}
 
 ## 数据值
 

@@ -16,7 +16,7 @@ export function groundAt(dim, x, z) {
     if (kind.liquid) return undefined;
     if (!kind.floor || TREE.test(dim.getBlock(c)?.typeId)) continue;
     const feet = shift(c, 0, 1, 0);
-    return kindAt(dim, feet).open && kindAt(dim, shift(feet, 0, 1, 0)).open ? feet : undefined;
+    return kindAt(dim, feet).open && !dim.getBlock(feet).isWaterlogged && kindAt(dim, shift(feet, 0, 1, 0)).open ? feet : undefined; // 高海草里看着是空的，其实在水底
   }
   return undefined;
 }
@@ -29,15 +29,6 @@ export function footing(dim, x, y, z, { reach = 4, height = 2 } = {}) {
     let free = true;
     for (let h = 0; h < height; h++) free &&= kindAt(dim, shift(feet, 0, h, 0)).open;
     if (free) return feet;
-  }
-  return undefined;
-}
-
-// 离 middle 有 radius 格远的一处能站的地方，先试 angle 方向
-export function spotAround(dim, middle, radius, { angle = Math.random() * Math.PI * 2, height = 2 } = {}) {
-  for (let i = 0; i < 8; i++) {
-    const c = cell(around(middle, angle + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 0.7, radius)), feet = footing(dim, c.x, c.y, c.z, { reach: 5, height });
-    if (feet) return feet;
   }
   return undefined;
 }

@@ -80,7 +80,7 @@ def mob_layers(name):
         if part.isdigit():  # the size of a slime
             how['queries'] = {**how.get('queries', {}), 'variant': int(part)}
         elif part == 'fallen':
-            how.update(also=(f"animation.resurge.lie_{'baby' if 'baby' in states else SHAPES.get(name, 'zombie')}",), now=1.0)
+            how.update(also=(f"animation.resurge.lie_{SHAPES.get(name, 'zombie')}",), now=1.0)
         elif '@' in part:  # one of our animations at some second
             move, _, second = part.partition('@')
             how.update(also=(f'animation.resurge.{move}',), now=float(second))

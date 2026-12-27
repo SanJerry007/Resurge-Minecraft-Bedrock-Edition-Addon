@@ -5,7 +5,7 @@ import { aim, shoot } from '../core/aim.js';
 import { face } from '../core/body.js';
 import { TONE, motes } from '../core/fx.js';
 import { footing } from '../core/ground.js';
-import { alive, heal, healthOf, restore } from '../core/health.js';
+import { alive, finish, heal, healthOf, restore } from '../core/health.js';
 import { during, lying, memoryOf, mind } from '../core/mind.js';
 import { secondLife } from '../core/second_life.js';
 import { canSee, nearestPlayer, speedOf } from '../core/senses.js';
@@ -121,5 +121,5 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: bat, damageSource: { damagi
   const swarm = [...swarms].find(({ bats: [real] }) => real.id === bat.id);
   if (!swarm) return;
   gather(swarm, bat.location);
-  if (alive(swarm.mob)) swarm.mob.applyDamage(1000, killer?.isValid ? { cause: 'entityAttack', damagingEntity: killer } : undefined);
+  if (alive(swarm.mob)) finish(swarm.mob, killer);
 }, { entityTypes: ['minecraft:bat'] });

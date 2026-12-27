@@ -60,7 +60,7 @@ function wake(dim, at, stone, by) {
   if (waking.has(id) || !mobs.length) return;
   waking.add(id);
   for (let t = 1; t < G.warn_ticks; t += 5) system.runTimeout(() => {
-    for (const c of soil) motes(dim, center(c, 1.1), TONE.dust, 4, 0.4);
+    for (const c of soil) motes(dim, center(c, kindAt(dim, shift(c, 0, 1, 0)).open ? 1.1 : 2.1), TONE.dust, 4, 0.4); // 压在上面的东西也震得落灰
     dim.playSound(t % 3 ? 'dig.gravel' : 'mob.zombie.woodbreak', soil[0], { pitch: 0.55 + Math.random() * 0.1, volume: 0.7 });
     dim.runCommand(`camerashake add @a[x=${x},y=${y},z=${z},r=${G.range}] 0.06 0.3 positional`);
   }, t + Math.floor(Math.random() * 4));

@@ -3,11 +3,11 @@ import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
 import { take } from '../core/body.js';
 import { TONE, motes, ring } from '../core/fx.js';
-import { alive } from '../core/health.js';
+import { alive, finish } from '../core/health.js';
 import { during, lying, memoryOf, mind } from '../core/mind.js';
 import { isNight, moonLevel } from '../core/moon.js';
 import { secondLife } from '../core/second_life.js';
-import { nearestPlayer, playersIn } from '../core/senses.js';
+import { WAVE, nearestPlayer, playersIn } from '../core/senses.js';
 import { above, between, direction, distance, flat, shift } from '../core/space.js';
 
 const { cargo: CARGO, crash: CRASH } = CONFIG.phantom;
@@ -57,9 +57,10 @@ function shade(dim, spot) { // 头顶的影子
 function carry(mob, spot) {
   const dim = mob.dimension, from = mob.location, over = { ...spot, y: from.y }, fly = pilot(mob), below = () => shift(mob.location, 0, -1.2, 0);
   const baby = dim.spawnEntity('minecraft:zombie', below(), { spawnEvent: 'minecraft:as_baby', initialRotation: mob.getRotation().y });
+  if (mob.hasTag(WAVE)) baby.addTag(WAVE); // 来袭的带来的，也跟着退
   lying.add(baby.id); // 落地以前不归它自己管，打不着也摔不伤，满月也轮不到它变身
   motes(dim, below(), TONE.black, 10, 0.5);
-  dim.playSound('mob.phantom.swoop', from, { pitch: 0.5, volume: 4 });
+  dim.playSound('mob.phantom.idle', from, { pitch: 0.6, volume: 4 });
   during(baby, CARGO.warn_ticks, (n) => {
     if (!alive(mob) || memoryOf(mob).crashing) return false;
     const t = n / CARGO.warn_ticks, yaw = fly(between(from, over, t * t * (3 - 2 * t)), spot, 5); // 它自己还会再低 20 度
@@ -112,7 +113,7 @@ secondLife(TYPE, {
       if (n <= RISE) fly(between(from, over, up * (2 - up)), over, -40); else fly(between(over, spot, down * down), over, 80);
     }, () => {
       slam(mob, spot, CRASH);
-      mob.applyDamage(1000, { cause: 'entityAttack', damagingEntity: killer?.isValid ? killer : undefined });
+      finish(mob, killer);
     });
   },
 });

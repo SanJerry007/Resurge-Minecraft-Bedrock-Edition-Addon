@@ -1,14 +1,14 @@
 // 末影人：走过的地方，火把一支支灭掉，过一会儿自己亮回来。你打倒的可能只是影子，它自己站在你身后。
 import CONFIG from '../config.js';
+import { free, take } from '../core/body.js';
 import { TONE, motes } from '../core/fx.js';
 import { footing } from '../core/ground.js';
 import { healthOf, restore } from '../core/health.js';
 import { burning, snuff } from '../core/lights.js';
-import { during, lying, mind } from '../core/mind.js';
+import { during, mind } from '../core/mind.js';
 import { secondLife } from '../core/second_life.js';
 import { blockBetween } from '../core/senses.js';
-import { around, cell, center, same } from '../core/space.js';
-import { hold } from '../core/walker.js';
+import { above, around, cell, center, same } from '../core/space.js';
 
 const { snuff: SNUFF, shadow: SHADOW } = CONFIG.enderman;
 const TYPE = 'minecraft:enderman';
@@ -41,10 +41,10 @@ function behind(dim, killer) {
   }
   return undefined;
 }
-// 从头到脚化成灰。它是仰面倒下的
-function crumble(dim, { x, y, z }, yaw) {
-  const a = yaw * Math.PI / 180;
-  for (const far of [0.4, 1.4, 2.4]) motes(dim, { x: x + Math.sin(a) * far, y: y + 0.3, z: z - Math.cos(a) * far }, TONE.black, 12, 0.5);
+// 从头到脚化成灰。它是仰面倒下的，yaw 是脚朝着的方向；没地方躺，就还站着
+function crumble(dim, at, yaw) {
+  const a = (yaw ?? 0) * Math.PI / 180;
+  for (const far of [0.4, 1.4, 2.4]) motes(dim, yaw === undefined ? above(at, far) : { x: at.x + Math.sin(a) * far, y: at.y + 0.3, z: at.z - Math.cos(a) * far }, TONE.black, 12, 0.5);
 }
 function appear(mob, killer) {
   const dim = mob.dimension, at = behind(dim, killer) ?? mob.location, health = healthOf(mob).currentValue;
@@ -52,33 +52,23 @@ function appear(mob, killer) {
   stand();
   during(mob, SHADOW.wait_ticks, (n) => {
     if (!killer.isValid || struck()) return false; // 挨了打就不等了
+    take(mob, 4);
     stand();
     if (n === 10) dim.playSound('mob.endermen.idle', at, { pitch: 0.6 });
     return true;
   }, () => {
     if (killer.isValid && !struck()) provoke(mob, killer);
-    mob.triggerEvent('resurge:stir');
+    free(mob);
   });
 }
 
 secondLife(TYPE, {
-  chance: SHADOW.chance,
+  chance: SHADOW.chance, fall: 'enderman', voice: ['mob.endermen.death'], last: true,
   allow: (mob, { damagingEntity: killer }) => atHome(mob) && killer?.typeId === 'minecraft:player',
-  begin(mob, killer) {
-    const dim = mob.dimension, rotation = mob.getRotation();
-    lying.add(mob.id);
-    mob.triggerEvent('resurge:still');
-    dim.playSound('mob.endermen.death', mob.location);
-    mob.playAnimation('animation.resurge.lie_enderman');
-    during(mob, CONFIG.second_life.still_ticks, () => {
-      hold(mob, 4);
-      mob.setRotation(rotation);
-    }, () => {
-      lying.delete(mob.id);
-      crumble(dim, mob.location, rotation.y);
-      mob.playAnimation('animation.resurge.stand');
-      restore(mob, SHADOW.health);
-      if (killer?.isValid) appear(mob, killer); else mob.triggerEvent('resurge:stir');
-    });
+  begin(mob, killer, yaw) {
+    crumble(mob.dimension, mob.location, yaw);
+    mob.playAnimation('animation.resurge.stand', { controller: 'resurge.pose' });
+    restore(mob, SHADOW.health);
+    if (killer) appear(mob, killer);
   },
 });

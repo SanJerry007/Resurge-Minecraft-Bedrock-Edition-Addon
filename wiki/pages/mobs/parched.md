@@ -107,7 +107,7 @@ almanac: 地上有一层浮沙，是它站过。它也凑齐了一起放箭，�
 
 ## 音效
 
-{{Sound table|空闲时随机播放=mob.parched.ambient 1.0 0.8–1.2|受伤=mob.parched.hurt 1.0 0.8–1.2|死亡=mob.parched.death 1.0 0.8–1.2|移动=mob.parched.step 1.0 1.0|射箭=random.bow 1.0 1.0|准备齐射=crossbow.loading.start 3.0 0.5|齐射=random.bow 2.0 0.8|倒地=mob.parched.death 1.0 1.0|即将扬起沙尘=block.sand.ambient 1.5 0.41–0.73|扬起沙尘=dig.sand 2.0 0.6}}
+{{Sound table|空闲时随机播放=mob.parched.ambient 1.0 0.8–1.2|受伤=mob.parched.hurt 1.0 0.8–1.2|死亡=mob.parched.death 1.0 0.8–1.2|移动=mob.parched.step 1.0 1.0|射箭=random.bow 1.0 1.0|准备齐射=crossbow.loading.start 3.0 0.5|齐射=random.bow 2.0 0.8|倒地=mob.parched.death 1.0 1.0|即将扬起沙尘=hit.suspicious_sand 1.5 0.41–0.73|扬起沙尘=break.suspicious_sand 2.0 0.6}}
 
 ## 数据值
 

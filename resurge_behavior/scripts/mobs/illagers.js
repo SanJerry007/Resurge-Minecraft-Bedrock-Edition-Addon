@@ -8,11 +8,11 @@ import { act, face, free, gaze, regard } from '../core/body.js';
 import { breach, endBreach } from '../core/breach.js';
 import { halt } from '../core/charge.js';
 import { TONE, motes } from '../core/fx.js';
-import { alive, beforeHurt, healthOf, restore } from '../core/health.js';
+import { alive, beforeHurt, finish, healthOf, restore } from '../core/health.js';
 import { during, lying, memoryOf, mind } from '../core/mind.js';
 import { findPath } from '../core/path.js';
 import { placeBlock } from '../core/place.js';
-import { FINAL, secondLife, severed } from '../core/second_life.js';
+import { FINAL, bed, secondLife, severed, topple } from '../core/second_life.js';
 import { blockBetween, canSee } from '../core/senses.js';
 import { SIDES, above, center, distance, shift } from '../core/space.js';
 import { drive, hold, standing } from '../core/walker.js';
@@ -20,9 +20,6 @@ import { drive, hold, standing } from '../core/walker.js';
 const { second_life: { still_ticks: STILL, rise_ticks: RISE }, illager: { pillager: P, vindicator: V, evoker: E } } = CONFIG;
 const PILLAGER = 'minecraft:pillager', VINDICATOR = 'minecraft:vindicator', EVOKER = 'minecraft:evocation_illager';
 const PLANK = 'minecraft:dark_oak_planks';
-
-// 真的死了，算在放倒它的人头上
-const finish = (mob, killer) => mob.applyDamage(1000, killer?.isValid ? { cause: 'entityAttack', damagingEntity: killer } : undefined);
 
 // ---- 掠夺者 ----
 const PLACED = 14; // 从这一刻起木板已经立好了
@@ -111,22 +108,24 @@ secondLife(VINDICATOR, {
 // ---- 倒下的同伴：附近有唤魔者就先躺着，等他叫起来，每个只有一回。没等到，或者唤魔者先倒下了，他们就真的死了 ----
 const FALLEN = { [PILLAGER]: { shape: 'zombie', voice: 'mob.pillager' }, [VINDICATOR]: { shape: 'drowned', voice: 'mob.vindicator' } };
 const REST = 60; // 躺着的动作隔几刻续一次，后来的人也看得到
-const bodies = new Map(); // 生物 id -> { mob, killer, since, until, caller }
+const bodies = new Map(); // 生物 id -> { mob, killer, step, since, until, caller }，step 让它躺好
 const calledBy = (mob) => mob.dimension.getEntities({ type: EVOKER, location: mob.location, maxDistance: E.range }).some(alive);
 
 beforeHurt((event) => {
   const { hurtEntity: mob, damageSource } = event;
   if (event.cancel || !FALLEN[mob.typeId] || healthOf(mob).currentValue > 0 || memoryOf(mob).raised) return;
   if (FINAL.includes(damageSource.cause) || severed(damageSource) || mob.getComponent('minecraft:riding') || !calledBy(mob)) return;
+  const yaw = bed(mob);
+  if (yaw === undefined) return; // 没有地方躺
   event.cancel = true;
-  system.run(() => { if (alive(mob)) fall(mob, damageSource.damagingEntity); });
+  system.run(() => { if (alive(mob)) fall(mob, damageSource.damagingEntity, yaw); });
 });
 
-function fall(mob, killer) {
+function fall(mob, killer, yaw) {
   const { shape, voice } = FALLEN[mob.typeId], since = system.currentTick;
   memoryOf(mob).raised = true;
   lying.add(mob.id);
-  bodies.set(mob.id, { mob, killer, since, until: since + E.fallen_seconds * 20 });
+  bodies.set(mob.id, { mob, killer, step: topple(mob, yaw), since, until: since + E.fallen_seconds * 20 });
   mob.dimension.playSound(`${voice}.death`, mob.location);
   mob.playAnimation(`animation.resurge.lie_${shape}`);
 }
@@ -151,9 +150,10 @@ function rise(mob) {
 
 system.runInterval(() => {
   const now = system.currentTick;
-  for (const [id, { mob, killer, since, until }] of bodies) {
+  for (const [id, { mob, killer, step, since, until }] of bodies) {
     if (alive(mob) && now < until && calledBy(mob)) {
-      rest(mob);
+      step(now - since);
+      halt(mob);
       if ((now - since) % REST === 0) mob.playAnimation(`animation.resurge.rest_${FALLEN[mob.typeId].shape}`);
       continue;
     }

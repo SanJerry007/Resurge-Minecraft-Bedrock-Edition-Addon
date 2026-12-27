@@ -132,9 +132,10 @@ mind(TYPES, (mob, { target, own, now }) => {
     }
   }
   const armed = mob.getComponent('minecraft:skin_id')?.value === 1; // 拿着三叉戟，见 entities/drowned.json
-  linger(mob, target, () => mob.isInWater && !target.isInWater && !own.handsFull, () => {
-    if (armed && canSee(mob, target)) mob.addEffect('slowness', 4, { amplifier: 9, showParticles: false }); else take(mob, 4); // 扔三叉戟是它自己的本事，借走了身子就扔不出来
-    swim(mob, p);
+  linger(mob, target, () => mob.isInWater && !own.handsFull, () => {
+    const sees = canSee(mob, target);
+    if (armed && sees) mob.addEffect('slowness', 4, { amplifier: 9, showParticles: false }); else take(mob, 4); // 扔三叉戟是它自己的本事，借走了身子就扔不出来
+    swim(mob, sees && !armed && target.isInWater ? target.location : p); // 看得见水里的你，就直直游过来
     face(mob, target.getHeadLocation());
   });
 });

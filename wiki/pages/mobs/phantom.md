@@ -82,7 +82,7 @@ almanac: 先看见影子从头顶过去。它会往下扔小僵尸，站到屋�
 
 ## 音效
 
-{{Sound table|空闲时随机播放=mob.phantom.idle 10 0.8–1.2|扇动翅膀=mob.phantom.flap 10 0.8–1.2|俯冲=mob.phantom.swoop 10 0.95–1.05|攻击=mob.phantom.bite 10 0.8–1.2|受伤=mob.phantom.hurt 10 0.8–1.2|死亡=mob.phantom.death 10 0.8–1.2|抓着幼年僵尸接近玩家=mob.phantom.swoop 4 0.5|受到致命伤害后升空=mob.phantom.death 4 0.5|幼年僵尸或幻翼砸在地上=damage.fallbig 2 0.6}}
+{{Sound table|空闲时随机播放=mob.phantom.idle 10 0.8–1.2|扇动翅膀=mob.phantom.flap 10 0.8–1.2|俯冲=mob.phantom.swoop 10 0.95–1.05|攻击=mob.phantom.bite 10 0.8–1.2|受伤=mob.phantom.hurt 10 0.8–1.2|死亡=mob.phantom.death 10 0.8–1.2|抓着幼年僵尸接近玩家=mob.phantom.idle 4 0.6|受到致命伤害后升空=mob.phantom.death 4 0.5|幼年僵尸或幻翼砸在地上=damage.fallbig 2 0.6}}
 
 ## 数据值
 

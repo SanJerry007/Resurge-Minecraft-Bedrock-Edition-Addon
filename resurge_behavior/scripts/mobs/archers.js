@@ -5,9 +5,9 @@ import CONFIG from '../config.js';
 import { aim, leadShots, shoot } from '../core/aim.js';
 import { face, isBusy } from '../core/body.js';
 import { TONE, motes, ring } from '../core/fx.js';
-import { alive, beforeHurt, healthOf } from '../core/health.js';
+import { alive, beforeHurt, finish, healthOf } from '../core/health.js';
 import { linger } from '../core/linger.js';
-import { during, lying, marching, memoryOf, mind } from '../core/mind.js';
+import { during, getUp, layDown, lying, marching, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { secondLife } from '../core/second_life.js';
 import { canSee, isWatching, playersIn } from '../core/senses.js';
@@ -171,11 +171,11 @@ const LAST = {
     p.applyDamage(BURST.frost_damage, { cause: 'freezing' });
   } },
   'minecraft:bogged': { sounds: ['break.spore_blossom', 'mob.slime.squish'], strike(p) { p.addEffect('poison', BURST.spore_seconds * 20, { showParticles: false }); } },
-  'minecraft:parched': { sounds: ['block.sand.ambient', 'dig.sand'], strike(p) { p.addEffect('blindness', BURST.sand_seconds * 20, { showParticles: false }); } },
+  'minecraft:parched': { sounds: ['hit.suspicious_sand', 'break.suspicious_sand'], strike(p) { p.addEffect('blindness', BURST.sand_seconds * 20, { showParticles: false }); } },
 };
 function burst(mob, killer) {
   const dim = mob.dimension, at = mob.location, facing = mob.getRotation(), { sounds, strike } = LAST[mob.typeId];
-  lying.add(mob.id); // 炸开之前一直躺着
+  layDown(mob); // 炸开之前一直躺着
   during(mob, BURST.warn_ticks, (n) => {
     hold(mob, 4);
     mob.setRotation(facing);
@@ -186,8 +186,8 @@ function burst(mob, killer) {
     dim.playSound(sounds[1], at, { pitch: 0.6, volume: 2 });
     motes(dim, above(at, 1), DUST[mob.typeId], 60, BURST.radius * 0.8);
     for (const p of playersIn(dim, { location: at, maxDistance: BURST.radius })) strike(p);
-    lying.delete(mob.id);
-    mob.applyDamage(1000, { cause: 'entityAttack', damagingEntity: killer?.isValid ? killer : undefined });
+    getUp(mob);
+    finish(mob, killer);
   });
 }
 for (const type of Object.keys(LAST)) {

@@ -16,8 +16,8 @@ const LENT = new Set([
   'resurge:zombie_raged', 'resurge:husk_raged', 'resurge:frostbite_raged', 'resurge:drowned_raged',
   'minecraft:vindicator', 'minecraft:pillager', 'minecraft:evocation_illager', 'minecraft:guardian',
 ]);
-const STILLED = new Set([...LENT, 'minecraft:skeleton']); // 骷髅只在倒在地上的时候借
-const taken = new Map(); // 借来的生物 id -> { mob, until, look }，look 是上一刻让它看的方向
+const STILLED = new Set([...LENT, 'minecraft:skeleton', 'minecraft:enderman', 'minecraft:witch']); // 这几种只在倒在地上的时候借
+const taken = new Map(); // 借来的生物 id -> { mob, until, look, turned, was }，look 是上一次让它看的方向，turned 是哪一刻转的，was 是那一刻开始时的方向
 const level = new Set(); // 正用着平地寻路的生物 id
 
 // 接下来 ticks 刻归脚本管，到时候自己还回去
@@ -59,7 +59,9 @@ const within = (d, most) => Math.max(-most, Math.min(most, d));
 
 // 朝那个方向转一步，返回转之前上下、左右各差多少度。没借来的一步转到位，免得每刻都被它自己带回去
 function rotate(mob, yaw, pitch) {
-  const own = taken.get(mob.id), { x, y } = own?.look ?? mob.getRotation(), most = own ? TURN : 180;
+  const own = taken.get(mob.id), most = own ? TURN : 180, now = system.currentTick;
+  if (own && own.turned !== now) Object.assign(own, { turned: now, was: own.look ?? mob.getRotation() }); // 一刻里叫它转两次，也只从这一刻开始时的方向转一步
+  const { x, y } = own?.was ?? mob.getRotation();
   const up = pitch - x, side = bend(yaw - y), look = { x: x + within(up, most), y: bend(y + within(side, most)) };
   if (own) own.look = look;
   mob.setRotation({ x: within(look.x + Math.sign(look.x) * LEVEL, 89), y: look.y });

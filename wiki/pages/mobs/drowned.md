@@ -190,7 +190,7 @@ almanac: 船底有人敲，水面冒泡，是它在下面。它会掀翻停着�
 
 溺尸可以在水底行走，追踪目标时会游泳，并会跃出水面。它会从最高{{@:components/minecraft:preferred_path/max_fall_blocks}}格的高处跳下以接近目标，但不能攀爬墙壁。溺尸不会[[挖掘]]和[[搭建]]，也不会加入[[蜂群小队]]，狂暴后才具有这些能力。
 
-溺尸在水中的同一位置停留{{convert|config:linger/after_ticks}}后，会停止游动，注视{{config:linger/range/0}}至{{config:linger/range/1}}格内的玩家，最长持续{{config:linger/seconds}}秒。持有三叉戟的溺尸在此期间仍会投掷三叉戟。玩家离开原位超过{{config:linger/slip}}格，或溺尸受到伤害时，注视提前结束。
+溺尸在水中的同一位置停留{{convert|config:linger/after_ticks}}后，会停止游动，注视{{config:linger/range/0}}至{{config:linger/range/1}}格内的玩家，最长持续{{config:linger/seconds}}秒。未持有三叉戟的溺尸能够看见同样位于水中的玩家时，会径直游向玩家。持有三叉戟的溺尸在此期间仍会投掷三叉戟。玩家离开原位超过{{config:linger/slip}}格、其他玩家距离溺尸更近，或溺尸受到伤害时，注视提前结束。
 
 溺尸免疫[[mcw:火|火]]和熔岩造成的伤害，不会在阳光下[[mcw:着火|着火]]，不会[[mcw:溺水|溺水]]，并且免疫[[mcw:冰冻|冰冻]]。
 

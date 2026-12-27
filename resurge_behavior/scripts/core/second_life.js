@@ -1,7 +1,7 @@
 // 第二条命：受到致命一击时，按月相决定是死去，还是倒在地上，静一会儿，直挺挺地起来，接着做刚才的事。
-//   secondLife('minecraft:zombie', { chance: [0, ...], fall: 'zombie', voice: ['mob.zombie.death', 'mob.zombie.say'], begin(mob, killer) {} })
+//   secondLife('minecraft:zombie', { chance: [0, ...], fall: 'zombie', voice: ['mob.zombie.death', 'mob.zombie.say'], begin(mob, killer, yaw) {} })
 //   fall 是哪种体型的倒法（animations/body 里的 fall_ 和 lie_），不写就不倒，马上 begin。骑着东西的、周围躺不下的，在原地垂下头
-//   voice 是倒下和起来时的声音，起来的那声低一截。last: true 表示它不再起来，躺着做完最后一件事。drop(mob) 在倒下的那一刻调用
+//   voice 是倒下和起来时的声音，起来的那声低一截。last: true 表示它不再起来，躺着做完最后一件事。drop(mob) 在倒下的那一刻调用。begin 的 yaw 是它躺的方向，没躺下就是 undefined
 // 每只生物只掷一次骰。躺着的时候它不动、不出声，打不着它，它也打不着人；血量停在被打之前。死在割耳刀下的没有第二条命。
 import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
@@ -29,10 +29,10 @@ export const severed = ({ cause, damagingEntity: by }) => cause === 'entityAttac
   && by.getComponent('minecraft:equippable').getEquipment('Mainhand')?.typeId === 'resurge:ear_knife';
 
 const TIP = 7; // 第几刻整个身子着地
-const LONG = { spider: 0, creeper: 1, baby: 1 }; // 各种体型躺平以后，身子在站的地方后面占几格，不写是 1.8 格
+const LONG = { spider: 0, creeper: 1, baby: 1, enderman: 2.7 }; // 各种体型躺平以后，身子在站的地方后面占几格，不写是 1.8 格
 
 // 倒下以后朝哪边：后面得有够它躺的平地，朝着原来的方向躺不下，就挑转得最少的一边。哪边都躺不下返回 undefined
-function bed(mob, long) {
+export function bed(mob, long = 1.8) {
   const dim = mob.dimension, at = mob.location, { y: yaw } = mob.getRotation(), feet = standing(dim, at).y;
   const free = (one) => {
     const angle = one * Math.PI / 180, x = Math.sin(angle), z = -Math.cos(angle); // 身子后面
@@ -51,18 +51,11 @@ function thud(mob, yaw, long) {
   for (const part of [0, 0.5, 1]) motes(mob.dimension, along(part), TONE.dust, 4, 0.5);
 }
 
-function lie(mob, { fall, voice = [], last, drop }, then) {
-  const dim = mob.dimension, { x, y } = mob.getRotation(), riding = mountOf(mob), young = mob.getComponent('minecraft:is_baby');
-  const shape = young ? 'baby' : fall, long = LONG[shape] ?? 1.8, yaw = riding ? undefined : bed(mob, long), turn = yaw === undefined ? 0 : bend(yaw - y);
+// 朝 yaw 那边躺下，yaw 是 undefined 就在原地垂下头。拿到的函数每刻调用一次，n 是倒下以后第几刻
+export function topple(mob, yaw, long = 1.8) {
+  const { x, y } = mob.getRotation(), riding = mountOf(mob), turn = yaw === undefined ? 0 : bend(yaw - y);
   let spot, down = yaw === undefined || mob.isInWater;
-  free(mob);
-  layDown(mob);
-  drop?.(mob);
-  mob.getComponent('minecraft:rideable')?.ejectRiders(); // 骑在它身上的，先掉下来
-  memoryOf(mob).hurt = system.currentTick; // 做到一半的事也停下
-  if (voice[0]) dim.playSound(voice[0], mob.location);
-  mob.playAnimation(`animation.resurge.${last ? 'lie' : 'fall'}_${yaw === undefined ? 'rider' : shape}`, { controller: 'resurge.pose' });
-  during(mob, last ? STILL : STILL + RISE, (n) => {
+  return (n) => {
     const at = mob.location, rotation = { x, y: riding?.isValid ? riding.getRotation().y : y + turn * Math.min(1, n / TIP) };
     if (spot) take(mob, 4); else hold(mob, 4);
     if (spot && flat(at, spot) > 0.02) mob.teleport({ ...spot, y: at.y }, { rotation }); else mob.setRotation(rotation); // 别的生物会从它身上挤过去
@@ -71,10 +64,25 @@ function lie(mob, { fall, voice = [], last, drop }, then) {
       down = true;
       thud(mob, yaw, long);
     }
+  };
+}
+
+function lie(mob, { fall, voice = [], last, drop }, then) {
+  const dim = mob.dimension, shape = mob.getComponent('minecraft:is_baby') ? 'baby' : fall, long = LONG[shape];
+  const yaw = mountOf(mob) ? undefined : bed(mob, long), step = topple(mob, yaw, long);
+  free(mob);
+  layDown(mob);
+  drop?.(mob);
+  mob.getComponent('minecraft:rideable')?.ejectRiders(); // 骑在它身上的，先掉下来
+  memoryOf(mob).hurt = system.currentTick; // 做到一半的事也停下
+  if (voice[0]) dim.playSound(voice[0], mob.location);
+  mob.playAnimation(`animation.resurge.${last ? 'lie' : 'fall'}_${yaw === undefined ? 'rider' : shape}`, { controller: 'resurge.pose' });
+  during(mob, last ? STILL : STILL + RISE, (n) => {
+    step(n);
     if (n === STILL && !last && voice[1]) dim.playSound(voice[1], mob.location, { pitch: 0.6 });
   }, () => {
     getUp(mob);
-    then();
+    then(yaw);
   });
 }
 
@@ -87,7 +95,7 @@ beforeHurt((event) => {
   spent.add(mob.id);
   if (severed(damageSource) || !revives(spec.chance)) return;
   event.cancel = true;
-  const killer = damageSource.damagingEntity, begin = () => spec.begin(mob, killer?.isValid ? killer : undefined);
+  const killer = damageSource.damagingEntity, begin = (yaw) => spec.begin(mob, killer?.isValid ? killer : undefined, yaw);
   system.run(() => {
     if (!alive(mob)) return;
     if (spec.fall) lie(mob, spec, begin); else begin();

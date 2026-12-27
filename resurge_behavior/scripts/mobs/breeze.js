@@ -3,7 +3,7 @@
 import { world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { TONE, motes } from '../core/fx.js';
-import { healthOf } from '../core/health.js';
+import { finish, healthOf } from '../core/health.js';
 import { during } from '../core/mind.js';
 import { secondLife } from '../core/second_life.js';
 import { canSee, playersIn } from '../core/senses.js';
@@ -37,7 +37,7 @@ function burst(mob) {
 
 secondLife('minecraft:breeze', {
   chance: CHANCE,
-  begin(mob) {
+  begin(mob, killer) {
     const dim = mob.dimension;
     let at; // 落地以后钉在离地一点点的地方，踩着地它会跳走
     storms.add(mob.id);
@@ -48,13 +48,13 @@ secondLife('minecraft:breeze', {
     during(mob, STORM.warn_ticks + STORM.ticks, (n) => {
       hold(mob, 4);
       if (at) mob.teleport(at); else if (mob.isOnGround) at = above(mob.location, 0.1);
-      if (n % 16 === 1) dim.playSound('mob.breeze.whirl', mob.location, { pitch: 0.6, volume: 3 });
+      if (n % 16 === 1) dim.playSound('mob.breeze.idle_air', mob.location, { pitch: 0.6, volume: 3 });
       whirl(dim, mob.location, n, Math.min(1, n / STORM.warn_ticks));
       if (n > STORM.warn_ticks) suck(mob, mob.location);
     }, () => {
       storms.delete(mob.id);
       burst(mob);
-      mob.kill();
+      finish(mob, killer);
     });
   },
 });

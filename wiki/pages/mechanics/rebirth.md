@@ -97,7 +97,7 @@ icon: item:resurge:ear_knife
 | {{EntityLink|卫道士}} | 生命值变为最大值的{{pct config:illager/vindicator/berserk_health}}，获得[[力量]]I和[[速度]]II，生命值在{{config:illager/vindicator/berserk_seconds}}秒内耗尽 | {{tc|yes|能}} | 死亡 |
 | {{EntityLink|唤魔者}} | 使用一个[[不死图腾]]，生命值变为最大值的{{pct config:illager/evoker/totem_health}} | {{tc|yes|能}} | 继续行动 |
 
-怪物进入第二条命时不会掉落物品和[[mcw:经验|经验]]，直到最终死亡。
+怪物进入第二条命时不会掉落物品和[[mcw:经验|经验]]，直到最终死亡。以死亡告终的第二条命结束时，怪物视为被当初造成致命伤害的生物杀死，[[mcw:战利品表|战利品]]和经验正常掉落。
 
 ### 逝者不休
 

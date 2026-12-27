@@ -5,7 +5,7 @@ import CONFIG from '../config.js';
 import { kindAt } from '../core/blocks.js';
 import { breadth, charge, facing, lane, pace, swing, yawTo } from '../core/charge.js';
 import { TONE, motes } from '../core/fx.js';
-import { healthOf } from '../core/health.js';
+import { finish, healthOf } from '../core/health.js';
 import { smash } from '../core/mend.js';
 import { during, memoryOf, mind } from '../core/mind.js';
 import { saddle } from '../core/ride.js';
@@ -61,7 +61,7 @@ function ram(mob, target) {
   charge(mob, target, R, BODY, {
     face: face(mob),
     done() {
-      if (own.last) return void (mob.isValid && mob.kill());
+      if (own.last) return void (mob.isValid && finish(mob, own.killer));
       during(mob, R.rest_ticks, (n) => { // 喘气的时候不走，也不咬人，缓过来了才慢慢转回身
         if (own.charging || mob.hasComponent('minecraft:is_stunned')) return false;
         if (n === R.rest_ticks) mob.triggerEvent('resurge:stir');
@@ -114,11 +114,12 @@ system.runInterval(() => {
 // 倒下之前再冲一次。正冲着的，这一次就是最后一次
 secondLife(TYPE, {
   chance: R.last_chance,
-  begin(mob) {
+  begin(mob, killer) {
     const own = memoryOf(mob), target = nearestPlayer(mob, 32);
-    if (!target) return void mob.kill();
+    if (!target) return void finish(mob, killer);
     healthOf(mob).setCurrentValue(1);
     own.last = true;
+    own.killer = killer;
     if (!own.charging) ram(mob, target);
   },
 });

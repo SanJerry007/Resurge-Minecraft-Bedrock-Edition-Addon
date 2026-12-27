@@ -5,11 +5,12 @@ import { lob, shoot } from '../core/aim.js';
 import { act, tread, turn } from '../core/body.js';
 import { TONE, motes, ring } from '../core/fx.js';
 import { footing } from '../core/ground.js';
+import { finish } from '../core/health.js';
 import { during, lying, memoryOf, mind } from '../core/mind.js';
 import { moonLevel } from '../core/moon.js';
 import { placeBlock } from '../core/place.js';
 import { secondLife } from '../core/second_life.js';
-import { canSee, speedOf } from '../core/senses.js';
+import { WAVE, canSee, speedOf } from '../core/senses.js';
 import { SIDES, above, cell, center, distance, flat, shift } from '../core/space.js';
 import { hold } from '../core/walker.js';
 
@@ -89,11 +90,12 @@ for (const type of TYPES) {
       const count = YOUNG[moonLevel()], from = Math.random();
       for (let i = 0; i < count; i++) { // 四散着跳出来，脸朝着跳的方向
         const angle = (i / count + from) * Math.PI * 2, leap = { x: Math.cos(angle) * 0.2, y: 0.3, z: Math.sin(angle) * 0.2 }, little = dim.spawnEntity(LITTLE, at);
+        if (mob.hasTag(WAVE)) little.addTag(WAVE); // 来袭的留下的，也跟着退
         turn(little, leap.x, leap.z);
         little.applyImpulse(leap);
       }
       mob.addEffect('invisibility', 40, { showParticles: false }); // 身子就这么散了，不再翻一次
-      mob.applyDamage(1000, { cause: 'entityAttack', damagingEntity: killer });
+      finish(mob, killer);
     },
   });
 }

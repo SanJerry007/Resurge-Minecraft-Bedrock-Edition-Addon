@@ -192,7 +192,7 @@ brief: 投掷的三叉戟会引来闪电的水生亡灵敌对生物
 
 狂暴溺尸可以在水底行走，追踪目标时会游泳，并会跃出水面。它会从最高{{@:components/minecraft:preferred_path/max_fall_blocks}}格的高处跳下以接近目标，但不能攀爬墙壁。
 
-狂暴溺尸在水中的同一位置停留{{convert|config:linger/after_ticks}}后，会停止游动，注视{{config:linger/range/0}}至{{config:linger/range/1}}格内的玩家，最长持续{{config:linger/seconds}}秒。持有三叉戟的狂暴溺尸在此期间仍会投掷三叉戟。玩家离开原位超过{{config:linger/slip}}格，或狂暴溺尸受到伤害时，注视提前结束。
+狂暴溺尸在水中的同一位置停留{{convert|config:linger/after_ticks}}后，会停止游动，注视{{config:linger/range/0}}至{{config:linger/range/1}}格内的玩家，最长持续{{config:linger/seconds}}秒。未持有三叉戟的狂暴溺尸能够看见同样位于水中的玩家时，会径直游向玩家。持有三叉戟的狂暴溺尸在此期间仍会投掷三叉戟。玩家离开原位超过{{config:linger/slip}}格、其他玩家距离狂暴溺尸更近，或狂暴溺尸受到伤害时，注视提前结束。
 
 狂暴溺尸免疫[[mcw:火|火]]、[[熔岩]]和闪电造成的伤害，也免疫由生物引发的[[mcw:爆炸|爆炸]]造成的伤害，例如[[苦力怕]]的爆炸。狂暴溺尸不会在阳光下着火，不会[[mcw:溺水|溺水]]，并且免疫[[mcw:冰冻|冰冻]]。
 

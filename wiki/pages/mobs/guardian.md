@@ -73,7 +73,7 @@ almanac: 两只之间亮起电光，是它们拉起的电网，别从中间穿�
 
 守卫者的身体瘫软，悬浮在原处，在{{convert|config:guardian/shock/warn_ticks}}内不断向四周伸出长{{config:guardian/shock/radius}}格的电弧，电弧的声音越来越高。在此期间，守卫者不会移动或攻击，也不会受到伤害。
 
-随后守卫者放电，{{config:guardian/shock/radius}}格内位于水中的玩家受到{{hp|config:guardian/shock/damage}}伤害。与守卫者之间有方块阻隔的玩家不会受到伤害。守卫者在放电后死亡，并正常掉落物品，但不会掉落月亮碎片。
+随后守卫者放电，{{config:guardian/shock/radius}}格内位于水中的玩家受到{{hp|config:guardian/shock/damage}}伤害。与守卫者之间有方块阻隔的玩家不会受到伤害。守卫者在放电后死亡。
 
 每只守卫者只进行一次判定。以下情况下，守卫者不会放电：
 
@@ -92,7 +92,7 @@ almanac: 两只之间亮起电光，是它们拉起的电网，别从中间穿�
 
 ## 音效
 
-{{Sound table|在水中空闲时随机播放=mob.guardian.ambient 1.0 0.8–1.2|在陆地上空闲时随机播放=mob.guardian.land_idle 1.0 0.8–1.2|在水中受伤=mob.guardian.hit 1.0 0.8–1.2|在陆地上受伤=mob.guardian.land_hit 1.0 0.8–1.2|在水中死亡=mob.guardian.death 1.0 0.8–1.2|在陆地上死亡=mob.guardian.land_death 1.0 0.8–1.2|在陆地上扑腾=mob.guardian.flop 1.0 0.8–1.2|拉起电网=conduit.activate 1.0 1.4|电网对玩家造成伤害=conduit.attack 1.0 1.0|电网消失=conduit.deactivate 1.0 1.4|受到致命伤害后身体瘫软=mob.guardian.death 2.0 0.6|放电前伸出电弧=conduit.short 2.0 0.7–1.6|放电=conduit.attack 3.0 0.7}}
+{{Sound table|在水中空闲时随机播放=mob.guardian.ambient 1.0 0.8–1.2|在陆地上空闲时随机播放=mob.guardian.land_idle 1.0 0.8–1.2|在水中受伤=mob.guardian.hit 1.0 0.8–1.2|在陆地上受伤=mob.guardian.land_hit 1.0 0.8–1.2|在水中死亡=mob.guardian.death 1.0 0.8–1.2|在陆地上死亡=mob.guardian.land_death 1.0 0.8–1.2|在陆地上扑腾=mob.guardian.flop 1.0 0.8–1.2|拉起电网=conduit.activate 1.0 1.4|电网对玩家造成伤害=conduit.attack 1.0 1.0|电网消失=conduit.deactivate 0.4 1.4|受到致命伤害后身体瘫软=mob.guardian.death 2.0 0.6|放电前伸出电弧=conduit.short 2.0 0.7–1.6|放电=conduit.attack 3.0 0.7}}
 
 ## 数据值
 
