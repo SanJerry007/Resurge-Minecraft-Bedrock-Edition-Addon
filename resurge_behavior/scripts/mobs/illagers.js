@@ -9,6 +9,7 @@ import { breach, endBreach } from '../core/breach.js';
 import { halt } from '../core/charge.js';
 import { TONE, motes } from '../core/fx.js';
 import { alive, beforeHurt, finish, healthOf, restore } from '../core/health.js';
+import { linger } from '../core/linger.js';
 import { during, lying, memoryOf, mind } from '../core/mind.js';
 import { findPath } from '../core/path.js';
 import { placeBlock } from '../core/place.js';
@@ -71,7 +72,16 @@ function takeCover(mob, target, own) {
 }
 
 leadShots([PILLAGER], CONFIG.archer);
-mind([PILLAGER], (mob, { target, gap, own }) => { own.foe = gap < 3 || mob.getComponent('minecraft:riding') ? undefined : target; });
+mind([PILLAGER], (mob, { target, gap, own }) => {
+  const riding = mob.getComponent('minecraft:riding');
+  own.foe = gap < 3 || riding ? undefined : target;
+  if (riding) return;
+  const idle = () => !(system.currentTick < own.hid + P.reload_ticks + AIM); // 不在木板后面躲着
+  linger(mob, target, () => idle() && !canSee(mob, target), () => {
+    rest(mob);
+    face(mob, target.getHeadLocation());
+  });
+});
 // 箭一出手就去躲。一次射出好几支的弩，只算一回
 world.afterEvents.entitySpawn.subscribe(({ entity: shot }) => {
   const mob = shot.isValid && shot.typeId === 'minecraft:arrow' ? shot.getComponent('minecraft:projectile').owner : undefined;
@@ -130,7 +140,7 @@ function fall(mob, killer, yaw) {
   mob.playAnimation(`animation.resurge.lie_${shape}`);
 }
 
-// 掠夺者是走着倒下的，原版还会带着他往前挪，所以连脚步也压住
+// 掠夺者停下来以后，原版还会沿着旧路带他往前挪，所以连脚步也压住
 function rest(mob) {
   hold(mob, 4);
   halt(mob);
