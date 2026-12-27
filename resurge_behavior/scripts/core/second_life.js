@@ -7,6 +7,7 @@ import { system, world } from '@minecraft/server';
 import CONFIG from '../config.js';
 import { kindAt } from './blocks.js';
 import { bend, free, take } from './body.js';
+import { TONE, motes } from './fx.js';
 import { alive, beforeHurt, healthOf } from './health.js';
 import { during, getUp, layDown, lying, memoryOf } from './mind.js';
 import { moonLevel } from './moon.js';
@@ -43,10 +44,17 @@ function bed(mob, long) {
   return [yaw, ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => i * 45)].sort((a, b) => Math.abs(bend(a - yaw)) - Math.abs(bend(b - yaw))).find(free);
 }
 
+// 身子砸在地上：闷闷的一声，身子两边压起一点灰
+function thud(mob, yaw, long) {
+  const angle = yaw * Math.PI / 180, along = (part) => shift(mob.location, Math.sin(angle) * long * part, 0.3, -Math.cos(angle) * long * part);
+  mob.dimension.playSound('damage.fallsmall', along(0.5), { pitch: 0.8, volume: 0.6 });
+  for (const part of [0, 0.5, 1]) motes(mob.dimension, along(part), TONE.dust, 4, 0.5);
+}
+
 function lie(mob, { fall, voice = [], last }, then) {
   const dim = mob.dimension, { x, y } = mob.getRotation(), riding = mountOf(mob), young = mob.getComponent('minecraft:is_baby');
-  const shape = young ? 'baby' : fall, yaw = riding ? undefined : bed(mob, LONG[shape] ?? 1.8), turn = yaw === undefined ? 0 : bend(yaw - y);
-  let spot;
+  const shape = young ? 'baby' : fall, long = LONG[shape] ?? 1.8, yaw = riding ? undefined : bed(mob, long), turn = yaw === undefined ? 0 : bend(yaw - y);
+  let spot, down = yaw === undefined || mob.isInWater;
   free(mob);
   layDown(mob);
   mob.getComponent('minecraft:rideable')?.ejectRiders(); // 骑在它身上的，先掉下来
@@ -58,6 +66,10 @@ function lie(mob, { fall, voice = [], last }, then) {
     if (spot) take(mob, 4); else hold(mob, 4);
     if (spot && flat(at, spot) > 0.02) mob.teleport({ ...spot, y: at.y }, { rotation }); else mob.setRotation(rotation); // 别的生物会从它身上挤过去
     if (!riding && mob.isOnGround) spot ??= at;
+    if (!down && spot && n >= TIP) {
+      down = true;
+      thud(mob, yaw, long);
+    }
     if (n === STILL && !last && voice[1]) dim.playSound(voice[1], mob.location, { pitch: 0.6 });
   }, () => {
     getUp(mob);

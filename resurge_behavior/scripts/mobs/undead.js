@@ -94,7 +94,7 @@ const growl = (mob, options) => mob.dimension.playSound(VOICE[mob.typeId.split('
 const shed = (mob) => motes(mob.dimension, above(mob.getHeadLocation(), -0.6), TONE.rust, 14, 0.5);
 function rage(mob) {
   const own = memoryOf(mob);
-  if (own.raging || mob.hasTag('resurge:captain')) return; // 几只一起喊它，也只吼一声
+  if (own.raging || lying.has(mob.id) || mob.hasTag('resurge:captain')) return; // 几只一起喊它，也只吼一声
   own.raging = true;
   growl(mob, { pitch: 0.7 });
   shed(mob);
