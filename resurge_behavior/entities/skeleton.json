@@ -8,6 +8,16 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:still": { // 倒在地上的时候，头和身子都不动
+				"minecraft:behavior.timer_flag_1": {
+					"priority": 0,
+					"cooldown_range": { "min": 0, "max": 0 },
+					"duration_range": { "min": 60, "max": 60 },
+					"control_flags": ["move", "look", "jump"]
+				},
+				"minecraft:navigation.walk": {}, // 换一个，走到一半的路就作废了
+				"minecraft:environment_sensor": { "triggers": [] } // 躺着的时候不挑兵器，起来以后再挑
+			},
 			"resurge:calling": {
 				"minecraft:angry": {
 					"duration": -1,
@@ -858,6 +868,11 @@
 			}
 		},
 		"events": {
+			"resurge:still": {
+				"add": { "component_groups": ["resurge:still"] },
+				"remove": { "component_groups": ["resurge:normal_melee_mode", "resurge:normal_ranged_mode"] }
+			},
+			"resurge:stir": { "remove": { "component_groups": ["resurge:still"] } },
 			"resurge:call": {
 				"add": {
 					"component_groups": ["resurge:calling"]

@@ -155,7 +155,7 @@ brief: 会挖穿石墙并发起猎杀的亡灵敌对生物
 
 ## 音效
 
-{{Sound table|空闲时随机播放=mob.zombie_raged.say 1.0 0.8–1.2|受伤=mob.zombie_raged.hurt 1.0 0.8–1.2|死亡=mob.zombie_raged.death 1.0 0.8–1.2|移动=mob.zombie.step 0.45 1.0|猎杀开始=mob.zombie_raged.say 2.0 0.6}}
+{{Sound table|空闲时随机播放=mob.zombie_raged.say 1.0 0.8–1.2|受伤=mob.zombie_raged.hurt 1.0 0.8–1.2|死亡=mob.zombie_raged.death 1.0 0.8–1.2|移动=mob.zombie.step 0.45 1.0|僵尸狂暴=mob.zombie_raged.say 1.0 0.7|猎杀开始=mob.zombie_raged.say 2.0 0.6}}
 
 ## 数据值
 

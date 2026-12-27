@@ -2,7 +2,7 @@
 import CONFIG from '../config.js';
 import { kindAt } from './blocks.js';
 import { TONE, motes } from './fx.js';
-import { during, lying } from './mind.js';
+import { during, getUp, layDown } from './mind.js';
 import { above } from './space.js';
 
 const [QUICK, SLOW] = CONFIG.climb.rise_ticks, SOFT = CONFIG.tiers.normal.max_hardness;
@@ -16,12 +16,12 @@ export const under = (to, ridden = false) => above(to, ridden ? -RIDDEN : -HEIGH
 export function climb(mob, to, facing = () => undefined, then) {
   const all = [mob, ...mob.getComponent('minecraft:rideable')?.getRiders() ?? []]; // 骑在它身上的一起出来
   const deep = to.y - mob.location.y, ticks = QUICK + Math.floor(Math.random() * (SLOW - QUICK)); // 有快有慢
-  for (const { id } of all) lying.add(id);
+  all.forEach(layDown);
   during(mob, ticks, (n) => {
     mob.teleport(above(to, deep * (n / ticks - 1)), { facingLocation: facing() });
     if (n % 5 === 0) motes(mob.dimension, above(to, 0.3), TONE.dust, 4, 0.5);
   }, () => {
-    for (const { id } of all) lying.delete(id);
+    all.forEach(getUp);
     then?.();
   });
 }

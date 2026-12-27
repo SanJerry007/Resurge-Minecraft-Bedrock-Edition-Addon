@@ -9,18 +9,22 @@ const SAND = ['minecraft:sand', 'minecraft:red_sand', 'minecraft:suspicious_sand
 const onSand = new Map(); // 生物 id -> 是不是站在沙上
 
 // 只动野地：上面空着或者长着野草，下面有东西托住，沙子掉不下去
-const canDry = (dim, ground, over) => SOIL.includes(ground.typeId) && (over.isAir || PLANTS.includes(over.typeId)) && kindAt(dim, ground.below()).floor;
+function canDry(dim, ground) {
+  if (!SOIL.includes(ground.typeId)) return false;
+  const over = ground.above();
+  return (over.isAir || PLANTS.includes(over.typeId)) && kindAt(dim, ground.below()).floor;
+}
 
 system.runInterval(() => {
   const dim = world.getDimension('overworld'), griefing = world.gameRules.mobGriefing;
   for (const type of ['minecraft:husk', 'resurge:husk_raged']) for (const mob of dim.getEntities({ type })) {
     const { x, y, z } = mob.location, ground = mob.isOnGround && dim.getBlock({ x, y: y - 0.5, z });
     if (!ground) continue;
-    if (griefing && canDry(dim, ground, ground.above())) dryLand(ground, SECONDS);
+    if (griefing && canDry(dim, ground)) dryLand(ground, SECONDS);
     const sandy = SAND.includes(ground.typeId);
     if (onSand.get(mob.id) === sandy) continue;
     onSand.set(mob.id, sandy);
     mob.triggerEvent(sandy ? 'resurge:on_sand' : 'resurge:off_sand');
   }
-}, 5);
+}, 1); // 跑得快的五刻能跨过四格，隔几刻看一次会漏掉中间的
 world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => onSand.delete(removedEntityId));

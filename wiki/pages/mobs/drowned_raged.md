@@ -211,7 +211,7 @@ brief: 投掷的三叉戟会引来闪电的水生亡灵敌对生物
 
 ## 音效
 
-{{Sound table|空闲时随机播放=mob.drowned_raged.say 1.0 0.8–1.2|在水中空闲时随机播放=mob.drowned_raged.say_water 1.0 0.8–1.2|受伤=mob.drowned_raged.hurt 1.0 0.8–1.2|在水中受伤=mob.drowned_raged.hurt_water 1.0 0.8–1.2|死亡=mob.drowned_raged.death 1.0 0.8–1.2|在水中死亡=mob.drowned_raged.death_water 1.0 0.8–1.2|移动=mob.drowned.step 1.0 0.8–1.2|投掷三叉戟=item.trident.throw 1.0 1.0|猎杀开始=mob.drowned_raged.say 2.0 0.6|闪电束落下之前=ambient.weather.lightning.impact 1.0 1.4–1.8|准备拖拽玩家=mob.drowned.say_water 2.0 0.6|敲击船底=hit.wood 2.0 0.6|船被掀翻=random.splash 2.0 0.7}}
+{{Sound table|空闲时随机播放=mob.drowned_raged.say 1.0 0.8–1.2|在水中空闲时随机播放=mob.drowned_raged.say_water 1.0 0.8–1.2|受伤=mob.drowned_raged.hurt 1.0 0.8–1.2|在水中受伤=mob.drowned_raged.hurt_water 1.0 0.8–1.2|死亡=mob.drowned_raged.death 1.0 0.8–1.2|在水中死亡=mob.drowned_raged.death_water 1.0 0.8–1.2|移动=mob.drowned.step 1.0 0.8–1.2|投掷三叉戟=item.trident.throw 1.0 1.0|溺尸狂暴=mob.drowned_raged.say 1.0 0.7|猎杀开始=mob.drowned_raged.say 2.0 0.6|闪电束落下之前=ambient.weather.lightning.impact 1.0 1.4–1.8|准备拖拽玩家=mob.drowned.say_water 2.0 0.6|敲击船底=hit.wood 2.0 0.6|船被掀翻=random.splash 2.0 0.7}}
 
 ## 数据值
 

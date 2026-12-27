@@ -90,11 +90,11 @@ mind(TYPES.filter((type) => type !== 'resurge:skeleton_raged'), (mob, context) =
   gather(mob, context);
 });
 
-// 倒在地上的不放箭
+// 倒在地上的不放箭。骷髅躺着的时候原版 AI 是停的，不用管
 system.runInterval(() => {
   for (const id of lying) {
     const mob = world.getEntity(id);
-    if (mob && TYPES.includes(mob.typeId)) slacken(mob);
+    if (LAST[mob?.typeId]) slacken(mob);
   }
 }, 5);
 

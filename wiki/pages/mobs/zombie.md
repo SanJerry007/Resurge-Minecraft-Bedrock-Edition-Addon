@@ -160,9 +160,9 @@ almanac: 墙上多出洞，或者墙边多出一排台阶，是它们来过。�
 
 {{thumb|stage:zombie_undying|处于逝者不休状态的僵尸注视着玩家，附近的僵尸接连狂暴|width=300}}
 
-**逝者不休（Undying）**是僵尸起身后的一种状态。处于逝者不休状态的僵尸站在原地，注视目标并发出呻吟，每次呻吟都会使半径{{@:component_groups/resurge:send_event/minecraft:behavior.send_event/event_choices/0/max_activation_range}}格内的一只僵尸、尸壳、极寒之噬或溺尸转化为对应的狂暴生物。第一次转化发生在约1秒后，此后约每0.75秒一次，直至附近没有可以转化的生物。僵尸村民和头领不受影响。此后，该僵尸缓慢地走向目标。
+**逝者不休（Undying）**是僵尸起身后的一种状态。处于逝者不休状态的僵尸站在原地，注视目标，反复仰头发出呻吟，每次呻吟都会使半径{{@:component_groups/resurge:send_event/minecraft:behavior.send_event/event_choices/0/max_activation_range}}格内的一只僵尸、尸壳、极寒之噬或溺尸转化为对应的狂暴生物。第一次转化发生在约1秒后，此后约每0.75秒一次，直至附近没有可以转化的生物。僵尸村民、头领、倒在地上或被封入浮冰的生物，以及同样处于该状态的生物不受影响。此后，该僵尸缓慢地走向目标。
 
-处于逝者不休状态的僵尸每秒失去{{hp|2}}生命值，直至死亡，并持续拥有以下[[mcw:状态效果|状态效果]]：{{effects @:events/resurge:undying/queue_command/command}}。它不会挖掘和搭建，不会再次触发死而复生，也不会在满月和血月的夜晚狂暴。
+处于逝者不休状态的僵尸每秒失去{{hp|2}}生命值，直至死亡，并持续拥有以下[[mcw:状态效果|状态效果]]：{{effects @:events/resurge:undying/queue_command/command}}。它不会挖掘和搭建，不会再次触发死而复生，不会转化为溺尸或极寒之噬，也不会在满月和血月的夜晚狂暴。
 
 [[尸壳]]和[[溺尸]]也会进入逝者不休状态。
 

@@ -14,6 +14,14 @@
 			"spawn_category": "monster"
 		},
 		"component_groups": {
+			"resurge:still": { // 倒在地上的时候，头和身子都不动
+				"minecraft:behavior.timer_flag_1": {
+					"priority": 0,
+					"cooldown_range": { "min": 0, "max": 0 },
+					"duration_range": { "min": 60, "max": 60 },
+					"control_flags": ["move", "look", "jump"]
+				}
+			},
 			"resurge:calling": {
 				"minecraft:angry": {
 					"duration": -1,
@@ -318,6 +326,18 @@
 										"subject": "other",
 										"operator": "!=",
 										"value": "resurge:captain"
+									},
+									{
+										"test": "has_tag",
+										"subject": "other",
+										"operator": "!=",
+										"value": "resurge:lying"
+									},
+									{
+										"test": "has_tag",
+										"subject": "other",
+										"operator": "!=",
+										"value": "resurge:restless"
 									}
 								]
 							},
@@ -862,7 +882,7 @@
 				"must_reach": false,
 				"must_see": false, //因filter内部进行了定义，此处实际无效
 				"must_see_forget_duration": 20.0,
-				"persist_time": 3,
+				"persist_time": 0.5,
 				"reselect_targets": true,
 				"within_radius": 48.0, //因定义了follow_range，此处实际无效
 				"entity_types": [
@@ -1172,6 +1192,8 @@
 			}
 		},
 		"events": {
+			"resurge:still": { "add": { "component_groups": ["resurge:still"] } },
+			"resurge:stir": { "remove": { "component_groups": ["resurge:still"] } },
 			"resurge:call": {
 				"add": {
 					"component_groups": ["resurge:calling"]
@@ -1628,6 +1650,17 @@
 			"resurge:undying": {
 				"add": {
 					"component_groups": ["resurge:send_event"]
+				},
+				"remove": { // 正要变成别的亡灵的，不变了
+					"component_groups": [
+						"resurge:start_husk_transformation",
+						"resurge:convert_to_husk",
+						"resurge:convert_to_baby_husk",
+						"resurge:convert_to_baby_jockey_husk",
+						"minecraft:start_zombie_transformation",
+						"minecraft:convert_to_zombie",
+						"minecraft:convert_to_baby_zombie"
+					]
 				},
 				"queue_command": {
 					"command": [

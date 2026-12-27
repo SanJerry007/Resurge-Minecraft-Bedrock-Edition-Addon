@@ -129,7 +129,7 @@ brief: 会周期性充能并反击攻击者的亡灵弓箭手
 
 ## 音效
 
-{{Sound table|空闲时随机播放=mob.skeleton_raged.say 1.0 0.8–1.2|受伤=mob.skeleton_raged.hurt 0.7 1.0|死亡=mob.skeleton_raged.death 1.0 0.8–1.2|移动=mob.skeleton.step 1.0 1.0|射箭=random.bow 1.0 1.0|准备齐射=crossbow.loading.start 3.0 0.5|齐射=random.bow 2.0 0.8|充能=block.blastfurnace.fire_crackle 2.0 1.5|充能结束=random.fizz 2.0 0.7|反击攻击者=conduit.attack 1.0 1.5}}
+{{Sound table|空闲时随机播放=mob.skeleton_raged.say 1.0 0.8–1.2|受伤=mob.skeleton_raged.hurt 0.7 1.0|死亡=mob.skeleton_raged.death 1.0 0.8–1.2|移动=mob.skeleton.step 1.0 1.0|骷髅狂暴=mob.skeleton_raged.say 1.0 0.7|射箭=random.bow 1.0 1.0|准备齐射=crossbow.loading.start 3.0 0.5|齐射=random.bow 2.0 0.8|充能=block.blastfurnace.fire_crackle 2.0 1.5|充能结束=random.fizz 2.0 0.7|反击攻击者=conduit.attack 1.0 1.5}}
 
 ## 数据值
 

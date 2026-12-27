@@ -166,7 +166,7 @@ brief: 破冰而出、会冻结水面的亡灵敌对生物
 
 ## 音效
 
-{{Sound table|空闲时随机播放=mob.frostbite.ambient 1.0 0.55–0.75|受伤=mob.frostbite.hurt 1.0 0.55–0.75|死亡=mob.frostbite.death 1.0 0.55–0.75|移动=mob.frostbite.step 0.45 1.0|投掷冰球=mob.frostbite.shoot 1.0 0.55–0.75|猎杀开始=mob.frostbite.ambient 2.0 0.6|极寒之噬被浮冰封住=random.glass 2.0 0.5|破冰之前=random.glass 0.6 0.77–1.6|破冰而出=random.glass 2.0 0.8}}
+{{Sound table|空闲时随机播放=mob.frostbite.ambient 1.0 0.55–0.75|受伤=mob.frostbite.hurt 1.0 0.55–0.75|死亡=mob.frostbite.death 1.0 0.55–0.75|移动=mob.frostbite.step 0.45 1.0|投掷冰球=mob.frostbite.shoot 1.0 0.55–0.75|极寒之噬狂暴=mob.frostbite.ambient 1.0 0.7|猎杀开始=mob.frostbite.ambient 2.0 0.6|极寒之噬被浮冰封住=random.glass 2.0 0.5|破冰之前=random.glass 0.6 0.77–1.6|破冰而出=random.glass 2.0 0.8}}
 
 ## 数据值
 

@@ -15,6 +15,7 @@ const LENT = new Set([
   'minecraft:zombie', 'minecraft:husk', 'minecraft:frostbite', 'minecraft:zombie_villager_v2',
   'resurge:zombie_raged', 'resurge:husk_raged', 'resurge:frostbite_raged', 'resurge:drowned_raged', 'minecraft:vindicator',
 ]);
+const STILLED = new Set([...LENT, 'minecraft:skeleton', 'minecraft:drowned']); // 后面这几种只在倒在地上的时候借
 const taken = new Map(); // 借来的生物 id -> { mob, until, look }，look 是上一刻让它看的方向
 const level = new Set(); // 正用着平地寻路的生物 id
 
@@ -26,7 +27,7 @@ export function take(mob, ticks) {
   if (!own) {
     taken.set(mob.id, own = { mob });
     level.delete(mob.id);
-    if (lent) mob.triggerEvent('resurge:still');
+    if (lent || (lying.has(mob.id) && STILLED.has(mob.typeId))) mob.triggerEvent('resurge:still');
   }
   if (!lent) mob.addEffect('slowness', ticks, { amplifier: 9, showParticles: false });
   own.until = now + ticks;
@@ -35,7 +36,8 @@ export function take(mob, ticks) {
 export function free(mob) {
   busy.delete(mob.id);
   if (!taken.delete(mob.id) || !mob.isValid) return;
-  if (!LENT.has(mob.typeId)) mob.removeEffect('slowness'); else if (!lying.has(mob.id)) mob.triggerEvent('resurge:stir'); // 倒在地上的接着躺着，等它自己起来
+  if (!LENT.has(mob.typeId)) mob.removeEffect('slowness');
+  if (STILLED.has(mob.typeId) && !lying.has(mob.id)) mob.triggerEvent('resurge:stir'); // 倒在地上的接着躺着，等它自己起来
 }
 system.runInterval(() => {
   const now = system.currentTick;
@@ -51,7 +53,7 @@ export function tread(mob, gap) {
 
 // ---- 转头 ----
 const yawOf = (x, z) => Math.atan2(z, x) * 180 / Math.PI - 90;
-const bend = (d) => ((d % 360) + 540) % 360 - 180;
+export const bend = (d) => ((d % 360) + 540) % 360 - 180; // 转成 -180 到 180
 const within = (d, most) => Math.max(-most, Math.min(most, d));
 
 // 朝那个方向转一步，返回转之前上下、左右各差多少度。没借来的一步转到位，免得每刻都被它自己带回去
@@ -138,5 +140,5 @@ export function stare(villagers, at, seconds) {
 }
 // 借着身子的时候退出了世界，回来要接着动
 world.afterEvents.entityLoad.subscribe(({ entity }) => {
-  if (LENT.has(entity.typeId) || entity.typeId === 'minecraft:villager_v2') entity.triggerEvent('resurge:stir');
+  if (STILLED.has(entity.typeId) || entity.typeId === 'minecraft:villager_v2') entity.triggerEvent('resurge:stir');
 });

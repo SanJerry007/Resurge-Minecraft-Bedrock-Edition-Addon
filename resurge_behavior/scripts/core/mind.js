@@ -11,6 +11,16 @@ const minds = new Map(); // 类型 -> 函数
 const memories = new Map(); // 生物 id -> 记忆
 export const marching = new Set(); // 正在行军的生物 id，到地方之前不思考
 export const lying = new Set(); // 倒在地上、还会起来的生物 id，不思考也不走路
+const DOWN = 'resurge:lying'; // 实体文件看不到上面这本名单，看的是这个标签：逝者不休的喊声叫不动躺着的
+export function layDown(mob) {
+  lying.add(mob.id);
+  mob.addTag(DOWN);
+}
+export function getUp(mob) {
+  lying.delete(mob.id);
+  if (mob.isValid) mob.removeTag(DOWN);
+}
+world.afterEvents.entityLoad.subscribe(({ entity }) => entity.removeTag(DOWN)); // 躺着的时候退出了世界
 
 export const mind = (types, think) => types.forEach((type) => minds.set(type, think));
 export function memoryOf(mob) {
