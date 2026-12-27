@@ -70,11 +70,17 @@ function dodge({ mob, half }, x, z) {
   return [x, z];
 }
 
-// 推一把，让它这一刻以每刻 (x, z) 的速度走。速度要到下一刻才变，一刻里推第二次，只补上和头一次差的那一点，不然会越推越远
+// 推一把，让它照 (x, z) 走这一刻，踩在地上只走得出七成。读到的速度还没有扣掉这一刻的阻力，不先扣掉，站着的时候会来回抖。
+// 一刻里推第二次，只补上和头一次差的那一点，不然会越推越远
 function push(mob, x, z, y = 0) {
-  const own = memoryOf(mob), tick = system.currentTick, v = own.pushed?.tick === tick ? own.pushed : mob.getVelocity();
-  mob.applyImpulse({ x: x - v.x, y, z: z - v.z });
-  own.pushed = { tick, x, z };
+  const own = memoryOf(mob), tick = system.currentTick, left = mob.isInWater ? 0.8 : mob.isOnGround ? 0.546 : 0.91, to = { tick, x: x / (2 - left), z: z / (2 - left) };
+  let from = own.pushed;
+  if (from?.tick !== tick) {
+    const v = mob.getVelocity();
+    from = { x: v.x * left, z: v.z * left };
+  }
+  mob.applyImpulse({ x: to.x - from.x, y, z: to.z - from.z });
+  own.pushed = to;
 }
 
 export class Walker {

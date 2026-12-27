@@ -4,6 +4,7 @@ import { during, lying } from './mind.js';
 
 const TURN = 30; // 每刻最多转多少度
 const LEVEL = 10; // 原版每刻把头往回抬平这么多度
+const KEEP = 5; // 有一刻没叫它转，头就弹回原处去了。隔几刻才转一次的，中间这几刻替它摆着
 const PAUSE = 2, PATIENCE = 8; // 看准以后停几刻再动手；转了这么久还没对准，也动手
 const REEL = 8; // 挨了打，这么多刻里站不稳
 const GESTURES = { swing: { low: 4, length: 8 }, place: { low: 3, length: 4 }, give: { low: 4, length: 12 } }; // 第几刻手伸到头（和 animations/body 里的一样），几刻以后可以接着做别的
@@ -17,7 +18,7 @@ const LENT = new Set([
   'minecraft:vindicator', 'minecraft:pillager', 'minecraft:evocation_illager', 'minecraft:guardian',
 ]);
 const STILLED = new Set([...LENT, 'minecraft:skeleton', 'minecraft:enderman', 'minecraft:witch']); // 这几种只在倒在地上的时候借
-const taken = new Map(); // 借来的生物 id -> { mob, until, look, turned, was }，look 是上一次让它看的方向，turned 是哪一刻转的，was 是那一刻开始时的方向
+const taken = new Map(); // 借来的生物 id -> { mob, lent, until, look, turned, was }，lent 是整个借来了，look 是上一次让它看的方向，turned 是哪一刻转的，was 是那一刻开始时的方向
 const level = new Set(); // 正用着平地寻路的生物 id
 
 // 接下来 ticks 刻归脚本管，到时候自己还回去
@@ -26,7 +27,7 @@ export function take(mob, ticks) {
   let own = taken.get(mob.id);
   if (own?.until > now + ticks / 2) return;
   if (!own) {
-    taken.set(mob.id, own = { mob });
+    taken.set(mob.id, own = { mob, lent });
     level.delete(mob.id);
     if (lent || (lying.has(mob.id) && STILLED.has(mob.typeId))) mob.triggerEvent('resurge:still');
   }
@@ -42,7 +43,10 @@ export function free(mob) {
 }
 system.runInterval(() => {
   const now = system.currentTick;
-  for (const { mob, until } of taken.values()) if (now >= until) free(mob);
+  for (const own of taken.values()) {
+    if (now >= own.until || !own.mob.isValid) free(own.mob);
+    else if (own.lent && now - own.turned < KEEP && !lying.has(own.mob.id)) pose(own);
+  }
 }, 1);
 // 会爬墙的生物贴到目标身上就换成平地的寻路，离开了再换回来，不然会在人跟前一直往上蹦。gap 是离目标多远
 export function tread(mob, gap) {
@@ -57,6 +61,7 @@ const yawOf = (x, z) => Math.atan2(z, x) * 180 / Math.PI - 90;
 export const bend = (d) => ((d % 360) + 540) % 360 - 180; // 转成 -180 到 180
 const within = (d, most) => Math.max(-most, Math.min(most, d));
 
+const pose = ({ mob, look: { x, y } }) => mob.setRotation({ x: within(x + Math.sign(x) * LEVEL, 89), y });
 // 朝那个方向转一步，返回转之前上下、左右各差多少度。没借来的一步转到位，免得每刻都被它自己带回去
 function rotate(mob, yaw, pitch) {
   const own = taken.get(mob.id), most = own ? TURN : 180, now = system.currentTick;
@@ -64,7 +69,7 @@ function rotate(mob, yaw, pitch) {
   const { x, y } = own?.was ?? mob.getRotation();
   const up = pitch - x, side = bend(yaw - y), look = { x: x + within(up, most), y: bend(y + within(side, most)) };
   if (own) own.look = look;
-  mob.setRotation({ x: within(look.x + Math.sign(look.x) * LEVEL, 89), y: look.y });
+  pose({ mob, look });
   return [Math.abs(up), Math.abs(side)];
 }
 function aim(mob, at) {

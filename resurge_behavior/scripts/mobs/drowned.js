@@ -145,7 +145,7 @@ mind(TYPES, (mob, { target, own, now }) => {
   linger(mob, target, () => mob.isInWater && !own.handsFull, () => {
     const sees = canSee(mob, target), on = mountOf(target), aim = on ? deep(on) && under(mob, on.location) : target.isInWater && target.location;
     if (armed && sees) mob.addEffect('slowness', 4, { amplifier: 9, showParticles: false }); else take(mob, 4); // 扔三叉戟是它自己的本事，借走了身子就扔不出来
-    swim(mob, sees && !armed && aim || p); // 看得见水里的你，就直直游过来；你坐在船上，就游到船底下
+    swim(mob, sees && !armed && aim || { ...mob.location, y: p.y }); // 看得见水里的你，就直直游过来；你坐在船上，就游到船底下。停着的让同伴挤开了，就停在新的地方
     face(mob, target.getHeadLocation());
   });
 });
